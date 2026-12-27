@@ -12,13 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
 import Jszip from 'jszip';
-import path from 'path';
-import { app } from 'electron';
-import { promisify } from 'util';
-
-const readFile = promisify(fs.readFile);
+import { appInfo, fs, path } from 'platform';
 
 async function loadDefineObject (windowObj, defineId, id, pathToFile) {
     let pathToDefines;
@@ -26,12 +21,12 @@ async function loadDefineObject (windowObj, defineId, id, pathToFile) {
     if (pathToFile !== undefined) {
         file = pathToFile;
     } else {
-        pathToDefines = path.join(app.getPath('userData'), 'defines');
+        pathToDefines = path.join(appInfo.dataDir, 'defines');
         file = path.join(pathToDefines, defineId + '.nogz');
     }
 
     let zip = new Jszip();
-    let data = await readFile(file);
+    let data = await fs.readFile(file);
 
     let result = {};
 
@@ -62,4 +57,4 @@ async function loadDefineObject (windowObj, defineId, id, pathToFile) {
     return undefined;
 }
 
-module.exports = loadDefineObject;
+export default loadDefineObject;

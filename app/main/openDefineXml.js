@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import electron from 'electron';
+import { dialog } from 'platform';
 import readXml from '../utils/readXml.js';
 import loadDefineObject from './loadDefineObject.js';
 
@@ -32,7 +32,7 @@ const readDefineXml = (mainWindow, openDialogResult) => {
     const { filePaths, canceled } = openDialogResult;
     if (!canceled && filePaths !== undefined && filePaths.length > 0) {
         if (filePaths[0].endsWith('nogz')) {
-            loadDefineObject(mainWindow, undefined, '', filePaths[0]);
+            return loadDefineObject(mainWindow, undefined, '', filePaths[0]);
         } else {
             let xml = Promise.resolve(readXml(filePaths[0]));
             xml
@@ -44,16 +44,13 @@ const readDefineXml = (mainWindow, openDialogResult) => {
 
 const openDefineXml = async (mainWindow, pathToLastFile) => {
     let defaultPath = typeof pathToLastFile === 'string' ? pathToLastFile : undefined;
-    let result = await electron.dialog.showOpenDialog(
-        mainWindow,
-        {
-            title: 'Open Define-XML',
-            filters: [{ name: 'XML, NOGZ files', extensions: ['xml', 'nogz'] }],
-            properties: ['openFile'],
-            defaultPath,
-        }
-    );
-    readDefineXml(mainWindow, result);
+    let result = await dialog.showOpenDialog({
+        title: 'Open Define-XML',
+        filters: [{ name: 'XML, NOGZ files', extensions: ['xml', 'nogz'] }],
+        properties: ['openFile'],
+        defaultPath,
+    });
+    await readDefineXml(mainWindow, result);
 };
 
-module.exports = openDefineXml;
+export default openDefineXml;

@@ -18,7 +18,7 @@ import {
 } from 'actions/index.js';
 
 const snackbar = (event, data) => {
-    store.dispatch(openSnackbar({ type: data.type || 'success', message: data.message }));
+    store.dispatch(openSnackbar({ type: data.type || 'success', message: data.message, props: data.props || {} }));
 };
 
 export default snackbar;

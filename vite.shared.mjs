@@ -1,0 +1,15 @@
+// Module resolution and source handling shared by the Vite build and the unit tests
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+export const appDir = fileURLToPath(new URL('app', import.meta.url));
+
+// Same effect as webpack's resolve.modules: [app, node_modules]
+const appFolders = readdirSync(appDir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && !['node_modules', 'dist'].includes(entry.name))
+    .map(entry => entry.name);
+
+export const appAliases = [
+    { find: new RegExp(`^(${appFolders.join('|')})/`), replacement: `${appDir}/$1/` },
+    { find: /^platform$/, replacement: `${appDir}/platform/index.js` },
+];

@@ -12,11 +12,10 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { app } from 'electron';
+import { appInfo, os } from 'platform';
 import xmlBuilder from 'xmlbuilder';
 import createArm from './createArm.js';
 import getAutomaticMethodName from './../utils/getAutomaticMethodName.js';
-import os from 'os';
 import { createTranslatedText, createDocumentRef, removeBlankAttributes } from './createUtils.js';
 
 function splitAttributes (match) {
@@ -81,8 +80,8 @@ function createOdm (data, options) {
     let xmlRoot = xmlBuilder.create('ODM', { stringify: { elEscape: escapeFunc } });
     // In case system name is the same as the app name, use the current version
     let sourceSystemVersion = data.sourceSystemVersion;
-    if (data.sourceSystem === app.name) {
-        sourceSystemVersion = app.getVersion();
+    if (data.sourceSystem === appInfo.name) {
+        sourceSystemVersion = appInfo.version;
     }
     if (options.version === '2.0.0') {
         let attributes = {

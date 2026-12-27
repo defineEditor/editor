@@ -132,7 +132,7 @@ Visual Define-XML Editor allows to browse CDISC Library and use it for the devel
 CDISC Library requires credentials in order to access it. These are not the CDISC account credentials and you need to obtain separate credentials for the CDISC Library usage.
 See https://www.cdisc.org/cdisc-library to find more information about it.
 ##### Storage of Credentials
-The credentials are stored on your computer in an encrypted format. If you update your computer or change your user name and the CDISC Library functionality does not work anymore, you need to enter the credentials once again.
+The credentials are kept only until the application is closed and are not stored on your computer, so you need to enter them once again after each start.
 ##### Traffic Statistics
 CDISC Library does not provide information on the amounth of traffic used. This statistics is calculated by the application based on the size of the packages sent and received from the CDISC Library API and shall not be relied on. To get the exact traffic usage statistics, consult the CDISC Library support.
 ##### CDISC Relay

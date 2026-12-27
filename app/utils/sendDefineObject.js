@@ -12,8 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { ipcRenderer } from 'electron';
-import path from 'path';
+import { ipcRenderer, path } from 'platform';
 import store from 'store/index.js';
 import { getUpdatedDefineBeforeSave } from 'utils/getUpdatedDefineBeforeSave.js';
 import {

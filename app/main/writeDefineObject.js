@@ -12,16 +12,14 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
 import Jszip from 'jszip';
-import path from 'path';
-import { app } from 'electron';
+import { appInfo, fs, path } from 'platform';
 
-function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFile, onSaveCallback) {
+async function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFile, onSaveCallback) {
     let pathToDefines;
     let outputFile;
     if (pathToFile === undefined) {
-        pathToDefines = path.join(app.getPath('userData'), 'defines');
+        pathToDefines = path.join(appInfo.dataDir, 'defines');
         if (backupFlag === true) {
             outputFile = path.join(pathToDefines, 'backup.nogz');
         } else {
@@ -40,7 +38,7 @@ function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFile, on
     // Write technical information
     let info = {
         datetime: new Date().toISOString(),
-        appVersion: app.getVersion(),
+        appVersion: appInfo.version,
         defineVersion: defineObject.odm.study.metaDataVersion.defineVersion,
         defineId: defineObject.defineId,
         defineName: defineObject.defineName,
@@ -49,43 +47,28 @@ function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFile, on
     };
     if (defineObject.hasOwnProperty('userName')) {
         info.userName = defineObject.userName;
-    } else if (process && process.env) {
-        info.userName = process.env.USERNAME || process.env.USER || process.env.user || process.env.username;
+    } else {
+        info.userName = appInfo.userName;
     }
     zip.file('info.json', JSON.stringify(info));
 
-    function saveFile () {
-        zip
-            .generateNodeStream({
-                type: 'nodebuffer',
-                streamFiles: true,
-                compression: 'DEFLATE'
-            })
-            .pipe(fs.createWriteStream(outputFile))
-            .once('finish', () => {
-                if (pathToFile) {
-                    // File is saved using Save As or Save functionality
-                    if (onSaveCallback !== undefined) {
-                        onSaveCallback();
-                    }
-                } else {
-                    // File is written to internal storage
-                    mainWindow.webContents.send('writeDefineObjectFinished', defineObject.defineId);
-                }
-            });
-    }
-
-    fs.mkdir(pathToDefines, function (err) {
-        if (err) {
-            if (err.code === 'EEXIST') {
-                saveFile();
-            } else {
-                throw new Error('Failed creating defines folder: ' + pathToDefines);
-            }
-        } else {
-            saveFile();
-        }
+    let data = await zip.generateAsync({
+        type: 'uint8array',
+        streamFiles: true,
+        compression: 'DEFLATE'
     });
+    await fs.mkdir(pathToDefines, { recursive: true });
+    await fs.writeFile(outputFile, data);
+
+    if (pathToFile) {
+        // File is saved using Save As or Save functionality
+        if (onSaveCallback !== undefined) {
+            onSaveCallback();
+        }
+    } else {
+        // File is written to internal storage
+        mainWindow.webContents.send('writeDefineObjectFinished', defineObject.defineId);
+    }
 }
 
-module.exports = writeDefineObject;
+export default writeDefineObject;

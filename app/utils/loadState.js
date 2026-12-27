@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import EStore from 'electron-store';
+import { Store as EStore, appInfo } from 'platform';
 import stdConstants from 'constants/stdConstants.js';
 import {
     ui as uiInitialValues,
@@ -59,7 +59,7 @@ function loadState () {
             state.ui.main.showCommentMethodTable = false;
         }
         // If the application was updated/downgraded, start from studies page
-        const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+        const appVersion = appInfo.version;
         if (state.ui.main.appVersion !== appVersion) {
             state.ui.main.currentPage = 'studies';
         }

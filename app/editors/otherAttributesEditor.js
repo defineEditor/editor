@@ -14,9 +14,8 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import path from 'path';
+import { path, ipcRenderer } from 'platform';
 import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
 import Typography from '@material-ui/core/Typography';
 import Paper from '@material-ui/core/Paper';
 import List from '@material-ui/core/List';

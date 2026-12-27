@@ -15,7 +15,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import { SortableContainer, SortableElement, arrayMove } from 'react-sortable-hoc';
 import deepEqual from 'fast-deep-equal';
 import Dialog from '@material-ui/core/Dialog';

@@ -238,4 +238,4 @@ function parseStdCodeLists (data, quickParse) {
     return odm;
 }
 
-module.exports = parseStdCodeLists;
+export default parseStdCodeLists;

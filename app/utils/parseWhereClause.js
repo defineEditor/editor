@@ -193,4 +193,5 @@ const convertWhereClauseLineToRangeChecks = (whereClauseLine, mdv, datasetOid) =
     return rangeChecks;
 };
 
+export { convertWhereClauseLineToRangeChecks, validateWhereClauseLine };
 export default { convertWhereClauseLineToRangeChecks, validateWhereClauseLine };

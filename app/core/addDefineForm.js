@@ -22,7 +22,7 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import Stepper from '@material-ui/core/Stepper';
 import Step from '@material-ui/core/Step';
 import StepLabel from '@material-ui/core/StepLabel';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import getOid from 'utils/getOid.js';
 import AddDefineFormStep1 from 'core/addDefineFormStep1.js';
 import AddDefineFormStep2 from 'core/addDefineFormStep2.js';

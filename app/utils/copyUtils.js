@@ -721,4 +721,5 @@ const copyVariablesFromCdiscLibrary = ({ items, itemGroupOid, mdv, sourceCodeLis
     return { itemRefs, itemDefs, codeLists };
 };
 
+export { copyVariables, copyComment, copyItemGroups, extractLeafIds, renameLeafIds, copyVariablesFromCdiscLibrary };
 export default { copyVariables, copyComment, copyItemGroups, extractLeafIds, renameLeafIds, copyVariablesFromCdiscLibrary };

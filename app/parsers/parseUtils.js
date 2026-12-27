@@ -150,7 +150,14 @@ function populateItemGroupOidInWhereClause (mdv) {
     });
 }
 
-module.exports = {
+export {
+    removeNamespace,
+    populateValueListSources,
+    convertAttrsToLCC,
+    getListOfSourceIds,
+    populateItemGroupOidInWhereClause,
+};
+export default {
     removeNamespace,
     populateValueListSources,
     convertAttrsToLCC,

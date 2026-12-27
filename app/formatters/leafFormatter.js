@@ -14,9 +14,8 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import path from 'path';
+import { path, ipcRenderer } from 'platform';
 import store from 'store/index.js';
-import { ipcRenderer } from 'electron';
 
 const openFile = (event) => {
     event.preventDefault();

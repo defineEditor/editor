@@ -12,8 +12,7 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import fs from 'fs';
-import { dialog } from 'electron';
+import { dialog } from 'platform';
 
 const sendToRender = (mainWindow, title, options, openDialogResult) => {
     const { filePaths, canceled } = openDialogResult;
@@ -24,26 +23,15 @@ const sendToRender = (mainWindow, title, options, openDialogResult) => {
 };
 
 const selectFile = async (mainWindow, title, options) => {
-    let defaultPath;
-    try {
-        fs.accessSync(options.initialFolder, fs.constants.R_OK);
-        if (options.initialFolder !== undefined && fs.statSync(options.initialFolder).isDirectory()) {
-            defaultPath = options.initialFolder;
-        }
-    } catch (e) {
-        console.log('Specified folder does not exist: ' + options.initialFolder);
-    }
+    // A folder which does not exist is ignored by the dialog
+    let defaultPath = options.initialFolder;
 
-    let result = await dialog.showOpenDialog(
-        mainWindow,
-        {
-            title,
-            properties: [options.type],
-            defaultPath,
-
-        }
-    );
+    let result = await dialog.showOpenDialog({
+        title,
+        properties: [options.type],
+        defaultPath,
+    });
     sendToRender(mainWindow, title, options, result);
 };
 
-module.exports = selectFile;
+export default selectFile;

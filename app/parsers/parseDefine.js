@@ -729,4 +729,4 @@ function parseDefine (parsedXml) {
     return odm;
 }
 
-module.exports = parseDefine;
+export default parseDefine;

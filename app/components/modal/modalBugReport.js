@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { withStyles } from '@material-ui/core/styles';
 import { connect } from 'react-redux';
-import { shell } from 'electron';
+import { shell, appInfo } from 'platform';
 import { ActionCreators } from 'redux-undo';
 import Dialog from '@material-ui/core/Dialog';
 import DialogContent from '@material-ui/core/DialogContent';
@@ -100,7 +100,7 @@ class ConnectedModalBugReport extends React.Component {
 
     render () {
         const { classes } = this.props;
-        const version = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+        const version = appInfo.version;
 
         const mailSubject = encodeURIComponent('Bug Report');
         const mailBody = encodeURIComponent('Hello,\n\nPlease write your message above.') +

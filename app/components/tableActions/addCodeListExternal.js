@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import Grid from '@material-ui/core/Grid';
 import clone from 'clone';
 import TextField from '@material-ui/core/TextField';

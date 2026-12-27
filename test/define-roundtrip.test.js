@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import JSZip from 'jszip';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import createDefine from 'core/createDefine.js';
+import { appInfo } from 'platform/appInfo.js';
 import { fixturePath, normalise, parseXmlString, refOid } from './helpers/define.js';
 
-vi.mock('electron', () => ({ app: { name: 'Visual Define-XML Editor', getVersion: () => '9.9.9-test' } }));
+Object.assign(appInfo, { name: 'Visual Define-XML Editor', version: '9.9.9-test' });
 
 // Make generated XML comparable between runs and platforms
 const stableXml = xml => xml.replace(/\r\n/g, '\n').replace(/CreationDateTime="[^"]*"/, 'CreationDateTime="<now>"');

@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { withStyles } from '@material-ui/core/styles';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import Dialog from '@material-ui/core/Dialog';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
@@ -72,16 +72,16 @@ const mapDispatchToProps = dispatch => {
 
 class ConnectedModalQuitApplication extends React.Component {
     onSave = () => {
-        this.props.appQuit();
+        const { defineId, tabs, odm } = this.props;
         this.props.closeModal({ type: this.props.type });
-        this.props.appSave({ defineId: this.props.defineId, lastSaveHistoryIndex: 0 });
-        saveState('noWrite');
-        ipcRenderer.once('writeDefineObjectFinished', () => { ipcRenderer.send('quitConfirmed'); window.close(); });
-        ipcRenderer.send('writeDefineObject', {
-            defineId: this.props.defineId,
-            tabs: this.props.tabs,
-            odm: this.props.odm,
+        // Nothing is marked as saved until the file has been written: a failed save keeps the app open
+        ipcRenderer.once('writeDefineObjectFinished', () => {
+            this.props.appQuit();
+            this.props.appSave({ defineId, lastSaveHistoryIndex: 0 });
+            saveState('noWrite');
+            ipcRenderer.send('quitConfirmed');
         });
+        ipcRenderer.send('writeDefineObject', { defineId, tabs, odm });
     }
 
     onDiscard = () => {
@@ -89,7 +89,6 @@ class ConnectedModalQuitApplication extends React.Component {
         this.props.closeModal({ type: this.props.type });
         saveState('noWrite');
         ipcRenderer.send('quitConfirmed');
-        window.close();
     }
 
     onCancel = () => {

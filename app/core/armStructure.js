@@ -104,7 +104,15 @@ class ProgrammingCode extends BasicFunctions {
     }
 }
 
-module.exports = {
+export {
+    AnalysisResultDisplays,
+    ResultDisplay,
+    AnalysisDataset,
+    AnalysisResult,
+    Documentation,
+    ProgrammingCode,
+};
+export default {
     AnalysisResultDisplays,
     ResultDisplay,
     AnalysisDataset,

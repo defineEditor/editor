@@ -470,4 +470,5 @@ const copyResultDisplays = ({
     return { resultDisplays, analysisResults, whereClauses, comments, leafs, missingItemRefListByResultDisplay };
 };
 
+export { copyAnalysisResults, copyResultDisplays };
 export default { copyAnalysisResults, copyResultDisplays };

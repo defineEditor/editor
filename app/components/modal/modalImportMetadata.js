@@ -15,7 +15,7 @@
 import React, { useState } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
 import { useDispatch, useSelector } from 'react-redux';
-import { clipboard } from 'electron';
+import { clipboard } from 'platform';
 import csv2json from 'csvtojson';
 import Dialog from '@material-ui/core/Dialog';
 import DialogContent from '@material-ui/core/DialogContent';
@@ -363,10 +363,10 @@ const ModalImportMetadata = (props) => {
         }
     };
 
-    const pasteFromClipboard = () => {
+    const pasteFromClipboard = async () => {
         // Remove all blank lines
         if (layout !== 'table') {
-            let data = clipboard.readText();
+            let data = await clipboard.readText();
             let delimiter = layout === 'csv' ? ',' : '\t';
             // Get number of attributes
             let attNum = (data.slice(0, data.indexOf('\n')).match(new RegExp(delimiter, 'g')) || []).length;
@@ -376,7 +376,7 @@ const ModalImportMetadata = (props) => {
             currentSetter(data);
         } else {
             try {
-                currentSetter(JSON.parse(clipboard.readText()));
+                currentSetter(JSON.parse(await clipboard.readText()));
             } catch (error) {
                 dispatch(
                     openSnackbar({

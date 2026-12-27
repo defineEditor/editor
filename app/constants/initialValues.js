@@ -12,10 +12,11 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+import { appInfo } from 'platform';
 import stdColumns from 'constants/columns.js';
 
-const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-const appName = process.argv.filter(arg => arg.startsWith('--vdeName')).map(arg => arg.replace(/.*:\s*(.*)/, '$1').replace(/_/g, ' '))[0];
+const appVersion = appInfo.version;
+const appName = appInfo.name;
 
 // UI
 const main = (() => {
@@ -186,7 +187,7 @@ const ui = {
 
 // Settings
 const general = {
-    userName: process.env.USERNAME || process.env.USER || process.env.user || process.env.username || 'Winnie-the-Pooh',
+    userName: appInfo.userName || 'Winnie-the-Pooh',
     controlledTerminologyLocation: '',
     alwaysSaveDefineXml: true,
     saveDefineXmlFormats: ['xml'],
@@ -295,5 +296,8 @@ const initialValues = {
     studies,
     sessionData
 };
+
+// Imported by name by the reducers
+export { ui, settings, defines, studies, sessionData };
 
 export default initialValues;

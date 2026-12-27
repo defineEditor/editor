@@ -11,6 +11,7 @@
 * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License   *
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
+import { appInfo } from 'platform';
 import store from 'store/index.js';
 import { getMaxLength } from 'utils/defineStructureUtils.js';
 import { ActionCreators } from 'redux-undo';
@@ -22,8 +23,8 @@ import {
 
 export const updateSourceSystem = (odm, state) => {
     // Set proper version of the app;
-    const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-    const appName = process.argv.filter(arg => arg.startsWith('--vdeName')).map(arg => arg.replace(/.*:\s*(.*)/, '$1').replace(/_/g, ' '))[0];
+    const appVersion = appInfo.version;
+    const appName = appInfo.name;
     if (state.settings.define.sourceSystem === '' || state.settings.define.sourceSystem === appName) {
         odm.sourceSystem = appName;
         odm.sourceSystemVersion = appVersion;

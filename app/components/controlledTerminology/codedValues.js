@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { withStyles, makeStyles, lighten } from '@material-ui/core/styles';
 import { connect, useSelector, useDispatch } from 'react-redux';
-import { clipboard } from 'electron';
+import { clipboard } from 'platform';
 import Typography from '@material-ui/core/Typography';
 import withWidth from '@material-ui/core/withWidth';
 import Toolbar from '@material-ui/core/Toolbar';

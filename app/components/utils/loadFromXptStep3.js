@@ -16,7 +16,7 @@ import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { withStyles, makeStyles, lighten } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import List from '@material-ui/core/List';
 import ListItem from '@material-ui/core/ListItem';
 import Divider from '@material-ui/core/Divider';

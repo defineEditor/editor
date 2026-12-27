@@ -15,7 +15,7 @@
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import { withStyles } from '@material-ui/core/styles';
 import { sanitize } from 'dompurify';
 import Grid from '@material-ui/core/Grid';

@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { ipcRenderer } from 'electron';
+import { ipcRenderer, appInfo } from 'platform';
 import store from 'store/index.js';
 import { ActionCreators } from 'redux-undo';
 import recreateDefine from 'utils/recreateDefine.js';
@@ -35,8 +35,8 @@ const loadDefineObject = (event, data, id) => {
         }
         // Some of the versions require structure update. 4+ - development version
         // TODO - change > 4 to debug mode check
-        const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-        const appMode = process.argv.filter(arg => arg.startsWith('--vdeMode')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+        const appVersion = appInfo.version;
+        const appMode = appInfo.mode;
         if (
             data.info === undefined ||
             (data.info !== undefined && (data.info.appVersion !== appVersion || appMode === 'DEV'))

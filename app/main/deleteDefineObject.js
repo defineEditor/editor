@@ -12,17 +12,17 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
-import path from 'path';
-import { app } from 'electron';
+import { appInfo, fs, path } from 'platform';
 
-function deleteDefineObject (defineId) {
-    let pathToDefines = path.join(app.getPath('userData'), 'defines');
+async function deleteDefineObject (defineId) {
+    let pathToDefines = path.join(appInfo.dataDir, 'defines');
     let file = path.join(pathToDefines, defineId + '.nogz');
 
-    fs.unlink(file, (err) => {
-        if (err) throw new Error('Could not remove file ' + file + '.');
-    });
+    try {
+        await fs.unlink(file);
+    } catch (err) {
+        throw new Error('Could not remove file ' + file + '.');
+    }
 }
 
-module.exports = deleteDefineObject;
+export default deleteDefineObject;

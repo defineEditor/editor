@@ -226,7 +226,13 @@ function parseArm (dataRaw) {
     return analysisResultDisplays;
 }
 
-module.exports = {
+export {
+    parseArm,
+    parseTranslatedText,
+    parseDocument,
+    parseDocumentCollection,
+};
+export default {
     parseArm,
     parseTranslatedText,
     parseDocument,

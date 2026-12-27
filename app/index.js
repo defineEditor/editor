@@ -15,8 +15,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { Provider } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import { AppContainer } from 'react-hot-loader';
+import { ipcRenderer } from 'platform';
 import store from 'store/index.js';
 import App from 'core/app.js';
 import backup from 'utils/backup.js';
@@ -38,23 +37,8 @@ ipcRenderer.on('backupFinished', backup);
 ipcRenderer.on('snackbar', snackbar);
 
 ReactDOM.render(
-    <AppContainer>
-        <Provider store={store}>
-            <App />
-        </Provider>
-    </AppContainer>,
+    <Provider store={store}>
+        <App />
+    </Provider>,
     document.getElementById('root')
 );
-
-if (module.hot) {
-    module.hot.accept('core/app.js', () => {
-        const App = require('core/app.js'); // eslint-disable-line global-require
-        ReactDOM.render(
-            <AppContainer>
-                <Provider store={store}>
-                    <App />
-                </Provider>
-            </AppContainer>,
-        );
-    });
-}

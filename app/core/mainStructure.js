@@ -94,7 +94,13 @@ class ReviewComment {
     }
 }
 
-module.exports = {
+export {
+    Study,
+    Define,
+    ControlledTerminology,
+    ReviewComment,
+};
+export default {
     Study,
     Define,
     ControlledTerminology,

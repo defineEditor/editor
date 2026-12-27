@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { makeStyles } from '@material-ui/core/styles';
-import { shell } from 'electron';
+import { shell, appInfo } from 'platform';
 import IconButton from '@material-ui/core/IconButton';
 import Tooltip from '@material-ui/core/Tooltip';
 import UpdateIcon from '@material-ui/icons/Update';
@@ -76,7 +76,7 @@ const openDownloads = () => {
 const About = () => {
     const classes = useAboutStyles();
     // Get release notes link
-    const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+    const appVersion = appInfo.version;
     const releaseNotesLink = 'http://defineeditor.com/releases/#version-' + appVersion.replace('.', '-');
 
     return (

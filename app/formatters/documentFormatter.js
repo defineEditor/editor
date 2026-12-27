@@ -14,10 +14,9 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import path from 'path';
+import { path, ipcRenderer } from 'platform';
 import store from 'store/index.js';
 import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
 
 const styles = theme => ({
     text: {

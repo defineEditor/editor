@@ -12,40 +12,25 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
-import path from 'path';
-import { app } from 'electron';
-import { promisify } from 'util';
-
-const copyFile = promisify(fs.copyFile);
-const mkdir = promisify(fs.mkdir);
+/* global fetch */
+import { appInfo, fs, path } from 'platform';
+import sampleFile from '../static/sampleStudy/NG.DEF.SAMPLE.SDTM.nogz?url';
 
 async function copySampleStudy (mainWindow) {
-    let pathToDefines = path.join(app.getPath('userData'), 'defines');
+    let pathToDefines = path.join(appInfo.dataDir, 'defines');
     let destinationFile = path.join(pathToDefines, 'NG.DEF.SAMPLE.SDTM.nogz');
-    let sampleFile = path.join(__dirname, '..', 'static', 'sampleStudy', 'NG.DEF.SAMPLE.SDTM.nogz');
 
-    try {
-        await mkdir(pathToDefines);
-        try {
-            await copyFile(sampleFile, destinationFile, fs.constants.COPYFILE_EXCL);
-            mainWindow.webContents.send('sampleStudyCopied');
-        } catch (err) {
-            // File already exists
-            return;
-        }
-    } catch (err) {
-        if (err.code === 'EEXIST') {
-            try {
-                await copyFile(sampleFile, destinationFile, fs.constants.COPYFILE_EXCL);
-                mainWindow.webContents.send('sampleStudyCopied');
-            } catch (err) {
-                // File already exists
-            }
-        } else {
-            throw new Error('Failed creating defines folder: ' + pathToDefines);
-        }
+    await fs.mkdir(pathToDefines, { recursive: true });
+    // File already exists
+    if (await fs.exists(destinationFile)) {
+        return;
     }
+    let response = await fetch(sampleFile);
+    if (!response.ok) {
+        throw new Error('Failed reading the sample study');
+    }
+    await fs.writeFile(destinationFile, new Uint8Array(await response.arrayBuffer()));
+    mainWindow.webContents.send('sampleStudyCopied');
 }
 
-module.exports = copySampleStudy;
+export default copySampleStudy;

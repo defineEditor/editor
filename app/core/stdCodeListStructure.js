@@ -233,14 +233,25 @@ class MetaDataVersion extends BasicFunctions {
     }
 }
 
-module.exports = {
-    Odm: Odm,
-    Study: Study,
-    GlobalVariables: GlobalVariables,
-    MetaDataVersion: MetaDataVersion,
-    StdCodeList: StdCodeList,
-    TranslatedText: TranslatedText,
-    StdCodeListItem: StdCodeListItem,
-    StdEnumeratedItem: StdEnumeratedItem,
-    Alias: Alias,
+export {
+    Odm,
+    Study,
+    GlobalVariables,
+    MetaDataVersion,
+    StdCodeList,
+    TranslatedText,
+    StdCodeListItem,
+    StdEnumeratedItem,
+    Alias,
+};
+export default {
+    Odm,
+    Study,
+    GlobalVariables,
+    MetaDataVersion,
+    StdCodeList,
+    TranslatedText,
+    StdCodeListItem,
+    StdEnumeratedItem,
+    Alias,
 };

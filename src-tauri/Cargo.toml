@@ -1,0 +1,22 @@
+[package]
+name = "define-editor"
+version = "1.1.16-current"
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = [] }
+tauri-plugin-clipboard-manager = "~2.5"
+tauri-plugin-dialog = "~2.8"
+tauri-plugin-fs = "~2.7"
+tauri-plugin-opener = "~2.7"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 4

@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import React, { useState, useEffect } from 'react';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import classNames from 'classnames';
 import { makeStyles } from '@material-ui/core/styles';
 import { IconButton, Tooltip, Grid, Divider, InputBase } from '@material-ui/core';

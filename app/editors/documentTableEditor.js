@@ -15,9 +15,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import clone from 'clone';
-import { dirname, relative, join } from 'path';
+import { path, ipcRenderer } from 'platform';
 import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
 import classNames from 'classnames';
 import Typography from '@material-ui/core/Typography';
 import Paper from '@material-ui/core/Paper';
@@ -38,6 +37,8 @@ import { Leaf } from 'core/defineStructure.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import getOid from 'utils/getOid.js';
+
+const { dirname, relative, join } = path;
 
 const styles = theme => ({
     mainPart: {

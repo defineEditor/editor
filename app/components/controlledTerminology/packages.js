@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { withStyles, lighten, makeStyles } from '@material-ui/core/styles';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import { openDB } from 'idb';
 import Typography from '@material-ui/core/Typography';
 import Button from '@material-ui/core/Button';

@@ -162,4 +162,4 @@ function parseCdiscCodeLists (ct) {
     return odm;
 }
 
-module.exports = parseCdiscCodeLists;
+export default parseCdiscCodeLists;

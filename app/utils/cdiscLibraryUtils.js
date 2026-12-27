@@ -222,4 +222,5 @@ const getProductTitle = (id) => {
     });
 };
 
+export { initCdiscLibrary, updateCdiscLibrarySettings, dummyRequest, getProductTitle };
 export default { initCdiscLibrary, updateCdiscLibrarySettings, dummyRequest, getProductTitle };

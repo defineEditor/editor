@@ -22,7 +22,7 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import Button from '@material-ui/core/Button';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import {
     deleteStudy,
     closeModal,

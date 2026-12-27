@@ -15,7 +15,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { makeStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer } from 'platform';
 import Grid from '@material-ui/core/Grid';
 import Button from '@material-ui/core/Button';
 import GeneralTable from 'components/utils/generalTable.js';

@@ -15,7 +15,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer, appInfo } from 'platform';
 import { openDB } from 'idb';
 import { MuiThemeProvider, createMuiTheme } from '@material-ui/core/styles';
 import ModalRoot from 'components/modal/modalRoot.js';
@@ -90,7 +90,7 @@ const disabledAnimationThemeObj = {
 
 const baseTheme = createMuiTheme(baseThemeObj);
 const disabledAnimationTheme = createMuiTheme(disabledAnimationThemeObj);
-const type = process.argv.filter(arg => arg.startsWith('--vdeType')).map(arg => arg.replace(/.*:\s*(.*)/, '$1').replace(/_/g, ' '))[0];
+const type = appInfo.type;
 
 // Redux functions
 const mapStateToProps = state => {

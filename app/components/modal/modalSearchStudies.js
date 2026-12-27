@@ -15,7 +15,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import clone from 'clone';
-import { ipcRenderer } from 'electron';
+import { ipcRenderer, appInfo } from 'platform';
 import { makeStyles, withStyles, lighten } from '@material-ui/core/styles';
 import { useSelector, useDispatch } from 'react-redux';
 import Dialog from '@material-ui/core/Dialog';
@@ -147,8 +147,8 @@ const ModalSearchStudies = (props) => {
     const handleSearch = (event, data) => {
         let result = {};
         // When Define-XML was generated using a previous version of VDE it needs to be created to avoid errors during the search
-        const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-        const appMode = process.argv.filter(arg => arg.startsWith('--vdeMode')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+        const appVersion = appInfo.version;
+        const appMode = appInfo.mode;
         if (
             data.info === undefined ||
             (data.info !== undefined && (data.info.appVersion !== appVersion || appMode === 'DEV'))
