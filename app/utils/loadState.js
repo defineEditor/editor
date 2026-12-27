@@ -96,6 +96,9 @@ function loadState () {
         }
     });
 
+    // The PDFium viewer of earlier versions is not available anymore
+    state.settings.general = { ...state.settings.general, pdfViewer: 'PDF.js' };
+
     // Current Define-XML document is loaded when editor page is chosen
     state.odm = {};
 

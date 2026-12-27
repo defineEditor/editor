@@ -777,8 +777,11 @@ dependencies = [
 name = "define-editor"
 version = "1.1.16-current"
 dependencies = [
+ "define-xslt",
  "dunce",
+ "glib",
  "glob",
+ "gtk",
  "percent-encoding",
  "serde",
  "serde_json",
@@ -789,6 +792,16 @@ dependencies = [
  "tauri-plugin-fs",
  "tauri-plugin-opener",
  "tauri-plugin-persisted-scope",
+ "webkit2gtk",
+ "webview2-com",
+ "windows-core",
+]
+
+[[package]]
+name = "define-xslt"
+version = "0.1.0"
+dependencies = [
+ "cc",
 ]
 
 [[package]]

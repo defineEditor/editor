@@ -42,7 +42,6 @@
       "static/",
       "node_modules/",
       "index.html",
-      "findInPage.html",
       "main.prod.js",
       "main.prod.js.map",
       "package.json"

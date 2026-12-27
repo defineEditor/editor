@@ -2,6 +2,7 @@
 //! checked against the fs plugin's scope, which holds what was picked in a dialog.
 
 use std::{
+    borrow::Cow,
     fs, io,
     io::Write,
     path::{Component, Path, PathBuf},
@@ -12,7 +13,7 @@ use tauri::{fs::Pattern, ipc::InvokeBody, AppHandle};
 use tauri_plugin_fs::FsExt;
 
 /// The stylesheet which can be copied next to a written Define-XML file
-const STYLESHEET: &[u8] = include_bytes!("../../app/static/stylesheets/define2-0.xsl");
+pub const STYLESHEET: &[u8] = include_bytes!("../../app/static/stylesheets/define2-0.xsl");
 
 /// The documents a Define-XML links to. Nothing which a system would execute.
 const DOCUMENT_EXTENSIONS: [&str; 9] = [
@@ -62,15 +63,17 @@ fn real_target(path: &Path) -> io::Result<PathBuf> {
 }
 
 /// What the scope has to say about a path. Both the path as given and the file behind it must be allowed.
-struct Allowed {
-    real: PathBuf,
+pub struct Allowed {
+    pub real: PathBuf,
 }
 
-fn check(scope: &tauri::fs::Scope, path: &Path) -> Result<Allowed, String> {
-    let plain = path.is_absolute()
-        && !path
-            .components()
-            .any(|c| matches!(c, Component::CurDir | Component::ParentDir));
+pub fn check(scope: &tauri::fs::Scope, path: &Path) -> Result<Allowed, String> {
+    // The text rather than Path::components(), which drops "." and does not split a \\?\ path at "/"
+    let dots = path
+        .to_string_lossy()
+        .split(['/', '\\'])
+        .any(|part| part == "." || part == "..");
+    let plain = path.is_absolute() && !dots;
     if !plain {
         return Err(forbidden(path));
     }
@@ -137,7 +140,7 @@ fn write_atomic(target: &Path, data: &[u8]) -> io::Result<()> {
     result
 }
 
-fn write_checked(scope: &tauri::fs::Scope, path: &Path, data: &[u8]) -> Result<(), String> {
+pub fn write_checked(scope: &tauri::fs::Scope, path: &Path, data: &[u8]) -> Result<(), String> {
     let allowed = check(scope, path)?;
     write_atomic(&allowed.real, data).map_err(|e| failed(path, e))
 }
@@ -191,8 +194,18 @@ fn has_document_extension(path: &Path) -> bool {
         .is_some_and(|e| DOCUMENT_EXTENSIONS.contains(&e.to_ascii_lowercase().as_str()))
 }
 
+/// The content of a file which the user has chosen
+pub fn read(scope: &tauri::fs::Scope, path: &Path) -> Result<Vec<u8>, String> {
+    let real = check(scope, path)?.real;
+    let metadata = fs::metadata(&real).map_err(|e| failed(path, e))?;
+    if !metadata.is_file() || metadata.len() > 512 << 20 {
+        return Err(format!("{}: not a file which can be read", path.display()));
+    }
+    fs::read(&real).map_err(|e| failed(path, e))
+}
+
 /// The file to hand to the system for opening, if it is a permitted document
-fn document(scope: &tauri::fs::Scope, path: &Path) -> Result<PathBuf, String> {
+pub fn document(scope: &tauri::fs::Scope, path: &Path) -> Result<PathBuf, String> {
     let real = check(scope, path)?.real;
     let metadata = fs::metadata(&real).map_err(|e| failed(path, e))?;
     // A colon in a file name addresses an alternate data stream on Windows
@@ -213,28 +226,37 @@ fn document(scope: &tauri::fs::Scope, path: &Path) -> Result<PathBuf, String> {
     Ok(dunce::simplified(&real).to_path_buf())
 }
 
+/// A percent encoded header of a command whose body is raw data
+pub fn header(request: &tauri::ipc::Request<'_>, name: &str) -> Result<String, String> {
+    let value = request
+        .headers()
+        .get(name)
+        .ok_or_else(|| format!("missing {name}"))?
+        .as_bytes();
+    percent_encoding::percent_decode(value)
+        .decode_utf8()
+        .map(std::borrow::Cow::into_owned)
+        .map_err(|e| e.to_string())
+}
+
+pub fn body<'a>(request: &'a tauri::ipc::Request<'_>) -> Result<Cow<'a, [u8]>, String> {
+    Ok(match request.body() {
+        InvokeBody::Raw(data) => Cow::Borrowed(data.as_slice()),
+        // Used when the webview cannot send a binary body
+        InvokeBody::Json(value) => {
+            Cow::Owned(serde_json::from_value::<Vec<u8>>(value.clone()).map_err(|e| e.to_string())?)
+        }
+    })
+}
+
 /// The file content is the raw request body, the percent encoded path is in the "path" header
 #[tauri::command]
 pub async fn write_user_file(
     app: AppHandle,
     request: tauri::ipc::Request<'_>,
 ) -> Result<(), String> {
-    let header = request
-        .headers()
-        .get("path")
-        .ok_or("missing path")?
-        .as_bytes();
-    let path = percent_encoding::percent_decode(header)
-        .decode_utf8()
-        .map_err(|e| e.to_string())?
-        .into_owned();
-    let data = match request.body() {
-        InvokeBody::Raw(data) => std::borrow::Cow::Borrowed(data.as_slice()),
-        // Used when the webview cannot send a binary body
-        InvokeBody::Json(value) => std::borrow::Cow::Owned(
-            serde_json::from_value::<Vec<u8>>(value.clone()).map_err(|e| e.to_string())?,
-        ),
-    };
+    let path = header(&request, "path")?;
+    let data = body(&request)?;
     write_checked(&app.fs_scope(), Path::new(&path), &data)
 }
 
@@ -321,7 +343,13 @@ mod tests {
         write_checked(&scope, &target, b"second").unwrap();
         assert_eq!(fs::read(&target).unwrap(), b"second");
         assert!(write_checked(&scope, &folder.path("other.xml"), b"a").is_err());
-        assert!(write_checked(&scope, &folder.path("x/../define [1].xml"), b"a").is_err());
+        // Not joined: that would resolve the dots of a \\?\ path
+        for dots in ["x/../define [1].xml", "./define [1].xml"] {
+            let raw = format!("{}/{dots}", folder.0.display());
+            assert!(write_checked(&scope, Path::new(&raw), b"a")
+                .unwrap_err()
+                .starts_with("forbidden path"));
+        }
         assert!(write_checked(&scope, Path::new("define.xml"), b"a").is_err());
         assert_eq!(folder.names(), ["define [1].xml"]);
     }

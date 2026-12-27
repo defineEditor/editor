@@ -185,7 +185,6 @@ export const SETTINGS_GENERAL = {
 #### General
 * **User Name** - User name used across the system, e.g., in comments.
 * **Controlled Terminology Folder** - This folder can be scanned from the Controlled Terminology window. Click on the question mark icon near the folder icon for more details.
-* **PDF Viewer** - A viewer which is used to open PDF files. PDFium is a recommended option.
 * **Disable UI animations** - Controls whether animations are shown in the user interface.
 * **Check for application updates** - When the application is launched checks whether a new version is available.
 #### Define-XML Save

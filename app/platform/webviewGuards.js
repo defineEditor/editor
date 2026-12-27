@@ -5,6 +5,10 @@ export function installWebviewGuards () {
         if (event.key === 'F5' || (event.ctrlKey && event.key.toLowerCase() === 'r')) {
             event.preventDefault();
         }
+        // The app has its own find bar: keep the engine's one closed (the app still gets the key)
+        if (event.ctrlKey && event.key.toLowerCase() === 'f') {
+            event.preventDefault();
+        }
     }, true);
     window.addEventListener('contextmenu', event => {
         const editable = event.target.closest && event.target.closest('input, textarea, [contenteditable="true"]');

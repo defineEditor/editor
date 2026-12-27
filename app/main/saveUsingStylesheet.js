@@ -12,98 +12,36 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
-import path from 'path';
-import { BrowserWindow, app } from 'electron';
 import createDefine from '../core/createDefine.js';
-import { promisify } from 'util';
+import { appInfo, dialog, exportDocument } from 'platform';
 
-const unlink = promisify(fs.unlink);
-const readFile = promisify(fs.readFile);
-const writeFile = promisify(fs.writeFile);
-const pathToUserData = app.getPath('userData');
+export const stylesheetFormats = ['html', 'pdf'];
 
-const updatePaths = (match) => {
-    // Extract path to the file
-    let pathToFile = match.replace(/href="file:\/+([^#]*)(#.+)?/, '$1');
-    // As this is HTML, path is encoded;
-    pathToFile = decodeURI(pathToFile);
-    // Link to page/named destination
-    let additionalLink = match.replace(/href="file:\/+([^#]*)(#.+)?/, '$2');
-    // Get path relative to the current file
-    let relativePath = path.relative(pathToUserData, path.dirname(pathToFile));
-    // Relative path cannot be blank, so ./ is added
-    return 'href="./' + path.join(relativePath, path.basename(pathToFile)) + additionalLink;
-};
+// WebKitGTK writes no links into a PDF
+export const lacksLinks = filePath => appInfo.platform === 'linux' && filePath.toLowerCase().endsWith('pdf');
 
-const updateHtml = async (sourcePath, destPath, callback) => {
-    // Remove absolute paths
-    let contents = await readFile(sourcePath, 'utf8');
-    contents = contents
-        .replace(/href="file:\/+[^"]*defineHtml.xml/g, 'href="')
-        .replace(/href="file:\/+[^"]*/g, updatePaths);
-    await writeFile(destPath, contents);
-    callback();
-};
+export const noLinksMessage = 'PDF files created on Linux do not contain links.';
 
-const saveUsingStylesheet = async (savePath, odm, callback) => {
-    // Save temporary Define-XML file
-    const tempDefine = path.join(pathToUserData, 'defineHtml.xml');
-    let stylesheetLocation = odm && odm.stylesheetLocation;
-    let fullStypesheetLocation = path.join(path.dirname(savePath), stylesheetLocation);
-    // If temporary file exist, remove it
-    if (fs.existsSync(tempDefine)) {
-        await unlink(tempDefine);
-    }
-    // Check the stylesheet, if XML is referencing a stylesheet which exists, use it, otherwise use default
-    if (!fs.existsSync(fullStypesheetLocation)) {
-        fullStypesheetLocation = path.join(__dirname, '..', 'static', 'stylesheets', 'define2-0.xsl');
-    }
-    // Temporary HTML file
-    let tempHtml = path.join(app.getPath('userData'), 'defineHtml.html');
-    if (fs.existsSync(tempHtml)) {
-        await unlink(tempHtml);
-    }
-    let odmUpdated = { ...odm };
-    odmUpdated.stylesheetLocation = fullStypesheetLocation;
-
-    let defineXml = createDefine(odmUpdated, odmUpdated.study.metaDataVersion.defineVersion);
-    await writeFile(tempDefine, defineXml);
-    let hiddenWindow = new BrowserWindow({
-        show: false,
-        webPreferences: {
-            contextIsolation: true,
-            webSecurity: false
-        },
-    });
-    hiddenWindow.webContents.on('did-finish-load', async () => {
-        if (savePath.endsWith('html')) {
-            await hiddenWindow.webContents.savePage(tempHtml, 'HTMLComplete');
-            updateHtml(tempHtml, savePath, callback);
-            hiddenWindow.close();
-            unlink(tempDefine);
-            unlink(tempHtml);
-        } else if (savePath.endsWith('pdf')) {
-            let pdfData = await hiddenWindow.webContents.printToPDF({
-                pageSize: 'Letter',
-                landscape: true,
-            });
-            await writeFile(savePath, pdfData);
-            hiddenWindow.close();
-            unlink(tempDefine);
-            callback();
+// Writes the Define-XML as HTML or PDF (by the extension of savePath), using the stylesheet it refers
+// to if that exists beside the file, otherwise the bundled one. Returns where the file was written,
+// or undefined if the user cancelled.
+const saveUsingStylesheet = async (savePath, odm, { title, filters } = {}) => {
+    const xml = createDefine(odm, { version: odm.study.metaDataVersion.defineVersion });
+    let filePath = savePath;
+    try {
+        await exportDocument(filePath, xml, odm.stylesheetLocation);
+    } catch (error) {
+        if (error.code !== 'EFORBIDDEN') {
+            throw error;
         }
-    });
-
-    hiddenWindow.on('closed', () => {
-        hiddenWindow = null;
-    });
-
-    hiddenWindow.loadURL('file://' + tempDefine).then(async () => {
-        // Nothing
-    }).catch(err => {
-        throw err;
-    });
+        const result = await dialog.showSaveDialog({ title, filters, defaultPath: savePath });
+        if (result.canceled) {
+            return undefined;
+        }
+        filePath = result.filePath;
+        await exportDocument(filePath, xml, odm.stylesheetLocation);
+    }
+    return filePath;
 };
 
 export default saveUsingStylesheet;

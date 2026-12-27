@@ -6,6 +6,9 @@ fn main() {
             "write_user_file",
             "write_stylesheet",
             "open_document",
+            "show_preview",
+            "export_document",
+            "show_document",
             "restart_app",
         ]),
     ))

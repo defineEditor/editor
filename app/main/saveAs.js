@@ -17,10 +17,12 @@ import { dialog, path } from 'platform';
 import copyStylesheet from './copyStylesheet.js';
 import { createNogz } from './writeDefineObject.js';
 import { writeGrantedFile } from './grantedFiles.js';
+import saveUsingStylesheet, { lacksLinks, noLinksMessage, stylesheetFormats } from './saveUsingStylesheet.js';
 
-// HTML and PDF are added here once the stylesheet transformation is ported
 const filters = [
     { name: 'XML files', extensions: ['xml'] },
+    { name: 'HTML files', extensions: ['html'] },
+    { name: 'PDF files', extensions: ['pdf'] },
     { name: 'NOGZ files', extensions: ['nogz'] },
 ];
 
@@ -37,8 +39,10 @@ const saveFile = async (data, originalData, options, filePath) => {
             await copyStylesheet(stylesheetLocation, written);
         }
         return written;
+    } else if (stylesheetFormats.includes(path.extname(filePath).slice(1).toLowerCase())) {
+        return saveUsingStylesheet(filePath, data.odm, { title, filters });
     }
-    throw new Error('Only XML and NOGZ files can be written in this version: ' + filePath);
+    throw new Error('Only XML, HTML, PDF and NOGZ files can be written: ' + filePath);
 };
 
 const saveAs = async (mainWindow, data, originalData, options) => {
@@ -60,6 +64,10 @@ const saveAs = async (mainWindow, data, originalData, options) => {
         }
     } finally {
         mainWindow.webContents.send('fileSavedAs', savedPath);
+        // There is one snackbar: this follows, and repeats, the message about the saved file
+        if (lacksLinks(savedPath)) {
+            mainWindow.webContents.send('snackbar', { type: 'info', message: `File saved to ${savedPath}. ${noLinksMessage}` });
+        }
     }
 };
 

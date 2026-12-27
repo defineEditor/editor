@@ -12,45 +12,41 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
-import path from 'path';
-import { BrowserWindow, dialog } from 'electron';
+import { dialog, openDocumentFile, path, showDocument } from 'platform';
+import { withGrantedFolder } from './grantedFiles.js';
 
-async function openDocument (mainWindow, defineLocation, pdfLink, options) {
-    // Check the file exists
-    let fullDocLink = path.join(defineLocation, pdfLink);
-    // It is possible that link contains a page number of named destination, remove it before checking
-    let pathToDoc = fullDocLink.replace(/(.*\.\w+)(#.*)$/, '$1');
-    let isPdf = (path.extname(pathToDoc) === '.pdf');
+const showError = (title, message) => dialog.showMessageBox({ type: 'error', title, message });
 
-    if (fs.existsSync(pathToDoc)) {
-        // TODO temporary fix of https://github.com/electron/electron/issues/12337
-        // To update once it is fixed in the application
-        let pdfWindow = new BrowserWindow({
-            width: 1024,
-            height: 728,
-            webPreferences: { nodeIntegration: true },
-        });
-        pdfWindow.setMenu(null);
-        if (isPdf) {
-            if (options.pdfViewer === 'PDF.js') {
-                let pathToPdfJs = path.join(__dirname, '..', 'static', 'pdfjs', 'web', 'viewer.html');
-                if (fullDocLink !== pathToDoc) {
-                    // If there are pages specified, use the full link
-                    pdfWindow.loadURL('file://' + pathToPdfJs + '?file=' + fullDocLink);
-                } else {
-                    // PDF.js loads the last saved page (I have no idea where it stores this data)
-                    // To overcome this the first page is manually specified
-                    pdfWindow.loadURL('file://' + pathToPdfJs + '?file=' + fullDocLink + '#page=1');
-                }
-            } else if (options.pdfViewer === 'PDFium') {
-                pdfWindow.loadURL('file://' + fullDocLink);
-            }
+// Opens a document linked from the Define-XML: PDF files in the application (at the page or named
+// destination of the link), other documents with the system's application.
+async function openDocument (mainWindow, defineLocation, pdfLink) {
+    if (!path.isAbsolute(defineLocation)) {
+        await showError('File not found', 'The location of the Define-XML is not known. Save it or set the path first.');
+        return;
+    }
+    // It is possible that link contains a page number or named destination
+    const [, link, fragment = ''] = pdfLink.match(/^(.*\.\w+)#(.*)$/) || [undefined, pdfLink];
+    const pathToDoc = path.join(defineLocation, link);
+    const relative = path.relative(defineLocation, path.dirname(pathToDoc));
+    // A document outside of the folder of the Define-XML needs access to its own folder
+    const outside = relative.split(/[\\/]/)[0] === '..' || path.isAbsolute(relative);
+    const folder = outside ? path.dirname(pathToDoc) : defineLocation;
+    const open = path.extname(pathToDoc).toLowerCase() === '.pdf'
+        ? file => showDocument(file, fragment)
+        : openDocumentFile;
+
+    try {
+        await withGrantedFolder(
+            folder,
+            { title: 'Allow access to the folder of the document', recursive: true },
+            chosen => open(path.join(chosen, path.relative(folder, pathToDoc))),
+        );
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            await showError('File not found', 'File ' + pathToDoc + ' could not be found.');
         } else {
-            pdfWindow.loadURL('file://' + fullDocLink);
+            await showError('File not opened', error.message);
         }
-    } else {
-        dialog.showErrorBox('File not found', 'File ' + pathToDoc + ' could not be found.');
     }
 }
 

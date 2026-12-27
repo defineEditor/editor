@@ -193,7 +193,7 @@ const general = {
     saveDefineXmlFormats: ['xml'],
     addStylesheet: true,
     disableAnimations: false,
-    pdfViewer: 'PDFium',
+    pdfViewer: 'PDF.js',
 };
 
 const popUp = {

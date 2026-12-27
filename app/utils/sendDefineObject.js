@@ -33,11 +33,11 @@ function sendDefineObject (event, data) {
         ) {
             // If define does not have pathToFile, use the save file as location of the Define-XML
             ipcRenderer.once('fileSavedAs', (event, savePath) => {
-                if (savePath !== '_cancelled_' && !savePath.endsWith('html')) {
+                if (savePath !== '_cancelled_' && !/\.(html|pdf)$/i.test(savePath)) {
                     store.dispatch(updateDefine({ defineId: odm.defineId, properties: { pathToFile: savePath } }));
                     store.dispatch(updateMainUi({ pathToLastFile: path.dirname(savePath) }));
                     store.dispatch(openSnackbar({ type: 'success', message: `File saved to ${savePath}` }));
-                } else if (savePath.endsWith('html')) {
+                } else if (savePath !== '_cancelled_') {
                     store.dispatch(openSnackbar({ type: 'success', message: `File saved to ${savePath}` }));
                 }
             });

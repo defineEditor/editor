@@ -111,18 +111,6 @@ const General = (props) => {
                         }}
                     />
                 </Grid>
-                <Grid item xs={12}>
-                    <TextField
-                        label="PDF Viewer"
-                        value={props.state.settings.general.pdfViewer}
-                        onChange={props.handleChange('general', 'pdfViewer')}
-                        className={classes.selector}
-                        select
-                    >
-                        <MenuItem key='pdf.js' value='PDF.js'>PDF.js</MenuItem>
-                        <MenuItem key='pdfium' value='PDFium'>PDFium</MenuItem>
-                    </TextField>
-                </Grid>
                 <Grid item>
                     <FormGroup>
                         <FormControlLabel

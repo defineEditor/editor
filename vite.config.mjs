@@ -1,3 +1,4 @@
+import { cpSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, transformWithOxc } from 'vite';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
@@ -23,6 +24,12 @@ const xportFs = {
     },
 };
 
+// The PDF.js viewer is served as it is (src-tauri/src/documents.rs takes it from the app's assets)
+const pdfViewer = () => {
+    const copy = () => cpSync(`${appDir}/static/pdfjs`, `${appDir}/../dist-web/pdfjs`, { recursive: true });
+    return { name: 'pdf-viewer', configureServer: copy, closeBundle: copy };
+};
+
 const polyfills = () => nodePolyfills({ include: ['events', 'path', 'stream', 'string_decoder', 'timers', 'buffer', 'util'], globals: { Buffer: true, process: true } });
 
 export default defineConfig({
@@ -31,6 +38,7 @@ export default defineConfig({
     plugins: [
         appSources,
         xportFs,
+        pdfViewer(),
         // xml2js/sax and csvtojson expect Node's events, stream, string_decoder, timers, Buffer and util;
         // react-markdown's vfile imports path (app code uses platform/path instead)
         polyfills(),

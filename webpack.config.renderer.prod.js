@@ -20,7 +20,6 @@ export default merge.smart(baseConfig, {
 
     entry: {
         renderer: './app/index',
-        findInPage: './app/core/findInPageEntry'
     },
 
     output: {

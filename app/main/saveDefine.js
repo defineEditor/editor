@@ -17,9 +17,9 @@ import { path, report } from 'platform';
 import copyStylesheet from './copyStylesheet.js';
 import { createNogz } from './writeDefineObject.js';
 import { writeGrantedFile } from './grantedFiles.js';
+import saveUsingStylesheet, { lacksLinks, noLinksMessage, stylesheetFormats } from './saveUsingStylesheet.js';
 
-// Content per format. HTML and PDF need the stylesheet transformation, which is not ported yet:
-// add their writers here (or handle them beside this map) once it is.
+// Content per format. HTML and PDF are made from the XML with the stylesheet (saveUsingStylesheet.js).
 const writers = {
     xml: data => createDefine(data.odm, { version: data.odm.study.metaDataVersion.defineVersion }),
     nogz: data => createNogz({ ...data, odm: data.originalOdm }),
@@ -27,6 +27,9 @@ const writers = {
 
 // Returns false if the user cancelled
 const writeDefine = async (data, extension, options, pathToFile) => {
+    if (stylesheetFormats.includes(extension)) {
+        return await saveUsingStylesheet(pathToFile, data.odm, { title: 'Save Define-XML' }) !== undefined;
+    }
     const written = await writeGrantedFile(pathToFile, await writers[extension](data), { title: 'Save Define-XML' });
     if (written === undefined) {
         return false;
@@ -41,26 +44,33 @@ const writeDefine = async (data, extension, options, pathToFile) => {
 // Save Define-XML
 const saveDefine = async (mainWindow, data, options) => {
     let saved = false;
+    let withoutLinks = false;
     try {
         const formats = options.saveDefineXmlFormats;
         if (formats.length > 0 && options.pathToFile !== undefined) {
             const defineDir = path.dirname(options.pathToFile);
             const fileName = path.basename(options.pathToFile).replace(/(.*)\..*/, '$1');
-            const unsupported = formats.filter(extension => writers[extension] === undefined);
+            const supported = extension => writers[extension] !== undefined || stylesheetFormats.includes(extension);
+            const unsupported = formats.filter(extension => !supported(extension));
             let allWritten = true;
             // Iterate through all save formats
-            for (const extension of formats.filter(extension => writers[extension] !== undefined)) {
+            for (const extension of formats.filter(supported)) {
                 const pathToFile = path.join(defineDir, fileName + '.' + extension);
                 allWritten = await writeDefine(data, extension, options, pathToFile) && allWritten;
             }
             if (unsupported.length > 0) {
-                report(`${unsupported.join(', ').toUpperCase()} export is not available in this version yet, these files were not written`);
+                report(`${unsupported.join(', ').toUpperCase()} export is not available, these files were not written`);
             }
             saved = allWritten && unsupported.length === 0;
+            withoutLinks = saved && formats.some(extension => lacksLinks(`.${extension}`));
         }
     } finally {
         // Blank Define ID will identify that the file was not saved
         mainWindow.webContents.send('defineSaved', saved ? data.defineId : undefined);
+        // There is one snackbar: this follows, and repeats, the message of a successful save
+        if (withoutLinks) {
+            mainWindow.webContents.send('snackbar', { type: 'info', message: `File and state were saved. ${noLinksMessage}` });
+        }
     }
 };
 

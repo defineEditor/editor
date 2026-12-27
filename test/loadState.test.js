@@ -6,6 +6,19 @@ import loadState from 'utils/loadState.js';
 import { initStores } from 'platform/store.js';
 
 describe('loadState', () => {
+    it('replaces the removed PDFium viewer of old settings', async () => {
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'define-state-'));
+        const stored = { settings: { general: { pdfViewer: 'PDFium', userName: 'tester' } } };
+        fs.writeFileSync(path.join(directory, 'state.json'), JSON.stringify(stored));
+        await initStores({ directory, names: ['state', 'stdConstantExtensions'] });
+
+        const state = loadState();
+        fs.rmSync(directory, { recursive: true, force: true });
+
+        expect(state.settings.general.pdfViewer).toBe('PDF.js');
+        expect(state.settings.general.userName).toBe('tester');
+    });
+
     it('loads a state saved with the removed in-app update settings', async () => {
         const stored = {
             settings: { general: { checkForUpdates: false, userName: 'tester' } },

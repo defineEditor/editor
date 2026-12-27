@@ -25,3 +25,20 @@ export const writeUserFile = (file, data) => call(
 export const writeStylesheet = (xmlPath, location) => call('write_stylesheet', { xmlPath, location });
 export const openDocumentFile = (file) => call('open_document', { path: file });
 export const restartApp = () => call('restart_app');
+
+const encoded = data => typeof data === 'string' ? new TextEncoder().encode(data) : data;
+// Shows XML (string or Uint8Array) through the bundled stylesheet in a preview window. folder: where
+// the file is, if known, for its links to documents.
+export const showPreview = (content, folder) => call(
+    'show_preview',
+    encoded(content),
+    { headers: folder === undefined ? {} : { base: encodeURIComponent(folder) } },
+);
+// Writes HTML or PDF, by the extension of file, which has been chosen in a dialog
+export const exportDocument = (file, xml, stylesheetLocation = '') => call(
+    'export_document',
+    encoded(xml),
+    { headers: { path: encodeURIComponent(file), stylesheet: encodeURIComponent(stylesheetLocation) } },
+);
+// PDF files are shown in the application, at a page (page=N) or named destination
+export const showDocument = (file, fragment = '') => call('show_document', { path: file, fragment });

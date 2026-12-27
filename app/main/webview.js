@@ -1,6 +1,6 @@
 // The former Electron main process: the same handlers and channel names, running in the webview.
 import {
-    appInfo, ipcRenderer, report, flushStores, currentWindow, openReviewWindow, takeReviewData,
+    appInfo, ipcRenderer, report, flushStores, currentWindow, openReviewWindow, takeReviewData, showPreview,
 } from 'platform';
 import loadDefineObject from './loadDefineObject.js';
 import writeDefineObject from './writeDefineObject.js';
@@ -22,12 +22,9 @@ import saveCtFromCdiscLibrary from './saveCtFromCdiscLibrary.js';
 import loadXptMetadata from './loadXptMetadata.js';
 import deriveXptMetadata from './deriveXptMetadata.js';
 import openFileInExternalApp from './openFileInExternalApp.js';
-
-// Channels of handlers which are not ported yet
-export const unportedChannels = [
-    'closeFindInPage', 'findInPageClear', 'findInPageNext', 'openDocument', 'openDroppedFile',
-    'openFindInPage', 'openWithStylesheet', 'printCurrentView',
-];
+import openDocument from './openDocument.js';
+import openWithStylesheet from './openWithStylesheet.js';
+import FindInPage from './findInPage.js';
 
 // Stands in for the BrowserWindow the handlers were written for
 export const mainWindow = {
@@ -63,11 +60,11 @@ export async function registerHandlers () {
     handle('loadDefineObject', (defineId, id) => queued(() => loadDefineObject(mainWindow, defineId, id)));
     handle('setTitle', title => mainWindow.setTitle(title));
     handle('loadControlledTerminology', ctToLoad => loadControlledTerminology(mainWindow, ctToLoad));
-    unportedChannels.forEach(channel => {
-        handle(channel, () => {
-            report(`Not available in this version yet (${channel})`);
-        });
-    });
+    const findInPage = new FindInPage();
+    handle('openFindInPage', () => findInPage.openFindInPage());
+    handle('closeFindInPage', () => findInPage.closeFindInPage());
+    handle('findInPageNext', data => findInPage.findInPageNext(data));
+    handle('findInPageClear', () => findInPage.findInPageClear());
 
     if (!isMain) {
         handle('reviewWindowGetData', () => {
@@ -102,6 +99,8 @@ export async function registerHandlers () {
     });
     const handlers = {
         addControlledTerminology,
+        openDocument,
+        openWithStylesheet,
         deriveXptMetadata,
         exportReviewComments,
         loadXptMetadata,
@@ -112,6 +111,9 @@ export async function registerHandlers () {
     Object.entries(handlers).forEach(([channel, handler]) => {
         handle(channel, (...args) => handler(mainWindow, ...args));
     });
+    // The content of a file dropped on the window, previewed with the bundled stylesheet
+    handle('openDroppedFile', content => showPreview(content));
+    handle('printCurrentView', () => window.print());
     handle('appQuit', quit);
     // Sent by the app once it has nothing left to save (or the user discarded the changes)
     handle('quitConfirmed', async () => {

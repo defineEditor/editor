@@ -6,7 +6,7 @@ import { setFsBackend } from 'platform/fs.js';
 import { ipcRenderer } from 'platform/report.js';
 import { initStores, Store } from 'platform/store.js';
 import { currentWindow } from 'platform/window.js';
-import { registerHandlers, unportedChannels } from '../app/main/webview.js';
+import { registerHandlers } from '../app/main/webview.js';
 import { decrypt, encrypt } from 'utils/encryptDecrypt.js';
 import { loadSyntheticOdm } from './helpers/define.js';
 import { createMemoryFs } from './helpers/memoryFs.js';
@@ -98,14 +98,6 @@ describe('handlers running in the webview', () => {
         expect(snackbars.map(snackbar => snackbar.message).join()).toContain('quitConfirmed failed');
     });
 
-    it('fails visibly for channels which are not ported', async () => {
-        ipcRenderer.send('openWithStylesheet', {});
-        await settled();
-        expect(snackbars[0].message).toContain('openWithStylesheet');
-        expect(unportedChannels).toContain('openDocument');
-        expect(unportedChannels).not.toContain('saveAs');
-    });
-
     it('has a handler for every channel the app sends to', () => {
         const app = fileURLToPath(new URL('../app/', import.meta.url));
         const directories = ['actions', 'components', 'core', 'editors', 'formatters', 'tabs', 'utils'];
@@ -117,6 +109,14 @@ describe('handlers running in the webview', () => {
         // reviewWindowGetData is only registered in review windows
         const missing = [...new Set(channels)].filter(channel => channel !== 'reviewWindowGetData' && ipcRenderer.listenerCount(channel) === 0);
         expect(missing).toEqual([]);
+    });
+
+    it('runs no handler which needs Electron', () => {
+        const main = fileURLToPath(new URL('../app/main/', import.meta.url));
+        const imports = file => [...readFileSync(main + file, 'utf8').matchAll(/^import [^;]*?from '([^']+)';/gm)].map(match => match[1]);
+        const handlers = imports('webview.js').filter(name => name.startsWith('./')).map(name => name.slice(2));
+        expect(handlers).toContain('findInPage.js');
+        expect(['webview.js', ...handlers].filter(file => imports(file).includes('electron'))).toEqual([]);
     });
 
     it('keeps credentials for the session only', () => {

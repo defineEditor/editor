@@ -15,7 +15,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { ipcRenderer, appInfo } from 'platform';
+import { ipcRenderer, appInfo, report } from 'platform';
 import { openDB } from 'idb';
 import { MuiThemeProvider, createMuiTheme } from '@material-ui/core/styles';
 import ModalRoot from 'components/modal/modalRoot.js';
@@ -104,8 +104,11 @@ const mapStateToProps = state => {
         disableFindToggle = true;
     }
     let bugModalOpened = state.present.ui && state.present.ui.modal && state.present.ui.modal.type.includes('BUG_REPORT');
+    const odm = state.present.odm;
+    const define = odm && state.present.defines.byId[odm.defineId];
     return {
         currentPage,
+        pathToDefine: define && define.pathToFile,
         showInitialMessage: state.present.settings.popUp.onStartUp,
         disableAnimations: state.present.settings.general.disableAnimations,
         backup: state.present.settings.backup,
@@ -288,7 +291,7 @@ class ConnectedApp extends Component {
 
     openWithStylesheet = (event) => {
         const updatedOdm = getUpdatedDefineBeforeSave(this.props.odm);
-        ipcRenderer.send('openWithStylesheet', updatedOdm.odm);
+        ipcRenderer.send('openWithStylesheet', updatedOdm.odm, this.props.pathToDefine);
     };
 
     onKeyDown = (event) => {
@@ -316,10 +319,13 @@ class ConnectedApp extends Component {
 
     onDrop = (event) => {
         event.preventDefault();
-        if (event.dataTransfer && event.dataTransfer.files &&
-            event.dataTransfer.files.length > 0 && event.dataTransfer.files[0].type === 'text/xml'
-        ) {
-            ipcRenderer.send('openDroppedFile', event.dataTransfer.files[0].path);
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file && (file.type === 'text/xml' || /\.xml$/i.test(file.name))) {
+            // The webview does not reveal where the file is, so its content is read here
+            file.arrayBuffer().then(
+                content => ipcRenderer.send('openDroppedFile', new Uint8Array(content)),
+                error => report(`Could not read ${file.name}: ${error.message}`, error),
+            );
         }
     }
 
@@ -371,6 +377,7 @@ class ConnectedApp extends Component {
 
 ConnectedApp.propTypes = {
     currentPage: PropTypes.string.isRequired,
+    pathToDefine: PropTypes.string,
     currentStudyId: PropTypes.string.isRequired,
     currentDefineId: PropTypes.string.isRequired,
     showInitialMessage: PropTypes.bool.isRequired,

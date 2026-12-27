@@ -12,7 +12,9 @@ import { ipcRenderer } from 'platform/report.js';
 import { initStores, Store } from 'platform/store.js';
 import { recoverDataFiles } from 'platform/restore.js';
 import { dialog } from 'platform/dialog.js';
-import { openDocumentFile, restartApp, writeStylesheet, writeUserFile } from 'platform/native.js';
+import {
+    exportDocument, openDocumentFile, restartApp, showDocument, showPreview, writeStylesheet, writeUserFile,
+} from 'platform/native.js';
 import { registerHandlers } from '../app/main/webview.js';
 import { loadSyntheticOdm } from './helpers/define.js';
 import { createMemoryFs } from './helpers/memoryFs.js';
@@ -27,7 +29,13 @@ vi.mock('platform/dialog.js', () => ({
     dialog: { showOpenDialog: vi.fn(), showSaveDialog: vi.fn(), showMessageBox: vi.fn() },
 }));
 vi.mock('platform/native.js', () => ({
-    writeUserFile: vi.fn(), writeStylesheet: vi.fn(), openDocumentFile: vi.fn(), restartApp: vi.fn(),
+    writeUserFile: vi.fn(),
+    writeStylesheet: vi.fn(),
+    openDocumentFile: vi.fn(),
+    restartApp: vi.fn(),
+    showPreview: vi.fn(),
+    exportDocument: vi.fn(),
+    showDocument: vi.fn(),
 }));
 
 const next = channel => new Promise(resolve => ipcRenderer.once(channel, (event, ...args) => resolve(args)));
@@ -119,11 +127,24 @@ describe('saving Define-XML', () => {
         expect([...memory.files.keys()]).toEqual(['/granted/define.xml']);
     });
 
-    it('does not report formats which are not ported as saved', async () => {
-        expect(await send('saveDefine', 'defineSaved', data(), options(['xml', 'html']))).toEqual([undefined]);
+    it('writes HTML and PDF through the stylesheet, and reports a saved define only if all were written', async () => {
+        appInfo.platform = 'linux';
+        expect(await send('saveDefine', 'defineSaved', data(), options(['xml', 'html', 'pdf']))).toEqual(['D1']);
+        expect(exportDocument.mock.calls.map(call => call[0])).toEqual(['/user/define.html', '/user/define.pdf']);
+        expect(exportDocument.mock.calls[0][1]).toContain('<ODM');
+        expect(exportDocument.mock.calls[0][2]).toBe('./define2-0.xsl');
         await settled();
-        expect([...memory.files.keys()]).toEqual(['/user/define.xml']);
-        expect(snackbars[0].message).toContain('HTML export is not available');
+        expect(snackbars.map(snackbar => snackbar.message)).toEqual(['File and state were saved. PDF files created on Linux do not contain links.']);
+
+        exportDocument.mockRejectedValueOnce(new Error('printing failed'));
+        expect(await send('saveDefine', 'defineSaved', data(), options(['html', 'xml']))).toEqual([undefined]);
+
+        exportDocument.mockRejectedValueOnce(forbiddenError());
+        expect(await send('saveDefine', 'defineSaved', data(), options(['pdf']))).toEqual([undefined]);
+        saveTo('/granted/define.pdf');
+        exportDocument.mockRejectedValueOnce(forbiddenError());
+        expect(await send('saveDefine', 'defineSaved', data(), options(['pdf']))).toEqual(['D1']);
+        expect(exportDocument.mock.calls.at(-1)[0]).toBe('/granted/define.pdf');
     });
 
     it('releases the caller when there is nothing to save', async () => {
@@ -137,13 +158,19 @@ describe('saving Define-XML', () => {
         expect(snackbars[0].message).toContain('stylesheet was not copied');
     });
 
+    it('saves as HTML', async () => {
+        saveTo('/user/define.html');
+        expect(await saveAs()).toEqual(['/user/define.html']);
+        expect(exportDocument).toHaveBeenCalledWith('/user/define.html', expect.stringContaining('<ODM'), './define2-0.xsl');
+    });
+
     const saveAs = () => send('saveAs', 'fileSavedAs', { ...data(), studyId: 'S1' }, { odm, defineId: 'D1', studyId: 'S1' }, { pathToLastFile: '/user' });
 
-    it('saves as XML or NOGZ and offers only these', async () => {
+    it('saves as XML or NOGZ', async () => {
         saveTo('/user/other');
         expect(await saveAs()).toEqual(['/user/other.xml']);
         const [{ filters, defaultPath }] = dialog.showSaveDialog.mock.calls[0];
-        expect(filters.map(filter => filter.extensions[0])).toEqual(['xml', 'nogz']);
+        expect(filters.map(filter => filter.extensions[0])).toEqual(['xml', 'html', 'pdf', 'nogz']);
         expect(defaultPath).toBe('/user/define.xml');
         expect(memory.text('/user/other.xml')).toContain('<ODM');
 
@@ -152,11 +179,20 @@ describe('saving Define-XML', () => {
         expect(JSON.parse((await unzip(memory.files.get('/user/copy.nogz')))['info.json']).studyId).toBe('S1');
     });
 
+    it('says after Save As that a PDF made on Linux has no links', async () => {
+        appInfo.platform = 'linux';
+        saveTo('/user/define.pdf');
+        expect(await saveAs()).toEqual(['/user/define.pdf']);
+        await settled();
+        expect(snackbars.map(snackbar => snackbar.message)).toEqual(['File saved to /user/define.pdf. PDF files created on Linux do not contain links.']);
+    });
+
     it('replies with cancelled after a cancelled or failed Save As', async () => {
         expect(await saveAs()).toEqual(['_cancelled_']);
         memory.failures.userWrite = 'disk full';
         saveTo('/user/define.xml');
         expect(await saveAs()).toEqual(['_cancelled_']);
+        exportDocument.mockRejectedValueOnce(new Error('malformed'));
         saveTo('/user/define.html');
         expect(await saveAs()).toEqual(['_cancelled_']);
         expect(memory.files.size).toBe(0);
@@ -648,5 +684,45 @@ describe('opening linked files', () => {
     it('needs the location of the define', async () => {
         await openLink('a.pdf', '.');
         expect(openDocumentFile).not.toHaveBeenCalled();
+    });
+});
+
+describe('previews and linked PDF documents', () => {
+    const emit = async (channel, ...args) => {
+        ipcRenderer.send(channel, ...args);
+        await settled();
+    };
+
+    it('previews the edited define with the bundled stylesheet', async () => {
+        await emit('openWithStylesheet', { ...odm, stylesheetLocation: 'own.xsl' }, '/user/define/define.xml');
+        expect(showPreview).toHaveBeenCalledWith(expect.stringContaining('href="define2-0.xsl"'), '/user/define');
+        await emit('openWithStylesheet', odm, '');
+        expect(showPreview.mock.calls[1][1]).toBeUndefined();
+    });
+
+    it('previews the content of a dropped file', async () => {
+        await emit('openDroppedFile', encode('<ODM/>'));
+        expect(showPreview).toHaveBeenCalledWith(encode('<ODM/>'));
+    });
+
+    it.each([
+        ['acrf.pdf#page=3', '/user/define/acrf.pdf', 'page=3'],
+        ['docs/guide.PDF#nameddest=a.b', '/user/define/docs/guide.PDF', 'nameddest=a.b'],
+        ['../other/a.pdf', '/user/other/a.pdf', ''],
+    ])('shows %s in the viewer', async (link, file, fragment) => {
+        await emit('openDocument', '/user/define', link, { pdfViewer: 'PDFium' });
+        expect(showDocument).toHaveBeenCalledWith(file, fragment);
+        expect(openDocumentFile).not.toHaveBeenCalled();
+    });
+
+    it('hands other documents to the system and asks for access when needed', async () => {
+        await emit('openDocument', '/user/define', 'notes.txt');
+        expect(openDocumentFile).toHaveBeenCalledWith('/user/define/notes.txt');
+        showDocument.mockRejectedValueOnce(forbiddenError());
+        open('/user/define');
+        await emit('openDocument', '/user/define', 'a.pdf#page=2');
+        expect(showDocument).toHaveBeenCalledTimes(2);
+        await emit('openDocument', '.', 'a.pdf');
+        expect(dialog.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({ title: 'File not found' }));
     });
 });

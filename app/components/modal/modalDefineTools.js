@@ -74,6 +74,10 @@ const ModalDefineTools = (props) => {
     const dispatch = useDispatch();
     let classes = getStyles();
     let odm = useSelector(state => state.present.odm);
+    const pathToDefine = useSelector(state => {
+        const define = state.present.defines.byId[state.present.odm.defineId];
+        return define && define.pathToFile;
+    });
 
     const onClose = () => {
         dispatch(closeModal({ type: props.type }));
@@ -81,7 +85,7 @@ const ModalDefineTools = (props) => {
 
     const openWithStylesheet = (event) => {
         const updatedOdm = getUpdatedDefineBeforeSave(odm);
-        ipcRenderer.send('openWithStylesheet', updatedOdm.odm);
+        ipcRenderer.send('openWithStylesheet', updatedOdm.odm, pathToDefine);
         onClose();
     };
 
