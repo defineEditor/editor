@@ -108,7 +108,6 @@ const mapStateToProps = state => {
         currentPage,
         showInitialMessage: state.present.settings.popUp.onStartUp,
         disableAnimations: state.present.settings.general.disableAnimations,
-        checkForUpdates: state.present.settings.general.checkForUpdates,
         backup: state.present.settings.backup,
         lastBackupDate: state.present.ui.main.lastBackupDate,
         cdiscLibrarySettings: state.present.settings.cdiscLibrary,
@@ -179,10 +178,6 @@ class ConnectedApp extends Component {
         } else {
             // Comparing to other event listeners which are defined in index.js, this one needs to be here, so that CDISC Library object can be used
             ipcRenderer.on('quit', this.handleQuitApplication);
-            ipcRenderer.once('updateInformationStartup', this.handleUpdateInformation);
-            if (this.props.checkForUpdates) {
-                ipcRenderer.send('checkForUpdates', 'updateInformationStartup');
-            }
             if (this.props.showInitialMessage) {
                 this.props.openModal({
                     type: 'INITIAL_MESSAGE',
@@ -222,7 +217,6 @@ class ConnectedApp extends Component {
         window.removeEventListener('keydown', this.onKeyDown);
         window.removeEventListener('dragover', this.onDragOver);
         window.removeEventListener('drop', this.onDrop);
-        ipcRenderer.remove('updateInformationStartup', this.handleUpdateInformation);
         ipcRenderer.remove('quit', this.handleQuitApplication);
     }
 
@@ -290,12 +284,6 @@ class ConnectedApp extends Component {
             this.props.saveCdiscLibraryInfo({ traffic: cdiscLibrary.coreObject.traffic });
         }
         quitApplication();
-    };
-
-    handleUpdateInformation = (event, updateAvailable, data) => {
-        if (updateAvailable) {
-            this.props.updateMainUi({ updateInfo: { releaseNotes: data.updateInfo.releaseNotes, version: data.updateInfo.version } });
-        }
     };
 
     openWithStylesheet = (event) => {
@@ -388,7 +376,6 @@ ConnectedApp.propTypes = {
     showInitialMessage: PropTypes.bool.isRequired,
     disableFindToggle: PropTypes.bool.isRequired,
     disableAnimations: PropTypes.bool.isRequired,
-    checkForUpdates: PropTypes.bool.isRequired,
     cdiscLibrarySettings: PropTypes.object,
     backup: PropTypes.object,
     lastBackupDate: PropTypes.string,

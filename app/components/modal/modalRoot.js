@@ -29,7 +29,6 @@ import ModalGeneral from 'components/modal/modalGeneral.js';
 import ModalReviewComment from 'components/modal/modalReviewComment.js';
 import ModalConfirmChange from 'components/modal/modalConfirmChange.js';
 import ModalCleanCdiscLibraryCache from 'components/modal/modalCleanCdiscLibraryCache.js';
-import ModalUpdateApplication from 'components/modal/modalUpdateApplication.js';
 import ModalCodeListTable from 'components/modal/modalCodeListTable.js';
 import ModalImportMetadata from 'components/modal/modalImportMetadata.js';
 import ModalHelp from 'components/modal/modalHelp.js';
@@ -54,7 +53,6 @@ const MODAL_COMPONENTS = {
     'GENERAL': ModalGeneral,
     'CONFIRM_CHANGE': ModalConfirmChange,
     'CLEAN_CDISC_LIBRARY_CACHE': ModalCleanCdiscLibraryCache,
-    'UPDATE_APPLICATION': ModalUpdateApplication,
     'CODELIST_TABLE': ModalCodeListTable,
     'IMPORT_METADATA': ModalImportMetadata,
     'HELP': ModalHelp,

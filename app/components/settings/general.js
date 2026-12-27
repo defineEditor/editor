@@ -136,17 +136,6 @@ const General = (props) => {
                             }
                             label='Disable UI animations'
                         />
-                        <FormControlLabel
-                            control={
-                                <Switch
-                                    checked={props.state.settings.general.checkForUpdates}
-                                    onChange={props.handleChange('general', 'checkForUpdates')}
-                                    color='primary'
-                                    className={classes.switch}
-                                />
-                            }
-                            label='Check for application updates'
-                        />
                     </FormGroup>
                 </Grid>
             </Grid>

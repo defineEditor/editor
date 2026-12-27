@@ -159,7 +159,6 @@ class ConnectedSettings extends React.Component {
             'allowSigDigitsForNonFloat',
             'showVlmWithParent',
             'disableAnimations',
-            'checkForUpdates',
             'addStylesheet',
             'onlyArmEdit',
             'enableCdiscLibrary',

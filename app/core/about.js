@@ -12,21 +12,18 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import React, { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import React from 'react';
 import { makeStyles } from '@material-ui/core/styles';
-import { ipcRenderer, shell } from 'electron';
+import { shell } from 'electron';
 import IconButton from '@material-ui/core/IconButton';
 import Tooltip from '@material-ui/core/Tooltip';
 import UpdateIcon from '@material-ui/icons/Update';
-import CircularProgress from '@material-ui/core/CircularProgress';
 import Grid from '@material-ui/core/Grid';
 import Card from '@material-ui/core/Card';
 import CardContent from '@material-ui/core/CardContent';
 import Typography from '@material-ui/core/Typography';
 import NavigationBar from 'core/navigationBar.js';
 import classNames from 'classnames';
-import { openModal } from 'actions/index.js';
 
 const useAboutStyles = makeStyles(theme => ({
     root: {
@@ -72,39 +69,11 @@ const openLink = (event) => {
     shell.openExternal(event.target.href);
 };
 
+const openDownloads = () => {
+    shell.openExternal('http://defineeditor.com/downloads');
+};
+
 const About = () => {
-    const dispatch = useDispatch();
-
-    const [checkingForUpdate, setCheckingForUpdate] = useState(false);
-
-    const checkForUpdates = (event) => {
-        setCheckingForUpdate(true);
-        ipcRenderer.send('checkForUpdates');
-    };
-
-    useEffect(() => {
-        const handleUpdate = (event, updateAvailable, data) => {
-            setCheckingForUpdate(false);
-            if (updateAvailable) {
-                dispatch(openModal({
-                    type: 'UPDATE_APPLICATION',
-                    props: { releaseNotes: data.updateInfo.releaseNotes, version: data.updateInfo.version }
-                }));
-            } else {
-                dispatch(openModal({
-                    type: 'GENERAL',
-                    props: { title: 'Application Update Status', message: 'You are using the latest version available.' }
-                }));
-            }
-        };
-
-        ipcRenderer.on('updateInformation', handleUpdate);
-        // Specify how to clean up after this effect:
-        return function cleanup () {
-            ipcRenderer.removeListener('updateInformation', handleUpdate);
-        };
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
     const classes = useAboutStyles();
     // Get release notes link
     const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
@@ -120,14 +89,10 @@ const About = () => {
                     </Typography>
                     <Typography variant='body1' align='center' color='primary' gutterBottom>
                         Application Version: { appVersion }
-                        <Tooltip title='Check for Updates' placement='bottom' enterDelay={500}>
-                            { checkingForUpdate ? (
-                                <CircularProgress size={28} />
-                            ) : (
-                                <IconButton onClick={checkForUpdates}>
-                                    <UpdateIcon/>
-                                </IconButton>
-                            )}
+                        <Tooltip title='Open Downloads Page' placement='bottom' enterDelay={500}>
+                            <IconButton onClick={openDownloads}>
+                                <UpdateIcon/>
+                            </IconButton>
                         </Tooltip>
                     </Typography>
                     <Typography variant='body1' align='center' color='textPrimary' gutterBottom>

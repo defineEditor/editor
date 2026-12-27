@@ -29,7 +29,6 @@ import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import Settings from '@material-ui/icons/Settings';
 import Save from '@material-ui/icons/Save';
 import SaveAlt from '@material-ui/icons/SaveAlt';
-import SystemUpdate from '@material-ui/icons/SystemUpdate';
 import History from '@material-ui/icons/History';
 import Info from '@material-ui/icons/Info';
 import Keyboard from '@material-ui/icons/Keyboard';
@@ -72,12 +71,6 @@ const styles = theme => ({
         marginLeft: '3px',
         fontSize: '18px',
     },
-    update: {
-        backgroundColor: '#42A5F5',
-        '&:hover': {
-            backgroundColor: '#BBDEFB',
-        }
-    },
 });
 
 // Redux functions
@@ -91,7 +84,6 @@ const mapStateToProps = state => {
     }
     return {
         mainMenuOpened: state.present.ui.main.mainMenuOpened,
-        updateInfo: state.present.ui.main.updateInfo,
         currentPage,
         pathToDefine,
         currentDefineId: state.present.ui.main.currentDefineId,
@@ -198,13 +190,6 @@ class ConnectedMainMenu extends React.Component {
         this.props.toggleMainMenu();
     }
 
-    onUpdate = () => {
-        this.props.openModal({
-            type: 'UPDATE_APPLICATION',
-            props: { releaseNotes: this.props.updateInfo.releaseNotes, version: this.props.updateInfo.version }
-        });
-    }
-
     render () {
         const { classes } = this.props;
         return (
@@ -263,14 +248,6 @@ class ConnectedMainMenu extends React.Component {
                                 </ListItemIcon>
                                 <ListItemText primary='Keyboard Shortcuts'/>
                             </ListItem>
-                            { this.props.updateInfo && this.props.updateInfo.version &&
-                                <ListItem button key='update' onClick={this.onUpdate} className={classes.update}>
-                                    <ListItemIcon>
-                                        <SystemUpdate/>
-                                    </ListItemIcon>
-                                    <ListItemText primary='Update'/>
-                                </ListItem>
-                            }
                             <Divider/>
                             <ListItem button key='findInPage' onClick={() => { this.props.toggleMainMenu(); this.props.onToggleFindInPage(); }}>
                                 <ListItemIcon>
@@ -370,7 +347,6 @@ class ConnectedMainMenu extends React.Component {
 ConnectedMainMenu.propTypes = {
     classes: PropTypes.object.isRequired,
     mainMenuOpened: PropTypes.bool.isRequired,
-    updateInfo: PropTypes.object.isRequired,
     currentPage: PropTypes.string.isRequired,
     pathToDefine: PropTypes.string,
     currentDefineId: PropTypes.string.isRequired,

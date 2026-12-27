@@ -38,11 +38,9 @@ import FindInPage from './main/findInPage.js';
 import openWithStylesheet from './main/openWithStylesheet.js';
 import deleteFiles from './main/deleteFiles.js';
 import openFileInExternalApp from './main/openFileInExternalApp.js';
-import checkPreinstalledPlugins from './main/checkPreinstalledPlugins.js';
 import createMenu from './menu/menu.js';
 import exportReviewComments from './main/exportReviewComments.js';
 import { makeBackup, loadBackup, autoBackup } from './main/backup.js';
-import { checkForUpdates, downloadUpdate } from './main/appUpdate.js';
 
 app.disableHardwareAcceleration();
 
@@ -68,8 +66,6 @@ contextMenu({
     showLookUpSelection: false,
     showSearchWithGoogle: false,
 });
-
-checkPreinstalledPlugins();
 
 app.on('ready', async () => {
     const createWindow = async (type, additionalData) => {
@@ -252,14 +248,6 @@ app.on('ready', async () => {
             // Export review comments into a file
             ipcMain.on('exportReviewComments', (event, exportData) => {
                 exportReviewComments(windowObj, exportData);
-            });
-            // Check for updates
-            ipcMain.on('checkForUpdates', (event, customLabel) => {
-                checkForUpdates(windowObj, customLabel);
-            });
-            // Download the update
-            ipcMain.on('downloadUpdate', (event) => {
-                downloadUpdate(windowObj);
             });
             // Load metadata from XPT files
             ipcMain.on('loadXptMetadata', (event, options) => {

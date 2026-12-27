@@ -47,7 +47,6 @@ const main = (() => {
         pathToLastFile: undefined,
         appVersion: appVersion,
         lastBackupDate: '',
-        updateInfo: {},
         changePageOrigin: '',
         windowType: 'main',
     };
@@ -193,7 +192,6 @@ const general = {
     saveDefineXmlFormats: ['xml'],
     addStylesheet: true,
     disableAnimations: false,
-    checkForUpdates: true,
     pdfViewer: 'PDFium',
 };
 
