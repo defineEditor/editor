@@ -12,24 +12,38 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
-import path from 'path';
-import { dialog, shell } from 'electron';
+import { dialog, openDocumentFile, path } from 'platform';
+import { withGrantedFolder } from './grantedFiles.js';
 
+const showError = (title, message) => dialog.showMessageBox({ type: 'error', title, message });
+
+// Opens a document linked from the Define-XML. Only documents below its folder are opened; the
+// permitted file types are enforced by the command itself (src-tauri/src/files.rs).
 async function openFileInExternalApp (mainWindow, defineLocation, fileLink) {
-    // Check the file exists
-    let pathToFile = path.join(defineLocation, fileLink);
+    if (!path.isAbsolute(defineLocation)) {
+        await showError('File not found', 'The location of the Define-XML is not known. Save it or set the path first.');
+        return;
+    }
+    const pathToFile = path.join(defineLocation, fileLink);
+    const relative = path.relative(defineLocation, pathToFile);
+    if (/^[a-z][a-z0-9+.-]*:/i.test(fileLink) || path.isAbsolute(fileLink) || path.isAbsolute(relative) || relative.split(/[\\/]/)[0] === '..') {
+        await showError('File not opened', 'Only files below the folder of the Define-XML are opened: ' + fileLink);
+        return;
+    }
 
-    if (fs.existsSync(pathToFile)) {
-        shell.openItem(pathToFile);
-    } else {
-        dialog.showMessageBox(
-            mainWindow,
-            {
-                type: 'error',
-                title: 'File not found',
-                message: 'File ' + pathToFile + ' could not be found.',
-            });
+    try {
+        // Asks for the folder of the Define-XML if it has not been chosen yet
+        await withGrantedFolder(
+            defineLocation,
+            { title: 'Allow access to the folder of the Define-XML', recursive: true },
+            folder => openDocumentFile(path.join(folder, relative)),
+        );
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            await showError('File not found', 'File ' + pathToFile + ' could not be found.');
+        } else {
+            await showError('File not opened', error.message);
+        }
     }
 }
 

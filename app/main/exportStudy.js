@@ -12,20 +12,14 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
 import Jszip from 'jszip';
-import path from 'path';
-import { app, dialog } from 'electron';
-import { promisify } from 'util';
-
-const readFile = promisify(fs.readFile);
+import { appInfo, dialog, fs } from 'platform';
+import definePath from './definePath.js';
+import { writeGrantedFile } from './grantedFiles.js';
 
 async function getDefineObject (defineId) {
-    let pathToDefines = path.join(app.getPath('userData'), 'defines');
-    let file = path.join(pathToDefines, defineId + '.nogz');
-
     let zip = new Jszip();
-    let data = await readFile(file);
+    let data = await fs.readFile(definePath(defineId));
 
     let result = {};
 
@@ -40,7 +34,7 @@ async function getDefineObject (defineId) {
     return result;
 }
 
-const saveStudyToFile = (mainWindow, data, saveDialogResult) => {
+const saveStudyToFile = async (data, saveDialogResult) => {
     const { filePath, canceled } = saveDialogResult;
     if (!canceled && filePath !== undefined) {
         let zip = new Jszip();
@@ -49,16 +43,11 @@ const saveStudyToFile = (mainWindow, data, saveDialogResult) => {
         // Write technical information
         let info = {
             datetime: new Date().toISOString(),
-            appVersion: app.getVersion(),
+            appVersion: appInfo.version,
         };
         zip.file('info.json', JSON.stringify(info));
-        zip
-            .generateNodeStream({
-                type: 'nodebuffer',
-                streamFiles: true,
-                compression: 'DEFLATE'
-            })
-            .pipe(fs.createWriteStream(filePath));
+        const content = await zip.generateAsync({ type: 'uint8array', streamFiles: true, compression: 'DEFLATE' });
+        await writeGrantedFile(filePath, content, { title: 'Export Study' });
     }
 };
 
@@ -68,23 +57,21 @@ const exportStudy = async (mainWindow, exportObject) => {
             exportObject.defines[defineId].data = await getDefineObject(defineId);
         }));
     } catch (err) {
-        dialog.showMessageBox(
-            mainWindow,
-            {
-                type: 'error',
-                title: 'Error reading data',
-                message: `Failed reading files.\n${err}`,
-            });
+        // An incomplete study is not exported
+        await dialog.showMessageBox({
+            type: 'error',
+            title: 'Error reading data',
+            message: `Failed reading files.\n${err.message || err}`,
+        });
+        return;
     }
 
-    let result = await dialog.showSaveDialog(
-        mainWindow,
-        {
-            title: 'Export Study',
-            filters: [{ name: 'STGZ files', extensions: ['stgz'] }],
-        }
-    );
-    saveStudyToFile(mainWindow, exportObject, result);
+    let result = await dialog.showSaveDialog({
+        title: 'Export Study',
+        filters: [{ name: 'STGZ files', extensions: ['stgz'] }],
+        defaultPath: 'study.stgz',
+    });
+    await saveStudyToFile(exportObject, result);
 };
 
-module.exports = exportStudy;
+export default exportStudy;

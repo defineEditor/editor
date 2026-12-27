@@ -13,17 +13,11 @@
 ***********************************************************************************/
 
 import Jszip from 'jszip';
-import { appInfo, fs, path } from 'platform';
+import { fs } from 'platform';
+import definePath from './definePath.js';
 
 async function loadDefineObject (windowObj, defineId, id, pathToFile) {
-    let pathToDefines;
-    let file;
-    if (pathToFile !== undefined) {
-        file = pathToFile;
-    } else {
-        pathToDefines = path.join(appInfo.dataDir, 'defines');
-        file = path.join(pathToDefines, defineId + '.nogz');
-    }
+    let file = pathToFile !== undefined ? pathToFile : definePath(defineId);
 
     let zip = new Jszip();
     let data = await fs.readFile(file);

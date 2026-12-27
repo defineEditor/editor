@@ -12,11 +12,11 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { appInfo, fs, path } from 'platform';
+import { fs } from 'platform';
+import definePath from './definePath.js';
 
 async function deleteDefineObject (defineId) {
-    let pathToDefines = path.join(appInfo.dataDir, 'defines');
-    let file = path.join(pathToDefines, defineId + '.nogz');
+    let file = definePath(defineId);
 
     try {
         await fs.unlink(file);

@@ -6,13 +6,17 @@ import tauriFs from './tauriFs.js';
 import { setHost } from './nodePath.js';
 import { initStores } from './store.js';
 import { installWebviewGuards } from './webviewGuards.js';
+import { recoverDataFiles } from './restore.js';
+import { report } from './report.js';
 
 export { appInfo, os } from './appInfo.js';
 export { ipcRenderer, report, flushReports } from './report.js';
-export { fs, setFsBackend } from './fs.js';
+export { fs, setFsBackend, createReadStream } from './fs.js';
 export { path } from './path.js';
-export { Store, initStores, flushStores } from './store.js';
+export { Store, initStores, flushStores, freezeStores } from './store.js';
 export { dialog } from './dialog.js';
+export { writeUserFile, writeStylesheet, openDocumentFile, restartApp } from './native.js';
+export { replaceDataFiles } from './restore.js';
 export { shell, clipboard } from './system.js';
 export { currentWindow, openReviewWindow, takeReviewData } from './window.js';
 
@@ -26,6 +30,9 @@ export async function initPlatform () {
     setHost({ windows, cwd: windows ? 'C:\\' : '/' });
     setFsBackend(tauriFs);
     installWebviewGuards();
+    if (appInfo.type === 'main' && await recoverDataFiles(appInfo.dataDir)) {
+        report('Loading of a backup was interrupted. The data from before has been restored.');
+    }
     await initStores({
         directory: appInfo.dataDir,
         names: ['state', 'stdConstantExtensions'],

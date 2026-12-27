@@ -189,7 +189,6 @@
     "@tauri-apps/plugin-dialog": "~2.8.4",
     "@tauri-apps/plugin-fs": "~2.7.1",
     "@tauri-apps/plugin-opener": "~2.7.3",
-    "archiver": "^5.0.2",
     "babel-plugin-prismjs": "^1.0.2",
     "bootstrap": "^4.1.1",
     "cla-wrapper": "^0.2.6",

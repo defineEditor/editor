@@ -5,6 +5,11 @@
   "windows": ["main"],
   "permissions": [
     "allow-app-info",
+    "allow-write-user-file",
+    "allow-write-stylesheet",
+    "allow-open-document",
+    "allow-restart-app",
+    "core:resources:allow-close",
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "core:window:allow-set-title",
@@ -13,6 +18,8 @@
     "clipboard-manager:allow-read-text",
     "clipboard-manager:allow-write-text",
     "dialog:allow-open",
+    "dialog:allow-save",
+    "dialog:allow-message",
     {
       "identifier": "opener:allow-open-url",
       "allow": [{ "url": "http://*" }, { "url": "https://*" }, { "url": "mailto:*" }]
@@ -25,6 +32,10 @@
     "fs:allow-rename",
     "fs:allow-remove",
     "fs:allow-exists",
+    "fs:allow-read-dir",
+    "fs:allow-open",
+    "fs:allow-read",
+    "fs:allow-seek",
     {
       "identifier": "fs:scope",
       "allow": [{ "path": "$APPDATA" }, { "path": "$APPDATA/**" }]

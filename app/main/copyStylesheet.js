@@ -12,37 +12,15 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
-import path from 'path';
-import { promisify } from 'util';
+import { report, writeStylesheet } from 'platform';
 
-const copyFile = promisify(fs.copyFile);
-const mkdir = promisify(fs.mkdir);
-
+// Copies the bundled stylesheet next to the written XML. An existing one is not overwritten.
 async function copyStylesheet (stylesheetLocation, savePath) {
-    let pathToStylesheet = path.join(path.dirname(savePath), stylesheetLocation);
-    let stylesheetDir = path.dirname(pathToStylesheet);
-    let pathToSource = path.join(__dirname, '..', 'static', 'stylesheets', 'define2-0.xsl');
-
-    // If stylesheet exist, do not overwrite it
-    if (!fs.existsSync(pathToStylesheet)) {
-        if (fs.existsSync(pathToSource)) {
-            // Create folder for the stylesheet if needed
-            if (!fs.existsSync(stylesheetDir)) {
-                try {
-                    await mkdir(stylesheetDir, { recursive: true }).then(copyFile(pathToSource, pathToStylesheet, fs.constants.COPYFILE_EXCL));
-                } catch (err) {
-                    console.log(err);
-                }
-            } else {
-                try {
-                    copyFile(pathToSource, pathToStylesheet, fs.constants.COPYFILE_EXCL);
-                } catch (err) {
-                    console.log(err);
-                }
-            }
-        }
+    try {
+        await writeStylesheet(savePath, stylesheetLocation);
+    } catch (error) {
+        report(`The Define-XML was saved, but the stylesheet was not copied: ${error.message}`, error);
     }
 }
 
-module.exports = copyStylesheet;
+export default copyStylesheet;

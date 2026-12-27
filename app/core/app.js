@@ -217,7 +217,7 @@ class ConnectedApp extends Component {
         window.removeEventListener('keydown', this.onKeyDown);
         window.removeEventListener('dragover', this.onDragOver);
         window.removeEventListener('drop', this.onDrop);
-        ipcRenderer.remove('quit', this.handleQuitApplication);
+        ipcRenderer.removeListener('quit', this.handleQuitApplication);
     }
 
     componentDidCatch (error, info) {

@@ -26,7 +26,7 @@ const getNumAttrs = (number, maxDecimals) => {
     }
 };
 
-const deriveXptMetadata = async (mainWindow, data) => {
+const derive = async (mainWindow, data) => {
     const { filePaths, options, numericVariables, codeListVariables } = data;
     const { deriveNumericType, addCodedValues } = options;
     const maxDecimals = options.maxNumFractionDigits;
@@ -86,7 +86,17 @@ const deriveXptMetadata = async (mainWindow, data) => {
         });
     });
 
-    mainWindow.webContents.send('derivedXptMetadata', { uniqueValues, numAttrs });
+    return { uniqueValues, numAttrs };
+};
+
+const deriveXptMetadata = async (mainWindow, data) => {
+    // The dialog waits for this reply: after a failure nothing is derived
+    let result = { uniqueValues: {}, numAttrs: {} };
+    try {
+        result = await derive(mainWindow, data);
+    } finally {
+        mainWindow.webContents.send('derivedXptMetadata', result);
+    }
 };
 
 export default deriveXptMetadata;

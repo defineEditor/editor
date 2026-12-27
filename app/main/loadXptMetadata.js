@@ -13,8 +13,7 @@
  ***********************************************************************************/
 
 import Xport from 'xport-js';
-import { dialog } from 'electron';
-import path from 'path';
+import { dialog, path } from 'platform';
 
 const readContents = async (mainWindow, openDialogResult) => {
     const { filePaths, canceled } = openDialogResult;
@@ -49,15 +48,12 @@ const loadXptMetadata = async (mainWindow, options = {}) => {
     if (options.multiSelections) {
         properties.push('multiSelections');
     }
-    let result = await dialog.showOpenDialog(
-        mainWindow,
-        {
-            title: 'Load XPT Metadata',
-            filters: [{ name: 'XPT', extensions: ['xpt'] }],
-            properties
-        }
-    );
-    readContents(mainWindow, result);
+    let result = await dialog.showOpenDialog({
+        title: 'Load XPT Metadata',
+        filters: [{ name: 'XPT', extensions: ['xpt'] }],
+        properties
+    });
+    await readContents(mainWindow, result);
 };
 
 export default loadXptMetadata;

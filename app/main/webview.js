@@ -8,21 +8,26 @@ import deleteDefineObject from './deleteDefineObject.js';
 import copySampleStudy from './copySampleStudy.js';
 import selectFile from './selectFile.js';
 import openDefineXml from './openDefineXml.js';
+import saveDefine from './saveDefine.js';
+import saveAs from './saveAs.js';
+import exportReviewComments from './exportReviewComments.js';
+import exportStudy from './exportStudy.js';
+import importStudy from './importStudy.js';
+import deleteFiles from './deleteFiles.js';
+import { autoBackup, makeBackup, loadBackup } from './backup.js';
+import loadControlledTerminology from './loadControlledTerminology.js';
+import scanControlledTerminologyFolder from './scanControlledTerminologyFolder.js';
+import addControlledTerminology from './addControlledTerminology.js';
+import saveCtFromCdiscLibrary from './saveCtFromCdiscLibrary.js';
+import loadXptMetadata from './loadXptMetadata.js';
+import deriveXptMetadata from './deriveXptMetadata.js';
+import openFileInExternalApp from './openFileInExternalApp.js';
 
 // Channels of handlers which are not ported yet
 export const unportedChannels = [
-    'addControlledTerminology', 'autoBackup', 'closeFindInPage', 'deleteFiles', 'deriveXptMetadata',
-    'exportReviewComments', 'exportStudy', 'findInPageClear', 'findInPageNext', 'importStudy', 'loadBackup',
-    'loadControlledTerminology', 'loadXptMetadata', 'makeBackup', 'openDocument', 'openDroppedFile',
-    'openFileInExternalApp', 'openFindInPage', 'openWithStylesheet', 'printCurrentView', 'saveAs',
-    'saveCtFromCdiscLibrary', 'saveDefine', 'scanControlledTerminologyFolder',
+    'closeFindInPage', 'findInPageClear', 'findInPageNext', 'openDocument', 'openDroppedFile',
+    'openFindInPage', 'openWithStylesheet', 'printCurrentView',
 ];
-
-// Replies which release a caller waiting for the unported operation
-const unportedReplies = {
-    saveAs: ['fileSavedAs', '_cancelled_'],
-    saveDefine: ['defineSaved', undefined],
-};
 
 // Stands in for the BrowserWindow the handlers were written for
 export const mainWindow = {
@@ -57,12 +62,10 @@ export async function registerHandlers () {
 
     handle('loadDefineObject', (defineId, id) => queued(() => loadDefineObject(mainWindow, defineId, id)));
     handle('setTitle', title => mainWindow.setTitle(title));
+    handle('loadControlledTerminology', ctToLoad => loadControlledTerminology(mainWindow, ctToLoad));
     unportedChannels.forEach(channel => {
         handle(channel, () => {
             report(`Not available in this version yet (${channel})`);
-            if (unportedReplies[channel] !== undefined) {
-                ipcRenderer.send(...unportedReplies[channel]);
-            }
         });
     });
 
@@ -89,6 +92,25 @@ export async function registerHandlers () {
             ipcRenderer.removeAllListeners('writeDefineObjectFinished');
             throw error;
         }
+    });
+    // Queued: a backup, export or save sees the defines as last written, and quitting waits for it
+    const queuedHandlers = {
+        saveDefine, saveAs, exportStudy, importStudy, deleteFiles, autoBackup, makeBackup, loadBackup,
+    };
+    Object.entries(queuedHandlers).forEach(([channel, handler]) => {
+        handle(channel, (...args) => queued(() => channel === 'deleteFiles' ? handler(...args) : handler(mainWindow, ...args)));
+    });
+    const handlers = {
+        addControlledTerminology,
+        deriveXptMetadata,
+        exportReviewComments,
+        loadXptMetadata,
+        openFileInExternalApp,
+        saveCtFromCdiscLibrary,
+        scanControlledTerminologyFolder,
+    };
+    Object.entries(handlers).forEach(([channel, handler]) => {
+        handle(channel, (...args) => handler(mainWindow, ...args));
     });
     handle('appQuit', quit);
     // Sent by the app once it has nothing left to save (or the user discarded the changes)

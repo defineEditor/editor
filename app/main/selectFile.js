@@ -30,6 +30,7 @@ const selectFile = async (mainWindow, title, options) => {
         title,
         properties: [options.type],
         defaultPath,
+        recursive: options.recursive,
     });
     sendToRender(mainWindow, title, options, result);
 };

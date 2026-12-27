@@ -97,7 +97,7 @@ class ConnectedSettings extends React.Component {
     selectLocation = (type) => {
         if (type === 'ct') {
             ipcRenderer.send('selectFile', 'Select Controlled Terminology Folder',
-                { initialFolder: this.props.settings.general.controlledTerminologyLocation, type: 'openDirectory' }
+                { initialFolder: this.props.settings.general.controlledTerminologyLocation, type: 'openDirectory', recursive: true }
             );
         } else if (type === 'backup') {
             ipcRenderer.send('selectFile', 'Select Backup Folder',

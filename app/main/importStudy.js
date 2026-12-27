@@ -12,29 +12,13 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import fs from 'fs';
 import Jszip from 'jszip';
-import path from 'path';
-import { app, dialog } from 'electron';
-import { promisify } from 'util';
+import { dialog, fs, path } from 'platform';
 import getOid from '../utils/getOid.js';
-
-const readFile = promisify(fs.readFile);
-const mkdir = promisify(fs.mkdir);
-
-const saveFile = async (zip, outputFile) => {
-    await zip
-        .generateNodeStream({
-            type: 'nodebuffer',
-            streamFiles: true,
-            compression: 'DEFLATE'
-        })
-        .pipe(fs.createWriteStream(outputFile));
-};
+import definePath from './definePath.js';
 
 const writeDefineObject = async (defineObject) => {
-    let pathToDefines = path.join(app.getPath('userData'), 'defines');
-    let outputFile = path.join(pathToDefines, defineObject.defineId + '.nogz');
+    const outputFile = definePath(defineObject.defineId);
 
     let zip = new Jszip();
     zip.file('odm.json', JSON.stringify(defineObject.odm));
@@ -45,15 +29,21 @@ const writeDefineObject = async (defineObject) => {
         zip.file('info.json', JSON.stringify(defineObject.info));
     }
 
-    try {
-        await mkdir(pathToDefines);
-        await saveFile(zip, outputFile);
-    } catch (err) {
-        if (err.code === 'EEXIST') {
-            await saveFile(zip, outputFile);
-        } else {
-            throw new Error('Failed creating defines folder: ' + pathToDefines);
-        }
+    const data = await zip.generateAsync({ type: 'uint8array', streamFiles: true, compression: 'DEFLATE' });
+    await fs.mkdir(path.dirname(outputFile), { recursive: true });
+    await fs.writeFile(outputFile, data);
+};
+
+// Nothing is written unless all defines of the study can be
+const writeDefines = async (defineIds, defines) => {
+    const existed = await Promise.all(defineIds.map(defineId => fs.exists(definePath(defineId))));
+    const results = await Promise.allSettled(defineIds.map(defineId => writeDefineObject({ ...defines[defineId].data, defineId })));
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure !== undefined) {
+        await Promise.all(defineIds
+            .filter((defineId, index) => !existed[index] && results[index].status === 'fulfilled')
+            .map(defineId => fs.unlink(definePath(defineId)).catch(() => {})));
+        throw failure.reason;
     }
 };
 
@@ -62,25 +52,23 @@ const importStudyData = async (mainWindow, idObject, openDialogResult) => {
         const { filePaths, canceled } = openDialogResult;
         if (!canceled && filePaths !== undefined && filePaths.length === 1) {
             let zip = new Jszip();
-            let data = await readFile(filePaths[0]);
+            let data = await fs.readFile(filePaths[0]);
 
             let studyData = {};
 
             await zip.loadAsync(data);
-            let files = Object.keys(zip.files);
+            let files = Object.keys(zip.files).filter(file => !zip.files[file].dir);
             await Promise.all(files.map(async (file) => {
                 let contents = await zip.file(file).async('string');
                 studyData[file.replace(/\.json$/, '')] = JSON.parse(contents);
             }));
-            if (!studyData.study || !studyData.defines) {
-                dialog.showMessageBox(
-                    mainWindow,
-                    {
-                        type: 'error',
-                        title: 'Error reading data',
-                        message: 'An invalid study file is provided',
-                    });
+            if (!studyData.study || !studyData.defines || !Array.isArray(studyData.study.defineIds) ||
+                !studyData.study.defineIds.every(defineId => studyData.defines[defineId] && studyData.defines[defineId].data)
+            ) {
+                throw new Error('An invalid study file is provided');
             }
+            // Throws if an ID cannot be used as a file name
+            studyData.study.defineIds.forEach(definePath);
             // Reset study id to the one for which the import is performed
             studyData.study.id = idObject.studyId;
             // Some of the IDs can already be used, rename those
@@ -104,11 +92,9 @@ const importStudyData = async (mainWindow, idObject, openDialogResult) => {
             let study = { ...studyData.study, defineIds: newDefineIds };
             let defines = studyData.defines;
             // Write define data to files
-            await Promise.all(newDefineIds.map(async (defineId) => {
-                await writeDefineObject({ ...defines[defineId].data, defineId });
-                // Delete the data from the object as it is not needed anymore
-                delete defines[defineId].data;
-            }));
+            await writeDefines(newDefineIds, defines);
+            // Delete the data from the object as it is not needed anymore
+            newDefineIds.forEach(defineId => { delete defines[defineId].data; });
             if (Object.keys(study).length > 0 && Object.keys(defines).length > 0) {
                 mainWindow.webContents.send('importedStudyData', { study, defines });
             } else {
@@ -125,16 +111,18 @@ const importStudyData = async (mainWindow, idObject, openDialogResult) => {
 };
 
 const importStudy = async (mainWindow, idObject) => {
-    let result = await dialog.showOpenDialog(
-        mainWindow,
-        {
+    let result;
+    try {
+        result = await dialog.showOpenDialog({
             title: 'Import Study',
             filters: [{ name: 'STGZ files', extensions: ['stgz'] }],
             properties: ['openFile'],
-
-        }
-    );
-    importStudyData(mainWindow, idObject, result);
+        });
+    } catch (error) {
+        mainWindow.webContents.send('importedStudyData', {}, error.message);
+        return;
+    }
+    await importStudyData(mainWindow, idObject, result);
 };
 
-module.exports = importStudy;
+export default importStudy;

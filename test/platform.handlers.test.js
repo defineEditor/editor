@@ -99,12 +99,11 @@ describe('handlers running in the webview', () => {
     });
 
     it('fails visibly for channels which are not ported', async () => {
-        const reply = next('defineSaved');
-        ipcRenderer.send('saveDefine', {}, {});
-        expect(await reply).toEqual([undefined]);
+        ipcRenderer.send('openWithStylesheet', {});
         await settled();
-        expect(snackbars[0].message).toContain('saveDefine');
-        expect(unportedChannels).toContain('saveAs');
+        expect(snackbars[0].message).toContain('openWithStylesheet');
+        expect(unportedChannels).toContain('openDocument');
+        expect(unportedChannels).not.toContain('saveAs');
     });
 
     it('has a handler for every channel the app sends to', () => {

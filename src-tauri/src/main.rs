@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod files;
+
 use tauri::{Manager, WebviewWindow};
 
 #[derive(serde::Serialize)]
@@ -24,7 +26,9 @@ fn app_info(window: WebviewWindow) -> Result<AppInfo, String> {
             "macos" => "darwin",
             other => other,
         },
-        user_name: std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default(),
+        user_name: std::env::var("USERNAME")
+            .or_else(|_| std::env::var("USER"))
+            .unwrap_or_default(),
         data_dir: window.path().app_data_dir().map_err(|e| e.to_string())?,
         label: window.label().to_string(),
     })
@@ -43,13 +47,25 @@ fn main() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
+        // Keeps what the user has chosen in dialogs accessible after a restart (must follow fs)
+        .plugin(tauri_plugin_persisted_scope::init())
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .plugin(
             tauri::plugin::Builder::<tauri::Wry, ()>::new("navigation-guard")
                 .on_navigation(|_window, url| is_app_url(url))
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![app_info])
+        .invoke_handler(tauri::generate_handler![
+            app_info,
+            files::write_user_file,
+            files::write_stylesheet,
+            files::open_document,
+            files::restart_app
+        ])
         .run(tauri::generate_context!())
         .expect("error while running the application");
 }

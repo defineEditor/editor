@@ -14,22 +14,10 @@
 
 import Jszip from 'jszip';
 import { appInfo, fs, path } from 'platform';
+import definePath from './definePath.js';
 
-async function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFile, onSaveCallback) {
-    let pathToDefines;
-    let outputFile;
-    if (pathToFile === undefined) {
-        pathToDefines = path.join(appInfo.dataDir, 'defines');
-        if (backupFlag === true) {
-            outputFile = path.join(pathToDefines, 'backup.nogz');
-        } else {
-            outputFile = path.join(pathToDefines, defineObject.defineId + '.nogz');
-        }
-    } else {
-        pathToDefines = path.dirname(pathToFile);
-        outputFile = pathToFile;
-    }
-
+// Content of a nogz file
+export async function createNogz (defineObject) {
     let zip = new Jszip();
     zip.file('odm.json', JSON.stringify(defineObject.odm));
     if (defineObject.hasOwnProperty('tabs')) {
@@ -52,23 +40,19 @@ async function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFi
     }
     zip.file('info.json', JSON.stringify(info));
 
-    let data = await zip.generateAsync({
+    return zip.generateAsync({
         type: 'uint8array',
         streamFiles: true,
         compression: 'DEFLATE'
     });
-    await fs.mkdir(pathToDefines, { recursive: true });
-    await fs.writeFile(outputFile, data);
+}
 
-    if (pathToFile) {
-        // File is saved using Save As or Save functionality
-        if (onSaveCallback !== undefined) {
-            onSaveCallback();
-        }
-    } else {
-        // File is written to internal storage
-        mainWindow.webContents.send('writeDefineObjectFinished', defineObject.defineId);
-    }
+async function writeDefineObject (mainWindow, defineObject, backupFlag) {
+    const outputFile = definePath(backupFlag === true ? 'backup' : defineObject.defineId);
+    const data = await createNogz(defineObject);
+    await fs.mkdir(path.dirname(outputFile), { recursive: true });
+    await fs.writeFile(outputFile, data);
+    mainWindow.webContents.send('writeDefineObjectFinished', defineObject.defineId);
 }
 
 export default writeDefineObject;

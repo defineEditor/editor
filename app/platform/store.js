@@ -77,6 +77,13 @@ export async function flushStores () {
     }
 }
 
+// Stops all further writes, e.g. while the files are being replaced. Returns a function to resume them.
+export function freezeStores () {
+    const entries = [...files.values()].filter(entry => !entry.readOnly);
+    entries.forEach(entry => { entry.readOnly = true; });
+    return () => entries.forEach(entry => { entry.readOnly = false; });
+}
+
 const copy = value => JSON.parse(JSON.stringify(value));
 
 export class Store {

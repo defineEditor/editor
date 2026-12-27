@@ -12,76 +12,56 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
 import createDefine from '../core/createDefine.js';
-import copyStylesheet from '../main/copyStylesheet.js';
-import path from 'path';
-import writeDefineObject from '../main/writeDefineObject.js';
-import saveUsingStylesheet from '../main/saveUsingStylesheet.js';
-import { promisify } from 'util';
-const mkdir = promisify(fs.mkdir);
+import { path, report } from 'platform';
+import copyStylesheet from './copyStylesheet.js';
+import { createNogz } from './writeDefineObject.js';
+import { writeGrantedFile } from './grantedFiles.js';
 
-const writeDefine = async (mainWindow, data, options, onSaveCallback) => {
-    if (options.pathToFile !== undefined) {
-        let extension = path.extname(options.pathToFile).replace('.', '');
-        // Create folder if needed
-        let defineDir = path.dirname(options.pathToFile);
-        if (!fs.existsSync(defineDir)) {
-            try {
-                await mkdir(defineDir, { recursive: true });
-            } catch (err) {
-                console.log(err);
-            }
-        }
-        // Write the file
-        if (extension === 'nogz') {
-            writeDefineObject(mainWindow, { ...data, odm: data.originalOdm }, false, options.pathToFile, onSaveCallback(extension));
-        } else if (extension === 'xml') {
-            let defineXml = createDefine(data.odm, { version: data.odm.study.metaDataVersion.defineVersion });
-            fs.writeFile(options.pathToFile, defineXml, function (err) {
-                let stylesheetLocation = data.odm && data.odm.stylesheetLocation;
-                if (options.addStylesheet === true && stylesheetLocation) {
-                    copyStylesheet(stylesheetLocation, options.pathToFile);
-                }
-                if (err) {
-                    throw err;
-                } else {
-                    onSaveCallback(extension)();
-                }
-            });
-        } else if (['html', 'pdf'].includes(extension)) {
-            saveUsingStylesheet(options.pathToFile, data.odm, onSaveCallback(extension));
-        }
+// Content per format. HTML and PDF need the stylesheet transformation, which is not ported yet:
+// add their writers here (or handle them beside this map) once it is.
+const writers = {
+    xml: data => createDefine(data.odm, { version: data.odm.study.metaDataVersion.defineVersion }),
+    nogz: data => createNogz({ ...data, odm: data.originalOdm }),
+};
+
+// Returns false if the user cancelled
+const writeDefine = async (data, extension, options, pathToFile) => {
+    const written = await writeGrantedFile(pathToFile, await writers[extension](data), { title: 'Save Define-XML' });
+    if (written === undefined) {
+        return false;
     }
+    const stylesheetLocation = data.odm && data.odm.stylesheetLocation;
+    if (extension === 'xml' && options.addStylesheet === true && stylesheetLocation) {
+        await copyStylesheet(stylesheetLocation, written);
+    }
+    return true;
 };
 
 // Save Define-XML
-const saveDefine = (mainWindow, data, options) => {
-    // Iterate through all save formats
-    if (options.saveDefineXmlFormats.length > 0 && options.pathToFile !== undefined) {
-        const defineDir = path.dirname(options.pathToFile);
-        const fileName = path.basename(options.pathToFile).replace(/(.*)\..*/, '$1');
-        const savedTypes = [];
-        const onSaveCallback = (extension) => () => {
-            savedTypes.push(extension);
-            if (savedTypes.length === options.saveDefineXmlFormats.length) {
-                mainWindow.webContents.send('defineSaved', data.defineId);
+const saveDefine = async (mainWindow, data, options) => {
+    let saved = false;
+    try {
+        const formats = options.saveDefineXmlFormats;
+        if (formats.length > 0 && options.pathToFile !== undefined) {
+            const defineDir = path.dirname(options.pathToFile);
+            const fileName = path.basename(options.pathToFile).replace(/(.*)\..*/, '$1');
+            const unsupported = formats.filter(extension => writers[extension] === undefined);
+            let allWritten = true;
+            // Iterate through all save formats
+            for (const extension of formats.filter(extension => writers[extension] !== undefined)) {
+                const pathToFile = path.join(defineDir, fileName + '.' + extension);
+                allWritten = await writeDefine(data, extension, options, pathToFile) && allWritten;
             }
-        };
-        try {
-            options.saveDefineXmlFormats.forEach(extension => {
-                writeDefine(
-                    mainWindow,
-                    data,
-                    { ...options, pathToFile: path.join(defineDir, fileName + '.' + extension) },
-                    onSaveCallback,
-                );
-            });
-        } catch (error) {
-            // Blank Define ID will identify that the file was not saved
-            mainWindow.webContents.send('defineSaved', undefined);
+            if (unsupported.length > 0) {
+                report(`${unsupported.join(', ').toUpperCase()} export is not available in this version yet, these files were not written`);
+            }
+            saved = allWritten && unsupported.length === 0;
         }
+    } finally {
+        // Blank Define ID will identify that the file was not saved
+        mainWindow.webContents.send('defineSaved', saved ? data.defineId : undefined);
     }
 };
 
-module.exports = saveDefine;
+export default saveDefine;

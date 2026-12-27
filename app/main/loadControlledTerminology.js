@@ -12,43 +12,32 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
 import Jszip from 'jszip';
-import { promisify } from 'util';
-
-const readFile = promisify(fs.readFile);
+import { readGrantedFile } from './grantedFiles.js';
 
 const loadControlledTerminology = async (mainWindow, ctToLoad) => {
-    let files = {};
-    Object.keys(ctToLoad).forEach(ctId => {
-        files[ctId] = ctToLoad[ctId].pathToFile;
-    });
-
     let stdCodeLists = {};
 
-    await Promise.all(Object.keys(files).map(async (ctId) => {
-        let stdCodeListOdm;
-        let file = files[ctId];
+    // One by one, as a missing access is asked about in a dialog
+    for (const ctId of Object.keys(ctToLoad)) {
         try {
             let zip = new Jszip();
-            let data = await readFile(file);
+            let data = await readGrantedFile(ctToLoad[ctId].pathToFile, { title: 'Load Controlled Terminology' });
             await zip.loadAsync(data);
-            if (Object.keys(zip.files).includes('ct.json')) {
-                stdCodeListOdm = JSON.parse(await zip.file('ct.json').async('string'));
+            if (!Object.keys(zip.files).includes('ct.json')) {
+                throw new Error('Not a Controlled Terminology package');
             }
+            const stdCodeListOdm = JSON.parse(await zip.file('ct.json').async('string'));
+            if (ctToLoad[ctId].loadedForReview === true) {
+                stdCodeListOdm.loadedForReview = true;
+            }
+            stdCodeLists[ctId] = stdCodeListOdm;
         } catch (error) {
             stdCodeLists[ctId] = 'Error while reading the file. ' + error;
-            return;
         }
+    }
 
-        if (ctToLoad[ctId].loadedForReview === true) {
-            stdCodeListOdm.loadedForReview = true;
-        }
-
-        stdCodeLists[ctId] = stdCodeListOdm;
-    }));
-
-    mainWindow.send('loadControlledTerminologyToRender', stdCodeLists);
+    mainWindow.webContents.send('loadControlledTerminologyToRender', stdCodeLists);
 };
 
 export default loadControlledTerminology;

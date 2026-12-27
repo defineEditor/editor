@@ -59,6 +59,7 @@ const mapStateToProps = state => {
         currentDefineId: state.present.ui.main.currentDefineId,
         studies: state.present.studies,
         defines: state.present.defines,
+        userName: state.present.settings.general.userName,
     };
 };
 
@@ -72,7 +73,9 @@ const mapDispatchToProps = dispatch => {
 
 class ConnectedModalQuitApplication extends React.Component {
     onSave = () => {
-        const { defineId, tabs, odm } = this.props;
+        const { defineId, tabs, odm, studies, currentStudyId, defines, userName } = this.props;
+        const studyName = studies.byId[currentStudyId] && studies.byId[currentStudyId].name;
+        const defineName = defines.byId[defineId] && defines.byId[defineId].name;
         this.props.closeModal({ type: this.props.type });
         // Nothing is marked as saved until the file has been written: a failed save keeps the app open
         ipcRenderer.once('writeDefineObjectFinished', () => {
@@ -81,7 +84,7 @@ class ConnectedModalQuitApplication extends React.Component {
             saveState('noWrite');
             ipcRenderer.send('quitConfirmed');
         });
-        ipcRenderer.send('writeDefineObject', { defineId, tabs, odm });
+        ipcRenderer.send('writeDefineObject', { defineId, tabs, odm, studyId: currentStudyId, studyName, defineName, userName });
     }
 
     onDiscard = () => {
@@ -168,6 +171,7 @@ ConnectedModalQuitApplication.propTypes = {
     odm: PropTypes.object.isRequired,
     tabs: PropTypes.object.isRequired,
     type: PropTypes.string.isRequired,
+    userName: PropTypes.string,
 };
 
 const ModalQuitApplication = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalQuitApplication);

@@ -14,6 +14,10 @@ const toError = (error) => {
     }
     const message = String((error && error.message) || error);
     const result = new Error(message);
+    if (message.startsWith('forbidden path')) {
+        result.code = 'EFORBIDDEN';
+        return result;
+    }
     const osError = message.match(/os error (\d+)/);
     if (osError !== null) {
         result.code = ({ 17: 'EEXIST', ...windowsCodes })[osError[1]];
@@ -50,4 +54,28 @@ export const fs = {
     rename: (from, to) => call('rename', from, to),
     unlink: (file) => call('remove', file),
     exists: (file) => call('exists', file),
+    // Entries as { name, isDirectory, isFile, isSymlink }
+    readdir: (directory) => call('readDir', directory),
+    // Removes a directory with its contents
+    rm: (directory) => call('remove', directory, { recursive: true }),
 };
+
+// Node's createReadStream as far as xport-js needs it: chunks of the file from "start", read on demand
+export async function * createReadStream (file, { start = 0, chunkSize = 512 * 1024 } = {}) {
+    const handle = await call('open', file, { read: true });
+    try {
+        if (start > 0) {
+            await handle.seek(start, 0);
+        }
+        while (true) {
+            const chunk = new Uint8Array(chunkSize);
+            const length = await handle.read(chunk);
+            if (!length) {
+                return;
+            }
+            yield Buffer.from(chunk.buffer, 0, length);
+        }
+    } finally {
+        await handle.close();
+    }
+}
