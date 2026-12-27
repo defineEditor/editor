@@ -37,11 +37,11 @@
     "start-renderer-dev": "cross-env NODE_ENV=development node --trace-warnings -r babel-register ./node_modules/webpack-dev-server/bin/webpack-dev-server --hot --config webpack.config.renderer.dev.js",
     "test": "cross-env NODE_ENV=test BABEL_DISABLE_CACHE=1 node --trace-warnings -r babel-register ./internals/scripts/RunTests.js",
     "test-all": "npm run lint && npm run flow && npm run build && npm run test && npm run test-e2e",
+    "test:unit": "vitest run --config test/vitest.config.mjs",
     "test-e2e": "cross-env NODE_ENV=test BABEL_DISABLE_CACHE=1 node --trace-warnings -r babel-register ./internals/scripts/RunTests.js e2e",
     "test-watch": "npm test -- --watch",
     "start-linux": "yarn build && electron ./app --no-sandbox --disable-gpu",
-    "rebuild": "pnpm rebuild && pnpm build",
-    "prepare": "husky"
+    "rebuild": "pnpm rebuild && pnpm build"
   },
   "browserslist": "electron 1.6",
   "lint-staged": {
@@ -239,6 +239,7 @@
     "stylelint-config-standard": "^18.2.0",
     "terser-webpack-plugin": "^2.3.5",
     "url-loader": "^1.0.1",
+    "vitest": "^5.1.2",
     "webpack": "^4.8.3",
     "webpack-bundle-analyzer": "^3.3.2",
     "webpack-cli": "^3.3.4",
@@ -293,11 +294,6 @@
     "xml2js": "^0.4.19",
     "xmlbuilder": "^10.1.1",
     "xport-js": "^0.1.0"
-  },
-  "devEngines": {
-    "node": ">=10.x",
-    "npm": ">=4.x",
-    "yarn": ">=0.21.3"
   },
   "packageManager": "pnpm@10.23.0+sha512.21c4e5698002ade97e4efe8b8b4a89a8de3c85a37919f957e7a0f30f38fbc5bbdd05980ffe29179b2fb6e6e691242e098d945d1601772cad0fef5fb6411e2a4b"
 }

@@ -5,6 +5,8 @@ dll
 release*
 app/dist
 test
+# the unit tests live in the top level test directory
+!/test
 flow-typed/npm
 app/temp
 app/static/plugins
