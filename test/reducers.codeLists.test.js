@@ -43,11 +43,26 @@ describe('codeLists reducer', () => {
         expect(values(next['CL.PARAMCD'])).toEqual(['ALT', 'AST']);
     });
 
-    // CURRENT BEHAVIOUR, latent defect (reducers/codeLists.js deleteCodedValues): an unknown OID gives
-    // indexOf === -1, and splice(-1, 1) drops the last entry of itemOrder although the item itself stays.
-    it('drops the last order entry when asked to delete an unknown coded value', () => {
+    it('keeps the order when asked to delete an unknown value from a decoded codelist', () => {
         const next = codeLists(state, { type: types.DEL_CODEDVALUES, codeListOid: 'CL.SEX', deletedOids: ['unknown'] });
-        expect(values(next['CL.SEX'])).toEqual(['F', 'M']);
+        expect(values(next['CL.SEX'])).toEqual(['F', 'M', 'X']);
         expect(Object.keys(next['CL.SEX'].codeListItems)).toHaveLength(3);
+    });
+
+    it('keeps the order when asked to delete an unknown value from an enumerated codelist', () => {
+        const next = codeLists(state, { type: types.DEL_CODEDVALUES, codeListOid: 'CL.PARAMCD', deletedOids: ['unknown'] });
+        expect(values(next['CL.PARAMCD'])).toEqual(['ALT', 'AST']);
+        expect(Object.keys(next['CL.PARAMCD'].enumeratedItems)).toHaveLength(2);
+    });
+
+    it('keeps the linked codelist order when it does not contain the deleted value', () => {
+        const linked = {
+            ...state,
+            'CL.SEX': { ...state['CL.SEX'], linkedCodeListOid: 'CL.PARAMCD' },
+        };
+        const oid = oidOf(state['CL.SEX'], 'M');
+        const next = codeLists(linked, { type: types.DEL_CODEDVALUES, codeListOid: 'CL.SEX', deletedOids: [oid] });
+        expect(values(next['CL.SEX'])).toEqual(['F', 'X']);
+        expect(values(next['CL.PARAMCD'])).toEqual(['ALT', 'AST']);
     });
 });

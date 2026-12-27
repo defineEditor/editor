@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import convertImportMetadata from 'utils/convertImportMetadata.js';
+import convertImportMetadata, { removeBlankAttributes } from 'utils/convertImportMetadata.js';
 import { deepFreeze, loadSyntheticOdm } from './helpers/define.js';
 
 // The converter reads the current Define from the Redux store, which needs a browser window
@@ -88,5 +88,18 @@ describe('convertImportMetadata', () => {
         expect(() => convert({ varData: [{ dataset: 'NOPE', variable: 'X' }] })).toThrow('Dataset NOPE is not defined.');
         expect(() => convert({ codedValueData: [{ codeList: 'Nope', codedValue: '1' }] })).toThrow('Codelist Nope is not defined.');
         expect(() => convert({ varData: [{ dataset: 'ADSL', variable: 'SEX', dataType: 'bogus' }] })).toThrow('Invalid **dataType** value');
+    });
+});
+
+describe('removeBlankAttributes', () => {
+    it('cleans nested objects when recursive, keeping arrays and null', () => {
+        const source = { a: '', b: { c: '', d: 'x', e: undefined }, list: [{ f: '', g: 1 }, '', ['h']], n: null };
+        const result = removeBlankAttributes(source, true);
+        expect(result).toStrictEqual({ b: { d: 'x' }, list: [{ g: 1 }, '', ['h']], n: null });
+        expect(source.b).toEqual({ c: '', d: 'x', e: undefined });
+    });
+
+    it('leaves nested objects alone when not recursive', () => {
+        expect(removeBlankAttributes({ a: '', b: { c: '' } })).toStrictEqual({ b: { c: '' } });
     });
 });

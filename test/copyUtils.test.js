@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import copyUtils from 'utils/copyUtils.js';
 import compareMethods from 'utils/compareMethods.js';
+import { FormalExpression } from 'core/defineStructure.js';
 import { deepFreeze, loadSyntheticOdm } from './helpers/define.js';
 
 const noOids = () => ({ itemGroups: [], itemDefs: [], methods: [], comments: [], codeLists: [], whereClauses: [], valueLists: [] });
@@ -70,10 +71,18 @@ describe('copyUtils', () => {
         expect(Object.keys(result.itemDefs)).toEqual([itemRef.itemOid]);
     });
 
-    // CURRENT BEHAVIOUR, apparent bug (utils/compareMethods.js compares "formalExpression", the property
-    // is "formalExpressions"): methods which differ only in their code are considered identical.
-    it('treats methods with different formal expressions as equal', () => {
+    it('treats methods with different formal expressions as different', () => {
         const method = mdv.methods['MT.AVAL'];
-        expect(compareMethods(method, { ...method, formalExpressions: [{ context: 'SAS 9.4', value: 'other;' }] })).toBe(true);
+        expect(compareMethods(method, { ...method, formalExpressions: [{ context: 'SAS 9.4', value: 'other;' }] })).toBe(false);
+        expect(compareMethods(method, { ...method, formalExpressions: [] })).toBe(false);
+    });
+
+    it('treats equal formal expressions as equal whatever their object type or blank fields', () => {
+        const method = mdv.methods['MT.AVAL'];
+        const withExpression = expression => ({ ...method, formalExpressions: [expression] });
+        expect(compareMethods(
+            withExpression(new FormalExpression({ value: 'a;' })),
+            withExpression({ context: '', value: 'a;' }),
+        )).toBe(true);
     });
 });

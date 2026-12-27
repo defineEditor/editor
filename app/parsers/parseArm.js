@@ -35,11 +35,11 @@ function parseDocument (doc) {
     if (doc.hasOwnProperty('pDFPageRef')) {
         doc['pDFPageRef'].forEach(function (pdfPageRef) {
             document.addPdfPageRef(new PdfPageRef({
-                type: doc['pDFPageRef'][0]['$']['type'],
-                pageRefs: doc['pDFPageRef'][0]['$']['pageRefs'],
-                firstPage: doc['pDFPageRef'][0]['$']['firstPage'],
-                lastPage: doc['pDFPageRef'][0]['$']['lastPage'],
-                title: doc['pDFPageRef'][0]['$']['title']
+                type: pdfPageRef['$']['type'],
+                pageRefs: pdfPageRef['$']['pageRefs'],
+                firstPage: pdfPageRef['$']['firstPage'],
+                lastPage: pdfPageRef['$']['lastPage'],
+                title: pdfPageRef['$']['title']
             }));
         });
     }

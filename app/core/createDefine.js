@@ -91,7 +91,7 @@ function createOdm (data, options) {
             'xmlns:xlink': data.xlink,
             'xmlns:xsi': data.xsi,
             'xmlns:arm': undefined,
-            'xsi:schemalocation': data.schemaLocation,
+            'xsi:schemaLocation': data.schemaLocation,
             'ODMVersion': data.odmVersion,
             'FileType': data.fileType,
             'FileOID': data.fileOid,

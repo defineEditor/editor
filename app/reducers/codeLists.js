@@ -588,7 +588,10 @@ const deleteCodedValues = (state, action, skipLinkedCodeListUpdate) => {
         let newItemOrder = codeList.itemOrder.slice();
         action.deletedOids.forEach(deletedOid => {
             delete newCodeListItems[deletedOid];
-            newItemOrder.splice(newItemOrder.indexOf(deletedOid), 1);
+            // Linked codelists may not contain the OID; splice(-1, 1) would drop the last entry
+            if (newItemOrder.includes(deletedOid)) {
+                newItemOrder.splice(newItemOrder.indexOf(deletedOid), 1);
+            }
         });
         newCodeList = { ...new CodeList({ ...state[action.codeListOid], codeListItems: newCodeListItems, itemOrder: newItemOrder }) };
     } else if (codeList.codeListType === 'enumerated') {
@@ -596,7 +599,10 @@ const deleteCodedValues = (state, action, skipLinkedCodeListUpdate) => {
         let newItemOrder = codeList.itemOrder.slice();
         action.deletedOids.forEach(deletedOid => {
             delete newEnumeratedItems[deletedOid];
-            newItemOrder.splice(newItemOrder.indexOf(deletedOid), 1);
+            // Linked codelists may not contain the OID; splice(-1, 1) would drop the last entry
+            if (newItemOrder.includes(deletedOid)) {
+                newItemOrder.splice(newItemOrder.indexOf(deletedOid), 1);
+            }
         });
         newCodeList = { ...new CodeList({ ...state[action.codeListOid], enumeratedItems: newEnumeratedItems, itemOrder: newItemOrder }) };
     } else if (codeList.codeListType === 'external') {

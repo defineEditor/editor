@@ -95,13 +95,19 @@ const handleBlankAttributes = (obj, ignoreBlanks, recursive) => {
     }
 };
 
-const removeBlankAttributes = (obj, recursive) => {
+export const removeBlankAttributes = (obj, recursive) => {
+    if (Array.isArray(obj)) {
+        // Array elements are kept as they are, only objects inside of them are cleaned
+        return obj.map(item => (
+            recursive === true && item !== null && typeof item === 'object' ? removeBlankAttributes(item, recursive) : item
+        ));
+    }
     let result = { ...obj };
     Object.keys(result).forEach(attr => {
         if (result[attr] === '' || result[attr] === undefined) {
             delete result[attr];
-        } else if (recursive === true && typeof result[attr] === 'object') {
-            result[attr] = removeBlankAttributes(attr);
+        } else if (recursive === true && result[attr] !== null && typeof result[attr] === 'object') {
+            result[attr] = removeBlankAttributes(result[attr], recursive);
         }
     });
     return result;

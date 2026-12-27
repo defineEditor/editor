@@ -71,15 +71,12 @@ describe('Define-XML 2.0 round trip: synthetic fixture (hand written, not real s
         expect(result.programmingCode).toMatchObject({ context: 'SAS version 9.4', code: 'proc means data=adlb;\n  where paramcd < "B";\nrun;' });
     });
 
-    it('keeps the model after write and re-read (except schemaLocation, see below)', () => {
-        const expected = normalise(odm);
-        delete expected.schemaLocation;
-        expect(normalise(reparsed)).toEqual(expected);
+    it('keeps the model after write and re-read', () => {
+        expect(normalise(reparsed)).toEqual(normalise(odm));
     });
 
-    it('writes identical XML on the second pass, apart from the lost schemaLocation', () => {
-        const withoutSchema = text => stableXml(text).replace(/\n\s*xsi:schemalocation="[^"]*"/, '');
-        expect(withoutSchema(createDefine(reparsed, {}))).toBe(withoutSchema(xml));
+    it('writes identical XML on the second pass', () => {
+        expect(stableXml(createDefine(reparsed, {}))).toBe(stableXml(xml));
     });
 
     it('matches the recorded XML output', async () => {
@@ -90,11 +87,14 @@ describe('Define-XML 2.0 round trip: synthetic fixture (hand written, not real s
         expect(createDefine({ ...odm, sourceSystem: 'Visual Define-XML Editor' }, {})).toContain('SourceSystemVersion="9.9.9-test"');
     });
 
-    // CURRENT BEHAVIOUR, apparent bug (core/createDefine.js): the attribute is written as
-    // "xsi:schemalocation" (lower case l), which the parser and XML schema tools do not recognise.
-    it('writes xsi:schemalocation in lower case and loses schemaLocation on re-read', () => {
-        expect(xml).toContain('xsi:schemalocation="');
-        expect(reparsed.schemaLocation).toBeUndefined();
+    it('writes xsi:schemaLocation and keeps its value on re-read', () => {
+        expect(odm.schemaLocation).toBe('http://www.cdisc.org/ns/odm/v1.3 define2-0-0.xsd');
+        expect(xml).toContain('xsi:schemaLocation="http://www.cdisc.org/ns/odm/v1.3 define2-0-0.xsd"');
+        expect(reparsed.schemaLocation).toBe(odm.schemaLocation);
+    });
+
+    it('writes no schemaLocation attribute when the value is undefined', () => {
+        expect(createDefine({ ...odm, schemaLocation: undefined }, {})).not.toMatch(/schemaLocation=/i);
     });
 
     // CURRENT BEHAVIOUR, apparent bug (ItemGroup constructor defaults leaf to an empty Leaf):
@@ -104,13 +104,11 @@ describe('Define-XML 2.0 round trip: synthetic fixture (hand written, not real s
         expect(adlb).toContain('<def:leaf/>');
     });
 
-    // CURRENT BEHAVIOUR, apparent bug (parsers/parseArm.js parseDocument reads pDFPageRef[0] every time):
-    // the fixture has a NamedDestination and a PhysicalRef 3-4; the second one is lost.
-    it('replaces every PDFPageRef of a document with a copy of the first one', () => {
+    it('reads each PDFPageRef of a document', () => {
         const refs = mdv.methods['MT.AVAL'].documents[0].pdfPageRefs;
         expect(refs).toHaveLength(2);
-        expect(refs[1]).toEqual(refs[0]);
         expect(refs[0]).toMatchObject({ type: 'NamedDestination', pageRefs: 'section1' });
+        expect(refs[1]).toMatchObject({ type: 'PhysicalRef', firstPage: '3', lastPage: '4' });
     });
 });
 
