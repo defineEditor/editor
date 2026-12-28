@@ -14,6 +14,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
+import { shortcutLabel } from 'platform';
 import { makeStyles } from 'tss-react/mui';
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -105,7 +106,7 @@ const SearchInTable = (props) => {
                     <TextField
                         {...params}
                         label='Search'
-                        placeholder='Ctrl+F'
+                        placeholder={shortcutLabel('Ctrl+F')}
                         margin={props.margin}
                         variant={props.variant || 'outlined'}
                         onKeyDown={handleSearchKeyDown}

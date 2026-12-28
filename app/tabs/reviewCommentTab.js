@@ -15,7 +15,7 @@
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import { ipcRenderer } from 'platform';
+import { ipcRenderer, shortcutLabel } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import DOMPurify from 'dompurify';
 import Grid from '@mui/material/Grid';
@@ -503,7 +503,7 @@ class ConnectedReviewCommentTab extends React.Component {
                                 <TextField
                                     variant='outlined'
                                     label='Search'
-                                    placeholder='Ctrl+F'
+                                    placeholder={shortcutLabel('Ctrl+F')}
                                     inputRef={this.searchFieldRef}
                                     defaultValue={this.state.searchString}
                                     onKeyDown={this.onSearchKeyDown}

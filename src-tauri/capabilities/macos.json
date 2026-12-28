@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "macos",
+  "description": "window.print() is a command of Tauri on macOS.",
+  "platforms": ["macOS"],
+  "windows": ["main", "review-*"],
+  "permissions": ["core:webview:allow-print"]
+}

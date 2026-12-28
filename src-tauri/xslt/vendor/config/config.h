@@ -1,5 +1,5 @@
 /* Hand written replacement for the config.h which configure or CMake would generate for
- * libxml2 2.15.4 and libxslt 1.1.45 on Linux (glibc) and Windows (MinGW). */
+ * libxml2 2.15.4 and libxslt 1.1.45 on Linux (glibc), macOS and Windows (MinGW). */
 #ifndef DEFINE_EDITOR_CONFIG_H
 #define DEFINE_EDITOR_CONFIG_H
 
@@ -35,6 +35,9 @@
 #define HAVE_GMTIME_R 1
 #define HAVE_LOCALTIME_R 1
 #define HAVE_STRXFRM_L 1
+#ifdef __APPLE__
+#define HAVE_XLOCALE_H 1
+#endif
 #endif
 
 #endif

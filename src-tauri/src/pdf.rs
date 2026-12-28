@@ -104,7 +104,100 @@ fn start(webview: tauri::webview::PlatformWebview, path: &Path, tx: Done) -> Res
     }
 }
 
-#[cfg(not(any(target_os = "linux", windows)))]
-fn start(_: tauri::webview::PlatformWebview, _: &Path, _: Done) -> Result<(), String> {
-    Err("PDF export is not available on this platform yet".into())
+#[cfg(target_os = "macos")]
+mod delegate {
+    use std::ffi::c_void;
+
+    use objc2::{
+        define_class, msg_send, rc::Retained, runtime::NSObject, DefinedClass, MainThreadMarker,
+        MainThreadOnly,
+    };
+    use objc2_app_kit::NSPrintOperation;
+
+    use super::Done;
+
+    define_class!(
+        /// Is told when the printing is over
+        #[unsafe(super(NSObject))]
+        #[thread_kind = MainThreadOnly]
+        #[name = "DefineEditorPrintDelegate"]
+        #[ivars = Done]
+        pub struct Delegate;
+
+        impl Delegate {
+            #[unsafe(method(printOperationDidRun:success:contextInfo:))]
+            fn did_run(&self, _: &NSPrintOperation, success: bool, _: *mut c_void) {
+                let result = if success {
+                    Ok(())
+                } else {
+                    Err("macOS could not print the page".to_string())
+                };
+                let _ = self.ivars().send(result);
+                // Balances Retained::into_raw in start()
+                let own = unsafe { Retained::from_raw(std::ptr::from_ref(self).cast_mut()) };
+                own.map(Retained::autorelease_ptr);
+            }
+        }
+    );
+
+    impl Delegate {
+        pub fn new(main: MainThreadMarker, done: Done) -> Retained<Self> {
+            let this = Self::alloc(main).set_ivars(done);
+            unsafe { msg_send![super(this), init] }
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn start(webview: tauri::webview::PlatformWebview, path: &Path, tx: Done) -> Result<(), String> {
+    use objc2::{rc::Retained, runtime::ProtocolObject, sel, MainThreadMarker};
+    use objc2_app_kit::{
+        NSPaperOrientation, NSPrintInfo, NSPrintJobSavingURL, NSPrintSaveJob, NSWindow,
+    };
+    use objc2_foundation::{NSCopying, NSSize, NSString, NSURL};
+    use objc2_web_kit::WKWebView;
+
+    const MARGIN: f64 = 0.4 * 72.0;
+
+    let main = MainThreadMarker::new().ok_or("not on the main thread")?;
+    unsafe {
+        let view: &WKWebView = &*webview.inner().cast();
+        let window: &NSWindow = &*webview.ns_window().cast();
+        // Off by default, which leaves the table headers pale on white
+        view.configuration()
+            .preferences()
+            .setShouldPrintBackgrounds(true);
+
+        let info = NSPrintInfo::new();
+        // Portrait dimensions; the orientation turns them
+        info.setPaperSize(NSSize::new(612.0, 792.0));
+        info.setOrientation(NSPaperOrientation::Landscape);
+        info.setTopMargin(MARGIN);
+        info.setBottomMargin(MARGIN);
+        info.setLeftMargin(MARGIN);
+        info.setRightMargin(MARGIN);
+        info.setHorizontallyCentered(false);
+        info.setVerticallyCentered(false);
+        info.setJobDisposition(NSPrintSaveJob);
+        let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
+        let key: &ProtocolObject<dyn NSCopying> = ProtocolObject::from_ref(NSPrintJobSavingURL);
+        info.dictionary().setObject_forKey(&url, key);
+
+        let operation = view.printOperationWithPrintInfo(&info);
+        operation.setShowsPrintPanel(false);
+        operation.setShowsProgressPanel(false);
+        // The view which WebKit prints has no size of its own, and would give no pages
+        if let Some(printed) = operation.view() {
+            printed.setFrame(view.bounds());
+        }
+        let delegate = Retained::into_raw(delegate::Delegate::new(main, tx));
+        // Runs in the event loop: WebKit cannot lay the pages out while this thread is blocked
+        operation.runOperationModalForWindow_delegate_didRunSelector_contextInfo(
+            window,
+            Some(&*delegate),
+            Some(sel!(printOperationDidRun:success:contextInfo:)),
+            std::ptr::null_mut(),
+        );
+    }
+    Ok(())
 }

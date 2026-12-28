@@ -18,6 +18,7 @@ import { pageRows } from 'components/table/paging.js';
 import memoLast from 'utils/memoLast.js';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
+import { shortcutLabel } from 'platform';
 import clone from 'clone';
 import deepEqual from 'fast-deep-equal';
 import Grid from '@mui/material/Grid';
@@ -558,7 +559,7 @@ class ConnectedCodedValueTable extends React.Component {
                                 <TextField
                                     variant='outlined'
                                     label='Search'
-                                    placeholder='Ctrl+F'
+                                    placeholder={shortcutLabel('Ctrl+F')}
                                     inputRef={this.searchFieldRef}
                                     className={this.props.classes.searchField}
                                     defaultValue={this.state.searchString}

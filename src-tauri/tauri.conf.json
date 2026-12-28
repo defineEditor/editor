@@ -31,7 +31,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["deb", "appimage", "nsis"],
+    "targets": ["deb", "appimage", "nsis", "app", "dmg"],
     "category": "DeveloperTool",
     "shortDescription": "Editor of CDISC Define-XML files",
     "longDescription": "Visual Define-XML Editor allows to review and edit XML files created using the CDISC Define-XML standard.",
@@ -44,10 +44,15 @@
       "../resources/icons/256x256.png",
       "../resources/icons/512x512.png",
       "icons/icon.png",
-      "icons/icon.ico"
+      "icons/icon.ico",
+      "../resources/icon.icns"
     ],
     "linux": {
       "deb": { "depends": ["libssl3", "libdbus-1-3"] }
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.3",
+      "signingIdentity": "-"
     },
     "windows": {
       "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" }

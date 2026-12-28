@@ -13,6 +13,7 @@
  ***********************************************************************************/
 
 import PropTypes from 'prop-types';
+import { shortcutLabel } from 'platform';
 import { connect } from 'react-redux';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
@@ -153,7 +154,7 @@ class ConnectedControlledTerminologyBreadcrumbs extends React.Component {
                                 <TextField
                                     variant='outlined'
                                     label='Search'
-                                    placeholder='Ctrl+F'
+                                    placeholder={shortcutLabel('Ctrl+F')}
                                     inputRef={this.searchFieldRef}
                                     className={classes.searchField}
                                     defaultValue={this.props.searchString}

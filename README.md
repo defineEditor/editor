@@ -27,7 +27,8 @@ The application is a [Tauri 2](https://tauri.app/) desktop program: a React fron
 * Rust, installed with [rustup](https://rustup.rs/); the version is set in `src-tauri/rust-toolchain.toml`
 * A C compiler (libxml2 and libxslt are built from the sources in `src-tauri/xslt`)
 * The [Tauri system dependencies](https://tauri.app/start/prerequisites/): on Linux, WebKitGTK 4.1 and its
-  companions and the OpenSSL development files; on Windows, the Microsoft C++ Build Tools and the WebView2 runtime
+  companions and the OpenSSL and D-Bus development files; on Windows, the Microsoft C++ Build Tools and the WebView2
+  runtime; on macOS, the Xcode Command Line Tools
 
 ## Getting started
 
@@ -62,16 +63,26 @@ pnpm build
 ```
 
 The program is written to `src-tauri/target/release/define-editor` and the packages to
-`src-tauri/target/release/bundle`: a Debian package and an AppImage on Linux, an NSIS installer on Windows. Use
-`pnpm build --no-bundle` for the program only, or `--bundles deb` for one kind of package. On distributions with a
-recent toolchain, such as Arch, the AppImage needs `NO_STRIP=1`. A package runs only on systems with the same or
-newer system libraries than the one it was built on.
+`src-tauri/target/release/bundle`: a Debian package and an AppImage on Linux, an NSIS installer on Windows, a disk
+image on macOS. Use `pnpm build --no-bundle` for the program only, or `--bundles deb` for one kind of package. On
+distributions with a recent toolchain, such as Arch, the AppImage needs `NO_STRIP=1`. A package runs only on systems
+with the same or newer system libraries than the one it was built on.
 
 ### Releases
 
-`.github/workflows/release.yml` builds the packages on Ubuntu 22.04 and Windows, together with a portable Windows
+`.github/workflows/release.yml` builds the packages on Ubuntu 22.04, Windows and macOS, together with a portable Windows
 version (one `.exe`, no installation). Start it by hand to get them as workflow artifacts, or push a tag such as
 `v1.2.0` to also get a draft release with checksums. The packages are not signed.
+
+### macOS
+
+The application needs macOS 13.3 or newer; the disk image of the release workflow runs on Apple silicon and Intel.
+It is not notarised by Apple, so macOS refuses to open it at first: try to open it, then allow it under System
+Settings > Privacy & Security > Open Anyway. Cmd takes the place of Ctrl in the shortcuts, except for Ctrl+H,
+Ctrl+M and Ctrl+`, whose Cmd counterparts belong to the system.
+
+CI starts the application on macOS, opens a file, quits it, uses the keychain and prints a page. The screenshots and
+the PDF are in the artifact `results-macOS`.
 
 ### Windows, cross-built on Linux
 

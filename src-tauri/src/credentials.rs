@@ -1,5 +1,5 @@
 //! The CDISC Library API key, kept in the keychain of the system: Credential Manager on Windows,
-//! the Secret Service (GNOME Keyring, KWallet, KeePassXC) on Linux.
+//! the Secret Service (GNOME Keyring, KWallet, KeePassXC) on Linux, the login keychain on macOS.
 
 use keyring_core::{Entry, Error};
 use tauri::{AppHandle, Runtime};
@@ -26,11 +26,10 @@ fn entry(service: &str) -> Result<Entry, Error> {
     windows_native_keyring_store::Store::new()?.build(service, USER, Some(&modifiers))
 }
 
-#[cfg(not(any(target_os = "linux", windows)))]
-fn entry(_service: &str) -> Result<Entry, Error> {
-    Err(Error::NotSupportedByStore(
-        "The keychain of this system is not supported yet".into(),
-    ))
+#[cfg(target_os = "macos")]
+fn entry(service: &str) -> Result<Entry, Error> {
+    use keyring_core::api::CredentialStoreApi;
+    apple_native_keyring_store::keychain::Store::new()?.build(service, USER, None)
 }
 
 fn load(entry: &Entry) -> Result<Option<String>, Error> {
@@ -82,19 +81,29 @@ mod tests {
     use super::*;
     use keyring_core::{api::CredentialStoreApi, mock};
 
+    fn check(entry: &Entry) {
+        store(entry, "").unwrap();
+        assert_eq!(load(entry).unwrap(), None);
+        store(entry, "first").unwrap();
+        store(entry, "second").unwrap();
+        assert_eq!(load(entry).unwrap().as_deref(), Some("second"));
+        store(entry, "").unwrap();
+        assert_eq!(load(entry).unwrap(), None);
+    }
+
+    /// Run by the CI with "--ignored"
+    #[test]
+    #[ignore = "uses the keychain of the system"]
+    fn uses_the_keychain_of_the_system() {
+        check(&entry("org.nogi.defineeditor.test").unwrap());
+    }
+
     #[test]
     fn stores_replaces_and_removes_the_key() {
         let entry = mock::Store::new()
             .unwrap()
             .build("service", USER, None)
             .unwrap();
-        assert_eq!(load(&entry).unwrap(), None);
-        store(&entry, "first").unwrap();
-        store(&entry, "second").unwrap();
-        assert_eq!(load(&entry).unwrap().as_deref(), Some("second"));
-        store(&entry, "").unwrap();
-        assert_eq!(load(&entry).unwrap(), None);
-        // Nothing to remove
-        store(&entry, "").unwrap();
+        check(&entry);
     }
 }

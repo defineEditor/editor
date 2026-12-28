@@ -14,6 +14,7 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
+import { shortcutLabel } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import Table from '@mui/material/Table';
@@ -121,7 +122,7 @@ class KeyboardShortcuts extends React.Component {
                 return (
                     <TableRow key={shortcut + category}>
                         <TableCell className={this.props.classes.shortcut}>
-                            {shortcut}
+                            {shortcutLabel(shortcut)}
                         </TableCell>
                         <TableCell>
                             {shortcuts[category][shortcut]}

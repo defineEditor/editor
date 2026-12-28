@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
-import { shell } from 'platform';
+import { shell, shortcutLabel } from 'platform';
 import DataTable from 'components/table/dataTable.js';
 import { pageRows } from 'components/table/paging.js';
 import memoLast from 'utils/memoLast.js';
@@ -457,7 +457,7 @@ class ConnectedCodeListTable extends React.Component {
                                 <TextField
                                     variant='outlined'
                                     label='Search'
-                                    placeholder='Ctrl+F'
+                                    placeholder={shortcutLabel('Ctrl+F')}
                                     inputRef={this.searchFieldRef}
                                     className={this.props.classes.searchField}
                                     defaultValue={this.state.searchString}

@@ -16,7 +16,7 @@ import { report, loadApiKey, storeApiKey } from 'platform';
 import { decrypt, restore } from 'utils/encryptDecrypt.js';
 
 // The CDISC Library API key is kept in the keychain of the system: Credential Manager on Windows,
-// the Secret Service (GNOME Keyring, KWallet) on Linux.
+// the Secret Service (GNOME Keyring, KWallet) on Linux, the login keychain on macOS.
 
 // One request at a time, so that the user is asked to unlock the keychain only once
 let loading;

@@ -8,6 +8,8 @@ mod export;
 mod files;
 mod library;
 mod links;
+#[cfg(target_os = "macos")]
+mod macos;
 mod old_data;
 mod pdf;
 mod preview;
@@ -69,10 +71,10 @@ fn is_app_url(url: &tauri::Url) -> bool {
 
 /// The XML file the application was started with, to be previewed
 fn xml_argument(arguments: impl Iterator<Item = OsString>) -> Option<PathBuf> {
-    arguments.skip(1).map(PathBuf::from).find(|path| {
-        path.extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("xml"))
-    })
+    arguments
+        .skip(1)
+        .map(PathBuf::from)
+        .find(|path| files::is_xml(path))
 }
 
 fn main() {
@@ -121,9 +123,15 @@ fn main() {
             if let WindowEvent::Destroyed = event {
                 preview::closed(window.app_handle(), window.label());
                 documents::closed(window.app_handle(), window.label());
+                #[cfg(target_os = "macos")]
+                macos::window_closed(window.app_handle(), window.label());
             }
         })
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            if let Err(error) = macos::close_windows_on_quit(app.handle()) {
+                eprintln!("Quit does not ask about unsaved changes: {error}");
+            }
             // With an XML file only its preview is shown
             let mut failure = None;
             if let Some(path) = xml_argument(std::env::args_os()) {
@@ -159,6 +167,12 @@ fn main() {
             old_data::copy_old_data,
             files::restart_app
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running the application");
+        .build(tauri::generate_context!())
+        .expect("error while starting the application")
+        .run(|_app, _event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = &_event {
+                macos::opened(_app, urls);
+            }
+        });
 }

@@ -6,16 +6,13 @@ use std::{fs, io::Read, path::PathBuf, sync::Mutex};
 use gtk::{glib, prelude::*};
 use tauri::{Manager, Webview, Wry};
 
-use crate::preview;
+use crate::{files, preview};
 
 /// The first file of the list, if it is an XML file of this computer
 fn xml_file<'a>(uris: impl IntoIterator<Item = &'a str>) -> Option<PathBuf> {
     let (path, host) = glib::filename_from_uri(uris.into_iter().next()?).ok()?;
     let local = host.is_none_or(|host| host == "localhost");
-    let xml = path
-        .extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("xml"));
-    (local && xml).then_some(path)
+    (local && files::is_xml(&path)).then_some(path)
 }
 
 /// Only for the windows of the application itself

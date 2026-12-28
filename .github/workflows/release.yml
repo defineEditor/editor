@@ -21,6 +21,9 @@ jobs:
             bundles: deb,appimage
           - os: windows-2025
             bundles: nsis
+          # for Apple silicon and Intel
+          - os: macos-15
+            bundles: app,dmg --target universal-apple-darwin
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -42,7 +45,10 @@ jobs:
 
       - name: Install the Rust toolchain
         working-directory: src-tauri
-        run: rustup toolchain install
+        run: |
+          rustup toolchain install
+          if [ "$RUNNER_OS" = macOS ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
+        shell: bash
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
@@ -53,6 +59,10 @@ jobs:
         run: |
           mkdir packages
           version=$(node -p "require('./package.json').version")
+          if [ "$RUNNER_OS" = macOS ]; then
+            cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg "packages/define-editor_${version}_universal.dmg"
+            exit
+          fi
           cd src-tauri/target/release
           if [ "$RUNNER_OS" = Windows ]; then
             cp bundle/nsis/*-setup.exe "$GITHUB_WORKSPACE/packages/define-editor_${version}_x64-setup.exe"

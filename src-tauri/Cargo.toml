@@ -35,6 +35,13 @@ glib = "0.22"
 gtk = "0.19"
 webkit2gtk = "3"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store = { version = "1", features = ["keychain"] }
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-foundation = "0.3"
+objc2-web-kit = "0.3"
+
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
 windows-native-keyring-store = { version = "1.1", default-features = false }
@@ -44,6 +51,12 @@ windows-core = "0.62"
 strip = true
 lto = true
 codegen-units = 4
+
+# Prints with the webview of the system: needs a display and the main thread
+[[test]]
+name = "print"
+harness = false
+test = false
 
 [dev-dependencies]
 keyring-core = { version = "1", features = ["sample"] }

@@ -16,6 +16,7 @@ import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
+import { shortcutLabel } from 'platform';
 import DataTable from 'components/table/dataTable.js';
 import compareRows from 'components/table/variableRows.js';
 import { pageRows } from 'components/table/paging.js';
@@ -890,7 +891,7 @@ class ConnectedVariableTable extends React.Component {
                                 <TextField
                                     variant='outlined'
                                     label='Search'
-                                    placeholder='Ctrl+F'
+                                    placeholder={shortcutLabel('Ctrl+F')}
                                     inputRef={this.searchFieldRef}
                                     className={this.props.classes.searchField}
                                     defaultValue={this.state.searchString}
