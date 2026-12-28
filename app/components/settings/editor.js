@@ -32,7 +32,7 @@ const Editor = (props) => {
     return (
         <React.Fragment>
             <Typography variant="h4" gutterBottom align="left" color='textSecondary'>
-                Editor Settings
+                Editor settings
                 <InternalHelp helpId='SETTINGS_EDITOR'/>
             </Typography>
             <Grid container>
@@ -163,7 +163,7 @@ const Editor = (props) => {
                         />
                     </FormGroup>
                     <Typography variant="h6" gutterBottom align="left" color='textSecondary'>
-                        Coded Values
+                        Coded values
                     </Typography>
                     <FormGroup>
                         <FormControlLabel
@@ -217,7 +217,7 @@ const Editor = (props) => {
                         />
                     </FormGroup>
                     <Typography variant="h6" gutterBottom align="left" color='textSecondary'>
-                        Review Comments
+                        Review comments
                     </Typography>
                     <FormGroup>
                         <FormControlLabel

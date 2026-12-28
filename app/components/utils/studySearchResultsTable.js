@@ -58,18 +58,18 @@ const getStyles = makeStyles()(theme => ({
         color: theme.vars.palette.text.secondary,
     },
     study: {
-        backgroundColor: '#e0e0e0',
+        backgroundColor: theme.vars.palette.app.headerBg,
     },
     define: {
-        backgroundColor: '#eeeeee',
+        backgroundColor: theme.vars.palette.app.hoverBg,
         marginBottom: theme.spacing(1),
     },
     type: {
-        backgroundColor: '#f5f5f5',
+        backgroundColor: theme.vars.palette.app.vlmBg,
         marginBottom: theme.spacing(1),
     },
     list: {
-        backgroundColor: '#fafafa',
+        backgroundColor: theme.vars.palette.background.default,
         width: '100%'
     },
     expandFab: {

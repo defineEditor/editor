@@ -94,8 +94,8 @@ export function createFinder (root, excluded) {
         if (document.getElementById('define-find-style') === null) {
             const style = document.createElement('style');
             style.id = 'define-find-style';
-            style.textContent = '::highlight(define-find) { background-color: #ffe066; color: #000; }' +
-                '::highlight(define-find-current) { background-color: #ff8c1a; color: #000; }';
+            style.textContent = '::highlight(define-find) { background-color: var(--mui-palette-app-findBg, #ffe066); color: #000; }' +
+                '::highlight(define-find-current) { background-color: var(--mui-palette-app-findCurrentBg, #ff8c1a); color: #000; }';
             document.head.appendChild(style);
         }
     };

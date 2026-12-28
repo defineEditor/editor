@@ -72,7 +72,7 @@ const ModalGeneral = (props) => {
                 </DialogContentText>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>

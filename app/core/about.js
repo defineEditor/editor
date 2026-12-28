@@ -154,7 +154,7 @@ const About = () => {
                         <Card className={classes.card}>
                             <div className={classes.cardContent}>
                                 <CardContent>
-                                    <Typography variant='h6' color='primary'>Development Team</Typography>
+                                    <Typography variant='h6' color='primary'>Development team</Typography>
                                     <Typography variant='body1' sx={{
                                         marginBottom: "16px"
                                     }}>
@@ -178,7 +178,7 @@ const About = () => {
                         <Card className={classes.card}>
                             <div className={classes.cardContent}>
                                 <CardContent>
-                                    <Typography variant='h6' color='primary'>Source Code and Development</Typography>
+                                    <Typography variant='h6' color='primary'>Source code and development</Typography>
                                     <Typography variant='body1' sx={{
                                         marginBottom: "16px"
                                     }}>

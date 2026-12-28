@@ -34,7 +34,7 @@ const DefineOrderEditor = (props) => {
 
     return (
         <GeneralOrderEditor
-            title='Define Order'
+            title='Define order'
             items={items}
             onSave={onSave}
             onCancel={props.onCancel}

@@ -49,17 +49,17 @@ import {
 
 const styles = theme => ({
     table: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: theme.vars.palette.background.paper,
     },
     resolved: {
-        backgroundColor: '#EEEEEE',
+        backgroundColor: theme.vars.palette.app.headerBg,
     },
     root: {
         flexGrow: 1,
         marginTop: theme.spacing(3),
         width: '100%',
         padding: theme.spacing(2),
-        backgroundColor: '#F5F5F5',
+        backgroundColor: theme.vars.palette.app.headerBg,
     },
     heading: {
         fontSize: theme.typography.pxToRem(15),
@@ -491,7 +491,7 @@ class ConnectedReviewCommentTab extends React.Component {
                         <Typography variant="h4" color='textSecondary' sx={{
                             display: 'inline'
                         }}>
-                            Review Comments
+                            Review comments
                         </Typography>
                     </Grid>
                     <Grid>
@@ -526,7 +526,7 @@ class ConnectedReviewCommentTab extends React.Component {
                             </Grid>
                             <Grid>
                                 <Button
-                                    variant='contained'
+                                    variant={showResolved ? 'contained' : 'outlined'}
                                     color={showResolved ? 'default' : 'primary'}
                                     onClick={ this.toggleShowResolved }
                                 >

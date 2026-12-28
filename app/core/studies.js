@@ -15,12 +15,8 @@
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
-import { useTheme } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
-import ImageList from '@mui/material/ImageList';
-import ImageListItem from '@mui/material/ImageListItem';
 import ListSubheader from '@mui/material/ListSubheader';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import IconButton from '@mui/material/IconButton';
 import Grow from '@mui/material/Grow';
 import Tooltip from '@mui/material/Tooltip';
@@ -36,10 +32,6 @@ import { addStudy, openModal } from 'actions/index.js';
 
 const getStyles = makeStyles()(theme => ({
     root: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        justifyContent: 'flex-start',
-        alignItems: 'flex-start',
         backgroundColor: theme.vars.palette.background.default,
         minHeight: `calc(100vh - ${theme.spacing(7)})`,
         marginTop: theme.spacing(7)
@@ -47,15 +39,22 @@ const getStyles = makeStyles()(theme => ({
     iconButton: {
         marginLeft: theme.spacing(1),
     },
-    // Tiles have 2px padding and the list is offset by it, so that the outer tiles touch the edges
-    gridList: {
+    grid: {
         width: '100%',
         boxSizing: 'border-box',
-        margin: -2,
-        padding: 2,
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))',
+        gap: theme.spacing(2),
+        padding: theme.spacing(0, 3, 3),
+        margin: 0,
+        listStyle: 'none',
         '& > li': {
-            overflow: 'hidden',
+            display: 'grid',
         },
+    },
+    subheader: {
+        gridColumn: '1 / -1',
+        textAlign: 'center',
     },
     fabIcon: {
         transform: 'translate(0, -5%)',
@@ -63,33 +62,13 @@ const getStyles = makeStyles()(theme => ({
     },
 }));
 
-const widthCols = {
-    xs: 2,
-    sm: 3,
-    md: 4,
-    lg: 5,
-    xl: 7
-};
-
-const useWidth = () => {
-    const theme = useTheme();
-    const keys = [...theme.breakpoints.keys].reverse();
-    return (
-        keys.reduce((output, key) => {
-            // eslint-disable-next-line react-hooks/rules-of-hooks
-            const matches = useMediaQuery(theme.breakpoints.up(key));
-            return !output && matches ? key : output;
-        }, null) || 'xs'
-    );
-};
-
 const getStudies = (props) => {
     let studies = props.studies.byId;
     return props.studies.allIds.map((studyId, index) => {
         let study = studies[studyId];
         return (
             <Grow in={true} timeout={ Math.min(100 * index, 1000) } key={index} style={{ transformOrigin: '0 0 0' }}>
-                <ImageListItem key={study.id}>
+                <li key={study.id}>
                     <StudyTile
                         study={study}
                         defines={props.defines}
@@ -97,7 +76,7 @@ const getStudies = (props) => {
                         currentStudyId={props.currentStudyId}
                         isCurrentDefineSaved={props.isCurrentDefineSaved}
                     />
-                </ImageListItem>
+                </li>
             </Grow>
         );
     });
@@ -144,7 +123,6 @@ const Studies = (props) => {
         };
     }, [onAddStudy]);
 
-    const width = useWidth();
     let studyNum = Object.keys(studies.byId).length;
     let subHeaderText;
     if (studyNum === 0) {
@@ -154,8 +132,6 @@ const Studies = (props) => {
     } else {
         subHeaderText = studyNum.toString() + ' Studies';
     }
-
-    let cols = widthCols[width];
 
     return (
         <React.Fragment>
@@ -181,21 +157,12 @@ const Studies = (props) => {
                 <StudyOrderEditor iconClass={classes.iconButton}/>
             </NavigationBar>
             <div className={classes.root}>
-                <ImageList
-                    rowHeight={214}
-                    className={classes.gridList}
-                    cols={cols}
-                    gap={4}
-                >
-                    <ImageListItem
-                        key="subheader"
-                        style={{ height: '56px', textAlign: 'center' }}
-                        cols={cols}
-                    >
+                <ul className={classes.grid}>
+                    <li className={classes.subheader}>
                         <ListSubheader component="div">{subHeaderText}</ListSubheader>
-                    </ImageListItem>
+                    </li>
                     {getStudies({ studies, defines, currentDefineId, currentStudyId, isCurrentDefineSaved })}
-                </ImageList>
+                </ul>
             </div>
             <AddDefineForm />
         </React.Fragment>

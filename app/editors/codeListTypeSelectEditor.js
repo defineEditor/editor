@@ -156,7 +156,7 @@ class ConnectedCodeListTypeSelectEditor extends React.Component {
                         paper: { className: classes.dialog }
                     }}
                 >
-                    <DialogTitle id="alert-dialog-title">{'Changing Codelist Type'}</DialogTitle>
+                    <DialogTitle id="alert-dialog-title">{'Changing codelist type'}</DialogTitle>
                     <DialogContent>
                         <DialogContentText id="alert-dialog-description">
                             If you change a codelist type from
@@ -193,7 +193,7 @@ class ConnectedCodeListTypeSelectEditor extends React.Component {
                         <Button onClick={this.onDialogOk} color="primary" autoFocus>
                             Ok
                         </Button>
-                        <Button onClick={this.onDialogCancel} color="primary">
+                        <Button onClick={this.onDialogCancel} color="default">
                             Cancel
                         </Button>
                     </DialogActions>

@@ -124,7 +124,7 @@ const LoadFromXptStep1 = (props) => {
                     </Grid>
                     <Grid>
                         <Button
-                            color="primary"
+                            color="default"
                             onClick={props.onCancel}
                             className={classes.button}
                         >

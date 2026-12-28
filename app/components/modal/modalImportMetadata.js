@@ -104,14 +104,14 @@ const getStyles = makeStyles()(theme => ({
         marginLeft: theme.spacing(1),
     },
     clipboardIcon: {
-        color: '#E0E0E0',
+        color: theme.vars.palette.text.secondary,
         marginLeft: theme.spacing(1),
     },
     grow: {
         flexGrow: 1,
     },
     color: {
-        color: '#E0E0E0',
+        color: theme.vars.palette.text.primary,
     },
     select: {
         marginTop: 2,
@@ -438,7 +438,7 @@ const ModalImportMetadata = (props) => {
                     <AppBar position="relative" className={classes.firstAppBar}>
                         <Toolbar variant="dense">
                             <Typography className={classes.titleLabel} variant="h6" noWrap>
-                                Import Metadata
+                                Import metadata
                                 <InternalHelp helpId='IMPORT_METADATA' buttonClass={classes.helpIcon} />
                             </Typography>
                             <Typography className={classes.formatLabel} variant="h6" noWrap>
@@ -560,7 +560,7 @@ const ModalImportMetadata = (props) => {
                     >
                         Import
                     </Button>
-                    <Button onClick={handleClose} color="primary">
+                    <Button onClick={handleClose} color="default">
                         Close
                     </Button>
                 </DialogActions>

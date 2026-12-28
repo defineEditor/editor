@@ -110,10 +110,10 @@ class AddResultDisplayConnected extends React.Component {
                                 alignItems: 'center'
                             }}>
                             <Grid>
-                                Add Result Display
+                                Add result display
                             </Grid>
                             <Grid>
-                                <IconButton color="secondary" onClick={this.props.onClose}>
+                                <IconButton color="default" onClick={this.props.onClose}>
                                     <ClearIcon />
                                 </IconButton>
                             </Grid>

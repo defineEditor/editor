@@ -180,7 +180,7 @@ class AddDefineFormStep3 extends React.Component {
               </Grid>
               <Grid size={12}>
                   <Button
-                      color="primary"
+                      color="default"
                       onClick={this.props.onCancel}
                       className={classes.button}
                   >

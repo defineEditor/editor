@@ -213,6 +213,7 @@ class ConnectedResultDisplayTable extends React.Component {
                     </Grid>
                     <Grid>
                         <Button
+                            color='primary'
                             variant='contained'
                             disabled={this.props.reviewMode}
                             onClick={ () => { this.setState({ showAddResultDisplay: true, insertPosition: null }); } }>

@@ -76,7 +76,7 @@ const General = (props) => {
     return (
         <React.Fragment>
             <Typography variant="h4" gutterBottom align="left" color='textSecondary'>
-                General Settings
+                General settings
                 <InternalHelp helpId='SETTINGS_GENERAL'/>
             </Typography>
             <Grid container>
@@ -153,7 +153,7 @@ const General = (props) => {
             <Grid container>
                 <Grid size={12}>
                     <Typography variant="h6" gutterBottom align="left" color='textSecondary'>
-                        Define-XML Save
+                        Define-XML save
                     </Typography>
                 </Grid>
                 <Grid>
@@ -214,7 +214,7 @@ const General = (props) => {
             <Grid container>
                 <Grid size={12}>
                     <Typography variant="h6" gutterBottom align="left" color='textSecondary'>
-                        Define-XML Attributes
+                        Define-XML attributes
                     </Typography>
                 </Grid>
                 <Grid size={12}>

@@ -45,16 +45,16 @@ const styles = theme => ({
     editButton: {
     },
     list: {
-        backgroundColor: '#F9F9F9',
+        backgroundColor: theme.vars.palette.background.default,
         padding: '0px',
         maxHeight: '600px',
         overflowX: 'auto',
     },
     listItem: {
         borderWidth: '1px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: theme.vars.palette.background.paper,
         borderStyle: 'solid',
-        borderColor: 'rgba(0, 0, 0, 0.12)',
+        borderColor: theme.vars.palette.divider,
     },
     sortableHelper: {
         zIndex: 3000,

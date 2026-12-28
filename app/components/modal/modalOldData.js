@@ -104,14 +104,14 @@ const ModalOldData = ({ type, summary, atStart }) => {
                         Make a backup first
                     </Button>
                 )}
-                <Button onClick={onCopy} color='primary' disabled={busy}>
+                <Button onClick={onCopy} color={replaces ? 'secondary' : 'primary'} disabled={busy}>
                     {replaces ? 'Replace and copy' : 'Copy'}
                 </Button>
-                <Button onClick={onClose} color='primary' disabled={busy}>
+                <Button onClick={onClose} color='default' disabled={busy}>
                     {atStart ? 'Not now' : 'Cancel'}
                 </Button>
                 {atStart && (
-                    <Button onClick={onNever} color='primary' disabled={busy}>
+                    <Button onClick={onNever} color='default' disabled={busy}>
                         Don&apos;t ask again
                     </Button>
                 )}

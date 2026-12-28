@@ -227,7 +227,7 @@ class ConnectedAnalysisResultTable extends React.Component {
                                     onClick={this.addAnalysisResult}
                                     className={classes.button}
                                     disabled={this.props.reviewMode}>
-                                    Add Analysis Result
+                                    Add analysis result
                                 </Button>
                             </Grid>
                             <Grid>

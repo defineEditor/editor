@@ -28,13 +28,13 @@ const styles = theme => ({
         fontWeight: 'bold',
     },
     currentLine: {
-        backgroundColor: '#EEEEEE',
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     filteredGroup: {
         color: theme.vars.palette.primary.main,
     },
     notFilteredGroup: {
-        color: theme.vars.palette.grey[500],
+        color: theme.vars.palette.text.secondary,
     },
     drawer: {
         zIndex: 9001,

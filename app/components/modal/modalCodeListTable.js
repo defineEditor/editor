@@ -58,22 +58,11 @@ const getSearchStyles = makeStyles()(theme => ({
         marginTop: '0',
         marginLeft: theme.spacing(3),
         marginRight: theme.spacing(3),
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
     },
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-        color: '#FFFFFF',
     },
-    searchLabel: {
-        color: '#FFFFFF',
-    },
-    shrinkLabel: {
-        color: '#FFFFFF',
-    },
-    focusedLabel: {
-        color: '#FFFFFF',
-    }
 }));
 
 const loadFromStdCodeList = (codeLists, codeListOid) => {
@@ -278,10 +267,10 @@ const ModalCodeListTable = (props) => {
             <DialogActions>
                 { codeListType !== 'external' && props.stdCodeListOid === undefined && props.itemInfo === undefined && (
                     <Button onClick={goToCodeList} color="primary">
-                        Go To Codelist
+                        Go to codelist
                     </Button>
                 )}
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>

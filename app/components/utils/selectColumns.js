@@ -135,7 +135,7 @@ class ConnectedSelectColumns extends React.Component {
                     paper: { className: classes.dialog }
                 }}>
                 <HeaderDialogTitle>
-                    Column Settings
+                    Column settings
                 </HeaderDialogTitle>
                 <DialogContent>
                     <Grid container spacing={0}>

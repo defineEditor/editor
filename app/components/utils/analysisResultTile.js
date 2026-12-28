@@ -43,7 +43,7 @@ const styles = theme => ({
     },
     title: {
         margin: theme.spacing(1),
-        color: 'rgba(0,0,0,0.54)',
+        color: theme.vars.palette.text.secondary,
     },
     icon: {
         transform: 'translate(0, -5%)'

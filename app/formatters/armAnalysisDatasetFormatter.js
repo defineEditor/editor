@@ -28,7 +28,7 @@ const styles = theme => ({
         cursor: 'pointer',
     },
     textValues: {
-        color: 'rgba(0,0,0,0.54)',
+        color: 'var(--mui-palette-text-secondary)',
     },
     variable: {
         padding: '0 0 4px 0',

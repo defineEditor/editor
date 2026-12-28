@@ -40,7 +40,6 @@ const styles = theme => ({
     },
     headerTitle: {
         marginLeft: theme.spacing(1),
-        color: 'white',
     },
     drawerHeader: {
         display: 'flex',

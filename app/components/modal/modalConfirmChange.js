@@ -107,7 +107,7 @@ class ConnectedModalConfirmChange extends React.Component {
                     <Button onClick={this.onContinue} color="primary">
                         Continue
                     </Button>
-                    <Button onClick={this.onCancel} color="primary">
+                    <Button onClick={this.onCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

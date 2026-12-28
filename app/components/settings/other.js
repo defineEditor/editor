@@ -60,7 +60,7 @@ const Editor = (props) => {
     return (
         <React.Fragment>
             <Typography variant="h4" gutterBottom align="left" color='textSecondary'>
-                Other Settings
+                Other settings
                 <InternalHelp helpId='SETTINGS_OTHER'/>
             </Typography>
             <Grid container>
@@ -149,14 +149,14 @@ const Editor = (props) => {
                         disabled={!props.state.settings.cdiscLibrary.enableCdiscLibrary}
                         onClick={props.checkCdiscLibraryConnection}
                         className={classes.actionButton}>
-                        Check Connection
+                        Check connection
                     </Button>
                     <Button
                         variant='contained'
                         disabled={!props.state.settings.cdiscLibrary.enableCdiscLibrary}
                         onClick={props.cleanCdiscLibraryCache}
                         className={classes.actionButton}>
-                        Clean Cache
+                        Clean cache
                     </Button>
                 </Grid>
             </Grid>
@@ -247,13 +247,13 @@ const Editor = (props) => {
                             variant='contained'
                             onClick={props.makeBackup}
                             className={classes.actionButton}>
-                            Make Backup
+                            Make backup
                         </Button>
                         <Button
                             variant='contained'
                             onClick={props.loadBackup}
                             className={classes.actionButton}>
-                            Load Backup
+                            Load backup
                         </Button>
                     </Grid>
                 </Grid>

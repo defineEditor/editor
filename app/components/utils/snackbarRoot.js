@@ -22,7 +22,6 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
-import { amber, green } from '@mui/material/colors';
 import {
     closeSnackbar,
 } from 'actions/index.js';
@@ -36,7 +35,8 @@ const styles = theme => ({
         marginBottom: theme.spacing(2),
     },
     success: {
-        backgroundColor: green[600],
+        backgroundColor: theme.vars.palette.success.main,
+        color: theme.vars.palette.success.contrastText,
     },
     error: {
         backgroundColor: theme.vars.palette.error.main,
@@ -47,7 +47,8 @@ const styles = theme => ({
         color: theme.vars.palette.primary.contrastText,
     },
     warning: {
-        backgroundColor: amber[700],
+        backgroundColor: theme.vars.palette.warning.main,
+        color: theme.vars.palette.warning.contrastText,
     },
     icon: {
         fontSize: 20,

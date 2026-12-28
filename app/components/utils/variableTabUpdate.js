@@ -510,7 +510,7 @@ class ConnectedVariableTabUpdate extends React.Component {
                     paper: { className: classes.dialog }
                 }}>
                 <HeaderDialogTitle>
-                    Variable Update
+                    Variable update
                     <InternalHelp helpId='VARIABLE_UPDATE' />
                 </HeaderDialogTitle>
                 <DialogContent>

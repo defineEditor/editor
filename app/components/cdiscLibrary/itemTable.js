@@ -233,7 +233,7 @@ const deriveAdditionalAttributes = (items, codeLists, existingNames) => {
         let __styleClass;
         if (existingNames.length > 0 && existingNames.includes(item.name)) {
             __disableSelection = true;
-            __styleClass = { backgroundColor: '#E0E0E0' };
+            __styleClass = { backgroundColor: 'var(--mui-palette-app-headerBg)' };
         }
 
         return { ...item, dataType, codeListOptions, codeListInfo, __disableSelection, __styleClass };
@@ -499,7 +499,7 @@ class ConnectedItemTable extends React.Component {
                     let __styleClass;
                     if (this.state.existingNames.length > 0 && this.state.existingNames.includes(item.name)) {
                         __disableSelection = true;
-                        __styleClass = { backgroundColor: '#E0E0E0' };
+                        __styleClass = { backgroundColor: 'var(--mui-palette-app-headerBg)' };
                     }
                     return { ...item, __disableSelection, __styleClass };
                 }

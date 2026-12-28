@@ -266,7 +266,7 @@ const ModalSearchStudies = (props) => {
                 paper: { className: classes.dialog }
             }}>
             <HeaderDialogTitle spacing='dense'>
-                Search Studies
+                Search studies
             </HeaderDialogTitle>
             <DialogContent className={classes.content}>
                 <Grid container className={classes.mainGrid} sx={{
@@ -285,7 +285,7 @@ const ModalSearchStudies = (props) => {
                                 <Grid key={curType}>
                                     <Button
                                         color={filters[curType].isEnabled ? 'primary' : 'default'}
-                                        variant='contained'
+                                        variant={filters[curType].isEnabled ? 'outlined' : 'contained'}
                                         onClick={() => openFilter(curType)}
                                         className={classes.button}
                                     >
@@ -348,7 +348,7 @@ const ModalSearchStudies = (props) => {
                 <Button onClick={onSearch} disabled={!Object.values(filters).some(filter => filter.isEnabled === true)} color="primary">
                     Search
                 </Button>
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>

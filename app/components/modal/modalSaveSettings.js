@@ -91,7 +91,7 @@ class ConnectedModalQuitApplication extends React.Component {
                     paper: { className: classes.dialog }
                 }}>
                 <HeaderDialogTitle id="alert-dialog-title">
-                    Save Changed Settings
+                    Save changed settings
                 </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
@@ -102,8 +102,8 @@ class ConnectedModalQuitApplication extends React.Component {
                     <Button onClick={this.onSave} color="primary">
                         Save
                     </Button>
-                    <Button onClick={this.onDiscard} color="primary">
-                        Discard Changes
+                    <Button onClick={this.onDiscard} color="secondary">
+                        Discard changes
                     </Button>
                 </DialogActions>
             </Dialog>

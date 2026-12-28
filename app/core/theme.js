@@ -21,6 +21,7 @@ import { CacheProvider } from '@emotion/react';
 import { TssCacheProvider } from 'tss-react';
 import { createTheme, ThemeProvider, useColorScheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
+import GlobalStyles from '@mui/material/GlobalStyles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
 const v = name => `var(--mui-palette-${name})`;
@@ -43,8 +44,17 @@ const light = {
         selectedBg: '#e9ebfa',
         vlmBg: '#f5f6fd',
         vlmHoverBg: '#eceefb',
-        controlBorder: '#c9ced6',
+        controlBorder: '#7d8591',
         tooltipBg: '#2b303a',
+        findBg: '#ffe066',
+        findCurrentBg: '#ff8c1a',
+        codeComment: '#5b6472',
+        codeProperty: '#990055',
+        codeString: '#3d6b00',
+        codeOperator: '#7a5526',
+        codeKeyword: '#00608f',
+        codeFunction: '#b0304c',
+        codeVariable: '#8a5300',
     },
 };
 
@@ -64,8 +74,17 @@ const dark = {
         selectedBg: '#2a2f4d',
         vlmBg: '#1d2130',
         vlmHoverBg: '#262b3f',
-        controlBorder: '#3d4553',
+        controlBorder: '#737d90',
         tooltipBg: '#39404d',
+        findBg: '#ffe066',
+        findCurrentBg: '#ff8c1a',
+        codeComment: '#9aa4b2',
+        codeProperty: '#f28bb2',
+        codeString: '#a5d67a',
+        codeOperator: '#d8b483',
+        codeKeyword: '#7cc4f5',
+        codeFunction: '#ff8fa3',
+        codeVariable: '#ffbb5c',
     },
 };
 
@@ -97,7 +116,7 @@ const quietButton = {
 const destructiveButton = {
     color: v('error-main'),
     backgroundColor: 'transparent',
-    border: `1px solid ${tint('error', 0.45)}`,
+    border: `1px solid ${tint('error', 0.75)}`,
     '&:hover': { backgroundColor: tint('error', 0.08), borderColor: v('error-main') },
     '&.Mui-disabled': { color: v('text-disabled'), backgroundColor: 'transparent', borderColor: v('divider') },
 };
@@ -112,6 +131,9 @@ const components = {
     },
     MuiInput: {
         defaultProps: { inputProps: { spellCheck: 'false' } },
+        styleOverrides: {
+            root: { '&::before': { borderBottomColor: v('app-controlBorder') } },
+        },
     },
     MuiTextField: {
         defaultProps: { variant: 'standard', slotProps: { htmlInput: { spellCheck: 'false' } } },
@@ -154,6 +176,7 @@ const components = {
                     { props: { color: 'default', variant: 'contained' }, style: quietButton },
                     // As high as the outlined buttons beside it
                     { props: { color: 'primary', variant: 'contained' }, style: { border: '1px solid transparent' } },
+                    { props: { color: 'primary', variant: 'outlined' }, style: { borderColor: tint('primary', 0.75) } },
                     { props: { color: 'secondary', variant: 'outlined' }, style: destructiveButton },
                     { props: { color: 'secondary', variant: 'contained' }, style: destructiveButton },
                 ],
@@ -176,7 +199,7 @@ const components = {
                         style: {
                             color: v('primary-main'),
                             backgroundColor: v('app-selectedBg'),
-                            border: `1px solid ${tint('primary', 0.5)}`,
+                            border: `1px solid ${tint('primary', 0.75)}`,
                             '&:hover': { backgroundColor: v('app-selectedBg') },
                         },
                     },
@@ -202,6 +225,14 @@ const components = {
     },
     MuiSwitch: {
         defaultProps: { color: 'primary' },
+        styleOverrides: {
+            // The track is the outline of the switch, so it is opaque enough to be seen
+            switchBase: {
+                '& + .MuiSwitch-track': { backgroundColor: v('app-controlBorder'), opacity: 1 },
+                '&.Mui-checked + .MuiSwitch-track': { opacity: 0.7 },
+                '&.Mui-disabled + .MuiSwitch-track': { opacity: 0.3 },
+            },
+        },
     },
     MuiSlider: {
         // The thin slider
@@ -226,6 +257,12 @@ const components = {
                 backgroundImage: 'none',
                 variants: [{ props: { variant: 'elevation' }, style: { boxShadow: 'none', border: hairline } }],
             },
+        },
+    },
+    MuiAccordion: {
+        styleOverrides: {
+            // Empty panels are quiet, not grey blocks
+            root: { '&.Mui-disabled': { backgroundColor: v('background-paper') } },
         },
     },
     MuiAppBar: {
@@ -440,6 +477,19 @@ const disabledAnimationThemeObj = {
 const baseTheme = createTheme(baseThemeObj);
 const disabledAnimationTheme = createTheme(disabledAnimationThemeObj);
 
+// Printing uses the light colours on a white background, also in the dark mode
+const lightVariables = baseTheme.generateStyleSheets()
+    .find(sheet => Object.keys(sheet).some(selector => selector.includes('[data-light]')));
+const printStyles = {
+    '@media print': {
+        'html, html[data-dark]': {
+            ...Object.values(lightVariables)[0],
+            '--mui-palette-background-default': light.background.paper,
+        },
+        body: { backgroundColor: light.background.paper },
+    },
+};
+
 // Applies the Appearance setting; "system" follows the preference of the operating system
 const ColorMode = ({ mode }) => {
     const { setMode } = useColorScheme();
@@ -492,6 +542,7 @@ const AppTheme = ({ appearance = 'system', disableAnimations, children }) => {
                 >
                     <ColorMode mode={appearance}/>
                     <CssBaseline enableColorScheme/>
+                    <GlobalStyles styles={printStyles}/>
                     {children}
                 </ThemeProvider>
             </TssCacheProvider>

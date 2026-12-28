@@ -52,13 +52,13 @@ const styles = theme => ({
     },
     classPanel: {
         width: '98%',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--mui-palette-background-paper)',
     },
     group: {
         width: '100%',
     },
     groupPanel: {
-        backgroundColor: '#ECEFF1',
+        backgroundColor: 'var(--mui-palette-app-headerBg)',
     },
 });
 

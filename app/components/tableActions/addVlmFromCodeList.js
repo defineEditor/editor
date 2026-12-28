@@ -269,7 +269,7 @@ const AddVlmFromCodeList = (props) => {
                         <InternalHelp helpId='CODELIST_TO_VLM'/>
                     </Grid>
                     <Grid>
-                        <IconButton color="secondary" onClick={props.onCancel}>
+                        <IconButton color="default" onClick={props.onCancel}>
                             <ClearIcon />
                         </IconButton>
                     </Grid>

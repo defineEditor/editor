@@ -126,7 +126,7 @@ class ConnectedModalBugReport extends React.Component {
                     paper: { className: classes.dialog }
                 }}>
                 <HeaderDialogTitle id="alert-dialog-title">
-                    Bug Report
+                    Bug report
                 </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">

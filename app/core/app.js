@@ -182,6 +182,13 @@ class ConnectedApp extends Component {
         ipcRenderer.removeListener('quit', this.handleQuitApplication);
     }
 
+    componentDidUpdate (prevProps) {
+        // The window keeps its scroll position between pages; the editor restores the positions of its tabs itself
+        if (prevProps.currentPage !== this.props.currentPage && this.props.currentPage !== 'editor') {
+            window.scrollTo(0, 0);
+        }
+    }
+
     componentDidCatch (error, info) {
         this.props.openModal({
             type: 'BUG_REPORT',

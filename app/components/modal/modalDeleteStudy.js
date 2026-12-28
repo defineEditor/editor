@@ -86,7 +86,7 @@ class ConnectedModalDeleteStudy extends React.Component {
                     paper: { className: classes.dialog }
                 }}>
                 <HeaderDialogTitle id="alert-dialog-title">
-                    Delete Study
+                    Delete study
                 </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
@@ -94,10 +94,10 @@ class ConnectedModalDeleteStudy extends React.Component {
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={this.onDelete} color="primary">
+                    <Button onClick={this.onDelete} color="secondary">
                         Delete
                     </Button>
-                    <Button onClick={this.onCancel} color="primary">
+                    <Button onClick={this.onCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

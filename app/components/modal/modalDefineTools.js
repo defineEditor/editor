@@ -109,18 +109,18 @@ const ModalDefineTools = (props) => {
                         <ListItemIcon>
                             <LeakRemove/>
                         </ListItemIcon>
-                        <ListItemText primary='Remove Duplicate Comments' secondary='In Define-XML multiple items can reference the same comment. This functionality will find all repeating comments and unite them into one.'/>
+                        <ListItemText primary='Remove duplicate comments' secondary='In Define-XML multiple items can reference the same comment. This functionality will find all repeating comments and unite them into one.'/>
                     </ListItemButton>
                     <ListItemButton key='removeDuplicateMethods' onClick={(event) => { openRemoveDuplicate(event, 'Method'); }}>
                         <ListItemIcon>
                             <LeakRemove/>
                         </ListItemIcon>
-                        <ListItemText primary='Remove Duplicate Methods' secondary='In Define-XML multiple variables can reference the same method. This functionality will find all repeating methods and unite them into one.'/>
+                        <ListItemText primary='Remove duplicate methods' secondary='In Define-XML multiple variables can reference the same method. This functionality will find all repeating methods and unite them into one.'/>
                     </ListItemButton>
                 </List>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>

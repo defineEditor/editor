@@ -37,7 +37,7 @@ class OtherAttributesFormatter extends React.Component {
         return (
             <Paper className={classes.otherAttributes} elevation={4}>
                 <Typography variant="h5">
-                    Visual Define-XML Editor Attributes
+                    Visual Define-XML Editor attributes
                     <FormattingControlIcons onEdit={this.props.onEdit} onComment={this.props.onComment} helpId='STD_VDE_ATTRIBUTES'/>
                 </Typography>
                 <List>

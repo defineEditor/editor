@@ -92,7 +92,7 @@ class OtherAttributesEditor extends React.Component {
         return (
             <Paper className={classes.root} elevation={4} onKeyDown={this.onKeyDown} tabIndex='0'>
                 <Typography variant="h5">
-                    Visual Define-XML Editor Attributes
+                    Visual Define-XML Editor attributes
                     <EditingControlIcons onSave={this.save} onCancel={this.props.onCancel} helpId='STD_VDE_ATTRIBUTES'/>
                 </Typography>
                 <Typography variant="caption">

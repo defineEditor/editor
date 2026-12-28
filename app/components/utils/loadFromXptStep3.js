@@ -422,7 +422,7 @@ const LoadFromXptStep3 = (props) => {
                 }}>
                     <Grid>
                         <Button
-                            color="primary"
+                            color="default"
                             onClick={props.onCancel}
                             className={classes.button}
                         >
@@ -430,7 +430,7 @@ const LoadFromXptStep3 = (props) => {
                         </Button>
                         <Button
                             variant="contained"
-                            color="primary"
+                            color="default"
                             onClick={props.onBack}
                             className={classes.button}
                         >

@@ -60,14 +60,14 @@ const styles = theme => ({
         transform: 'translate(0%, -6%)',
     },
     list: {
-        backgroundColor: '#F9F9F9',
+        backgroundColor: theme.vars.palette.background.default,
         padding: '0px',
     },
     listItem: {
         borderWidth: '1px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: theme.vars.palette.background.paper,
         borderStyle: 'solid',
-        borderColor: 'rgba(0, 0, 0, 0.12)',
+        borderColor: theme.vars.palette.divider,
     },
     sortableHelper: {
         zIndex: 3000,
@@ -166,7 +166,7 @@ class InteractiveKeyOrderEditorConnected extends React.Component {
                 slotProps={{
                     paper: { className: classes.dialog }
                 }}>
-                <DialogTitle>Key Order</DialogTitle>
+                <DialogTitle>Key order</DialogTitle>
                 <DialogContent>
                     <ManageKeysEditor
                         keyVariables={this.state.keyVariables}

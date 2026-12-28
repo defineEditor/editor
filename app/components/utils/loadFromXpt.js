@@ -158,7 +158,7 @@ const LoadFromXpt = (props) => {
             slotProps={{
                 paper: { className: classes.dialog }
             }}>
-            <DialogTitle>Load XPT Metadata</DialogTitle>
+            <DialogTitle>Load XPT metadata</DialogTitle>
             <DialogContent>
                 <Stepper activeStep={activeStep - 1}>
                     {steps.map((label, index) => {

@@ -291,7 +291,7 @@ const ModalRemoveDuplicates = (props) => {
                 paper: { className: classes.dialog }
             }}>
             <HeaderDialogTitle spacing='dense'>
-                Remove Duplicate {props.itemType}s
+                Remove duplicate {props.itemType.toLowerCase()}s
             </HeaderDialogTitle>
             <DialogContent className={classes.content}>
                 { dataLoaded && (
@@ -311,7 +311,7 @@ const ModalRemoveDuplicates = (props) => {
                 <Button onClick={onUnite} disabled={selected.length === 0} color="primary">
                     Unite
                 </Button>
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>

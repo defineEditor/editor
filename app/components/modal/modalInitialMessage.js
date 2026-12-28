@@ -121,7 +121,7 @@ class ConnectedModalInitialMessage extends React.Component {
                     />
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={this.onClose} color="primary" autoFocus>
+                    <Button onClick={this.onClose} color="default" autoFocus>
                         Close
                     </Button>
                 </DialogActions>

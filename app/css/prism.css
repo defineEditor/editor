@@ -8,9 +8,8 @@ https://prismjs.com/download.html#themes=prism&languages=python+r+sas&plugins=li
 
 code[class*="language-"],
 pre[class*="language-"] {
-	color: black;
+	color: var(--mui-palette-text-primary);
 	background: none;
-	text-shadow: 0 1px white;
 	font-family: 'JetBrains Mono Variable', monospace;
 	font-size: 1em;
 	text-align: left;
@@ -33,13 +32,13 @@ pre[class*="language-"] {
 pre[class*="language-"]::-moz-selection, pre[class*="language-"] ::-moz-selection,
 code[class*="language-"]::-moz-selection, code[class*="language-"] ::-moz-selection {
 	text-shadow: none;
-	background: #b3d4fc;
+	background: var(--mui-palette-app-selectedBg);
 }
 
 pre[class*="language-"]::selection, pre[class*="language-"] ::selection,
 code[class*="language-"]::selection, code[class*="language-"] ::selection {
 	text-shadow: none;
-	background: #b3d4fc;
+	background: var(--mui-palette-app-selectedBg);
 }
 
 @media print {
@@ -58,7 +57,7 @@ pre[class*="language-"] {
 
 :not(pre) > code[class*="language-"],
 pre[class*="language-"] {
-	background: #ffffff;
+	background: var(--mui-palette-background-paper);
 }
 
 /* Inline code */
@@ -72,11 +71,11 @@ pre[class*="language-"] {
 .token.prolog,
 .token.doctype,
 .token.cdata {
-	color: slategray;
+	color: var(--mui-palette-app-codeComment);
 }
 
 .token.punctuation {
-	color: #999;
+	color: var(--mui-palette-app-codeComment);
 }
 
 .namespace {
@@ -90,7 +89,7 @@ pre[class*="language-"] {
 .token.constant,
 .token.symbol,
 .token.deleted {
-	color: #905;
+	color: var(--mui-palette-app-codeProperty);
 }
 
 .token.selector,
@@ -99,7 +98,7 @@ pre[class*="language-"] {
 .token.char,
 .token.builtin,
 .token.inserted {
-	color: #690;
+	color: var(--mui-palette-app-codeString);
 }
 
 .token.operator,
@@ -107,25 +106,24 @@ pre[class*="language-"] {
 .token.url,
 .language-css .token.string,
 .style .token.string {
-	color: #9a6e3a;
-	background: hsla(0, 0%, 100%, .5);
+	color: var(--mui-palette-app-codeOperator);
 }
 
 .token.atrule,
 .token.attr-value,
 .token.keyword {
-	color: #07a;
+	color: var(--mui-palette-app-codeKeyword);
 }
 
 .token.function,
 .token.class-name {
-	color: #DD4A68;
+	color: var(--mui-palette-app-codeFunction);
 }
 
 .token.regex,
 .token.important,
 .token.variable {
-	color: #e90;
+	color: var(--mui-palette-app-codeVariable);
 }
 
 .token.important,
@@ -160,7 +158,7 @@ pre[class*="language-"].line-numbers > code {
 	left: -3.8em;
 	width: 3em; /* works for line-numbers below 1000 lines */
 	letter-spacing: -1px;
-	border-right: 1px solid #999;
+	border-right: 1px solid var(--mui-palette-divider);
 
 	-webkit-user-select: none;
 	-moz-user-select: none;
@@ -177,7 +175,7 @@ pre[class*="language-"].line-numbers > code {
 
 		.line-numbers-rows > span:before {
 			content: counter(linenumber);
-			color: #999;
+			color: var(--mui-palette-app-codeComment);
 			display: block;
 			padding-right: 0.8em;
 			text-align: right;

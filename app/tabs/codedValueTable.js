@@ -80,7 +80,7 @@ const styles = theme => ({
     },
     link: {
         fontSize: '16px',
-        color: '#007BFF',
+        color: theme.vars.palette.primary.main,
         cursor: 'pointer',
     },
     searchField: {

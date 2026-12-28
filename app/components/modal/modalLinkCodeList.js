@@ -151,7 +151,7 @@ class ConnectedModalLinkCodeList extends React.Component {
                 }}
             >
                 <HeaderDialogTitle id="alert-dialog-title">
-                    Linking Codelists
+                    Linking codelists
                 </HeaderDialogTitle>
                 <DialogContent>
                     {elementsPop.length > 0 &&
@@ -224,9 +224,9 @@ class ConnectedModalLinkCodeList extends React.Component {
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={this.onDialogOk} color="primary">
-                        Link Codelists
+                        Link codelists
                     </Button>
-                    <Button onClick={this.onDialogCancel} color="primary">
+                    <Button onClick={this.onDialogCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

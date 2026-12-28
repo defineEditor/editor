@@ -11,6 +11,11 @@
     .doNotPrint{
         display: none !important;
     }
+
+    /* The main menu is still open while its Print entry prints, and would cover and shade the page */
+    .MuiDrawer-modal {
+        display: none !important;
+    }
 }
 
 div.htmlContent p {
@@ -36,6 +41,11 @@ code, pre, kbd, samp {
     background: var(--mui-palette-app-headerBg);
     color: var(--mui-palette-text-primary);
     text-shadow: none;
+}
+
+/* Bootstrap gives these its own colours */
+code, pre {
+    color: var(--mui-palette-text-primary);
 }
 
 a {
@@ -115,4 +125,32 @@ hr {
 
 body {
     text-rendering: geometricPrecision;
+}
+
+/* The native checkboxes of react-bootstrap-table have faint outlines, which these replace */
+.react-bs-table input[type='checkbox'] {
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    vertical-align: middle;
+    border: 2px solid var(--mui-palette-text-secondary);
+    border-radius: 2px;
+    background: var(--mui-palette-background-paper);
+}
+
+.react-bs-table input[type='checkbox']:checked {
+    border-color: var(--mui-palette-primary-main);
+    background-color: var(--mui-palette-primary-main);
+}
+
+.react-bs-table input[type='checkbox']:checked::after {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 9px;
+    margin: -1px auto 0;
+    border: solid var(--mui-palette-primary-contrastText);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }

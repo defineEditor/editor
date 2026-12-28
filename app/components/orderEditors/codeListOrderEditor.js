@@ -47,7 +47,7 @@ class CodeListOrderEditorConnected extends React.Component {
         });
 
         return (
-            <GeneralOrderEditor title='Codelist Order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
+            <GeneralOrderEditor title='Codelist order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
         );
     }
 }

@@ -78,12 +78,14 @@ const styles = theme => ({
         fontWeight: theme.typography.fontWeightBold,
     },
     card: {
+        height: '100%',
         margin: '1px',
         '&:hover': {
             borderColor: theme.vars.palette.app.controlBorder,
         },
     },
     currentCard: {
+        height: '100%',
         margin: '1px',
         borderColor: theme.vars.palette.primary.main,
     },
@@ -98,6 +100,7 @@ const styles = theme => ({
     },
     root: {
         outline: 'none',
+        minWidth: 0,
     },
 });
 

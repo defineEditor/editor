@@ -185,7 +185,7 @@ class ConnectedModalReviewComments extends React.Component {
                         paper: { className: classes.dialog }
                     }}>
                     <HeaderDialogTitle id="alert-dialog-title">
-                        Review Comments
+                        Review comments
                     </HeaderDialogTitle>
                     <DialogContent>
                         <Grid container spacing={2} className={classes.content} sx={{
@@ -208,7 +208,7 @@ class ConnectedModalReviewComments extends React.Component {
                         </Grid>
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={this.onClose} color='primary'>
+                        <Button onClick={this.onClose} color='default'>
                             Close
                         </Button>
                     </DialogActions>
@@ -220,7 +220,7 @@ class ConnectedModalReviewComments extends React.Component {
                                 paper: { className: classes.dialogConfirm }
                             }}>
                             <DialogTitle>
-                                Confirm Close
+                                Confirm close
                             </DialogTitle>
                             <DialogContent>
                                 You have not saved changes to a comment. By continuing all of the unsaved changes will be lost.
@@ -229,7 +229,7 @@ class ConnectedModalReviewComments extends React.Component {
                                 <Button onClick={this.onClose} color='primary'>
                                     Continue
                                 </Button>
-                                <Button onClick={() => { this.setState({ confirmClose: false }); }} color='primary'>
+                                <Button onClick={() => { this.setState({ confirmClose: false }); }} color='default'>
                                     Cancel
                                 </Button>
                             </DialogActions>

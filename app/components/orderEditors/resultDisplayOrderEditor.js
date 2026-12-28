@@ -46,7 +46,7 @@ class ResultDisplayOrderEditorConnected extends React.Component {
         });
 
         return (
-            <GeneralOrderEditor title='Result Display Order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
+            <GeneralOrderEditor title='Result display order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
         );
     }
 }

@@ -300,7 +300,7 @@ class ConnectedCommentMethodTable extends React.Component {
                                 <Grid className={classes.icon}>
                                     <IconButton
                                         onClick={this.props.onClose}
-                                        color='secondary'
+                                        color='default'
                                         className={classes.iconButton}>
                                         <CloseIcon/>
                                     </IconButton>

@@ -472,7 +472,7 @@ class AddResultDisplayFromDefineConnected extends React.Component {
                     }}
                 >
                     <DialogTitle id="alert-dialog-title">
-                        Missing Variables
+                        Missing variables
                     </DialogTitle>
                     <DialogContent className={classes.description}>
                         Some of the result displays are referencing variables, which are not in the current Define-XML document.
@@ -483,7 +483,7 @@ class AddResultDisplayFromDefineConnected extends React.Component {
                         <Button onClick={ () => { this.handleAddResultDisplays(true); } } color="primary">
                             Continue and remove missing references
                         </Button>
-                        <Button onClick={this.cancelCopy} color="primary">
+                        <Button onClick={this.cancelCopy} color="default">
                             Cancel
                         </Button>
                     </DialogActions>

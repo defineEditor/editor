@@ -245,7 +245,7 @@ class ConnectedPackages extends React.Component {
                 }),
                 notLoaded: true,
                 loading: false,
-                __styleClass: { backgroundColor: '#E0E0E0' },
+                __styleClass: { backgroundColor: 'var(--mui-palette-app-headerBg)' },
                 __disableSelection: true
             });
         });

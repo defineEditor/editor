@@ -44,7 +44,7 @@ const getStyles = makeStyles()(theme => ({
         width: '500px',
     },
     clipboardIcon: {
-        color: '#E0E0E0',
+        color: theme.vars.palette.text.secondary,
         marginLeft: theme.spacing(1),
     },
 }));
@@ -92,7 +92,7 @@ const ImportMetadataOptions = (props) => {
                 }}
             >
                 <HeaderDialogTitle>
-                    Metadata Import Options
+                    Metadata import options
                 </HeaderDialogTitle>
                 <DialogContent>
                     <Grid container spacing={0}>

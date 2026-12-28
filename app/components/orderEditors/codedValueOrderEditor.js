@@ -57,7 +57,7 @@ class CodedValueOrderEditorConnected extends React.Component {
         });
 
         return (
-            <GeneralOrderEditor title='Coded Value Order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
+            <GeneralOrderEditor title='Coded value order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
         );
     }
 }

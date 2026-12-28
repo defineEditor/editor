@@ -185,7 +185,7 @@ class AddDefineFormStep1 extends React.Component {
                 </Grid>
                 <Grid>
                     <Button
-                        color="primary"
+                        color="default"
                         onClick={this.props.onCancel}
                         className={classes.button}
                     >

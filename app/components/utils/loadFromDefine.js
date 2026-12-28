@@ -637,7 +637,7 @@ const LoadFromDefine = (props) => {
                                         <Grid>
                                             <Button
                                                 color={selectedItemNum[curType] > 0 ? 'primary' : 'default'}
-                                                variant='contained'
+                                                variant={selectedItemNum[curType] > 0 ? 'outlined' : 'contained'}
                                                 onClick={() => openFilter(curType)}
                                                 className={classes.button}
                                             >
@@ -679,7 +679,7 @@ const LoadFromDefine = (props) => {
                     <Button onClick={handleLoad} color="primary">
                         Load
                     </Button>
-                    <Button onClick={props.onClose} color="primary">
+                    <Button onClick={props.onClose} color="default">
                         Close
                     </Button>
                 </DialogActions>

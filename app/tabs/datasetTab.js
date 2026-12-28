@@ -338,6 +338,7 @@ class ConnectedDatasetTable extends React.Component {
                     </Grid>
                     <Grid>
                         <Button
+                            color='primary'
                             variant='contained'
                             disabled={this.props.reviewMode}
                             onClick={ () => { this.setState({ showAddDataset: true, insertPosition: null }); } }>

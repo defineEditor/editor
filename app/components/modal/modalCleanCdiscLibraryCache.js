@@ -104,7 +104,7 @@ class ConnectedModalCleanCdiscLibraryCache extends React.Component {
                     paper: { className: classes.dialog }
                 }}>
                 <HeaderDialogTitle id="alert-dialog-title">
-                    Clean CDISC Library Cache
+                    Clean CDISC Library cache
                 </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
@@ -119,12 +119,12 @@ class ConnectedModalCleanCdiscLibraryCache extends React.Component {
                 <DialogActions>
                     <Button
                         onClick={this.onDelete}
-                        color="primary"
+                        color="secondary"
                         disabled={this.state.info.endpointsCount <= 0}
                     >
                         Delete
                     </Button>
-                    <Button onClick={this.onCancel} color="primary">
+                    <Button onClick={this.onCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

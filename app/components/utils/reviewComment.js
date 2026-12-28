@@ -27,16 +27,17 @@ import getOid from 'utils/getOid.js';
 
 const styles = theme => ({
     editorEdit: {
-        backgroundColor: '#F2F3F5',
+        backgroundColor: theme.vars.palette.app.headerBg,
         marginTop: theme.spacing(2),
         padding: theme.spacing(1),
         borderRadius: '20px',
+        border: `1px solid ${theme.vars.palette.app.controlBorder}`,
     },
     editorView: {
         marginTop: theme.spacing(2),
     },
     resolved: {
-        backgroundColor: '#F5F5F5',
+        backgroundColor: theme.vars.palette.app.headerBg,
         opacity: '0.6',
     },
     time: {
@@ -333,7 +334,7 @@ class ReviewCommentRaw extends React.Component {
                                 {this.state.editMode ? 'Save' : 'Edit'}
                             </Button>
                             { this.state.editMode && !isResolved && !isParentResolved && (
-                                <Button size='small' color='primary' onClick={this.cancelEdit}>
+                                <Button size='small' color='default' onClick={this.cancelEdit}>
                                     Cancel
                                 </Button>
                             )}
@@ -348,12 +349,12 @@ class ReviewCommentRaw extends React.Component {
                                         Yes
                                     </Button>
                                 ), (
-                                    <Button key='no' size='small' color='secondary' onClick={this.toggleConfirmDelete}>
+                                    <Button key='no' size='small' color='default' onClick={this.toggleConfirmDelete}>
                                         No
                                     </Button>
                                 )]
                             ) : (
-                                <Button size='small' color='primary' onClick={this.toggleConfirmDelete} disabled={noEdit}>
+                                <Button size='small' color='secondary' onClick={this.toggleConfirmDelete} disabled={noEdit}>
                                     Delete
                                 </Button>
                             )}

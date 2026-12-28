@@ -225,7 +225,7 @@ class RedoUndoConnected extends React.Component {
                         </Fab>
                     </Grid>
                     <Grid>
-                        <IconButton color="secondary" onClick={this.props.onToggleRedoUndo}>
+                        <IconButton color="default" onClick={this.props.onToggleRedoUndo}>
                             <ClearIcon />
                         </IconButton>
                     </Grid>

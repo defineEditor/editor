@@ -93,10 +93,10 @@ class ConnectedModalDeleteStudy extends React.Component {
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={this.onDelete} color="primary">
+                    <Button onClick={this.onDelete} color="secondary">
                         Delete
                     </Button>
-                    <Button onClick={this.onCancel} color="primary">
+                    <Button onClick={this.onCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

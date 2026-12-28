@@ -172,7 +172,7 @@ class CodedValueSelectorTable extends React.Component {
                             </Button>
                         </Grid>
                         <Grid>
-                            <Button onClick={this.props.onClose} color="primary">
+                            <Button onClick={this.props.onClose} color="default">
                                 Close
                             </Button>
                         </Grid>

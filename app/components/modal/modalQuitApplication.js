@@ -138,10 +138,10 @@ class ConnectedModalQuitApplication extends React.Component {
                     <Button onClick={this.onSave} color="primary">
                         Save
                     </Button>
-                    <Button onClick={this.onDiscard} color="primary">
-                        Discard Changes
+                    <Button onClick={this.onDiscard} color="secondary">
+                        Discard changes
                     </Button>
-                    <Button onClick={this.onCancel} color="primary">
+                    <Button onClick={this.onCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

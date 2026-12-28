@@ -50,7 +50,7 @@ class DatasetOrderEditorConnected extends React.Component {
 
         return (
             <GeneralOrderEditor
-                title='Dataset Order'
+                title='Dataset order'
                 items={items}
                 onSave={this.onSave}
                 disabled={this.props.reviewMode}

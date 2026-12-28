@@ -226,7 +226,7 @@ class AddItemConnected extends React.Component {
                                 { editorTab === 'datasets' && 'Add Dataset' }
                             </Grid>
                             <Grid>
-                                <IconButton color="secondary" onClick={this.props.onClose}>
+                                <IconButton color="default" onClick={this.props.onClose}>
                                     <ClearIcon />
                                 </IconButton>
                             </Grid>

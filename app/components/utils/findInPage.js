@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useSyncExternalStore } from 'react';
 import { ipcRenderer } from 'platform';
 import { makeStyles } from 'tss-react/mui';
 import IconButton from '@mui/material/IconButton';
@@ -25,6 +25,7 @@ import NextIcon from '@mui/icons-material/KeyboardArrowUp';
 import MatchCaseIcon from '@mui/icons-material/TextFormat';
 import ClearIcon from '@mui/icons-material/Clear';
 import AppTheme from 'core/theme.js';
+import store from 'store/index.js';
 
 const getStyles = makeStyles()(theme => ({
     button: {
@@ -41,8 +42,9 @@ const getStyles = makeStyles()(theme => ({
         border: '1px solid var(--mui-palette-divider)',
     },
     noMatch: {
-        backgroundColor: '#ff6347',
-        border: '2px solid #ff6347',
+        backgroundColor: 'var(--mui-palette-background-paper)',
+        backgroundImage: 'linear-gradient(rgba(var(--mui-palette-error-mainChannel) / 0.2), rgba(var(--mui-palette-error-mainChannel) / 0.2))',
+        border: '2px solid var(--mui-palette-error-main)',
     },
     input: {
         marginLeft: theme.spacing(1),
@@ -177,11 +179,17 @@ const FindInPage = (props) => {
     );
 };
 
-// The find bar has a root of its own, outside of the application's theme
-const ThemedFindInPage = () => (
-    <AppTheme>
-        <FindInPage />
-    </AppTheme>
-);
+const getGeneralSettings = () => store.getState().present.settings.general;
+
+// The find bar has a root of its own, outside of the application's theme. The colour mode is set on the
+// document, so its theme has to follow the settings too, or it would switch the whole window to "system"
+const ThemedFindInPage = () => {
+    const { appearance, disableAnimations } = useSyncExternalStore(store.subscribe, getGeneralSettings);
+    return (
+        <AppTheme appearance={appearance} disableAnimations={disableAnimations}>
+            <FindInPage />
+        </AppTheme>
+    );
+};
 
 export default ThemedFindInPage;

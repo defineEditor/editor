@@ -136,7 +136,7 @@ class ConnectedModalChangeDefine extends React.Component {
                 </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
-                        You have unsaved changed in your current Define-XML document
+                        You have unsaved changes in your current Define-XML document
                         (
                         {studyName !== undefined && 'Study: ' + studyName + ', '}
                         {defineName !== undefined && 'Define: ' + defineName}
@@ -148,10 +148,10 @@ class ConnectedModalChangeDefine extends React.Component {
                     <Button onClick={this.onSave} color="primary">
                         Save
                     </Button>
-                    <Button onClick={this.onDiscard} color="primary">
+                    <Button onClick={this.onDiscard} color="secondary">
                        Discard
                     </Button>
-                    <Button onClick={this.onCancel} color="primary">
+                    <Button onClick={this.onCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

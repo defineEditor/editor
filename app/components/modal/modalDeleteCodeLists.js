@@ -188,10 +188,10 @@ class ConnectedModalDeleteCodeLists extends React.Component {
                     }
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={this.onDialogOk} color="primary">
+                    <Button onClick={this.onDialogOk} color="secondary">
                         Delete {deleteTitle}
                     </Button>
-                    <Button onClick={this.onDialogCancel} color="primary">
+                    <Button onClick={this.onDialogCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

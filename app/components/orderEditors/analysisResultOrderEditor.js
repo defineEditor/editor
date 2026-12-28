@@ -49,7 +49,7 @@ class AnalysisResultOrderEditorConnected extends React.Component {
         });
 
         return (
-            <GeneralOrderEditor title='Analysis Result Order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
+            <GeneralOrderEditor title='Analysis result order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
         );
     }
 }

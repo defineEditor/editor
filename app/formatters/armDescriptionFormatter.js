@@ -20,7 +20,7 @@ import { getDescription } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
     greyText: {
-        color: 'rgba(0,0,0,0.54)',
+        color: 'var(--mui-palette-text-secondary)',
         whiteSpace: 'pre-wrap',
     },
     standard: {

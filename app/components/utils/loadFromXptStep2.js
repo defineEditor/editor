@@ -74,7 +74,7 @@ const LoadFromXptStep2 = (props) => {
             <Grid className={classes.options}>
                 <FormControl component="fieldset" className={classes.formControl}>
                     <Typography variant="h5" gutterBottom align="left" color='textSecondary'>
-                        Metadata Options
+                        Metadata options
                     </Typography>
                     <FormGroup>
                         <FormControlLabel
@@ -127,7 +127,7 @@ const LoadFromXptStep2 = (props) => {
                         />
                     </FormGroup>
                     <Typography variant="h5" gutterBottom align="left" color='textSecondary'>
-                        Data Options
+                        Data options
                     </Typography>
                     <FormGroup>
                         <FormControlLabel
@@ -191,7 +191,7 @@ const LoadFromXptStep2 = (props) => {
                 }}>
                     <Grid>
                         <Button
-                            color="primary"
+                            color="default"
                             onClick={props.onCancel}
                             className={classes.button}
                         >
@@ -199,7 +199,7 @@ const LoadFromXptStep2 = (props) => {
                         </Button>
                         <Button
                             variant="contained"
-                            color="primary"
+                            color="default"
                             onClick={props.onBack}
                             className={classes.button}
                         >

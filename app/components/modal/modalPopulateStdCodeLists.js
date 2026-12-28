@@ -288,7 +288,7 @@ class ConnectedModalAttachStdCodelists extends React.Component {
                     paper: { className: classes.dialog }
                 }}>
                 <HeaderDialogTitle id="alert-dialog-title">
-                    Populate Standard Codelists
+                    Populate standard codelists
                     <InternalHelp helpId='CODELIST_POPULATESTD'/>
                 </HeaderDialogTitle>
                 <DialogContent>
@@ -298,7 +298,7 @@ class ConnectedModalAttachStdCodelists extends React.Component {
                     >
                         <Grid size={12}>
                             <Typography variant="h5" gutterBottom align="left">
-                                Match Options
+                                Match options
                             </Typography>
                             <Grid container>
                                 <Grid size={12}>
@@ -371,7 +371,7 @@ class ConnectedModalAttachStdCodelists extends React.Component {
                         </Grid>
                         <Grid size={12}>
                             <Typography variant="h5" gutterBottom align="left">
-                                Update Settings
+                                Update settings
                             </Typography>
                             <Grid container>
                                 <Grid size={12}>
@@ -428,7 +428,7 @@ class ConnectedModalAttachStdCodelists extends React.Component {
                     >
                         Populate
                     </Button>
-                    <Button onClick={this.onCancel} color="primary">
+                    <Button onClick={this.onCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>

@@ -722,18 +722,18 @@ class ConnectedItemFilter extends React.Component {
             }}>
                 <Grid className={classes.buttonLine} size={12}>
                     <Button
-                        color='primary'
+                        color='default'
                         size='small'
-                        variant='contained'
+                        variant='outlined'
                         onClick={this.handleChange('addRangeCheck', 0, 'AND')}
                         className={classes.button}
                     >
                        AND
                     </Button>
                     <Button
-                        color='primary'
+                        color='default'
                         size='small'
-                        variant='contained'
+                        variant='outlined'
                         disabled={
                             this.props.itemGroupOid === undefined &&
                             this.state.conditions.length === 1 &&

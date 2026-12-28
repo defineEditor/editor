@@ -188,7 +188,7 @@ class ConnectedModalLinkCodeLists extends React.Component {
                     paper: { className: classes.dialog }
                 }}>
                 <HeaderDialogTitle id="alert-dialog-title">
-                    Link Decoded and Enumerated Codelists
+                    Link decoded and enumerated codelists
                     <InternalHelp helpId='CODELIST_LINK'/>
                 </HeaderDialogTitle>
                 <DialogContent>
@@ -198,7 +198,7 @@ class ConnectedModalLinkCodeLists extends React.Component {
                     >
                         <Grid size={12}>
                             <Typography variant="h5" gutterBottom align="left">
-                                Match Options
+                                Match options
                             </Typography>
                             <Grid container>
                                 <Grid size={12}>
@@ -287,9 +287,9 @@ class ConnectedModalLinkCodeLists extends React.Component {
                             (!this.state.matchByName && !this.state.matchByValue)
                         }
                     >
-                        Link Codelists
+                        Link codelists
                     </Button>
-                    <Button onClick={this.onCancel} color='primary'>
+                    <Button onClick={this.onCancel} color='default'>
                         Cancel
                     </Button>
                 </DialogActions>
