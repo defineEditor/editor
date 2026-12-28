@@ -71,7 +71,7 @@ const openLink = (event) => {
 };
 
 const openDownloads = () => {
-    shell.openExternal('https://github.com/tomhub/editor_revival/releases');
+    shell.openExternal('https://github.com/defineEditor/editor/releases');
 };
 
 const About = () => {
