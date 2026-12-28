@@ -4,6 +4,24 @@ import { libraryRequest } from '../app/platform/native.js';
 import request, { parseResponse } from '../app/platform/requestShim.js';
 import { getNciCtList, getNciCtPackage, nciSiteUrl } from '../app/utils/nciCt.js';
 
+// The package "request" is not installed: the build replaces it (vite.config.mjs), but here Node loads
+// cla-wrapper. The library takes its answers from the cache in these tests, so it is never called.
+await vi.hoisted(async () => {
+    const { registerHooks } = await import('node:module');
+    registerHooks({
+        resolve: (name, context, next) =>
+            name === 'request' ? { url: 'stub:request', format: 'commonjs', shortCircuit: true } : next(name, context),
+        load: (url, context, next) =>
+            url === 'stub:request'
+                ? {
+                      format: 'commonjs',
+                      source: 'module.exports = () => { throw new Error("request was called"); };',
+                      shortCircuit: true,
+                  }
+                : next(url, context),
+    });
+});
+
 vi.mock('../app/platform/native.js', () => ({ libraryRequest: vi.fn() }));
 
 // What src-tauri/src/library.rs answers with

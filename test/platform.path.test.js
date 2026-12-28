@@ -13,11 +13,15 @@ const samples = [
 const oneArgument = ['basename', 'dirname', 'extname', 'isAbsolute', 'normalize', 'parse'];
 const pairFunctions = ['join', 'relative', 'resolve'];
 
+// The current folder as Node's path of that flavour sees it: on Windows path.posix drops the drive
+const windows = process.platform === 'win32';
+const currentFolder = flavour => windows && flavour === 'posix' ? nodePath.posix.resolve('') : process.cwd();
+
 describe.each([['linux', 'posix'], ['win32', 'win32']])('platform path on %s behaves like Node path.%s', (platform, flavour) => {
     const reference = nodePath[flavour];
     beforeAll(() => {
         appInfo.platform = platform;
-        setHost({ windows: false, cwd: process.cwd() });
+        setHost({ windows, cwd: currentFolder(flavour) });
     });
     afterAll(() => {
         appInfo.platform = 'linux';
