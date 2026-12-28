@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UI_CHANGETAB,
     UI_TOGGLEROWSELECT,
@@ -30,8 +32,12 @@ import {
 } from 'constants/action-types';
 import { ui } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
 const initialState = ui.tabs;
 
+/** @type {Update<State>} */
 const changeTab = (state, action) => {
     // Update scroll position
     if (action.updateObj.currentScrollPosition !== undefined) {
@@ -52,6 +58,7 @@ const changeTab = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const setVlmState = (state, action) => {
     let tabIndex = state.tabNames.indexOf('Variables');
     let newSettings = state.settings.slice();
@@ -65,6 +72,7 @@ const setVlmState = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const toggleRowSelect = (state, action) => {
     let currentTab = state.currentTab;
     let newSettings = state.settings.slice();
@@ -84,6 +92,7 @@ const toggleRowSelect = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const selectGroup = (state, action) => {
     // action.updateObj.tabIndex - index on which the new group is selected (and changed to it if it was different)
     // action.updateObj.groupOid - groupOid
@@ -112,6 +121,7 @@ const selectGroup = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const selectColumns = (state, action) => {
     let tabIndex = state.currentTab;
     let newSettings = state.settings.slice();
@@ -128,6 +138,7 @@ const selectColumns = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const updateFilter = (state, action) => {
     // Update this part only if filter was called from editor
     if (action.updateObj.source === 'editor') {
@@ -147,6 +158,7 @@ const updateFilter = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const loadTabs = (state, action) => {
     if (action.updateObj !== undefined) {
         // Check if there the definitions have more/less tabs. In this case reset the tab settings
@@ -209,6 +221,7 @@ const loadTabs = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const changeTablePageDetails = (state, action) => {
     let currentTab = state.currentTab;
     let newSettings = state.settings.slice();
@@ -229,6 +242,7 @@ const changeTablePageDetails = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const toggleReviewCommentPanels = (state, action) => {
     let currentTab = state.currentTab;
     const panelIds = action.updateObj.panelIds;
@@ -257,6 +271,7 @@ const toggleReviewCommentPanels = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const toggleReviewCommentShowResolved = (state, action) => {
     let currentTab = state.currentTab;
     let newSettings = state.settings.slice();
@@ -271,6 +286,7 @@ const toggleReviewCommentShowResolved = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const changeCdiscLibraryView = (state, action) => {
     let currentTab = state.currentTab;
     let newCdiscLibrary = {
@@ -306,6 +322,7 @@ const changeCdiscLibraryView = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const toggleCdiscLibraryItemGroupGridView = (state, action) => {
     let currentTab = state.currentTab;
     let newCdiscLibrary = {
@@ -330,6 +347,7 @@ const toggleCdiscLibraryItemGroupGridView = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const addItemChangeTab = (state, action) => {
     let tabIndex = state.currentTab;
     let newSettings = state.settings.slice();
@@ -342,6 +360,7 @@ const addItemChangeTab = (state, action) => {
     };
 };
 
+/** @type {Reducer<State>} */
 const tabs = (state = initialState, action) => {
     switch (action.type) {
         case UI_CHANGETAB:

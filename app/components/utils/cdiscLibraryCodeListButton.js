@@ -13,21 +13,20 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import Button from '@material-ui/core/Button';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListSubheader from '@material-ui/core/ListSubheader';
+import { makeStyles } from 'tss-react/mui';
+import Button from '@mui/material/Button';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import ListSubheader from '@mui/material/ListSubheader';
 
-const getButtonStyles = makeStyles(theme => ({
+const getButtonStyles = makeStyles()(theme => ({
     button: {
         width: 200,
     },
 }));
 
 const CdiscLibraryCodeListButton = (props) => {
-    const classes = getButtonStyles();
+    const { classes } = getButtonStyles();
     const { setCodeListInfo, row } = props;
     const { codeListInfo, codeListOptions } = row;
     const { oid, name, categoryOid } = codeListInfo;
@@ -95,11 +94,6 @@ const CdiscLibraryCodeListButton = (props) => {
             </Menu>
         </React.Fragment>
     );
-};
-
-CdiscLibraryCodeListButton.propTypes = {
-    codelist: PropTypes.string,
-    row: PropTypes.object.isRequired,
 };
 
 export default CdiscLibraryCodeListButton;

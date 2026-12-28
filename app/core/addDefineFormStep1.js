@@ -13,19 +13,17 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
-import Radio from '@material-ui/core/Radio';
-import RadioGroup from '@material-ui/core/RadioGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import FormControl from '@material-ui/core/FormControl';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import FolderOpen from '@material-ui/icons/FolderOpen';
-import Typography from '@material-ui/core/Typography';
-import path from 'path';
+import { withStyles } from 'tss-react/mui';
+import { bus, path } from 'platform';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormControl from '@mui/material/FormControl';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import FolderOpen from '@mui/icons-material/FolderOpen';
+import Typography from '@mui/material/Typography';
 import parseDefine from 'parsers/parseDefine.js';
 import checkDefineXml from 'utils/checkDefineXml.js';
 import removeTrailingSpaces from 'utils/removeTrailingSpaces.js';
@@ -39,7 +37,7 @@ const styles = theme => ({
         margin: theme.spacing(3),
     },
     group: {
-        margin: `${theme.spacing(1)}px 0`,
+        margin: `${theme.spacing(1)} 0`,
     },
 });
 
@@ -56,13 +54,13 @@ class AddDefineFormStep1 extends React.Component {
     }
 
     componentDidMount () {
-        ipcRenderer.on('define', this.loadDefine);
-        ipcRenderer.on('defineReadError', this.updateError);
+        bus.on('define', this.loadDefine);
+        bus.on('defineReadError', this.updateError);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('define', this.loadDefine);
-        ipcRenderer.removeListener('defineReadError', this.updateError);
+        bus.removeListener('define', this.loadDefine);
+        bus.removeListener('defineReadError', this.updateError);
     }
 
     updateError = (event, errorText) => {
@@ -92,10 +90,9 @@ class AddDefineFormStep1 extends React.Component {
                 throw new Error(checkResult);
             }
         } catch (error) {
-            if (this.state.parsingErrors.length === 0) {
-                this.setState({ parsingErrors: [error.message] });
-            }
-            throw new Error('Could not process the Define-XML file. Verify a valid Define-XML file is selected. ' + error.message);
+            // Keep the errors of the check above, which may not have been applied to the state yet
+            this.setState(({ parsingErrors }) => parsingErrors.length === 0 ? { parsingErrors: [error.message] } : null);
+            throw new Error('Could not process the Define-XML file. Verify a valid Define-XML file is selected. ' + error.message, { cause: error });
         }
     }
 
@@ -110,15 +107,15 @@ class AddDefineFormStep1 extends React.Component {
     openDefineXml = () => {
         // Reset errors
         this.setState({ parsingErrors: [], defineData: null });
-        ipcRenderer.send('openDefineXml', this.props.pathToLastFile);
+        bus.send('openDefineXml', this.props.pathToLastFile);
     }
 
     render () {
         const { classes } = this.props;
 
         return (
-            <Grid container direction='column' spacing={1}>
-                <Grid item>
+            <Grid container sx={{ flexDirection: 'column' }} spacing={1}>
+                <Grid>
                     <FormControl component="fieldset" required className={classes.formControl}>
                         <RadioGroup
                             aria-label="DefineXMLSelect"
@@ -133,12 +130,18 @@ class AddDefineFormStep1 extends React.Component {
                         </RadioGroup>
                         { this.state.defineCreationMethod === 'import' && (
                             <React.Fragment>
-                                <Grid container spacing={1} justify='flex-start' alignItems='center'>
+                                <Grid
+                                    container
+                                    spacing={1}
+                                    sx={{
+                                        justifyContent: 'flex-start',
+                                        alignItems: 'center'
+                                    }}>
                                     <Typography variant='body1' color='primary'>
                                         It is important to verify that the imported Define-XML file does not have any structural (technical) issues.
                                         Otherwise it might result in application issues and you might not be able to save the changes done in the editor.
                                     </Typography>
-                                    <Grid item>
+                                    <Grid>
                                         { this.state.defineData === null ? (
                                             <Typography variant='body1'>
                                                 Select Define-XML
@@ -153,12 +156,11 @@ class AddDefineFormStep1 extends React.Component {
                                             </Typography>
                                         )}
                                     </Grid>
-                                    <Grid item>
+                                    <Grid>
                                         <IconButton
                                             color='default'
                                             onClick={this.openDefineXml}
-                                            className={classes.menuToggle}
-                                        >
+                                            className={classes.menuToggle}>
                                             <FolderOpen/>
                                         </IconButton>
                                     </Grid>
@@ -182,7 +184,7 @@ class AddDefineFormStep1 extends React.Component {
                 </Grid>
                 <Grid>
                     <Button
-                        color="primary"
+                        color="default"
                         onClick={this.props.onCancel}
                         className={classes.button}
                     >
@@ -209,15 +211,4 @@ class AddDefineFormStep1 extends React.Component {
     }
 }
 
-AddDefineFormStep1.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defineCreationMethod: PropTypes.string.isRequired,
-    defineData: PropTypes.object,
-    removeTrailingSpaces: PropTypes.bool,
-    onNext: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    pathToLastFile: PropTypes.string,
-    updateMainUi: PropTypes.func.isRequired,
-};
-
-export default withStyles(styles)(AddDefineFormStep1);
+export default withStyles(AddDefineFormStep1, styles);

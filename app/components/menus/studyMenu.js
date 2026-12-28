@@ -13,19 +13,19 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import DeleteIcon from '@material-ui/icons/Delete';
-import LowPriority from '@material-ui/icons/LowPriority';
-import { FaFileExport, FaFileImport } from 'react-icons/fa';
-import EditIcon from '@material-ui/icons/Edit';
-import AddIcon from '@material-ui/icons/Add';
-import Divider from '@material-ui/core/Divider';
+import { bus } from 'platform';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import DeleteIcon from '@mui/icons-material/Delete';
+import LowPriority from '@mui/icons-material/LowPriority';
+import FileDownload from '@mui/icons-material/FileDownload';
+import FileUpload from '@mui/icons-material/FileUpload';
+import EditIcon from '@mui/icons-material/Edit';
+import AddIcon from '@mui/icons-material/Add';
+import Divider from '@mui/material/Divider';
 import { Study, Define } from 'core/mainStructure.js';
 import DefineOrderEditor from 'components/orderEditors/defineOrderEditor.js';
 import {
@@ -75,14 +75,14 @@ class ConnectedStudyMenu extends React.Component {
             // Remove Path to File as it is user-specific
             exportObject.defines[defineId].pathToFile = undefined;
         });
-        ipcRenderer.send('exportStudy', exportObject);
+        bus.send('exportStudy', exportObject);
         this.props.onClose();
     }
 
     import = () => {
-        ipcRenderer.once('importedStudyData', this.importData);
+        bus.once('importedStudyData', this.importData);
         // Send the list of existing DefineIds and the id of the study
-        ipcRenderer.send('importStudy', { studyId: this.props.study.id, defineIds: Object.keys(this.props.defines) });
+        bus.send('importStudy', { studyId: this.props.study.id, defineIds: Object.keys(this.props.defines) });
         this.props.onClose();
     }
 
@@ -132,10 +132,12 @@ class ConnectedStudyMenu extends React.Component {
                     anchorEl={this.props.anchorEl}
                     open={Boolean(this.props.anchorEl)}
                     onClose={this.props.onClose}
-                    PaperProps={{
-                        style: {
-                            width: 145,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 145,
+                            },
+                        }
                     }}
                 >
                     <MenuItem key='Edit' onClick={this.toggleEditMode}>
@@ -153,13 +155,13 @@ class ConnectedStudyMenu extends React.Component {
                     <Divider/>
                     <MenuItem key='Export' onClick={this.export} disabled={this.props.study.defineIds && this.props.study.defineIds.length === 0}>
                         <ListItemIcon>
-                            <FaFileExport />
+                            <FileUpload />
                         </ListItemIcon>
                         <ListItemText primary="Export" />
                     </MenuItem>
                     <MenuItem key='Import' onClick={this.import}>
                         <ListItemIcon>
-                            <FaFileImport />
+                            <FileDownload />
                         </ListItemIcon>
                         <ListItemText primary="Import" />
                     </MenuItem>
@@ -188,15 +190,6 @@ class ConnectedStudyMenu extends React.Component {
         );
     }
 }
-
-ConnectedStudyMenu.propTypes = {
-    defines: PropTypes.object.isRequired,
-    anchorEl: PropTypes.object.isRequired,
-    openModal: PropTypes.func.isRequired,
-    toggleAddDefineForm: PropTypes.func.isRequired,
-    toggleEditMode: PropTypes.func.isRequired,
-    study: PropTypes.object.isRequired,
-};
 
 const StudyMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedStudyMenu);
 export default StudyMenu;

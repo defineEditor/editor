@@ -13,17 +13,17 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableRow from '@material-ui/core/TableRow';
-import Typography from '@material-ui/core/Typography';
-import Drawer from '@material-ui/core/Drawer';
-import IconButton from '@material-ui/core/IconButton';
-import Divider from '@material-ui/core/Divider';
+import { shortcutLabel } from 'platform';
+import { withStyles } from 'tss-react/mui';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableRow from '@mui/material/TableRow';
+import Typography from '@mui/material/Typography';
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import Divider from '@mui/material/Divider';
 
 const styles = theme => ({
     drawer: {
@@ -36,18 +36,17 @@ const styles = theme => ({
     },
     shortcut: {
         fontWeight: 'bold',
-        backgroundColor: theme.palette.grey['200'],
+        backgroundColor: theme.vars.palette.app.headerBg,
     },
     headerTitle: {
         marginLeft: theme.spacing(1),
-        color: 'white',
     },
     drawerHeader: {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-start',
         padding: '0 8px',
-        backgroundColor: theme.palette.primary.main,
+        borderBottom: `1px solid ${theme.vars.palette.divider}`,
     },
     reviewModeSwitch: {
         margin: 'none',
@@ -122,7 +121,7 @@ class KeyboardShortcuts extends React.Component {
                 return (
                     <TableRow key={shortcut + category}>
                         <TableCell className={this.props.classes.shortcut}>
-                            {shortcut}
+                            {shortcutLabel(shortcut)}
                         </TableCell>
                         <TableCell>
                             {shortcuts[category][shortcut]}
@@ -161,9 +160,4 @@ class KeyboardShortcuts extends React.Component {
     }
 }
 
-KeyboardShortcuts.propTypes = {
-    classes: PropTypes.object.isRequired,
-    onToggleShortcuts: PropTypes.func.isRequired,
-};
-
-export default withStyles(styles)(KeyboardShortcuts);
+export default withStyles(KeyboardShortcuts, styles);

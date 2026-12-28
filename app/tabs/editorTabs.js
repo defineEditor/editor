@@ -13,16 +13,15 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
-import AppBar from '@material-ui/core/AppBar';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Badge from '@material-ui/core/Badge';
-import Typography from '@material-ui/core/Typography';
-import IconButton from '@material-ui/core/IconButton';
-import MenuIcon from '@material-ui/icons/Menu';
+import { withStyles } from 'tss-react/mui';
+import AppBar from '@mui/material/AppBar';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Badge from '@mui/material/Badge';
+import Typography from '@mui/material/Typography';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
 import StandardTable from 'tabs/standardTab.js';
 import DatasetTable from 'tabs/datasetTab.js';
 import CodeListTable from 'tabs/codeListTab.js';
@@ -40,7 +39,7 @@ const styles = theme => ({
     root: {
         flexGrow: 1,
         marginTop: theme.spacing(3),
-        backgroundColor: theme.palette.background.paper,
+        backgroundColor: theme.vars.palette.background.default,
     },
     menuToggle: {
         marginTop: '-23px',
@@ -89,10 +88,6 @@ function TabContainer (props) {
         </Typography>
     );
 }
-
-TabContainer.propTypes = {
-    children: PropTypes.node.isRequired,
-};
 
 class ConnectedEditorTabs extends React.Component {
     componentDidMount () {
@@ -201,8 +196,7 @@ class ConnectedEditorTabs extends React.Component {
                         color={numberOfChanges > 0 ? 'primary' : 'default'}
                         onClick={this.props.toggleMainMenu}
                         className={classes.menuToggle}
-                        disabled={this.props.windowType === 'reviewWindow'}
-                    >
+                        disabled={this.props.windowType === 'reviewWindow'}>
                         <Badge color='primary' badgeContent={numberOfChanges}>
                             <MenuIcon/>
                         </Badge>
@@ -244,17 +238,5 @@ class ConnectedEditorTabs extends React.Component {
     }
 }
 
-ConnectedEditorTabs.propTypes = {
-    classes: PropTypes.object.isRequired,
-    tabs: PropTypes.object.isRequired,
-    hasArm: PropTypes.bool.isRequired,
-    toggleMainMenu: PropTypes.func.isRequired,
-    changeTab: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    historyIndex: PropTypes.number.isRequired,
-    lastSaveHistoryIndex: PropTypes.number.isRequired,
-    windowType: PropTypes.string,
-};
-
 const EditorTabs = connect(mapStateToProps, mapDispatchToProps)(ConnectedEditorTabs);
-export default withStyles(styles)(EditorTabs);
+export default withStyles(EditorTabs, styles);

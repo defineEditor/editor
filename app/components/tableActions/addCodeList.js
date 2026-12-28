@@ -13,14 +13,13 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import AppBar from '@material-ui/core/AppBar';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
+import AppBar from '@mui/material/AppBar';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
 import AddCodeListSimple from 'components/tableActions/addCodeListSimple.js';
 import AddCodeListExternal from 'components/tableActions/addCodeListExternal.js';
 import { addItemChangeTab } from 'actions/index.js';
@@ -34,9 +33,6 @@ const styles = theme => ({
         overflowX: 'auto',
         overflowY: 'auto',
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         display: 'flex',
     },
     appBar: {
@@ -85,15 +81,14 @@ class AddCodeListConnected extends React.Component {
         return (
             <React.Fragment>
                 <Dialog
-                    disableBackdropClick
-                    disableEscapeKeyDown
                     open
                     fullWidth
                     maxWidth={false}
-                    PaperProps={{ className: classes.dialog }}
                     onKeyDown={this.onKeyDown}
                     tabIndex='0'
-                >
+                    slotProps={{
+                        paper: { className: classes.dialog }
+                    }}>
                     <DialogContent className={classes.content}>
                         <AppBar position='absolute' color='default'>
                             <Tabs
@@ -141,15 +136,5 @@ class AddCodeListConnected extends React.Component {
     }
 }
 
-AddCodeListConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    model: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    ctExists: PropTypes.bool,
-    onClose: PropTypes.func.isRequired,
-    currentTab: PropTypes.number.isRequired,
-    addItemChangeTab: PropTypes.func.isRequired,
-};
-
 const AddCodeList = connect(mapStateToProps, mapDispatchToProps)(AddCodeListConnected);
-export default withStyles(styles)(AddCodeList);
+export default withStyles(AddCodeList, styles);

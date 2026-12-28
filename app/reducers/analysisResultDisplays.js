@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UPD_ARMSTATUS,
     ADD_RESULTDISPLAY,
@@ -36,16 +38,20 @@ import { AnalysisResultDisplays, ResultDisplay, AnalysisResult } from 'core/armS
 import { deleteDuplicateAnalysisDatasetsComments } from 'utils/deleteDuplicateUtils.js';
 import getOid from 'utils/getOid.js';
 
-let initialState = new AnalysisResultDisplays();
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.AnalysisResultDisplays} State */
+/** @typedef {T.MetaDataVersion['analysisResultDisplays']} OptionalState an empty object without analysis results metadata */
 
+const initialState = { ...new AnalysisResultDisplays() };
+
+/** @type {Update<OptionalState>} */
 const updateArmStatus = (state, action) => {
-    if (action.updateObj.armStatus === false) {
-        return undefined;
-    } else if (action.updateObj.armStatus === true) {
-        return initialState;
-    }
+    // An empty object means that there are no analysis results metadata
+    return action.updateObj.armStatus ? initialState : {};
 };
 
+/** @type {Update<State>} */
 const updateResultDisplay = (state, action) => {
     const updateObj = action.updateObj;
     const oid = updateObj.oid;
@@ -58,6 +64,7 @@ const updateResultDisplay = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addResultDisplay = (state, action) => {
     let newResultDisplayOid = getOid('ResultDisplay', state.resultDisplayOrder);
     let newAnalysisResultOid = getOid('AnalysisResult', Object.keys(state.analysisResults));
@@ -93,6 +100,7 @@ const addResultDisplay = (state, action) => {
     ) };
 };
 
+/** @type {Update<State>} */
 const deleteResultDisplays = (state, action) => {
     const deleteObj = action.deleteObj;
     // Result Displays
@@ -111,11 +119,13 @@ const deleteResultDisplays = (state, action) => {
     return { ...new AnalysisResultDisplays({ resultDisplays, resultDisplayOrder, analysisResults }) };
 };
 
+/** @type {Update<State>} */
 const updateResultDisplayOrder = (state, action) => {
     // action.updateObj - new item ord
     return { ...state, resultDisplayOrder: action.updateObj };
 };
 
+/** @type {Update<State>} */
 const updateAnalysisResultOrder = (state, action) => {
     // action.updateObj.newOrder - new item ord
     // action.updateObj.resultDisplayOid - oid of the parent result display
@@ -127,6 +137,7 @@ const updateAnalysisResultOrder = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const addAnalysisResult = (state, action) => {
     let newAnalysisResultOid = getOid('AnalysisResult', Object.keys(state.analysisResults));
 
@@ -149,6 +160,7 @@ const addAnalysisResult = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const updateAnalysisResult = (state, action) => {
     const updateObj = action.updateObj;
     const oid = updateObj.oid;
@@ -161,6 +173,7 @@ const updateAnalysisResult = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteAnalysisResults = (state, action) => {
     let newAnalysisResults = { ...state.analysisResults };
 
@@ -181,6 +194,7 @@ const deleteAnalysisResults = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const addAnalysisResults = (state, action) => {
     const { analysisResults, resultDisplayOid, position } = action.updateObj;
 
@@ -201,6 +215,7 @@ const addAnalysisResults = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const addResultDisplays = (state, action) => {
     const { analysisResults, resultDisplays, position } = action.updateObj;
 
@@ -221,6 +236,7 @@ const addResultDisplays = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const handleDeleteVariables = (state, action) => {
     // action.deleteObj.analysisResultOids contains:
     // { analysisResultsOid1: { itemGroupOid1: [itemOid1, itemOid2, ...] } }
@@ -232,14 +248,15 @@ const handleDeleteVariables = (state, action) => {
             const analysisResult = newAnalysisResults[analysisResultOid];
             let newAnalysisDatasets = { ...analysisResult.analysisDatasets };
             Object.values(analysisResult.analysisDatasets).forEach(analysisDataset => {
-                if (Object.keys(analysisResultOids[analysisResultOid]).includes(analysisDataset.itemGroupOid)) {
+                const { itemGroupOid } = analysisDataset;
+                if (itemGroupOid && Object.keys(analysisResultOids[analysisResultOid]).includes(itemGroupOid)) {
                     let newAnalysisVariableOids = analysisDataset.analysisVariableOids.slice();
-                    analysisResultOids[analysisResultOid][analysisDataset.itemGroupOid].forEach(itemDefOid => {
+                    analysisResultOids[analysisResultOid][itemGroupOid].forEach(itemDefOid => {
                         newAnalysisVariableOids.splice(newAnalysisVariableOids.indexOf(itemDefOid), 1);
                     });
                     newAnalysisDatasets = {
                         ...newAnalysisDatasets,
-                        [analysisDataset.itemGroupOid]: { ...analysisDataset, analysisVariableOids: newAnalysisVariableOids }
+                        [itemGroupOid]: { ...analysisDataset, analysisVariableOids: newAnalysisVariableOids }
                     };
                 }
             });
@@ -251,6 +268,7 @@ const handleDeleteVariables = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDeleteItemGroups = (state, action) => {
     // action.deleteObj.analysisResultOids contains:
     // { [itemGroupOid1: { analysisResultsOid1: { itemGroupOid1: [itemOid1, itemOid2, ...] } ] }
@@ -293,6 +311,7 @@ const handleDeleteItemGroups = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleUpdatedLeafs = (state, action) => {
     // action.updateObj.removedLeafIds - list of removed leaf OIDs
     if (Object.keys(action.updateObj.removedLeafIds).length > 0 && state.hasOwnProperty('resultDisplays')) {
@@ -351,6 +370,7 @@ const handleUpdatedLeafs = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addReviewComment = (state, action) => {
     if (action.updateObj.sources.hasOwnProperty('analysisResults') || action.updateObj.sources.hasOwnProperty('resultDisplays')) {
         // It is expected that only one source is possible when adding a review comment, that is why the 1st element is taken
@@ -369,6 +389,7 @@ const addReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteReviewComment = (state, action) => {
     if (action.deleteObj.sources.hasOwnProperty('analysisResults') || action.deleteObj.sources.hasOwnProperty('resultDisplays')) {
         let newState = { ...state };
@@ -389,6 +410,7 @@ const deleteReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let newState = state;
     // Result displays
@@ -421,6 +443,7 @@ const addImportMetadata = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleDuplicateComments = (state, action) => {
     const duplicates = action.updateObj.duplicates;
     if (Object.keys(duplicates).length > 0) {
@@ -438,7 +461,9 @@ const handleDuplicateComments = (state, action) => {
     }
 };
 
-const analysisResultDisplays = (state = {}, action) => {
+/** @type {Reducer<OptionalState>} */
+const analysisResultDisplays = (optionalState = {}, action) => {
+    const state = /** @type {State} */ (optionalState);
     switch (action.type) {
         case UPD_ARMSTATUS:
             return updateArmStatus(state, action);

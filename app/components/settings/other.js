@@ -13,22 +13,22 @@
  ***********************************************************************************/
 
 import React from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import Switch from '@material-ui/core/Switch';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import FormGroup from '@material-ui/core/FormGroup';
-import TextField from '@material-ui/core/TextField';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Button from '@material-ui/core/Button';
-import Visibility from '@material-ui/icons/Visibility';
-import VisibilityOff from '@material-ui/icons/VisibilityOff';
-import FolderOpen from '@material-ui/icons/FolderOpen';
-import IconButton from '@material-ui/core/IconButton';
-import InputAdornment from '@material-ui/core/InputAdornment';
+import { makeStyles } from 'tss-react/mui';
+import Switch from '@mui/material/Switch';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import FormGroup from '@mui/material/FormGroup';
+import TextField from '@mui/material/TextField';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Button from '@mui/material/Button';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import FolderOpen from '@mui/icons-material/FolderOpen';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
 import InternalHelp from 'components/utils/internalHelp.js';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
     adorementIcon: {
         outline: 'none'
     },
@@ -49,24 +49,27 @@ const useStyles = makeStyles((theme) => ({
     actionButton: {
         marginRight: theme.spacing(3)
     },
+    indented: {
+        padding: theme.spacing(1)
+    },
 }));
 
 const Editor = (props) => {
-    const classes = useStyles();
+    const { classes } = useStyles();
 
     return (
         <React.Fragment>
             <Typography variant="h4" gutterBottom align="left" color='textSecondary'>
-                Other Settings
+                Other settings
                 <InternalHelp helpId='SETTINGS_OTHER'/>
             </Typography>
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="h6" gutterBottom align="left" color='textSecondary'>
                         CDISC Library
                     </Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <FormGroup>
                         <FormControlLabel
                             control={
@@ -105,31 +108,32 @@ const Editor = (props) => {
                         />
                     </FormGroup>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='API Key'
                         disabled={!props.state.settings.cdiscLibrary.enableCdiscLibrary}
                         value={props.state.settings.cdiscLibrary.apiKey}
                         onChange={props.handleChange('cdiscLibrary', 'apiKey')}
                         type={props.state.showEncryptedValue ? 'text' : 'password'}
-                        helperText='CDISC Library Primary API Key'
+                        helperText='CDISC Library Primary API Key, stored in the system keychain'
                         className={classes.textFieldShort}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <IconButton
-                                        aria-label="Toggle apiKey visibility"
-                                        onClick={props.handleClickShowEncyptedValue}
-                                        className={classes.adorementIcon}
-                                    >
-                                        {props.state.showEncryptedValue ? <Visibility /> : <VisibilityOff />}
-                                    </IconButton>
-                                </InputAdornment>
-                            )
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <IconButton
+                                            aria-label="Toggle apiKey visibility"
+                                            onClick={props.handleClickShowEncyptedValue}
+                                            className={classes.adorementIcon}>
+                                            {props.state.showEncryptedValue ? <Visibility /> : <VisibilityOff />}
+                                        </IconButton>
+                                    </InputAdornment>
+                                )
+                            }
                         }}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='Base URL'
                         disabled={!props.state.settings.cdiscLibrary.enableCdiscLibrary}
@@ -139,35 +143,31 @@ const Editor = (props) => {
                         className={classes.textFieldShort}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Button
                         variant='contained'
-                        color='default'
                         disabled={!props.state.settings.cdiscLibrary.enableCdiscLibrary}
                         onClick={props.checkCdiscLibraryConnection}
-                        className={classes.actionButton}
-                    >
-                        Check Connection
+                        className={classes.actionButton}>
+                        Check connection
                     </Button>
                     <Button
                         variant='contained'
-                        color='default'
                         disabled={!props.state.settings.cdiscLibrary.enableCdiscLibrary}
                         onClick={props.cleanCdiscLibraryCache}
-                        className={classes.actionButton}
-                    >
-                        Clean Cache
+                        className={classes.actionButton}>
+                        Clean cache
                     </Button>
                 </Grid>
             </Grid>
-            <Grid item>
+            <Grid className={classes.indented}>
                 <Grid container>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Typography variant="h5" gutterBottom align="left" color='textSecondary'>
                             Backups
                         </Typography>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <FormGroup>
                             <FormControlLabel
                                 control={
@@ -182,7 +182,7 @@ const Editor = (props) => {
                             />
                         </FormGroup>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <FormGroup>
                             <FormControlLabel
                                 control={
@@ -197,29 +197,30 @@ const Editor = (props) => {
                             />
                         </FormGroup>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <TextField
                             label="Backup Folder"
                             value={props.state.settings.backup.backupFolder}
                             disabled={true}
                             className={classes.location}
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <IconButton
-                                            color="default"
-                                            disabled={!props.state.settings.backup.enableBackup}
-                                            onClick={() => { props.selectLocation('backup'); }}
-                                            className={classes.adorementIcon}
-                                        >
-                                            <FolderOpen />
-                                        </IconButton>
-                                    </InputAdornment>
-                                )
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <IconButton
+                                                color="default"
+                                                disabled={!props.state.settings.backup.enableBackup}
+                                                onClick={() => { props.selectLocation('backup'); }}
+                                                className={classes.adorementIcon}>
+                                                <FolderOpen />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    )
+                                }
                             }}
                         />
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <TextField
                             label='Backup interval (days)'
                             type='number'
@@ -230,7 +231,7 @@ const Editor = (props) => {
                             className={classes.textFieldNumber}
                         />
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <TextField
                             label='Number of Backups'
                             type='number'
@@ -241,22 +242,18 @@ const Editor = (props) => {
                             className={classes.textFieldNumber}
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Button
                             variant='contained'
-                            color='default'
                             onClick={props.makeBackup}
-                            className={classes.actionButton}
-                        >
-                            Make Backup
+                            className={classes.actionButton}>
+                            Make backup
                         </Button>
                         <Button
                             variant='contained'
-                            color='default'
                             onClick={props.loadBackup}
-                            className={classes.actionButton}
-                        >
-                            Load Backup
+                            className={classes.actionButton}>
+                            Load backup
                         </Button>
                     </Grid>
                 </Grid>

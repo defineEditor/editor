@@ -13,12 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import Divider from '@material-ui/core/Divider';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import Divider from '@mui/material/Divider';
 import getOid from 'utils/getOid.js';
 import { copyVariables } from 'utils/copyUtils.js';
 import getItemRefsRelatedOids from 'utils/getItemRefsRelatedOids.js';
@@ -293,10 +292,12 @@ class ConnectedItemMenu extends React.Component {
                     anchorEl={this.props.anchorEl}
                     open={Boolean(this.props.anchorEl)}
                     onClose={this.props.onClose}
-                    PaperProps={{
-                        style: {
-                            width: 245,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 245,
+                            },
+                        }
                     }}
                 >
                     <MenuItem key='InsertAbove' onClick={this.insertRecord(0)} disabled={this.props.reviewMode}>
@@ -398,23 +399,5 @@ class ConnectedItemMenu extends React.Component {
     }
 }
 
-ConnectedItemMenu.propTypes = {
-    itemMenuParams: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    anchorEl: PropTypes.object,
-    onAddVariable: PropTypes.func.isRequired,
-    onClose: PropTypes.func.isRequired,
-    deleteVariables: PropTypes.func.isRequired,
-    addValueList: PropTypes.func.isRequired,
-    updateVlmItemRefOrder: PropTypes.func.isRequired,
-    insertVariable: PropTypes.func.isRequired,
-    insertValueLevel: PropTypes.func.isRequired,
-    updateCopyBuffer: PropTypes.func.isRequired,
-    addVariables: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    reviewMode: PropTypes.bool,
-    buffer: PropTypes.object,
-};
-
 const ItemMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemMenu);
-export default withStyles(styles)(ItemMenu);
+export default withStyles(ItemMenu, styles);

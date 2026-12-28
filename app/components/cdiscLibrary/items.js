@@ -12,17 +12,17 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import CdiscLibraryBreadcrumbs from 'components/cdiscLibrary/breadcrumbs.js';
 import CdiscLibraryItemTable from 'components/cdiscLibrary/itemTable.js';
-import Typography from '@material-ui/core/Typography';
+import Typography from '@mui/material/Typography';
 import Loading from 'components/utils/loading.js';
+import { showLibraryError } from 'utils/cdiscLibraryUtils.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import {
     changeCdiscLibraryView,
@@ -86,6 +86,7 @@ class ConnectedCdiscLibraryItems extends React.Component {
             searchString: '',
             currentVariableSet: '',
             variableSets: {},
+            failed: false,
             header: [],
         };
     }
@@ -105,6 +106,19 @@ class ConnectedCdiscLibraryItems extends React.Component {
     }
 
     getItems = async () => {
+        this.setState({ failed: false });
+        delete this.context.cdiscLibrary.coreObject.lastError;
+        try {
+            await this.loadItems();
+        } catch (error) {
+            // A partially loaded product must not stay in the library
+            this.context.cdiscLibrary.reset();
+            this.setState({ failed: true });
+            showLibraryError('Could not load the items from the CDISC Library', this.context.cdiscLibrary.coreObject);
+        }
+    }
+
+    loadItems = async () => {
         let cl = this.context.cdiscLibrary;
         let itemGroup = null;
         if (this.props.items && this.props.items.type === 'itemGroup') {
@@ -151,25 +165,41 @@ class ConnectedCdiscLibraryItems extends React.Component {
             itemGroup = product.dataClasses[this.props.items.itemGroupId];
             this.setState({ itemGroup, items: Object.values(itemGroup.getItems({ immediate: true })), product });
         }
+        if (itemGroup && Object.keys(itemGroup.getItems()).length === 0 && cl.coreObject.lastError) {
+            throw new Error('No items');
+        }
     }
 
     getItemGroupDescription = (classes) => {
         let itemGroup = this.state.itemGroup;
         return (
-            <Grid container justify='flex-start' alignItems='baseline' wrap='nowrap' spacing={1}>
-                <Grid item>
-                    <Typography variant="h6" display='inline'>
+            <Grid
+                container
+                wrap='nowrap'
+                spacing={1}
+                sx={{
+                    justifyContent: 'flex-start',
+                    alignItems: 'baseline'
+                }}>
+                <Grid>
+                    <Typography variant="h6" sx={{
+                        display: 'inline'
+                    }}>
                         {itemGroup.name}
                     </Typography>
                 </Grid>
-                <Grid item>
-                    <Typography variant="body2" color='textSecondary' display='inline'>
+                <Grid>
+                    <Typography variant="body2" color='textSecondary' sx={{
+                        display: 'inline'
+                    }}>
                         {itemGroup.label}
                     </Typography>
                 </Grid>
                 {itemGroup.description !== undefined && (
-                    <Grid item>
-                        <Typography variant="body2" display='inline' className={classes.dsDescriptionText}>
+                    <Grid>
+                        <Typography variant="body2" className={classes.dsDescriptionText} sx={{
+                            display: 'inline'
+                        }}>
                             {itemGroup.description}
                         </Typography>
                     </Grid>
@@ -188,7 +218,7 @@ class ConnectedCdiscLibraryItems extends React.Component {
         let result = [];
         if (this.state.product && this.state.product.model === 'ADaM') {
             result.push(
-                <Grid item>
+                <Grid>
                     <TextField
                         label='Analysis Variable Set'
                         select
@@ -203,7 +233,7 @@ class ConnectedCdiscLibraryItems extends React.Component {
         }
         if (this.state.product && this.state.product.model === 'CDASH' && this.state.itemGroup.scenarios) {
             result.push(
-                <Grid item>
+                <Grid>
                     <TextField
                         label='Scenario'
                         select
@@ -229,8 +259,16 @@ class ConnectedCdiscLibraryItems extends React.Component {
         }
 
         return (
-            <Grid container justify='flex-start' alignItems='stretch' wrap='nowrap' direction='column' className={rootClass}>
-                <Grid item>
+            <Grid
+                container
+                wrap='nowrap'
+                className={rootClass}
+                sx={{
+                    flexDirection: 'column',
+                    justifyContent: 'flex-start',
+                    alignItems: 'stretch'
+                }}>
+                <Grid>
                     <CdiscLibraryBreadcrumbs
                         traffic={this.context.cdiscLibrary.getTrafficStats()}
                         searchString={this.state.searchString}
@@ -241,12 +279,12 @@ class ConnectedCdiscLibraryItems extends React.Component {
                     />
                 </Grid>
                 { this.state.items.length === 0 && (
-                    <Grid item>
-                        <Loading onRetry={this.getItems} />
+                    <Grid>
+                        <Loading onRetry={this.getItems} failed={this.state.failed} />
                     </Grid>
                 )}
                 { this.state.items.length !== 0 && (
-                    <Grid item className={classes.tableItem}>
+                    <Grid className={classes.tableItem}>
                         <CdiscLibraryItemTable
                             items={this.state.items}
                             itemGroup={this.state.itemGroup}
@@ -268,16 +306,7 @@ class ConnectedCdiscLibraryItems extends React.Component {
     }
 }
 
-ConnectedCdiscLibraryItems.propTypes = {
-    productId: PropTypes.string.isRequired,
-    items: PropTypes.object.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    onClose: PropTypes.func,
-    position: PropTypes.number,
-};
 ConnectedCdiscLibraryItems.displayName = 'CdiscLibraryItems';
 
 const CdiscLibraryItems = connect(mapStateToProps, mapDispatchToProps)(ConnectedCdiscLibraryItems);
-export default withStyles(styles)(CdiscLibraryItems);
+export default withStyles(CdiscLibraryItems, styles);

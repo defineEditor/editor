@@ -13,11 +13,10 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import Divider from '@material-ui/core/Divider';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import Divider from '@mui/material/Divider';
 import getArmResultDisplayOids from 'utils/getArmResultDisplayOids.js';
 import { copyResultDisplays } from 'utils/armUtils.js';
 import {
@@ -171,10 +170,12 @@ class ConnectedResultDisplayMenu extends React.Component {
                     anchorEl={this.props.anchorEl}
                     open={Boolean(this.props.anchorEl)}
                     onClose={this.props.onClose}
-                    PaperProps={{
-                        style: {
-                            width: 245,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 245,
+                            },
+                        }
                     }}
                 >
                     <MenuItem key='EditResultDisplay' onClick={this.editResultDisplayValues}>
@@ -221,15 +222,6 @@ class ConnectedResultDisplayMenu extends React.Component {
         );
     }
 }
-
-ConnectedResultDisplayMenu.propTypes = {
-    resultDisplaysMenuParams: PropTypes.object.isRequired,
-    analysisResultDisplays: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-    onAddVariable: PropTypes.func.isRequired,
-    buffer: PropTypes.object,
-    openModal: PropTypes.func.isRequired,
-};
 
 const ResultDisplayMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedResultDisplayMenu);
 export default ResultDisplayMenu;

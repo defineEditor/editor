@@ -13,11 +13,10 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import Divider from '@material-ui/core/Divider';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import Divider from '@mui/material/Divider';
 import { copyItemGroups } from 'utils/copyUtils.js';
 import getItemGroupsRelatedOids from 'utils/getItemGroupsRelatedOids.js';
 import {
@@ -169,10 +168,12 @@ class ConnectedItemGroupMenu extends React.Component {
                     anchorEl={this.props.anchorEl}
                     open={Boolean(this.props.anchorEl)}
                     onClose={this.props.onClose}
-                    PaperProps={{
-                        style: {
-                            width: 245,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 245,
+                            },
+                        }
                     }}
                 >
                     <MenuItem key='EditDatasetVariables' onClick={this.editItemGroupVariables}>
@@ -224,18 +225,6 @@ class ConnectedItemGroupMenu extends React.Component {
         );
     }
 }
-
-ConnectedItemGroupMenu.propTypes = {
-    itemGroupMenuParams: PropTypes.object.isRequired,
-    itemGroups: PropTypes.object.isRequired,
-    onAddDataset: PropTypes.func.isRequired,
-    addItemGroups: PropTypes.func.isRequired,
-    updateCopyBuffer: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    reviewMode: PropTypes.bool,
-    variableTabIndex: PropTypes.number,
-    buffer: PropTypes.object,
-};
 
 const ItemGroupMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemGroupMenu);
 export default ItemGroupMenu;

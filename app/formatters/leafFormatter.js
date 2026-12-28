@@ -12,17 +12,15 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import path from 'path';
+import { path, bus } from 'platform';
 import store from 'store/index.js';
-import { ipcRenderer } from 'electron';
 
 const openFile = (event) => {
     event.preventDefault();
     let state = store.getState();
     let pathToDefine = state.present.defines.byId[state.present.odm.defineId].pathToFile || '';
-    ipcRenderer.send('openFileInExternalApp', path.dirname(pathToDefine), event.target.attributes[0].value);
+    bus.send('openFileInExternalApp', path.dirname(pathToDefine), event.target.attributes[0].value);
 };
 
 class LeafFormatter extends React.Component {
@@ -32,9 +30,5 @@ class LeafFormatter extends React.Component {
         );
     }
 }
-
-LeafFormatter.propTypes = {
-    leaf: PropTypes.object.isRequired,
-};
 
 export default LeafFormatter;

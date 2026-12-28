@@ -12,12 +12,18 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     ADD_STDCONST
 } from 'constants/action-types';
 
+/** @import { Reducer } from '../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
 let initialState = {};
 
+/** @type {Reducer<State>} */
 const stdConstants = (state = initialState, action) => {
     switch (action.type) {
         case ADD_STDCONST:

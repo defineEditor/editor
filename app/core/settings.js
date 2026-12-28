@@ -13,19 +13,19 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import clone from 'clone';
+import { bus, appInfo } from 'platform';
+import clone from 'utils/clone.js';
 import SettingTabs from 'components/settings/tabs.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
-import { initCdiscLibrary, updateCdiscLibrarySettings, dummyRequest } from 'utils/cdiscLibraryUtils.js';
+import { initCdiscLibrary, updateCdiscLibrarySettings, showLibraryError } from 'utils/cdiscLibraryUtils.js';
 import saveState from 'utils/saveState.js';
 import { updateSettings, openModal, openSnackbar } from 'actions/index.js';
 import { encrypt, decrypt } from 'utils/encryptDecrypt.js';
+import { restoreApiKey, saveApiKey } from 'utils/apiKey.js';
 
-const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-const appName = process.argv.filter(arg => arg.startsWith('--vdeName')).map(arg => arg.replace(/.*:\s*(.*)/, '$1').replace(/_/g, ' '))[0];
+const appVersion = appInfo.version;
+const appName = appInfo.name;
 
 const mapDispatchToProps = dispatch => {
     return {
@@ -46,15 +46,10 @@ class ConnectedSettings extends React.Component {
         super(props);
         this.state = {};
         this.state.settings = clone(this.props.settings);
-        // Decrypt the cdiscLibrary password/apiKey
-        if (this.state.settings.cdiscLibrary && this.state.settings.cdiscLibrary.password) {
-            this.state.settings.cdiscLibrary.password = decrypt(this.state.settings.cdiscLibrary.password);
-            // Keep the decrypted password for comparison
-            this.state.originalPassword = this.state.settings.cdiscLibrary.password;
-        }
+        // Decrypt the cdiscLibrary apiKey
         if (this.state.settings.cdiscLibrary && this.state.settings.cdiscLibrary.apiKey) {
             this.state.settings.cdiscLibrary.apiKey = decrypt(this.state.settings.cdiscLibrary.apiKey);
-            // Keep the decrypted apieKey for comparison
+            // Keep the decrypted apiKey for comparison
             this.state.originalApiKey = this.state.settings.cdiscLibrary.apiKey;
         }
         // Check if default System is used
@@ -69,12 +64,28 @@ class ConnectedSettings extends React.Component {
     static contextType = CdiscLibraryContext;
 
     componentDidMount () {
-        ipcRenderer.on('selectedFile', this.setFolder);
+        bus.on('selectedFile', this.setFolder);
         window.addEventListener('keydown', this.onKeyDown);
+        this.fillApiKey();
     }
 
+    // The application can start on this page, before the key has been read from the keychain
+    fillApiKey = async () => {
+        if (this.state.originalApiKey !== '') {
+            return;
+        }
+        const apiKey = await restoreApiKey(this.props.settings.cdiscLibrary);
+        this.setState(state => {
+            const { settings, originalApiKey } = state;
+            if (!apiKey || originalApiKey !== '' || settings.cdiscLibrary.apiKey !== '') {
+                return null;
+            }
+            return { originalApiKey: apiKey, settings: { ...settings, cdiscLibrary: { ...settings.cdiscLibrary, apiKey } } };
+        });
+    };
+
     componentWillUnmount () {
-        ipcRenderer.removeListener('selectedFile', this.setFolder);
+        bus.removeListener('selectedFile', this.setFolder);
         window.removeEventListener('keydown', this.onKeyDown);
         // If settings are not saved, open a confirmation window
         let diff = this.getSettingsDiff();
@@ -96,11 +107,11 @@ class ConnectedSettings extends React.Component {
 
     selectLocation = (type) => {
         if (type === 'ct') {
-            ipcRenderer.send('selectFile', 'Select Controlled Terminology Folder',
-                { initialFolder: this.props.settings.general.controlledTerminologyLocation, type: 'openDirectory' }
+            bus.send('selectFile', 'Select Controlled Terminology Folder',
+                { initialFolder: this.props.settings.general.controlledTerminologyLocation, type: 'openDirectory', recursive: true }
             );
         } else if (type === 'backup') {
-            ipcRenderer.send('selectFile', 'Select Backup Folder',
+            bus.send('selectFile', 'Select Backup Folder',
                 { initialFolder: this.props.settings.backup.backupFolder, type: 'openDirectory' }
             );
         }
@@ -109,11 +120,11 @@ class ConnectedSettings extends React.Component {
     makeBackup = () => {
         // Save state without writing any current Define-XML changes
         saveState('noWrite');
-        ipcRenderer.send('makeBackup', this.state.settings.backup);
+        bus.send('makeBackup', this.state.settings.backup);
     };
 
     loadBackup = () => {
-        ipcRenderer.send('loadBackup', this.state.settings.backup);
+        bus.send('loadBackup', this.state.settings.backup);
     };
 
     handleChange = (category, name) => (event, checked) => {
@@ -159,7 +170,6 @@ class ConnectedSettings extends React.Component {
             'allowSigDigitsForNonFloat',
             'showVlmWithParent',
             'disableAnimations',
-            'checkForUpdates',
             'addStylesheet',
             'onlyArmEdit',
             'enableCdiscLibrary',
@@ -252,14 +262,8 @@ class ConnectedSettings extends React.Component {
                 }
             });
         });
-        // Password is encrypted in settings, so compare it with decrypted value in state
-        if (result.cdiscLibrary && result.cdiscLibrary.password && result.cdiscLibrary.password === this.state.originalPassword) {
-            delete result.cdiscLibrary.password;
-            if (Object.keys(result.cdiscLibrary).length === 0) {
-                delete result.cdiscLibrary;
-            }
-        }
-        if (result.cdiscLibrary && result.cdiscLibrary.apiKey && result.cdiscLibrary.apiKey === this.state.originalApiKey) {
+        // The apiKey is encrypted in settings, so compare it with the decrypted value in state
+        if (result.cdiscLibrary && result.cdiscLibrary.apiKey !== undefined && result.cdiscLibrary.apiKey === this.state.originalApiKey) {
             delete result.cdiscLibrary.apiKey;
             if (Object.keys(result.cdiscLibrary).length === 0) {
                 delete result.cdiscLibrary;
@@ -273,14 +277,12 @@ class ConnectedSettings extends React.Component {
         if (Object.keys(diff).length > 0) {
             // Update CDISC Library credentials
             if (diff.cdiscLibrary) {
-                // Save the new unencrypted password/apiKey in state
-                if (diff.cdiscLibrary.password) {
-                    this.setState({ originalPassword: diff.cdiscLibrary.password });
-                }
-                if (diff.cdiscLibrary.apiKey) {
+                // Save the new unencrypted apiKey in state
+                if (diff.cdiscLibrary.apiKey !== undefined) {
                     this.setState({ originalApiKey: diff.cdiscLibrary.apiKey });
+                    saveApiKey(diff.cdiscLibrary.apiKey);
                 }
-                // If password/apiKey was changed, it is encrypted by the updateCdiscLibrarySettings
+                // If apiKey was changed, it is encrypted by the updateCdiscLibrarySettings
                 diff.cdiscLibrary = updateCdiscLibrarySettings(diff.cdiscLibrary, this.props.settings.cdiscLibrary, this.context);
             }
             this.props.updateSettings(diff);
@@ -289,10 +291,7 @@ class ConnectedSettings extends React.Component {
 
     cancel = () => {
         let newState = clone(this.props.settings);
-        // Decrypt the cdiscLibrary password/apiKey
-        if (newState.cdiscLibrary && newState.cdiscLibrary.password) {
-            newState.cdiscLibrary.password = decrypt(newState.cdiscLibrary.password);
-        }
+        // Decrypt the cdiscLibrary apiKey
         if (newState.cdiscLibrary && newState.cdiscLibrary.apiKey) {
             newState.cdiscLibrary.apiKey = decrypt(newState.cdiscLibrary.apiKey);
         }
@@ -314,26 +313,15 @@ class ConnectedSettings extends React.Component {
     checkCdiscLibraryConnection = async () => {
         // For the check, create a new instance of CDISC Library, because user may have not saved the changed settings
         let claSettings = clone(this.state.settings.cdiscLibrary);
-        // Encrypt password/apiKey
-        claSettings.password = encrypt(claSettings.password);
         claSettings.apiKey = encrypt(claSettings.apiKey);
         let newCl = initCdiscLibrary(claSettings);
-        // As bug workaround, send a dummy request in 1 seconds if the object did not load
-        if (process.platform === 'linux') {
-            setTimeout(() => {
-                dummyRequest(newCl.cdiscLibrary);
-            }, 1000);
-        }
         let check = await newCl.checkConnection();
         if (!check || check.statusCode === -1) {
-            this.props.openSnackbar({
-                type: 'error',
-                message: 'Failed to connected to CDISC Library.',
-            });
+            showLibraryError('Failed to connect to CDISC Library', newCl.coreObject);
         } else if (check.statusCode !== 200) {
             this.props.openSnackbar({
                 type: 'error',
-                message: `Failed to connected to CDISC Library. Status code ${check.statusCode}: ${check.description}`,
+                message: `Failed to connect to CDISC Library. Status code ${check.statusCode}: ${check.description}`,
             });
         } else {
             this.props.openSnackbar({
@@ -371,13 +359,6 @@ class ConnectedSettings extends React.Component {
         );
     }
 }
-
-ConnectedSettings.propTypes = {
-    settings: PropTypes.object.isRequired,
-    updateSettings: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-};
 
 const Settings = connect(mapStateToProps, mapDispatchToProps)(
     ConnectedSettings

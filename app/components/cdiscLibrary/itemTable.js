@@ -13,21 +13,21 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { lighten, makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
-import Toolbar from '@material-ui/core/Toolbar';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import Toolbar from '@mui/material/Toolbar';
 import GeneralTable from 'components/utils/generalTable.js';
 import CdiscLibraryDataTypeButton from 'components/utils/cdiscLibraryDataTypeButton.js';
 import CdiscLibraryCodeListButton from 'components/utils/cdiscLibraryCodeListButton.js';
 import CdiscLibraryVarAddOptions from 'components/utils/cdiscLibraryVarAddOptions.js';
 import { copyVariablesFromCdiscLibrary } from 'utils/copyUtils.js';
+import { DataStructure } from 'library/itemGroups.js';
 import handleSearchInTable from 'utils/handleSearchInTable.js';
 import { addVariables, openModal } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
@@ -35,8 +35,8 @@ const getStyles = makeStyles(theme => ({
     highlight: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
-        color: theme.palette.text.primary,
-        backgroundColor: lighten(theme.palette.primary.light, 0.85),
+        color: theme.vars.palette.text.primary,
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     toolbarButton: {
         marginRight: theme.spacing(2),
@@ -82,7 +82,9 @@ const itemDescription = (layout) => (props) => {
                 { item.valueList !== undefined &&
                         <React.Fragment>
                             <br />
-                            <Typography variant="body2" color='textSecondary' display='inline'>
+                            <Typography variant="body2" color='textSecondary' sx={{
+                                display: 'inline'
+                            }}>
                                 Possible values:&nbsp;
                             </Typography>
                             {item.valueList.join(', ')}
@@ -91,7 +93,9 @@ const itemDescription = (layout) => (props) => {
                 { item.describedValueDomain !== undefined &&
                         <React.Fragment>
                             <br />
-                            <Typography variant="body2" color='textSecondary' display='inline'>
+                            <Typography variant="body2" color='textSecondary' sx={{
+                                display: 'inline'
+                            }}>
                                 Value domain:&nbsp;
                             </Typography>
                             {item.describedValueDomain}
@@ -108,7 +112,9 @@ const itemDescription = (layout) => (props) => {
                         return (
                             <React.Fragment key={index}>
                                 { index !== 0 && <br />}
-                                <Typography variant="body2" color='textSecondary' display='inline'>
+                                <Typography variant="body2" color='textSecondary' sx={{
+                                    display: 'inline'
+                                }}>
                                     {cdashAttributes[attr]}:&nbsp;
                                 </Typography>
                                 {item[attr]}
@@ -132,7 +138,9 @@ const itemRole = (props) => {
                         <Typography variant="body2" color='textSecondary'>
                             Description:&nbsp;
                         </Typography>
-                        <Typography variant="body2" color='textPrimary' display='inline'>
+                        <Typography variant="body2" color='textPrimary' sx={{
+                            display: 'inline'
+                        }}>
                             {row.roleDescription}
                         </Typography>
                     </React.Fragment>
@@ -225,7 +233,7 @@ const deriveAdditionalAttributes = (items, codeLists, existingNames) => {
         let __styleClass;
         if (existingNames.length > 0 && existingNames.includes(item.name)) {
             __disableSelection = true;
-            __styleClass = { backgroundColor: '#E0E0E0' };
+            __styleClass = { backgroundColor: 'var(--mui-palette-app-headerBg)' };
         }
 
         return { ...item, dataType, codeListOptions, codeListInfo, __disableSelection, __styleClass };
@@ -282,7 +290,7 @@ class ConnectedItemTable extends React.Component {
             layout = 4;
         } else if (itemGroup.type === 'SDTM Dataset') {
             layout = 1;
-        } else if (itemGroup.constructor && itemGroup.constructor.name === 'DataStructure') {
+        } else if (itemGroup instanceof DataStructure) {
             layout = 2;
         } else if (product.model === 'CDASH') {
             layout = 3;
@@ -442,9 +450,7 @@ class ConnectedItemTable extends React.Component {
                     <Button
                         size='medium'
                         variant='contained'
-                        color='default'
-                        onClick={() => { this.openCodeList(props); }}
-                    >
+                        onClick={() => { this.openCodeList(props); }}>
                         {props.codelist}
                     </Button>
                 );
@@ -493,7 +499,7 @@ class ConnectedItemTable extends React.Component {
                     let __styleClass;
                     if (this.state.existingNames.length > 0 && this.state.existingNames.includes(item.name)) {
                         __disableSelection = true;
-                        __styleClass = { backgroundColor: '#E0E0E0' };
+                        __styleClass = { backgroundColor: 'var(--mui-palette-app-headerBg)' };
                     }
                     return { ...item, __disableSelection, __styleClass };
                 }
@@ -505,7 +511,7 @@ class ConnectedItemTable extends React.Component {
     }
 
     customToolbar = props => {
-        const classes = getStyles();
+        const { classes } = getStyles();
         let numSelected = this.state.selected.length;
 
         return (
@@ -515,10 +521,8 @@ class ConnectedItemTable extends React.Component {
                         size='medium'
                         variant='contained'
                         key='addButton'
-                        color='default'
                         onClick={this.addItems}
-                        className={classes.toolbarButton}
-                    >
+                        className={classes.toolbarButton}>
                         Add {numSelected} variable{numSelected > 1 && 's'}
                     </Button>,
                     <CdiscLibraryVarAddOptions key='options' options={this.state.options} toggleOption={this.toggleOption}/>
@@ -584,21 +588,6 @@ class ConnectedItemTable extends React.Component {
         );
     }
 }
-
-ConnectedItemTable.propTypes = {
-    items: PropTypes.array.isRequired,
-    itemGroup: PropTypes.object.isRequired,
-    product: PropTypes.object.isRequired,
-    searchString: PropTypes.string.isRequired,
-    title: PropTypes.object.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-    setHeader: PropTypes.func.isRequired,
-    variableSet: PropTypes.string,
-    mdv: PropTypes.object,
-    stdCodeLists: PropTypes.object,
-    onClose: PropTypes.func,
-    position: PropTypes.number,
-};
 
 const ItemTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemTable);
 export default ItemTable;

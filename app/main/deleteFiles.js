@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,14 +13,25 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
+import { appInfo, fs, path } from 'platform';
 
-const deleteFiles = (filesToDelete) => {
-    filesToDelete.forEach(file => {
-        fs.unlink(file, (err) => {
-            if (err) throw new Error('Could not remove file ' + file + '.');
-        });
-    });
+// Only used to remove Controlled Terminology packages: nothing outside of their folder is deleted
+const deleteFiles = async (filesToDelete) => {
+    const folder = path.join(appInfo.dataDir, 'controlledTerminology');
+    const failed = [];
+    await Promise.all(filesToDelete.map(async (file) => {
+        try {
+            if (path.dirname(path.resolve(file)) !== folder) {
+                throw new Error('Not a stored file');
+            }
+            await fs.unlink(file);
+        } catch (error) {
+            failed.push(file);
+        }
+    }));
+    if (failed.length > 0) {
+        throw new Error('Could not remove file ' + failed.join(', ') + '.');
+    }
 };
 
 export default deleteFiles;

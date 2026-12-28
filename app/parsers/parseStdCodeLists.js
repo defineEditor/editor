@@ -82,7 +82,7 @@ function convertAttrsToLCC (obj) {
  */
 
 function parseTranslatedText (item) {
-    let args = {};
+    let args;
     if (typeof item['translatedText'][0] === 'string') {
         args = {
             lang: undefined,
@@ -166,7 +166,7 @@ function parseCodeLists (codeListsRaw, mdv, quickParse) {
 function parseMetaDataVersion (metadataRaw, quickParse) {
     // Parse the MetadataVersion element
 
-    var mdv = {};
+    const mdv = {};
     mdv.codeLists = parseCodeLists(metadataRaw['codeList'], mdv, quickParse);
     // Connect NCI codes with CodeList IDs
     let nciCodeOids = {};
@@ -238,4 +238,4 @@ function parseStdCodeLists (data, quickParse) {
     return odm;
 }
 
-module.exports = parseStdCodeLists;
+export default parseStdCodeLists;

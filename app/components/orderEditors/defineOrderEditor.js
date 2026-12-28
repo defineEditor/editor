@@ -12,8 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import { updateDefineOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -34,18 +32,13 @@ const DefineOrderEditor = (props) => {
 
     return (
         <GeneralOrderEditor
-            title='Define Order'
+            title='Define order'
             items={items}
             onSave={onSave}
             onCancel={props.onCancel}
             noButton
         />
     );
-};
-
-DefineOrderEditor.propTypes = {
-    studyId: PropTypes.string.isRequired,
-    onCancel: PropTypes.func.isRequired,
 };
 
 export default DefineOrderEditor;

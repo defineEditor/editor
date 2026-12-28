@@ -12,36 +12,36 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
-import Grid from '@material-ui/core/Grid';
-import IconButton from '@material-ui/core/IconButton';
-import Fab from '@material-ui/core/Fab';
-import Typography from '@material-ui/core/Typography';
-import Tooltip from '@material-ui/core/Tooltip';
-import Accordion from '@material-ui/core/Accordion';
-import AccordionDetails from '@material-ui/core/AccordionDetails';
-import AccordionSummary from '@material-ui/core/AccordionSummary';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import ListItemText from '@material-ui/core/ListItemText';
-import ForwardIcon from '@material-ui/icons/Forward';
-import ClearIcon from '@material-ui/icons/Clear';
-import FilterListIcon from '@material-ui/icons/FilterList';
-import { FaAngleDoubleDown, FaAngleDoubleUp } from 'react-icons/fa';
-import OpenInBrowserIcon from '@material-ui/icons/OpenInBrowser';
+import { makeStyles } from 'tss-react/mui';
+import { bus } from 'platform';
+import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Fab from '@mui/material/Fab';
+import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import ListItemText from '@mui/material/ListItemText';
+import ForwardIcon from '@mui/icons-material/Forward';
+import ClearIcon from '@mui/icons-material/Clear';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import UnfoldLess from '@mui/icons-material/UnfoldLess';
+import UnfoldMore from '@mui/icons-material/UnfoldMore';
+import OpenInBrowserIcon from '@mui/icons-material/OpenInBrowser';
 import {
     changePage,
     openModal,
     addOdm,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     root: {
         width: '100%',
     },
@@ -55,21 +55,21 @@ const getStyles = makeStyles(theme => ({
     },
     secondaryHeading: {
         fontSize: theme.typography.pxToRem(15),
-        color: theme.palette.text.secondary,
+        color: theme.vars.palette.text.secondary,
     },
     study: {
-        backgroundColor: '#e0e0e0',
+        backgroundColor: theme.vars.palette.app.headerBg,
     },
     define: {
-        backgroundColor: '#eeeeee',
+        backgroundColor: theme.vars.palette.app.hoverBg,
         marginBottom: theme.spacing(1),
     },
     type: {
-        backgroundColor: '#f5f5f5',
+        backgroundColor: theme.vars.palette.app.vlmBg,
         marginBottom: theme.spacing(1),
     },
     list: {
-        backgroundColor: '#fafafa',
+        backgroundColor: theme.vars.palette.background.default,
         width: '100%'
     },
     expandFab: {
@@ -89,7 +89,7 @@ const typeLabels = {
 };
 
 const TypeDetails = (props) => {
-    let classes = getStyles();
+    let { classes } = getStyles();
 
     const handleStudyOpen = (item, options) => {
         props.handleStudyOpen(item, options);
@@ -110,13 +110,17 @@ const TypeDetails = (props) => {
                         </Tooltip>
                         {['variable'].includes(props.type) && (
                             <Tooltip title={'Open Study with Filter Applied'} placement='bottom' enterDelay={700}>
-                                <IconButton edge="end" onClick={(event) => { handleStudyOpen(item, { filter: true }); }}>
+                                <IconButton
+                                    edge="end"
+                                    onClick={(event) => { handleStudyOpen(item, { filter: true }); }}>
                                     <FilterListIcon />
                                 </IconButton>
                             </Tooltip>
                         )}
                         <Tooltip title={'Open Study in a New Window'} placement='bottom' enterDelay={700}>
-                            <IconButton edge="end" onClick={(event) => { handleStudyOpen(item, { filter: true, external: true }); }}>
+                            <IconButton
+                                edge="end"
+                                onClick={(event) => { handleStudyOpen(item, { filter: true, external: true }); }}>
                                 <OpenInBrowserIcon />
                             </IconButton>
                         </Tooltip>
@@ -128,19 +132,21 @@ const TypeDetails = (props) => {
 };
 
 const DefineDetails = (props) => {
-    let classes = getStyles();
+    let { classes } = getStyles();
 
     const { expanded, onChange } = props;
 
     return (
         <Grid container className={classes.defineGrid}>
             {Object.keys(props.details).map(type => (
-                <Grid item xs={12} key={type}>
+                <Grid key={type} size={12}>
                     <Accordion
                         expanded={expanded[type] === true}
                         onChange={onChange(type, 'details')}
                         className={classes.type}
-                        TransitionProps={{ unmountOnExit: true }}
+                        slotProps={{
+                            transition: { unmountOnExit: true }
+                        }}
                     >
                         <AccordionSummary
                             expandIcon={<ExpandMoreIcon />}
@@ -160,10 +166,6 @@ const DefineDetails = (props) => {
             ))}
         </Grid>
     );
-};
-
-DefineDetails.propTypes = {
-    details: PropTypes.object.isRequired,
 };
 
 const fillExpanded = (studies, defines, value) => {
@@ -188,7 +190,7 @@ const checkAllExpanded = (expanded) => {
 };
 
 const StudySearchResultsTable = (props) => {
-    let classes = getStyles();
+    let { classes } = getStyles();
     const dispatch = useDispatch();
     const { studies, defines } = props.matchedStudies;
     const [expanded, setExpanded] = useState({ studies: {}, defines: {}, details: {} });
@@ -207,7 +209,7 @@ const StudySearchResultsTable = (props) => {
             filter,
         };
         if (external === true) {
-            ipcRenderer.send('openDefineInNewWindow', {
+            bus.send('openDefineInNewWindow', {
                 defineId,
                 studyId,
                 selectedItem,
@@ -254,8 +256,10 @@ const StudySearchResultsTable = (props) => {
 
     return (
         <div className={classes.root}>
-            <Grid container spacing={2} justify='flex-end'>
-                <Grid item>
+            <Grid container spacing={2} sx={{
+                justifyContent: 'flex-end'
+            }}>
+                <Grid>
                     <Tooltip title={ isAllExpanded ? 'Collapse' : 'Expand' } placement="bottom" enterDelay={700}>
                         <Fab
                             size='small'
@@ -263,11 +267,11 @@ const StudySearchResultsTable = (props) => {
                             onClick={toggleExpand}
                             className={classes.expandFab}
                         >
-                            { isAllExpanded ? (<FaAngleDoubleUp/>) : (<FaAngleDoubleDown/>) }
+                            { isAllExpanded ? (<UnfoldLess/>) : (<UnfoldMore/>) }
                         </Fab>
                     </Tooltip>
                 </Grid>
-                <Grid item>
+                <Grid>
                     <Tooltip title="Clear search results" placement="bottom" enterDelay={700}>
                         <Fab
                             size='small'
@@ -286,7 +290,9 @@ const StudySearchResultsTable = (props) => {
                     onChange={handleChange(study.id, 'studies')}
                     key={study.id}
                     className={classes.study}
-                    TransitionProps={{ unmountOnExit: true }}
+                    slotProps={{
+                        transition: { unmountOnExit: true }
+                    }}
                 >
                     <AccordionSummary
                         expandIcon={<ExpandMoreIcon />}
@@ -297,12 +303,14 @@ const StudySearchResultsTable = (props) => {
                     <AccordionDetails className={classes.studyDetails}>
                         <Grid container className={classes.defineGrid}>
                             {study.defines.map(define => (
-                                <Grid item xs={12} key={define.id}>
+                                <Grid key={define.id} size={12}>
                                     <Accordion
                                         expanded={expanded.defines[define.id] === true}
                                         onChange={handleChange(define.id, 'defines')}
                                         className={classes.define}
-                                        TransitionProps={{ unmountOnExit: true }}
+                                        slotProps={{
+                                            transition: { unmountOnExit: true }
+                                        }}
                                     >
                                         <AccordionSummary
                                             expandIcon={<ExpandMoreIcon />}
@@ -329,11 +337,6 @@ const StudySearchResultsTable = (props) => {
             ))}
         </div>
     );
-};
-
-StudySearchResultsTable.propTypes = {
-    matchedStudies: PropTypes.object.isRequired,
-    handleClose: PropTypes.func.isRequired,
 };
 
 export default StudySearchResultsTable;

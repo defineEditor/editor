@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,141 +13,63 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
-import path from 'path';
-import { dialog, app } from 'electron';
-import EStore from 'electron-store';
 import createDefine from '../core/createDefine.js';
-import copyStylesheet from '../main/copyStylesheet.js';
-import writeDefineObject from '../main/writeDefineObject.js';
-import saveUsingStylesheet from '../main/saveUsingStylesheet.js';
+import { dialog, path } from 'platform';
+import copyStylesheet from './copyStylesheet.js';
+import { createNogz } from './writeDefineObject.js';
+import { writeGrantedFile } from './grantedFiles.js';
+import saveUsingStylesheet, { lacksLinks, noLinksMessage, stylesheetFormats } from './saveUsingStylesheet.js';
 
-const onSaveCallback = (mainWindow, savePath) => () => {
-    mainWindow.webContents.send('fileSavedAs', savePath);
-};
+const filters = [
+    { name: 'XML files', extensions: ['xml'] },
+    { name: 'HTML files', extensions: ['html'] },
+    { name: 'PDF files', extensions: ['pdf'] },
+    { name: 'NOGZ files', extensions: ['nogz'] },
+];
 
-const pathToUserData = app.getPath('userData');
-
-const saveUsingPlugin = async (plugin, filePath, data, originalData, options, onSaveCallback) => {
-    try {
-        // eslint-disable-next-line camelcase, no-undef
-        const requireFunc = typeof __webpack_require__ === 'function' ? __non_webpack_require__ : require;
-        let moduleName = path.join(plugin.path, plugin.main);
-        let PluginClass;
-        if (process.env.NODE_ENV === 'development') {
-            const PluginManager = requireFunc('live-plugin-manager').PluginManager;
-            const manager = new PluginManager({ cwd: pathToUserData, pluginsPath: path.join(pathToUserData, '.', 'devplugins') });
-            await manager.installFromPath(plugin.originalPath, { force: true });
-            PluginClass = manager.require(plugin.name);
-        } else {
-            PluginClass = requireFunc(moduleName);
+// Create Define-XML. Returns the path written, or undefined if cancelled.
+const saveFile = async (data, originalData, options, filePath) => {
+    const title = 'Export Define-XML';
+    if (filePath.endsWith('nogz')) {
+        return writeGrantedFile(filePath, await createNogz(originalData), { title, filters });
+    } else if (filePath.endsWith('xml')) {
+        const defineXml = createDefine(data.odm, { version: data.odm.study.metaDataVersion.defineVersion });
+        const written = await writeGrantedFile(filePath, defineXml, { title, filters });
+        const stylesheetLocation = data.odm && data.odm.stylesheetLocation;
+        if (written !== undefined && options.addStylesheet === true && stylesheetLocation) {
+            await copyStylesheet(stylesheetLocation, written);
         }
-        let pluginInstance = new PluginClass({ ...plugin.options, pathToPlugin: plugin.path });
-        await pluginInstance.saveAs(filePath, data, originalData, options, onSaveCallback);
-    } catch (error) {
-        dialog.showErrorBox(`Error in ${plugin.name} plugin`, error.message + '\n' + error.stack);
+        return written;
+    } else if (stylesheetFormats.includes(path.extname(filePath).slice(1).toLowerCase())) {
+        return saveUsingStylesheet(filePath, data.odm, { title, filters });
     }
-};
-
-// Create Define-XML
-const saveFile = (mainWindow, data, originalData, options, saveAsPlugins, saveDialogResult) => {
-    const { filePath, canceled } = saveDialogResult;
-    if (!canceled && filePath !== undefined) {
-        // Check for saveAs plugins
-        let matchedPlugin;
-        saveAsPlugins.some(plugin => {
-            let filterMatched = plugin.filters.some(filter => {
-                let extensionMatched = filter.extensions.some(extension => {
-                    if (filePath.endsWith(extension)) {
-                        matchedPlugin = plugin;
-                        return true;
-                    }
-                });
-                return extensionMatched;
-            });
-            return filterMatched;
-        });
-        if (matchedPlugin !== undefined) {
-            saveUsingPlugin(matchedPlugin, filePath, data, originalData, options, onSaveCallback(mainWindow, filePath));
-        } else if (filePath.endsWith('nogz')) {
-            writeDefineObject(mainWindow, originalData, false, filePath, onSaveCallback(mainWindow, filePath));
-        } else {
-            let defineXml = createDefine(data.odm, data.odm.study.metaDataVersion.defineVersion);
-            if (filePath.endsWith('xml')) {
-                fs.writeFile(filePath, defineXml, function (err) {
-                    let stylesheetLocation = data.odm && data.odm.stylesheetLocation;
-                    if (options.addStylesheet === true && stylesheetLocation) {
-                        copyStylesheet(stylesheetLocation, filePath);
-                    }
-                    if (err) {
-                        throw err;
-                    } else {
-                        onSaveCallback(mainWindow, filePath)();
-                    }
-                });
-            } else if (filePath.endsWith('html') || filePath.endsWith('pdf')) {
-                saveUsingStylesheet(filePath, data.odm, onSaveCallback(mainWindow, filePath));
-            }
-        }
-    } else {
-        mainWindow.webContents.send('fileSavedAs', '_cancelled_');
-    }
+    throw new Error('Only XML, HTML, PDF and NOGZ files can be written: ' + filePath);
 };
 
 const saveAs = async (mainWindow, data, originalData, options) => {
-    let filters = [
-        { name: 'XML files', extensions: ['xml'] },
-        { name: 'NOGZ files', extensions: ['nogz'] },
-        { name: 'HTML files', extensions: ['html'] },
-        { name: 'PDF files', extensions: ['pdf'] },
-    ];
-    // Check if there are plugins present
-    const pluginsStore = new EStore({
-        name: 'plugins',
-    }).get();
-    let saveAsPlugins = [];
-    if (pluginsStore !== undefined && pluginsStore.plugins !== undefined) {
-        Object.values(pluginsStore.plugins).forEach(plugin => {
-            if (plugin.type === 'saveAs') {
-                // Remove all existing filters with the same extension
-                const newFilter = filters.slice();
-                plugin.filters.forEach(pluginFilter => {
-                    filters.filter(item => {
-                        if (pluginFilter.extensions.filter(ext => item.extensions.includes(ext)).length > 0) {
-                            newFilter.splice(newFilter.map(el => el.name).indexOf(item.name), 1);
-                        }
-                    });
-                });
-                filters = newFilter.concat(plugin.filters);
-                saveAsPlugins.push(plugin);
-            }
-        });
-    }
-
-    let defaultPath;
-    if (options.pathToLastFile !== undefined) {
-        defaultPath = path.join(options.pathToLastFile, 'define.xml');
-    } else {
-        defaultPath = 'define.xml';
-    }
-    let result = await dialog.showSaveDialog(
-        mainWindow,
-        {
-            title: 'Export Define-XML',
-            filters,
-            defaultPath,
-        }
-    );
-    // In case there is no extension specified in the filename - use xml
-    if (result && result.filePath !== undefined && path.extname(result.filePath) === '') {
-        result.filePath = result.filePath + '.xml';
-    }
-
+    let savedPath = '_cancelled_';
     try {
-        saveFile(mainWindow, data, originalData, options, saveAsPlugins, result);
-    } catch (error) {
-        mainWindow.send('snackbar', { type: 'error', message: error.message });
+        let defaultPath;
+        if (options.pathToLastFile !== undefined) {
+            defaultPath = path.join(options.pathToLastFile, 'define.xml');
+        } else {
+            defaultPath = 'define.xml';
+        }
+        let { canceled, filePath } = await dialog.showSaveDialog({ title: 'Export Define-XML', filters, defaultPath });
+        if (!canceled && filePath !== undefined) {
+            // In case there is no extension specified in the filename - use xml
+            if (path.extname(filePath) === '') {
+                filePath = filePath + '.xml';
+            }
+            savedPath = (await saveFile(data, originalData, options, filePath)) || savedPath;
+        }
+    } finally {
+        mainWindow.send('fileSavedAs', savedPath);
+        // There is one snackbar: this follows, and repeats, the message about the saved file
+        if (lacksLinks(savedPath)) {
+            mainWindow.send('snackbar', { type: 'info', message: `File saved to ${savedPath}. ${noLinksMessage}` });
+        }
     }
 };
 
-module.exports = saveAs;
+export default saveAs;

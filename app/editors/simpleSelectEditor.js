@@ -13,9 +13,8 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import TextField from '@mui/material/TextField';
 import getSelectionList from 'utils/getSelectionList.js';
 
 const styles = theme => ({
@@ -58,14 +57,4 @@ class SimpleSelectEditor extends React.Component {
     }
 }
 
-SimpleSelectEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    options: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
-    onUpdate: PropTypes.func.isRequired,
-    defaultValue: PropTypes.string,
-    optional: PropTypes.bool,
-    autoFocus: PropTypes.bool,
-    label: PropTypes.string,
-};
-
-export default withStyles(styles)(SimpleSelectEditor);
+export default withStyles(SimpleSelectEditor, styles);

@@ -13,8 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import GroupTabDrawer from 'components/utils/groupTabDrawer.js';
 import VariableTable from 'tabs/variableTable.js';
@@ -88,7 +87,7 @@ class ConnectedGroupTab extends React.Component {
 
     selectGroup = (groupOid) => () => {
         if (this.props.groupOid !== groupOid) {
-            let scrollPosition = {};
+            let scrollPosition;
             if (this.props.groupOid === undefined) {
                 scrollPosition = { [this.props.groupOrder[0]]: window.scrollY };
             } else {
@@ -253,15 +252,5 @@ class ConnectedGroupTab extends React.Component {
     }
 }
 
-ConnectedGroupTab.propTypes = {
-    classes: PropTypes.object.isRequired,
-    groups: PropTypes.object.isRequired,
-    groupOrder: PropTypes.array.isRequired,
-    groupOid: PropTypes.string,
-    groupClass: PropTypes.string.isRequired,
-    openModal: PropTypes.func.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-};
-
 const GroupTab = connect(mapStateToProps, mapDispatchToProps)(ConnectedGroupTab);
-export default withStyles(styles)(GroupTab);
+export default withStyles(GroupTab, styles);

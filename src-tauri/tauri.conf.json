@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Visual Define-XML Editor",
+  "mainBinaryName": "define-editor",
+  "version": "../package.json",
+  "identifier": "org.nogi.defineeditor",
+  "build": {
+    "beforeDevCommand": "pnpm exec vite",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm exec vite build",
+    "frontendDist": "../dist-web"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Visual Define-XML Editor",
+        "width": 1024,
+        "height": 768,
+        "center": true,
+        "maximized": true,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1420; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "nsis", "app", "dmg"],
+    "category": "DeveloperTool",
+    "shortDescription": "Editor of CDISC Define-XML files",
+    "longDescription": "Visual Define-XML Editor allows to review and edit XML files created using the CDISC Define-XML standard.",
+    "homepage": "http://defineeditor.com",
+    "license": "AGPL-3.0-only",
+    "licenseFile": "../LICENSE.txt",
+    "icon": [
+      "../resources/icons/32x32.png",
+      "../resources/icons/128x128.png",
+      "../resources/icons/256x256.png",
+      "../resources/icons/512x512.png",
+      "icons/icon.png",
+      "icons/icon.ico",
+      "../resources/icon.icns"
+    ],
+    "linux": {
+      "deb": { "depends": ["libssl3", "libdbus-1-3"] }
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.3",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" }
+    }
+  }
+}

@@ -13,12 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Switch from '@material-ui/core/Switch';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Switch from '@mui/material/Switch';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import TextField from '@mui/material/TextField';
 import { getWhereClauseAsText } from 'utils/defineStructureUtils.js';
 import SaveCancel from 'editors/saveCancel.js';
 import { convertWhereClauseLineToRangeChecks, validateWhereClauseLine } from 'utils/parseWhereClause.js';
@@ -60,6 +59,12 @@ class WhereClauseManualEditor extends React.Component {
         ));
     }
 
+    isValid = () => {
+        const { mdv, dataset, fixedDataset, isRequired } = this.props;
+        const { whereClauseLine } = this.state;
+        return !(isRequired && whereClauseLine.trim() === '') && validateWhereClauseLine(whereClauseLine, mdv, dataset.oid, fixedDataset);
+    }
+
     save = () => {
         // Convert to range checks
         this.props.onSave(convertWhereClauseLineToRangeChecks(
@@ -77,33 +82,29 @@ class WhereClauseManualEditor extends React.Component {
         if (event.key === 'Escape' || event.keyCode === 27) {
             this.cancel();
         } else if (event.ctrlKey && (event.keyCode === 83)) {
-            this.save();
+            if (this.isValid()) {
+                this.save();
+            }
         }
         event.stopPropagation();
     }
 
     render () {
         const { classes } = this.props;
-        let wcIsInvalid = !validateWhereClauseLine(
-            this.state.whereClauseLine,
-            this.props.mdv,
-            this.props.dataset.oid,
-            this.props.fixedDataset,
-        );
-
-        if (this.props.isRequired && this.state.whereClauseLine.trim() === '') {
-            wcIsInvalid = true;
-        }
+        const wcIsInvalid = !this.isValid();
 
         return (
-            <Grid container spacing={2} alignItems='flex-end' onKeyDown={this.onKeyDown} tabIndex='0'>
+            <Grid container spacing={2} onKeyDown={this.onKeyDown} tabIndex='0' sx={{
+                alignItems: 'flex-end'
+            }}>
                 { this.props.onChangeEditingMode !== undefined && (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <FormControlLabel
                             control={
                                 <Switch
                                     checked={false}
                                     onChange={this.changeEditingMode}
+                                    disabled={!validateWhereClauseLine(this.state.whereClauseLine, this.props.mdv, this.props.dataset.oid)}
                                     className={classes.switch}
                                     color="primary"
                                 />
@@ -113,7 +114,7 @@ class WhereClauseManualEditor extends React.Component {
                         />
                     </Grid>
                 )}
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label="Where Clause"
                         multiline
@@ -124,9 +125,11 @@ class WhereClauseManualEditor extends React.Component {
                         className={classes.textField}
                     />
                 </Grid>
-                <Grid item xs={12} className={classes.saveCancelButtons}>
-                    <Grid container spacing={2} justify='flex-start'>
-                        <Grid item>
+                <Grid className={classes.saveCancelButtons} size={12}>
+                    <Grid container spacing={2} sx={{
+                        justifyContent: 'flex-start'
+                    }}>
+                        <Grid>
                             <SaveCancel save={this.save} cancel={this.cancel} disabled={wcIsInvalid}/>
                         </Grid>
                     </Grid>
@@ -136,14 +139,4 @@ class WhereClauseManualEditor extends React.Component {
     }
 }
 
-WhereClauseManualEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    dataset: PropTypes.object.isRequired,
-    whereClause: PropTypes.object,
-    onChangeEditingMode: PropTypes.func,
-    mdv: PropTypes.object,
-    fixedDataset: PropTypes.bool,
-    isRequired: PropTypes.bool,
-};
-
-export default withStyles(styles)(WhereClauseManualEditor);
+export default withStyles(WhereClauseManualEditor, styles);

@@ -12,9 +12,14 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
 import getOid from 'utils/getOid.js';
 
+/** @import * as T from './defineTypes' */
+
+/** @implements {T.ExternalCodeList} */
 class ExternalCodeList {
+    /** @param {Partial<T.ExternalCodeList>} [args] */
     constructor ({ dictionary, version, ref, href } = {}) {
         this.dictionary = dictionary;
         this.version = version;
@@ -23,7 +28,9 @@ class ExternalCodeList {
     }
 }
 
+/** @implements {T.Alias} */
 class Alias {
+    /** @param {Partial<T.Alias>} [args] */
     constructor ({ name, context } = {}) {
         this.name = name;
         this.context = context;
@@ -33,17 +40,24 @@ class Alias {
     }
 }
 
+/** @implements {T.TranslatedText} */
 class TranslatedText {
-    constructor ({ lang = 'en', value = '' } = {}) {
+    /** @param {Partial<T.TranslatedText>} [args] */
+    constructor ({ lang = 'en', value = '', translations } = {}) {
         this.lang = lang;
         this.value = value;
+        if (translations !== undefined) {
+            this.translations = translations;
+        }
     }
     clone () {
         return new TranslatedText(this);
     }
 }
 
+/** @implements {T.Leaf} */
 class Leaf {
+    /** @param {Partial<T.Leaf>} [args] */
     constructor ({ id, href, title, isPdf, type } = {}) {
         this.id = id;
         this.href = href;
@@ -57,7 +71,9 @@ class Leaf {
     }
 }
 
+/** @implements {T.PdfPageRef} */
 class PdfPageRef {
+    /** @param {Partial<T.PdfPageRef>} [args] */
     constructor ({ type, pageRefs, firstPage, lastPage, title } = {}) {
         this.type = type;
         this.pageRefs = pageRefs;
@@ -70,11 +86,14 @@ class PdfPageRef {
     }
 }
 
+/** @implements {T.Document} */
 class Document {
+    /** @param {Partial<T.Document>} [args] */
     constructor ({ leafId, pdfPageRefs = [] } = {}) {
         this.leafId = leafId;
         this.pdfPageRefs = pdfPageRefs;
     }
+    /** @param {T.PdfPageRef} [pdfPageRef] */
     addPdfPageRef (pdfPageRef) {
         if (pdfPageRef === undefined) {
             this.pdfPageRefs.push(new PdfPageRef());
@@ -85,12 +104,17 @@ class Document {
         return this.pdfPageRefs.length - 1;
     }
     clone () {
-        let pdfPageRefs = this.pdfPageRefs.map(pdfPageRef => pdfPageRef.clone());
+        let pdfPageRefs = /** @type {PdfPageRef[]} */ (this.pdfPageRefs).map(pdfPageRef => pdfPageRef.clone());
         return new Document({ leafId: this.leafId, pdfPageRefs: pdfPageRefs });
     }
 }
 
+// The properties belong to the subclasses: a field here would add them to every object
 class BasicFunctions {
+    /**
+     * @this {{ descriptions: T.TranslatedText[] }}
+     * @param {T.TranslatedText} [description]
+     */
     addDescription (description) {
         if (description === undefined) {
             this.descriptions.push(new TranslatedText({ value: '' }));
@@ -98,6 +122,10 @@ class BasicFunctions {
             this.descriptions.push(description);
         }
     }
+    /**
+     * @this {{ descriptions: T.TranslatedText[] }}
+     * @param {string} [language]
+     */
     getDescription (language) {
         if (this.descriptions.length === 1) {
             return this.descriptions[0].value;
@@ -105,48 +133,44 @@ class BasicFunctions {
             return '';
         }
     }
+    /**
+     * @this {{ descriptions: T.TranslatedText[] }}
+     * @param {string} value
+     * @param {string} [language]
+     */
     setDescription (value, language = 'en') {
-        let updatedFlag = false;
         // No description yet
         if (this.descriptions.length === 0) {
             this.descriptions.push(
                 new TranslatedText({ lang: language, value: value })
             );
-            updatedFlag = true;
         } else {
-            // Search for a description with a specific language and update it
-            this.descriptions.forEach((description, index) => {
-                if (description.lang === language) {
-                    this.descriptions[index] = new TranslatedText({
-                        lang: language,
-                        value: value
-                    });
-                    updatedFlag = true;
-                }
-            });
-        }
-        // In case there is a description without language, use it as default;
-        if (
-            updatedFlag === false &&
-            this.descriptions.length === 1 &&
-            this.descriptions[0].lang === undefined &&
-            language === 'en'
-        ) {
-            this.descriptions[0] = new TranslatedText({ value: value });
+            // The editor shows and changes the only description, whatever its language is
+            const index = this.descriptions.length === 1 ? 0 : this.descriptions.findIndex(({ lang }) => lang === language);
+            if (index !== -1) {
+                this.descriptions[index] = new TranslatedText({ ...this.descriptions[index], value });
+            }
         }
     }
+    /**
+     * @this {{ documents?: T.Document[] }}
+     * @param {T.Document} [document]
+     */
     addDocument (document) {
         if (this.hasOwnProperty('documents')) {
+            const documents = /** @type {T.Document[]} */ (this.documents);
             if (document === undefined) {
-                this.documents.push(new Document());
+                documents.push(new Document());
             } else {
-                this.documents.push(document);
+                documents.push(document);
             }
         }
     }
 }
 
+/** @implements {T.Origin} */
 class Origin extends BasicFunctions {
+    /** @param {Partial<T.Origin>} [args] */
     constructor ({ type, source, descriptions = [], documents = [] } = {}) {
         super();
         this.type = type;
@@ -155,10 +179,10 @@ class Origin extends BasicFunctions {
         this.documents = documents;
     }
     clone () {
-        let descriptions = this.descriptions.map(description =>
+        let descriptions = /** @type {TranslatedText[]} */ (this.descriptions).map(description =>
             description.clone()
         );
-        let documents = this.documents.map(document => document.clone());
+        let documents = /** @type {Document[]} */ (this.documents).map(document => document.clone());
         return new Origin({
             type: this.type,
             source: this.source,
@@ -168,7 +192,9 @@ class Origin extends BasicFunctions {
     }
 }
 
+/** @implements {T.WhereClause} */
 class WhereClause {
+    /** @param {Partial<T.WhereClause>} [args] */
     constructor ({ oid, commentOid, sources, rangeChecks = [] } = {}) {
         this.oid = oid || getOid('WhereClause');
         this.commentOid = commentOid;
@@ -183,6 +209,7 @@ class WhereClause {
             };
         }
     }
+    /** @param {T.RangeCheck} rangeCheck */
     addRangeCheck (rangeCheck) {
         this.rangeChecks.push(rangeCheck);
     }
@@ -193,14 +220,11 @@ class WhereClause {
             rangeChecks: this.rangeChecks
         });
     }
-    toString (mdv) {
-        return this.rangeChecks
-            .map(rangeCheck => rangeCheck.toString(mdv))
-            .join(' AND ');
-    }
 }
 
+/** @implements {T.RangeCheck} */
 class RangeCheck {
+    /** @param {Partial<T.RangeCheck>} [args] */
     constructor ({
         comparator,
         softHard = 'Soft',
@@ -215,6 +239,7 @@ class RangeCheck {
         // Non-define XML properties
         this.itemGroupOid = itemGroupOid;
     }
+    /** @param {string} value */
     addCheckValue (value) {
         this.checkValues.push(value);
     }
@@ -227,43 +252,11 @@ class RangeCheck {
             itemGroupOid: this.itemGroupOid
         });
     }
-    toString (mdv) {
-        function surroundWithQuotes (value) {
-            if (/'/.test(value) && /"/.test(value) && /\s/.test(value)) {
-                // TODO Throw an error -> cannot handle such values at the moment
-                return value;
-            }
-            if (/"/.test(value) && /\s/.test(value)) {
-                return "'" + value + "'";
-            } else if (/'/.test(value) || /\s/.test(value)) {
-                return '"' + value + '"';
-            } else {
-                return value;
-            }
-        }
-        let result;
-        let itemName = mdv.itemDefs[this.itemOid].name;
-        if (this.itemGroupOid !== undefined) {
-            let itemGroupName = mdv.itemGroups[this.itemGroupOid].name;
-            result = itemGroupName + '.' + itemName + ' ' + this.comparator + ' ';
-        } else {
-            result = itemName + ' ' + this.comparator + ' ';
-        }
-        if (this.checkValues.length > 0) {
-            if (['IN', 'NOTIN'].indexOf(this.comparator) >= 0) {
-                result +=
-          '(' +
-          this.checkValues.map(value => surroundWithQuotes(value)).join(', ') +
-          ')';
-            } else {
-                result += surroundWithQuotes(this.checkValues[0]);
-            }
-        }
-        return result;
-    }
 }
 
+/** @implements {T.CodeList} */
 class CodeList extends BasicFunctions {
+    /** @param {Partial<T.CodeList>} [args] */
     constructor ({
         oid,
         name,
@@ -273,6 +266,7 @@ class CodeList extends BasicFunctions {
         commentOid,
         externalCodeList,
         alias,
+        otherAliases,
         cdiscSubmissionValue,
         linkedCodeListOid,
         codeListType,
@@ -292,6 +286,7 @@ class CodeList extends BasicFunctions {
         this.commentOid = commentOid; // 2.1D
         this.externalCodeList = externalCodeList;
         this.alias = alias;
+        this.otherAliases = otherAliases;
         this.descriptions = descriptions; // 2.1D
         this.enumeratedItems = enumeratedItems;
         if (codeListType === 'enumerated' && enumeratedItems === undefined) {
@@ -325,6 +320,7 @@ class CodeList extends BasicFunctions {
         }
         this.reviewCommentOids = reviewCommentOids;
     }
+    /** @param {T.EnumeratedItem} item */
     addEnumeratedItem (item) {
         let oid;
         if (this.enumeratedItems !== undefined) {
@@ -338,6 +334,7 @@ class CodeList extends BasicFunctions {
         }
         return oid;
     }
+    /** @param {T.CodeListItem} item */
     addCodeListItem (item) {
         let oid;
         if (this.codeListItems !== undefined) {
@@ -351,6 +348,7 @@ class CodeList extends BasicFunctions {
         }
         return oid;
     }
+    /** @param {T.ExternalCodeList} item */
     setExternalCodeList (item) {
         this.externalCodeList = item;
     }
@@ -359,24 +357,29 @@ class CodeList extends BasicFunctions {
     }
     getMaxLength () {
     // Returns the maximum length among all codedValues
+        /** @type {(max: number, value: T.EnumeratedItem) => number} */
         let maxLength;
+        /** @param {T.EnumeratedItem} item */
+        const codedValue = item => /** @type {string} */ (item.codedValue);
         if (this.dataType === 'float' || this.dataType === 'integer') {
             // For numeric data types count only digits
             maxLength = (max, value) =>
-                value.codedValue.replace(/[^\d]/g, '').length > max
-                    ? value.codedValue.replace(/[^\d]/g, '').length
+                codedValue(value).replace(/[^\d]/g, '').length > max
+                    ? codedValue(value).replace(/[^\d]/g, '').length
                     : max;
         } else {
             maxLength = (max, value) =>
-                value.codedValue.length > max ? value.codedValue.length : max;
+                codedValue(value).length > max ? codedValue(value).length : max;
         }
         if (this.codeListType === 'decoded') {
-            return Object.keys(this.codeListItems)
-                .map(itemOid => this.codeListItems[itemOid])
+            const items = /** @type {T.ByOid<T.CodeListItem>} */ (this.codeListItems);
+            return Object.keys(items)
+                .map(itemOid => items[itemOid])
                 .reduce(maxLength, 1);
         } else if (this.codeListType === 'enumerated') {
-            return Object.keys(this.enumeratedItems)
-                .map(itemOid => this.enumeratedItems[itemOid])
+            const items = /** @type {T.ByOid<T.EnumeratedItem>} */ (this.enumeratedItems);
+            return Object.keys(items)
+                .map(itemOid => items[itemOid])
                 .reduce(maxLength, 1);
         } else {
             return 1;
@@ -384,37 +387,47 @@ class CodeList extends BasicFunctions {
     }
 }
 
+/** @implements {T.EnumeratedItem} */
 class EnumeratedItem {
-    constructor ({ codedValue, rank, extendedValue, alias } = {}) {
+    /** @param {Partial<T.EnumeratedItem>} [args] */
+    constructor ({ codedValue, rank, extendedValue, alias, otherAliases } = {}) {
         this.codedValue = codedValue;
         this.rank = rank;
         this.extendedValue = extendedValue;
         this.alias = alias;
+        this.otherAliases = otherAliases;
     }
 }
 
+/** @implements {T.CodeListItem} */
 class CodeListItem extends EnumeratedItem {
+    /** @param {Partial<T.CodeListItem>} [args] */
     constructor ({
         codedValue,
         rank,
         extendedValue,
         alias,
+        otherAliases,
         decodes = []
     } = {}) {
         super({
             codedValue: codedValue,
             rank: rank,
             extendedValue: extendedValue,
-            alias: alias
+            alias: alias,
+            otherAliases,
         });
         this.decodes = decodes;
     }
+    /** @param {T.TranslatedText} decode */
     setDecode (decode) {
         this.decodes = [decode];
     }
+    /** @param {T.TranslatedText} decode */
     addDecode (decode) {
         this.decodes.push(decode);
     }
+    /** @param {string} [language] */
     getDecode (language) {
         if (this.decodes.length === 1) {
             return this.decodes[0].value;
@@ -424,7 +437,12 @@ class CodeListItem extends EnumeratedItem {
     }
 }
 
+/**
+ * @template [Sources=T.CommentSources]
+ * @implements {T.Comment<Sources>}
+ */
 class Comment extends BasicFunctions {
+    /** @param {Partial<T.Comment<Sources>>} [args] */
     constructor ({ oid, descriptions = [], documents = [], sources } = {}) {
         super();
         this.oid = oid;
@@ -433,35 +451,39 @@ class Comment extends BasicFunctions {
         if (sources !== undefined) {
             this.sources = sources;
         } else {
-            this.sources = {
+            this.sources = /** @type {Sources} */ ({
                 itemDefs: [],
                 itemGroups: [],
                 whereClauses: [],
                 codeLists: [],
                 metaDataVersion: [],
                 analysisResults: [],
-            };
+            });
         }
     }
     clone () {
-        let descriptions = this.descriptions.map(description =>
+        let descriptions = /** @type {TranslatedText[]} */ (this.descriptions).map(description =>
             description.clone()
         );
-        let documents = this.documents.map(document => document.clone());
+        let documents = /** @type {Document[]} */ (this.documents).map(document => document.clone());
+        /** @type {Record<string, string[]>} */
         let sources = {};
-        Object.keys(this.sources).forEach(type => {
-            sources[type] = this.sources[type].slice();
+        const lists = /** @type {Record<string, string[]>} */ (this.sources);
+        Object.keys(lists).forEach(type => {
+            sources[type] = lists[type].slice();
         });
         return new Comment({
             oid: this.oid,
             descriptions: descriptions,
             documents: documents,
-            sources: sources
+            sources: /** @type {Sources} */ (/** @type {unknown} */ (sources))
         });
     }
 }
 
+/** @implements {T.FormalExpression} */
 class FormalExpression {
+    /** @param {Partial<T.FormalExpression>} [args] */
     constructor ({ value, context } = {}) {
         this.context = context;
         this.value = value;
@@ -472,7 +494,12 @@ class FormalExpression {
     }
 }
 
+/**
+ * @extends {Comment<T.MethodSources>}
+ * @implements {T.Method}
+ */
 class Method extends Comment {
+    /** @param {Partial<T.Method>} [args] */
     constructor ({
         oid,
         name = '',
@@ -512,6 +539,7 @@ class Method extends Comment {
             }
         }
     }
+    /** @param {T.FormalExpression} [expression] */
     addFormalExpression (expression) {
         if (expression === undefined) {
             this.formalExpressions.push(new FormalExpression());
@@ -520,18 +548,19 @@ class Method extends Comment {
         }
     }
     clone () {
-        let descriptions = this.descriptions.map(description =>
+        let descriptions = /** @type {TranslatedText[]} */ (this.descriptions).map(description =>
             description.clone()
         );
-        let formalExpressions = this.formalExpressions.map(formalExpression =>
+        let formalExpressions = /** @type {FormalExpression[]} */ (this.formalExpressions).map(formalExpression =>
             formalExpression.clone()
         );
-        let documents = this.documents.map(document => document.clone());
+        let documents = /** @type {Document[]} */ (this.documents).map(document => document.clone());
+        /** @type {T.MethodSources} */
         let sources = {
             itemGroups: {},
             valueLists: {}
         };
-        Object.keys(this.sources).forEach(type => {
+        /** @type {(keyof T.MethodSources)[]} */ (Object.keys(this.sources)).forEach(type => {
             Object.keys(this.sources[type]).forEach(typeOid => {
                 sources[type][typeOid] = this.sources[type][typeOid].slice();
             });
@@ -549,7 +578,9 @@ class Method extends Comment {
     }
 }
 
+/** @implements {T.MetaDataVersion} */
 class MetaDataVersion extends BasicFunctions {
+    /** @param {Partial<T.MetaDataVersion>} [args] */
     constructor ({
         oid,
         name,
@@ -611,15 +642,19 @@ class MetaDataVersion extends BasicFunctions {
         }
         this.reviewCommentOids = reviewCommentOids;
     }
+    /** @param {T.Standard} standard */
     addStandard (standard) {
         this.standards[standard.oid] = standard;
     }
+    /** @param {T.ItemGroup} itemGroup */
     addItemGroup (itemGroup) {
         this.itemGroups[itemGroup.oid] = itemGroup;
     }
 }
 
+/** @implements {T.Standard} */
 class Standard {
+    /** @param {Partial<T.Standard> & { status?: string }} [args] status is not kept */
     constructor ({
         oid,
         name,
@@ -640,7 +675,9 @@ class Standard {
     }
 }
 
+/** @implements {T.GlobalVariables} */
 class GlobalVariables {
+    /** @param {Partial<T.GlobalVariables>} [args] */
     constructor ({ protocolName, studyName, studyDescription, reviewCommentOids = [] } = {}) {
         this.protocolName = protocolName;
         this.studyName = studyName;
@@ -650,10 +687,13 @@ class GlobalVariables {
     }
 }
 
+/** @implements {T.Study} */
 class Study {
+    /** @param {Partial<T.Study>} [args] */
     constructor ({ oid, metaDataVersion, globalVariables } = {}) {
         this.oid = oid;
-        this.globalVariables = globalVariables;
+        // Undefined only for the empty model, new Odm()
+        this.globalVariables = /** @type {T.GlobalVariables} */ (globalVariables);
         if (metaDataVersion === undefined) {
             this.metaDataVersion = new MetaDataVersion();
         } else {
@@ -662,7 +702,9 @@ class Study {
     }
 }
 
+/** @implements {T.Odm} */
 class Odm {
+    /** @param {Partial<T.Odm> & { isSaved?: boolean }} [args] */
     constructor ({
         schemaLocation,
         odmVersion,
@@ -716,7 +758,9 @@ class Odm {
     }
 }
 
+/** @implements {T.ItemGroup} */
 class ItemGroup extends BasicFunctions {
+    /** @param {Partial<T.ItemGroup>} [args] */
     constructor ({
         oid,
         name = '',
@@ -733,6 +777,7 @@ class ItemGroup extends BasicFunctions {
         hasNoData,
         standardOid,
         alias,
+        otherAliases,
         leaf,
         note,
         descriptions = [],
@@ -761,6 +806,7 @@ class ItemGroup extends BasicFunctions {
         this.itemRefOrder = itemRefOrder;
         this.keyOrder = keyOrder;
         this.alias = alias;
+        this.otherAliases = otherAliases;
         if (leaf !== undefined) {
             this.leaf = leaf;
         } else {
@@ -771,13 +817,22 @@ class ItemGroup extends BasicFunctions {
         // Programming note
         this.note = note;
     }
+    /**
+     * @param {string} oid
+     * @param {T.ItemRef} itemRef
+     */
     addItemRef (oid, itemRef) {
         this.itemRefs[oid] = itemRef;
     }
+    /**
+     * @param {string} name
+     * @param {T.ByOid<T.ItemDef>} itemDefs
+     */
     getOidByName (name, itemDefs) {
+        /** @type {string | undefined} */
         let result;
         Object.keys(this.itemRefs).some(itemRefOid => {
-            if (itemDefs[this.itemRefs[itemRefOid].itemOid].name.toLowerCase() === name.toLowerCase()) {
+            if (itemDefs[/** @type {string} */ (this.itemRefs[itemRefOid].itemOid)].name.toLowerCase() === name.toLowerCase()) {
                 result = this.itemRefs[itemRefOid].itemOid;
                 return true;
             }
@@ -787,7 +842,9 @@ class ItemGroup extends BasicFunctions {
     }
 }
 
+/** @implements {T.DatasetClass} */
 class DatasetClass {
+    /** @param {Partial<T.DatasetClass>} [args] */
     constructor ({
         name,
         subClasses = [],
@@ -797,7 +854,9 @@ class DatasetClass {
     }
 }
 
+/** @implements {T.DatasetSubClass} */
 class DatasetSubClass {
+    /** @param {Partial<T.DatasetSubClass>} [args] */
     constructor ({
         name,
         parentClass,
@@ -807,7 +866,9 @@ class DatasetSubClass {
     }
 }
 
+/** @implements {T.ItemDef} */
 class ItemDef extends BasicFunctions {
+    /** @param {Partial<T.ItemDef> & { valueList?: unknown }} [args] */
     constructor ({
         oid,
         name,
@@ -826,6 +887,7 @@ class ItemDef extends BasicFunctions {
         parentItemDefOid,
         origins = [],
         descriptions = [],
+        otherAliases,
         sources,
         reviewCommentOids = [],
     } = {}) {
@@ -842,6 +904,7 @@ class ItemDef extends BasicFunctions {
         this.codeListOid = codeListOid;
         this.valueListOid = valueListOid;
         this.descriptions = descriptions;
+        this.otherAliases = otherAliases;
         // Non-define XML properties
         // Parent Item for VLM records
         this.parentItemDefOid = parentItemDefOid;
@@ -862,12 +925,15 @@ class ItemDef extends BasicFunctions {
             };
         }
     }
+    /** @param {T.Origin} origin */
     addOrigin (origin) {
         this.origins.push(origin);
     }
 }
 
+/** @implements {T.ItemRef} */
 class ItemRef {
+    /** @param {Partial<T.ItemRef>} [args] */
     constructor ({
         mandatory,
         methodOid,
@@ -892,7 +958,9 @@ class ItemRef {
     }
 }
 
+/** @implements {T.ValueList} */
 class ValueList extends BasicFunctions {
+    /** @param {Partial<T.ValueList>} [args] */
     constructor ({
         oid,
         itemRefs = {},
@@ -916,37 +984,69 @@ class ValueList extends BasicFunctions {
             };
         }
     }
+    /**
+     * @param {string} oid
+     * @param {T.ItemRef} itemRef
+     */
     addItemRef (oid, itemRef) {
         this.itemRefs[oid] = itemRef;
     }
 }
 
-module.exports = {
-    Odm: Odm,
-    Study: Study,
-    GlobalVariables: GlobalVariables,
-    MetaDataVersion: MetaDataVersion,
-    Standard: Standard,
-    ValueList: ValueList,
-    WhereClause: WhereClause,
-    RangeCheck: RangeCheck,
-    ItemGroup: ItemGroup,
-    DatasetClass: DatasetClass,
-    DatasetSubClass: DatasetSubClass,
-    ItemRef: ItemRef,
-    ItemDef: ItemDef,
-    CodeList: CodeList,
-    FormalExpression: FormalExpression,
-    Method: Method,
-    TranslatedText: TranslatedText,
-    ExternalCodeList: ExternalCodeList,
-    CodeListItem: CodeListItem,
-    EnumeratedItem: EnumeratedItem,
-    Alias: Alias,
-    Origin: Origin,
-    Comment: Comment,
-    Document: Document,
-    PdfPageRef: PdfPageRef,
-    Leaf: Leaf,
-    BasicFunctions: BasicFunctions,
+export {
+    Odm,
+    Study,
+    GlobalVariables,
+    MetaDataVersion,
+    Standard,
+    ValueList,
+    WhereClause,
+    RangeCheck,
+    ItemGroup,
+    DatasetClass,
+    ItemRef,
+    ItemDef,
+    CodeList,
+    FormalExpression,
+    Method,
+    TranslatedText,
+    ExternalCodeList,
+    CodeListItem,
+    EnumeratedItem,
+    Alias,
+    Origin,
+    Comment,
+    Document,
+    PdfPageRef,
+    Leaf,
+    BasicFunctions,
+};
+export default {
+    Odm,
+    Study,
+    GlobalVariables,
+    MetaDataVersion,
+    Standard,
+    ValueList,
+    WhereClause,
+    RangeCheck,
+    ItemGroup,
+    DatasetClass,
+    DatasetSubClass,
+    ItemRef,
+    ItemDef,
+    CodeList,
+    FormalExpression,
+    Method,
+    TranslatedText,
+    ExternalCodeList,
+    CodeListItem,
+    EnumeratedItem,
+    Alias,
+    Origin,
+    Comment,
+    Document,
+    PdfPageRef,
+    Leaf,
+    BasicFunctions,
 };

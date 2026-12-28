@@ -12,31 +12,31 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import { Editor, EditorState, ContentState, convertFromHTML } from 'draft-js';
-import { stateToHTML } from 'draft-js-export-html';
-import classNames from 'classnames';
-import { withStyles } from '@material-ui/core/styles';
-import Card from '@material-ui/core/Card';
-import CardActions from '@material-ui/core/CardActions';
-import CardContent from '@material-ui/core/CardContent';
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
+import classNames from 'utils/classNames.js';
+import { withStyles } from 'tss-react/mui';
+import Card from '@mui/material/Card';
+import CardActions from '@mui/material/CardActions';
+import CardContent from '@mui/material/CardContent';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import getOid from 'utils/getOid.js';
+import RichTextEditor from 'components/utils/richTextEditor.js';
+import { cleanHtml, hasText } from 'utils/richText.js';
 
 const styles = theme => ({
     editorEdit: {
-        backgroundColor: '#F2F3F5',
+        backgroundColor: theme.vars.palette.app.headerBg,
         marginTop: theme.spacing(2),
         padding: theme.spacing(1),
         borderRadius: '20px',
+        border: `1px solid ${theme.vars.palette.app.controlBorder}`,
     },
     editorView: {
         marginTop: theme.spacing(2),
     },
     resolved: {
-        backgroundColor: '#F5F5F5',
+        backgroundColor: theme.vars.palette.app.headerBg,
         opacity: '0.6',
     },
     time: {
@@ -58,47 +58,34 @@ class ReviewCommentRaw extends React.Component {
     constructor (props) {
         super(props);
 
-        let editorState;
+        let text = '';
         let editMode;
         let showReplies = true;
 
         if (props.initialComment) {
-            editorState = EditorState.moveFocusToEnd(EditorState.createEmpty());
             editMode = true;
         } else {
             let comment = props.reviewComments[props.oid];
-            let text = comment.text;
+            text = cleanHtml(comment.text);
             if (comment.resolvedBy) {
                 showReplies = false;
             }
-            const blocksFromHTML = convertFromHTML(text);
-            if (blocksFromHTML.contentBlocks === null) {
-                editorState = EditorState.createEmpty();
-            } else {
-                const content = ContentState.createFromBlockArray(blocksFromHTML.contentBlocks, blocksFromHTML.entityMap);
-                editorState = EditorState.createWithContent(content);
-            }
             // Focus on the initially created reply comment
-            if (comment.modifiedAt === 'Initial Reply') {
-                editorState = EditorState.moveFocusToEnd(editorState);
-                editMode = true;
-            } else {
-                editMode = false;
-            }
+            editMode = comment.modifiedAt === 'Initial Reply';
         }
 
         this.state = {
             editMode,
             confirmDelete: false,
             confirmResolve: false,
-            editorState,
+            text,
             showReplies,
         };
     }
 
     onKeyDown = (event) => {
         if (event.key === 'Escape' || event.keyCode === 27) {
-            if (this.state.editMode && !(!this.state.editorState.getCurrentContent().hasText() && this.props.initialComment)) {
+            if (this.state.editMode && !(!hasText(this.state.text) && this.props.initialComment)) {
                 event.stopPropagation();
                 this.cancelEdit();
             }
@@ -106,7 +93,7 @@ class ReviewCommentRaw extends React.Component {
             if (this.state.editMode && !this.props.initialComment) {
                 event.stopPropagation();
                 this.handleEditSave();
-            } else if (this.state.editMode && !(!this.state.editorState.getCurrentContent().hasText() && this.props.initialComment)) {
+            } else if (this.state.editMode && !(!hasText(this.state.text) && this.props.initialComment)) {
                 event.stopPropagation();
                 this.handleAddComment();
             }
@@ -115,21 +102,13 @@ class ReviewCommentRaw extends React.Component {
 
     cancelEdit = (event) => {
         const { text } = this.props.reviewComments[this.props.oid];
-        let editorState;
-        const blocksFromHTML = convertFromHTML(text);
-        if (blocksFromHTML.contentBlocks === null) {
-            editorState = EditorState.createEmpty();
-        } else {
-            const content = ContentState.createFromBlockArray(blocksFromHTML.contentBlocks, blocksFromHTML.entityMap);
-            editorState = EditorState.createWithContent(content);
-        }
-        this.setState({ editorState, editMode: false });
+        this.setState({ text: cleanHtml(text), editMode: false });
     }
 
     handleAddComment = () => {
         const oid = getOid('ReviewComment', Object.keys(this.props.reviewComments));
-        let text = stateToHTML(this.state.editorState.getCurrentContent());
-        this.setState({ editorState: EditorState.createEmpty() },
+        const { text } = this.state;
+        this.setState({ text: '' },
             () => this.props.onAdd({
                 oid,
                 sources: this.props.sources,
@@ -154,7 +133,11 @@ class ReviewCommentRaw extends React.Component {
     handleEditSave = () => {
         if (this.state.editMode) {
             this.setState({ editMode: !this.state.editMode });
-            let { modifiedAt, createdAt } = this.props.reviewComments[this.props.oid];
+            let { modifiedAt, createdAt, text } = this.props.reviewComments[this.props.oid];
+            // Saving without a change keeps the author and the date of the comment
+            if (modifiedAt !== 'Initial Reply' && this.state.text === text) {
+                return;
+            }
             if (modifiedAt === 'Initial Reply') {
                 createdAt = new Date().toJSON();
                 modifiedAt = createdAt;
@@ -165,15 +148,14 @@ class ReviewCommentRaw extends React.Component {
                 oid: this.props.oid,
                 sources: this.props.sources,
                 attrs: {
-                    text: stateToHTML(this.state.editorState.getCurrentContent()),
+                    text: this.state.text,
                     author: this.props.author,
                     modifiedAt,
                     createdAt,
                 }
             });
         } else {
-            let editorState = EditorState.moveFocusToEnd(this.state.editorState);
-            this.setState({ editMode: !this.state.editMode, editorState });
+            this.setState({ editMode: !this.state.editMode });
         }
     }
 
@@ -200,8 +182,8 @@ class ReviewCommentRaw extends React.Component {
         this.setState({ showReplies: !this.state.showReplies });
     }
 
-    onChange = (editorState) => {
-        this.setState({ editorState });
+    onChange = (text) => {
+        this.setState({ text });
     }
 
     getChildComments = (commentOids, isResolved) => {
@@ -251,7 +233,7 @@ class ReviewCommentRaw extends React.Component {
 
         let initCommHasText = false;
         if (initialComment) {
-            initCommHasText = this.state.editorState.getCurrentContent().hasText();
+            initCommHasText = hasText(this.state.text);
         }
         // Class for editor
         // Additional class is added to identify if there are opened editors, when the comments window is closed
@@ -274,29 +256,37 @@ class ReviewCommentRaw extends React.Component {
             >
                 <Card className={(isResolved || isParentResolved) && classes.resolved}>
                     <CardContent>
-                        <Typography variant='subtitle2' color='primary' display='inline'>
+                        <Typography variant='subtitle2' color='primary' sx={{
+                            display: 'inline'
+                        }}>
                             {author}
                         </Typography>
                         { createdAt === modifiedAt ? (
-                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} display='inline'>
+                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} sx={{
+                                display: 'inline'
+                            }}>
                                 {'   ' + createdAt.replace(/(.*?)T(\d{2}:\d{2}).*/, '$1 $2')}
                             </Typography>
                         ) : (
-                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} display='inline'>
+                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} sx={{
+                                display: 'inline'
+                            }}>
                                 {'   ' + modifiedAt.replace(/(.*?)T(\d{2}:\d{2}).*/, '$1 $2') + ' (edited)'}
                             </Typography>
                         )}
                         { isResolved && (
-                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} display='inline'>
+                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} sx={{
+                                display: 'inline'
+                            }}>
                                 {`   (Resolved by ${resolvedBy} on ${resolvedAt.replace(/(.*?)T(\d{2}:\d{2}).*/, '$1 $2')})`}
                             </Typography>
                         )}
                         <div className={editorClass}>
-                            <Editor
-                                editorState={this.state.editorState}
+                            <RichTextEditor
+                                value={this.state.text}
                                 onChange={this.onChange}
                                 readOnly={!this.state.editMode}
-                                spellCheck={true}
+                                autoFocus={true}
                             />
                         </div>
                         { (this.state.confirmDelete || this.state.editMode) && this.props.author !== author && (
@@ -325,7 +315,7 @@ class ReviewCommentRaw extends React.Component {
                                 {this.state.editMode ? 'Save' : 'Edit'}
                             </Button>
                             { this.state.editMode && !isResolved && !isParentResolved && (
-                                <Button size='small' color='primary' onClick={this.cancelEdit}>
+                                <Button size='small' color='default' onClick={this.cancelEdit}>
                                     Cancel
                                 </Button>
                             )}
@@ -340,12 +330,12 @@ class ReviewCommentRaw extends React.Component {
                                         Yes
                                     </Button>
                                 ), (
-                                    <Button key='no' size='small' color='secondary' onClick={this.toggleConfirmDelete}>
+                                    <Button key='no' size='small' color='default' onClick={this.toggleConfirmDelete}>
                                         No
                                     </Button>
                                 )]
                             ) : (
-                                <Button size='small' color='primary' onClick={this.toggleConfirmDelete} disabled={noEdit}>
+                                <Button size='small' color='secondary' onClick={this.toggleConfirmDelete} disabled={noEdit}>
                                     Delete
                                 </Button>
                             )}
@@ -365,21 +355,5 @@ class ReviewCommentRaw extends React.Component {
     }
 }
 
-ReviewCommentRaw.propTypes = {
-    classes: PropTypes.object.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    initialComment: PropTypes.bool,
-    isReply: PropTypes.bool,
-    isParentResolved: PropTypes.bool,
-    sources: PropTypes.object.isRequired,
-    oid: PropTypes.string,
-    author: PropTypes.string.isRequired,
-    noEdit: PropTypes.bool.isRequired,
-    onDelete: PropTypes.func,
-    onUpdate: PropTypes.func,
-    onReply: PropTypes.func,
-    onAdd: PropTypes.func,
-};
-
-const ReviewComment = withStyles(styles)(ReviewCommentRaw);
+const ReviewComment = withStyles(ReviewCommentRaw, styles);
 export default ReviewComment;

@@ -13,25 +13,26 @@
 ***********************************************************************************/
 
 import React, { useState } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useDispatch, useSelector } from 'react-redux';
-import { clipboard } from 'electron';
-import csv2json from 'csvtojson';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Button from '@material-ui/core/Button';
-import AppBar from '@material-ui/core/AppBar';
-import MenuItem from '@material-ui/core/MenuItem';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import Toolbar from '@material-ui/core/Toolbar';
-import Typography from '@material-ui/core/Typography';
-import TextField from '@material-ui/core/TextField';
-import { FaRegCopy as CopyIcon, FaRegClipboard as PasteIcon } from 'react-icons/fa';
+import { clipboard } from 'platform';
+import { cleanPastedText, convertLayout, convertTabs } from 'utils/importMetadata/layout.js';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Button from '@mui/material/Button';
+import AppBar from '@mui/material/AppBar';
+import MenuItem from '@mui/material/MenuItem';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
+import CopyIcon from '@mui/icons-material/ContentCopy';
+import PasteIcon from '@mui/icons-material/ContentPaste';
 import InternalHelp from 'components/utils/internalHelp.js';
 import LoadFromXpt from 'components/utils/loadFromXpt.js';
 import LoadFromDefine from 'components/utils/loadFromDefine.js';
@@ -45,7 +46,7 @@ import {
     addImportMetadata,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         position: 'absolute',
         top: '5%',
@@ -55,19 +56,9 @@ const getStyles = makeStyles(theme => ({
         overflowX: 'auto',
         overflowY: 'auto',
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         display: 'flex',
     },
     title: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
         padding: 0,
     },
     firstAppBar: {
@@ -100,6 +91,7 @@ const getStyles = makeStyles(theme => ({
     },
     content: {
         padding: 0,
+        '.MuiDialogTitle-root + &': { paddingTop: 0 },
         display: 'flex',
     },
     mainContent: {
@@ -113,14 +105,14 @@ const getStyles = makeStyles(theme => ({
         marginLeft: theme.spacing(1),
     },
     clipboardIcon: {
-        color: '#E0E0E0',
+        color: theme.vars.palette.text.secondary,
         marginLeft: theme.spacing(1),
     },
     grow: {
         flexGrow: 1,
     },
     color: {
-        color: '#E0E0E0',
+        color: theme.vars.palette.text.primary,
     },
     select: {
         marginTop: 2,
@@ -149,67 +141,6 @@ const rlDefault = {
     connectors: [],
 };
 
-const json2csv = (json, delimiter) => {
-    let attrs = Object.keys(json[0]);
-    let result = [attrs.join(delimiter)];
-    json.forEach(obs => {
-        // Escape values with delimiters
-        result.push(Object.values(obs)
-            .map(value => {
-                if (value.includes(delimiter) || value.includes('\n')) {
-                    return '"' + value.replace(/"/g, '""') + '"';
-                } else {
-                    return value;
-                }
-            })
-            .join(delimiter)
-        );
-    });
-    return result.join('\n');
-};
-
-const convertLayout = async (data, layout, newLayout, options) => {
-    try {
-        if (layout === newLayout) {
-            return data;
-        } else if (data === '' || (typeof data === 'object' && Object.keys(data).length === 0)) {
-            return newLayout === 'table' ? [] : '';
-        } else if (['csv', 'excel'].includes(layout)) {
-            const delimiter = layout === 'csv' ? ',' : '\t';
-            let jsonData = await csv2json({ delimiter, trim: options.trimValues }).fromString(data);
-            if (jsonData.length === 0) {
-                // Did not convert
-                throw new Error('Failed to convert');
-            }
-            // If column name is blank, it will be named field\d+, remove such attributes
-            jsonData = jsonData.map(row => {
-                if (Object.keys(row).filter(attr => /^field\d+$/.test(attr))) {
-                    let updatedRow = { ...row };
-                    Object.keys(updatedRow).forEach(attr => {
-                        if (/^field\d+$/.test(attr)) {
-                            delete updatedRow[attr];
-                        }
-                    });
-                    return updatedRow;
-                } else {
-                    return row;
-                }
-            });
-            if (newLayout === 'table') {
-                return jsonData;
-            } else {
-                const newDelimiter = newLayout === 'csv' ? ',' : '\t';
-                return json2csv(jsonData, newDelimiter);
-            }
-        } else if (layout === 'table') {
-            const newDelimiter = newLayout === 'csv' ? ',' : '\t';
-            return json2csv(data, newDelimiter);
-        }
-    } catch (error) {
-        return false;
-    }
-};
-
 const tabNames = ['datasets', 'variables', 'codeLists', 'codedValues', 'resultDisplays', 'analysisResults'];
 const tabLabels = ['Datasets', 'Variables', 'Codelists', 'Coded Values', 'Result Displays', 'Analysis Results'];
 let placeholders = {
@@ -223,7 +154,7 @@ let placeholders = {
 
 const ModalImportMetadata = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
+    let { classes } = getStyles();
     const reviewMode = useSelector(state => state.present.ui.main.reviewMode);
     const options = useSelector(state => state.present.ui.main.metadataImportOptions);
     const onlyArmEdit = useSelector(state => state.present.settings.editor.onlyArmEdit);
@@ -298,16 +229,21 @@ const ModalImportMetadata = (props) => {
     });
 
     const handleImportMetadata = async () => {
-        let metadata = {
-            dsData: await convertLayout(dsData, layout, 'table', options),
-            varData: await convertLayout(varData, layout, 'table', options),
-            codeListData: await convertLayout(codeListData, layout, 'table', options),
-            codedValueData: await convertLayout(codedValueData, layout, 'table', options),
-            resultDisplayData: await convertLayout(resultDisplayData, layout, 'table', options),
-            analysisResultData: await convertLayout(analysisResultData, layout, 'table', options),
+        const tabData = [dsData, varData, codeListData, codedValueData, resultDisplayData, analysisResultData];
+        const { data, failed } = convertTabs(tabData, layout, 'table', options);
+        const metadata = {
+            dsData: data[0],
+            varData: data[1],
+            codeListData: data[2],
+            codedValueData: data[3],
+            resultDisplayData: data[4],
+            analysisResultData: data[5],
         };
         let convertedMetadata;
         try {
+            if (failed.length > 0) {
+                throw new Error(`Invalid data on tab: ${failed.map(index => tabLabels[index]).join(', ')}`);
+            }
             convertedMetadata = convertImportMetadata(metadata);
             dispatch(addImportMetadata(convertedMetadata));
             dispatch(closeModal({ type: props.type }));
@@ -323,12 +259,12 @@ const ModalImportMetadata = (props) => {
         }
     };
 
-    const handleXptFinish = async (varData, dsData, codedValueData) => {
+    const handleXptFinish = (varData, dsData, codedValueData) => {
         setShowXptLoad(false);
         if (layout !== 'csv') {
-            setVarData(await convertLayout(varData, 'csv', layout, options));
-            setDsData(await convertLayout(dsData, 'csv', layout, options));
-            setCodedValueData(await convertLayout(codedValueData, 'csv', layout, options));
+            setVarData(convertLayout(varData, 'csv', layout, options));
+            setDsData(convertLayout(dsData, 'csv', layout, options));
+            setCodedValueData(convertLayout(codedValueData, 'csv', layout, options));
         } else {
             setVarData(varData);
             setDsData(dsData);
@@ -336,15 +272,15 @@ const ModalImportMetadata = (props) => {
         }
     };
 
-    const handleDefineFinish = async (varData, dsData, codeListData, codedValueData, resultDisplayData, analysisResultData) => {
+    const handleDefineFinish = (varData, dsData, codeListData, codedValueData, resultDisplayData, analysisResultData) => {
         setShowDefineLoad(false);
         if (layout !== 'csv') {
-            setVarData(await convertLayout(varData, 'csv', layout, options));
-            setDsData(await convertLayout(dsData, 'csv', layout, options));
-            setCodeListData(await convertLayout(codeListData, 'csv', layout, options));
-            setCodedValueData(await convertLayout(codedValueData, 'csv', layout, options));
-            setResultDisplayData(await convertLayout(resultDisplayData, 'csv', layout, options));
-            setAnalysisResultData(await convertLayout(analysisResultData, 'csv', layout, options));
+            setVarData(convertLayout(varData, 'csv', layout, options));
+            setDsData(convertLayout(dsData, 'csv', layout, options));
+            setCodeListData(convertLayout(codeListData, 'csv', layout, options));
+            setCodedValueData(convertLayout(codedValueData, 'csv', layout, options));
+            setResultDisplayData(convertLayout(resultDisplayData, 'csv', layout, options));
+            setAnalysisResultData(convertLayout(analysisResultData, 'csv', layout, options));
         } else {
             setVarData(varData);
             setDsData(dsData);
@@ -363,20 +299,14 @@ const ModalImportMetadata = (props) => {
         }
     };
 
-    const pasteFromClipboard = () => {
-        // Remove all blank lines
+    const pasteFromClipboard = async () => {
         if (layout !== 'table') {
-            let data = clipboard.readText();
-            let delimiter = layout === 'csv' ? ',' : '\t';
-            // Get number of attributes
-            let attNum = (data.slice(0, data.indexOf('\n')).match(new RegExp(delimiter, 'g')) || []).length;
-            // Remove fully blank lines and newlines at the end
-            data = data.replace(new RegExp(`^${delimiter}{${attNum}}$`, 'gm'), '');
-            data = data.replace(/\n*$/, '');
+            let data = await clipboard.readText();
+            data = cleanPastedText(data, layout);
             currentSetter(data);
         } else {
             try {
-                currentSetter(JSON.parse(clipboard.readText()));
+                currentSetter(JSON.parse(await clipboard.readText()));
             } catch (error) {
                 dispatch(
                     openSnackbar({
@@ -389,31 +319,12 @@ const ModalImportMetadata = (props) => {
     };
 
     const [layout, setLayout] = useState('excel');
-    const handleLayout = async (event) => {
-        let data = [dsData, varData, codeListData, codedValueData, resultDisplayData, analysisResultData];
-        let convertedData = [];
-        let conversionFailed = false;
-        let newLayout = event.target.value;
-        for (let index = 0; index < data.length; index++) {
-            let sourceData = data[index];
-            if (
-                (typeof sourceData === 'string' && sourceData.length > 0) ||
-                (typeof sourceData === 'object' && Object.keys(sourceData).length > 0)
-            ) {
-                // Data is not blank
-                let newData = await convertLayout(sourceData, layout, newLayout, options);
-                if (newData === false) {
-                    conversionFailed = true;
-                } else {
-                    convertedData.push(newData);
-                }
-            } else {
-                // Data is blank
-                convertedData.push(newLayout === 'table' ? [] : '');
-            }
-        }
+    const handleLayout = (event) => {
+        const newLayout = event.target.value;
+        const tabData = [dsData, varData, codeListData, codedValueData, resultDisplayData, analysisResultData];
+        const { data, failed } = convertTabs(tabData, layout, newLayout, options);
         // Check if any of the data tabs failed during conversion
-        if (conversionFailed) {
+        if (failed.length > 0) {
             dispatch(
                 openSnackbar({
                     type: 'error',
@@ -421,9 +332,9 @@ const ModalImportMetadata = (props) => {
                 })
             );
         } else {
-            let setters = [setDsData, setVarData, setCodeListData, setCodedValueData, setResultDisplayData, setAnalysisResultData];
-            convertedData.forEach((convData, index) => {
-                setters[index](convData);
+            const setters = [setDsData, setVarData, setCodeListData, setCodedValueData, setResultDisplayData, setAnalysisResultData];
+            data.forEach((converted, index) => {
+                setters[index](converted);
             });
             setLayout(newLayout);
         }
@@ -437,18 +348,17 @@ const ModalImportMetadata = (props) => {
     return (
         <React.Fragment>
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={onKeyDown}
                 tabIndex='0'
-            >
-                <DialogTitle className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle className={classes.title} spacing='none'>
                     <AppBar position="relative" className={classes.firstAppBar}>
                         <Toolbar variant="dense">
                             <Typography className={classes.titleLabel} variant="h6" noWrap>
-                                Import Metadata
+                                Import metadata
                                 <InternalHelp helpId='IMPORT_METADATA' buttonClass={classes.helpIcon} />
                             </Typography>
                             <Typography className={classes.formatLabel} variant="h6" noWrap>
@@ -460,18 +370,20 @@ const ModalImportMetadata = (props) => {
                                 className={classes.layoutSelect}
                                 select
                                 margin='dense'
-                                InputProps={{
-                                    disableUnderline: true,
-                                }}
-                                SelectProps={{
-                                    className: classes.select,
-                                    classes: {
-                                        icon: classes.color,
-                                        select: classes.color,
-                                        root: classes.color,
+                                slotProps={{
+                                    input: {
+                                        disableUnderline: true,
                                     },
-                                }}
-                            >
+
+                                    select: {
+                                        className: classes.select,
+                                        classes: {
+                                            icon: classes.color,
+                                            select: classes.color,
+                                            root: classes.color,
+                                        },
+                                    }
+                                }}>
                                 <MenuItem key='csv' value={'csv'}>CSV</MenuItem>
                                 <MenuItem key='excel' value={'excel'}>Excel</MenuItem>
                                 <MenuItem key='table' value={'table'}>Table</MenuItem>
@@ -482,17 +394,13 @@ const ModalImportMetadata = (props) => {
                             <Button
                                 variant='contained'
                                 onClick={() => { setShowXptLoad(true); }}
-                                color='default'
-                                className={classes.button}
-                            >
+                                className={classes.button}>
                                 XPT
                             </Button>
                             <Button
                                 variant='contained'
                                 onClick={() => { setShowDefineLoad(true); }}
-                                color='default'
-                                className={classes.button}
-                            >
+                                className={classes.button}>
                                 Define
                             </Button>
                             <div className={classes.grow} />
@@ -502,10 +410,7 @@ const ModalImportMetadata = (props) => {
                                 placement='bottom'
                                 enterDelay={700}
                             >
-                                <IconButton
-                                    onClick={copyToClipboard}
-                                    className={classes.clipboardIcon}
-                                >
+                                <IconButton onClick={copyToClipboard} className={classes.clipboardIcon}>
                                     <CopyIcon/>
                                 </IconButton>
                             </Tooltip>
@@ -516,8 +421,7 @@ const ModalImportMetadata = (props) => {
                             >
                                 <IconButton
                                     onClick={pasteFromClipboard}
-                                    className={classes.clipboardIcon}
-                                >
+                                    className={classes.clipboardIcon}>
                                     <PasteIcon/>
                                 </IconButton>
                             </Tooltip>
@@ -540,7 +444,7 @@ const ModalImportMetadata = (props) => {
                             }
                         </Tabs>
                     </AppBar>
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent className={classes.content}>
                     { layout === 'table' && typeof currentData === 'object' ? (
                         <MetadataImportTableView data={currentData} />
@@ -553,12 +457,14 @@ const ModalImportMetadata = (props) => {
                             className={classes.mainContent}
                             placeholder={placeholder}
                             onChange={handleChange}
-                            InputProps={{
-                                disableUnderline: true,
-                                classes: {
-                                    root: classes.textFieldRoot,
-                                    input: classes.textFieldInput,
-                                },
+                            slotProps={{
+                                input: {
+                                    disableUnderline: true,
+                                    classes: {
+                                        root: classes.textFieldRoot,
+                                        input: classes.textFieldInput,
+                                    },
+                                }
                             }}
                         />
                     )
@@ -574,7 +480,7 @@ const ModalImportMetadata = (props) => {
                     >
                         Import
                     </Button>
-                    <Button onClick={handleClose} color="primary">
+                    <Button onClick={handleClose} color="default">
                         Close
                     </Button>
                 </DialogActions>

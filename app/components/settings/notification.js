@@ -13,21 +13,21 @@
  ***********************************************************************************/
 
 import React from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import Switch from '@material-ui/core/Switch';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
+import { makeStyles } from 'tss-react/mui';
+import Switch from '@mui/material/Switch';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import InternalHelp from 'components/utils/internalHelp.js';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
     switch: {
     },
 }));
 
 const Editor = (props) => {
-    const classes = useStyles();
+    const { classes } = useStyles();
 
     return (
         <React.Fragment>
@@ -36,7 +36,7 @@ const Editor = (props) => {
                 <InternalHelp helpId='SETTINGS_NOTIFICATIONS'/>
             </Typography>
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <FormGroup>
                         <FormControlLabel
                             control={
@@ -51,7 +51,7 @@ const Editor = (props) => {
                         />
                     </FormGroup>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <FormGroup>
                         <FormControlLabel
                             control={

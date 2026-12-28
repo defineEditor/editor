@@ -13,13 +13,12 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
 import FormattingControlIcons from 'formatters/formattingControlIcons.js';
 
 const styles = theme => ({
@@ -37,7 +36,7 @@ class OtherAttributesFormatter extends React.Component {
         return (
             <Paper className={classes.otherAttributes} elevation={4}>
                 <Typography variant="h5">
-                    Visual Define-XML Editor Attributes
+                    Visual Define-XML Editor attributes
                     <FormattingControlIcons onEdit={this.props.onEdit} onComment={this.props.onComment} helpId='STD_VDE_ATTRIBUTES'/>
                 </Typography>
                 <List>
@@ -55,11 +54,4 @@ class OtherAttributesFormatter extends React.Component {
     }
 }
 
-OtherAttributesFormatter.propTypes = {
-    otherAttrs: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onEdit: PropTypes.func.isRequired,
-    onComment: PropTypes.func,
-};
-
-export default withStyles(styles)(OtherAttributesFormatter);
+export default withStyles(OtherAttributesFormatter, styles);

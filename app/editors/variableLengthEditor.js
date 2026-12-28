@@ -13,15 +13,14 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Switch from '@material-ui/core/Switch';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Grid from '@material-ui/core/Grid';
+import Switch from '@mui/material/Switch';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
-import TextField from '@material-ui/core/TextField';
+import TextField from '@mui/material/TextField';
 import { getMaxLength } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
@@ -155,7 +154,7 @@ class ConnectedVariableLengthEditor extends React.Component {
                 className={classes.root}
             >
                 <Grid container spacing={0}>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <FormGroup row>
                             <FormControlLabel
                                 control={
@@ -186,7 +185,7 @@ class ConnectedVariableLengthEditor extends React.Component {
                             }
                         </FormGroup>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <TextField
                             label='Length'
                             autoFocus
@@ -198,7 +197,7 @@ class ConnectedVariableLengthEditor extends React.Component {
                         />
                     </Grid>
                     { (dataType === 'float' || fractionDigits !== '' || this.props.allowSigDigitsForNonFloat) &&
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <TextField
                                     label='Fraction Digits'
                                     value={fractionDigits}
@@ -207,7 +206,7 @@ class ConnectedVariableLengthEditor extends React.Component {
                                 />
                             </Grid>
                     }
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <SaveCancel mini icon save={this.save} cancel={this.cancel}/>
                     </Grid>
                 </Grid>
@@ -216,14 +215,5 @@ class ConnectedVariableLengthEditor extends React.Component {
     }
 }
 
-ConnectedVariableLengthEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-    lengthForAllDataTypes: PropTypes.bool.isRequired,
-    allowSigDigitsForNonFloat: PropTypes.bool,
-    actualData: PropTypes.object,
-};
-
 const VariableLengthEditor = connect(mapStateToProps, null, null, { forwardRef: true })(ConnectedVariableLengthEditor);
-export default withStyles(styles)(VariableLengthEditor);
+export default withStyles(VariableLengthEditor, styles);

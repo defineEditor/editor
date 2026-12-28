@@ -13,10 +13,9 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
 
 const styles = theme => ({
@@ -61,8 +60,10 @@ class VariableNameLabelEditor extends React.Component {
         }
 
         return (
-            <Grid container spacing={0} alignItems='flex-end'>
-                <Grid item>
+            <Grid container spacing={0} sx={{
+                alignItems: 'flex-end'
+            }}>
+                <Grid>
                     <TextField
                         label='Name'
                         autoFocus
@@ -72,31 +73,24 @@ class VariableNameLabelEditor extends React.Component {
                         className={classes.nameTextField}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='Label'
                         multiline
                         fullWidth
                         error={issue}
                         helperText={issue && helperText}
-                        inputProps={{ spellCheck: 'true' }}
-                        FormHelperTextProps={{ className: classes.helperText }}
                         value={this.props.label}
                         onChange={this.props.handleChange('label')}
                         className={classes.textField}
-                    />
+                        slotProps={{
+                            htmlInput: { spellCheck: 'true' },
+                            formHelperText: { className: classes.helperText }
+                        }} />
                 </Grid>
             </Grid>
         );
     }
 }
 
-VariableNameLabelEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    handleChange: PropTypes.func.isRequired,
-    name: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
-    vlm: PropTypes.bool,
-};
-
-export default withStyles(styles)(VariableNameLabelEditor);
+export default withStyles(VariableNameLabelEditor, styles);

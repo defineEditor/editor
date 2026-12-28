@@ -12,9 +12,9 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { ipcRenderer } from 'electron';
+import { bus, appInfo } from 'platform';
 import store from 'store/index.js';
-import { ActionCreators } from 'redux-undo';
+import { ActionCreators } from 'store/undoable.js';
 import recreateDefine from 'utils/recreateDefine.js';
 import {
     addOdm,
@@ -35,8 +35,8 @@ const loadDefineObject = (event, data, id) => {
         }
         // Some of the versions require structure update. 4+ - development version
         // TODO - change > 4 to debug mode check
-        const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-        const appMode = process.argv.filter(arg => arg.startsWith('--vdeMode')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+        const appVersion = appInfo.version;
+        const appMode = appInfo.mode;
         if (
             data.info === undefined ||
             (data.info !== undefined && (data.info.appVersion !== appVersion || appMode === 'DEV'))
@@ -68,7 +68,7 @@ const loadDefineObject = (event, data, id) => {
         }
         // Emit event to the main process to read the CTs
         if (Object.keys(ctToLoad).length > 0) {
-            ipcRenderer.send('loadControlledTerminology', ctToLoad);
+            bus.send('loadControlledTerminology', ctToLoad);
         }
         // Remove CT from stdCodeLists which are not required by this ODM
         let ctIdsToRemove = currentStdCodeListIds.filter(ctId => (!ctIds.includes(ctId)));

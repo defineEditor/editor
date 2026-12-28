@@ -28,12 +28,14 @@ const datasets = {
         thStyle: { whiteSpace: 'normal' }
     },
     description: {
+        minWidth: 150,
         text: 'Description',
         width: '13%',
         tdStyle: { whiteSpace: 'pre-wrap' },
         thStyle: { whiteSpace: 'normal' }
     },
     datasetClass: {
+        minWidth: 80,
         text: 'Class',
         width: '7%',
         tdStyle: { whiteSpace: 'normal' },
@@ -52,6 +54,7 @@ const datasets = {
         thStyle: { whiteSpace: 'normal' },
     },
     structure: {
+        minWidth: 110,
         text: 'Structure',
         width: '10%',
         tdStyle: { whiteSpace: 'pre-wrap' },
@@ -59,17 +62,19 @@ const datasets = {
     },
     keys: {
         text: 'Keys',
-        width: '8%',
+        width: '110px',
         tdStyle: { whiteSpace: 'normal', overflowWrap: 'break-word' },
         thStyle: { whiteSpace: 'normal' },
     },
     comment: {
+        minWidth: 220,
         text: 'Comment',
         width: '25%',
         tdStyle: { whiteSpace: 'pre-wrap' },
         thStyle: { whiteSpace: 'normal' },
     },
     leaf: {
+        minWidth: 80,
         dataField: 'leaf',
         text: 'Location',
         width: '7%',
@@ -145,6 +150,7 @@ const variables = {
         thStyle: { whiteSpace: 'normal' }
     },
     description: {
+        minWidth: 250,
         text: 'Description',
         width: '99%',
         hidden: false,
@@ -163,6 +169,7 @@ const codeLists = {
         tdStyle: { padding: '0px' },
     },
     name: {
+        minWidth: 180,
         text: 'Name',
         width: '30%',
         hidden: false,
@@ -191,12 +198,14 @@ const codeLists = {
         thStyle: { whiteSpace: 'normal' },
     },
     linkedCodeList: {
+        minWidth: 120,
         text: 'Linked Codelist',
         width: '15%',
         tdStyle: { whiteSpace: 'pre-wrap' },
         thStyle: { whiteSpace: 'normal' },
     },
     standardData: {
+        minWidth: 170,
         text: 'Standard / Ext. codelist details',
         hidden: false,
         width: '20%',
@@ -204,6 +213,7 @@ const codeLists = {
         thStyle: { whiteSpace: 'normal' }
     },
     usedBy: {
+        minWidth: 120,
         text: 'Used By',
         hidden: true,
         editable: false,
@@ -231,22 +241,26 @@ const codedValues = {
         tdStyle: { padding: '0px' },
     },
     value: {
+        minWidth: 180,
         text: 'Coded Value',
         tdStyle: { whiteSpace: 'pre-wrap', width: '30px', overflow: 'inherit !important' },
         thStyle: { whiteSpace: 'normal', width: '30px' },
     },
     decode: {
+        minWidth: 220,
         text: 'Decode',
         tdStyle: { whiteSpace: 'pre-wrap' },
         thStyle: { whiteSpace: 'normal' }
     },
     rank: {
+        minWidth: 70,
         text: 'Rank',
         tdStyle: { whiteSpace: 'pre-wrap' },
         thStyle: { whiteSpace: 'normal' },
         hidden: true,
     },
     ccode: {
+        minWidth: 90,
         text: 'C-code',
         tdStyle: { whiteSpace: 'pre-wrap' },
         thStyle: { whiteSpace: 'normal' },
@@ -264,6 +278,7 @@ const resultDisplays = {
         tdStyle: { padding: '0px' },
     },
     name: {
+        minWidth: 180,
         text: 'Name',
         width: '30%',
         hidden: false,
@@ -271,9 +286,10 @@ const resultDisplays = {
         thStyle: { whiteSpace: 'normal' }
     },
     description: {
+        minWidth: 320,
         text: 'Description',
-        hidden: false,
         width: '70%',
+        hidden: false,
         tdStyle: { whiteSpace: 'pre-wrap' },
         thStyle: { whiteSpace: 'normal' },
     },

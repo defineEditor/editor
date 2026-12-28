@@ -1,0 +1,12 @@
+[package]
+name = "define-xslt"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+description = "XSLT 1.0 with vendored, statically linked libxml2 and libxslt, restricted to two documents in memory"
+
+[dependencies]
+
+[build-dependencies]
+cc = "1"

@@ -13,12 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Button from '@material-ui/core/Button';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
 import { addCodeList, selectGroup } from 'actions/index.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import getOid from 'utils/getOid.js';
@@ -33,7 +32,13 @@ const styles = theme => ({
     },
     root: {
         marginTop: theme.spacing(6),
+        // A block layout with padded items, offset as a grid with negative margins
         display: 'block',
+        marginLeft: theme.spacing(-0.5),
+        width: `calc(100% + ${theme.spacing(1)})`,
+        '& > .MuiGrid-root': {
+            padding: theme.spacing(0.5),
+        },
     },
 });
 
@@ -108,8 +113,10 @@ class AddCodeListSimpleConnected extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container spacing={1} alignItems='flex-end' onKeyDown={this.onKeyDown} tabIndex='0' className={classes.root}>
-                <Grid item xs={12}>
+            <Grid container spacing={1} onKeyDown={this.onKeyDown} tabIndex='0' className={classes.root} sx={{
+                alignItems: 'flex-end'
+            }}>
+                <Grid size={12}>
                     <TextField
                         label='Name'
                         autoFocus
@@ -118,7 +125,7 @@ class AddCodeListSimpleConnected extends React.Component {
                         className={classes.name}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='Codelist Type'
                         select
@@ -129,7 +136,7 @@ class AddCodeListSimpleConnected extends React.Component {
                         {getSelectionList(this.props.codeListTypes)}
                     </TextField>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='Data Type'
                         select
@@ -140,15 +147,17 @@ class AddCodeListSimpleConnected extends React.Component {
                         {getSelectionList(this.props.dataTypes)}
                     </TextField>
                 </Grid>
-                <Grid item>
-                    <Grid container spacing={0} justify='flex-start'>
-                        <Grid item>
+                <Grid>
+                    <Grid container spacing={0} sx={{
+                        justifyContent: 'flex-start'
+                    }}>
+                        <Grid>
                             <Button onClick={this.handleSaveAndClose} color="primary">
                                 Add codelist
                             </Button>
                         </Grid>
-                        <Grid item>
-                            <Button onClick={this.props.onClose} color="primary">
+                        <Grid>
+                            <Button onClick={this.props.onClose} color="default">
                                 Close
                             </Button>
                         </Grid>
@@ -159,18 +168,5 @@ class AddCodeListSimpleConnected extends React.Component {
     }
 }
 
-AddCodeListSimpleConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    codeLists: PropTypes.object.isRequired,
-    codeListTypes: PropTypes.array.isRequired,
-    dataTypes: PropTypes.array.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    codedValuesTabIndex: PropTypes.number.isRequired,
-    addCodeList: PropTypes.func.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    openCodeListAfterAdd: PropTypes.bool.isRequired,
-    disabled: PropTypes.bool,
-};
-
 const AddCodeListSimple = connect(mapStateToProps, mapDispatchToProps)(AddCodeListSimpleConnected);
-export default withStyles(styles)(AddCodeListSimple);
+export default withStyles(AddCodeListSimple, styles);

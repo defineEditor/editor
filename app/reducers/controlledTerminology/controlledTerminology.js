@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     STUDY_DEL,
     DEFINE_DEL,
@@ -21,11 +23,16 @@ import {
     CT_RELOAD,
 } from 'constants/action-types';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {{ byId: Record<string, any>, allIds: string[] }} State */
+
+/** @type {State} */
 const initialState = {
     byId: {},
     allIds: []
 };
 
+/** @type {Update<State>} */
 const addControlledTerminology = (state, action) => {
     if (action.updateObj.ctList !== undefined) {
         let allIds = state.allIds.slice();
@@ -41,6 +48,7 @@ const addControlledTerminology = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateControlledTerminology = (state, action) => {
     if (action.updateObj.ctList !== undefined) {
         let ctList = action.updateObj.ctList;
@@ -58,6 +66,7 @@ const updateControlledTerminology = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteControlledTerminology = (state, action) => {
     if (action.deleteObj.ctOids !== undefined) {
         let allIds = [];
@@ -74,6 +83,7 @@ const deleteControlledTerminology = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const reloadControlledTerminology = (state, action) => {
     if (action.updateObj.ctList !== undefined) {
         let ctList = action.updateObj.ctList;
@@ -92,28 +102,25 @@ const reloadControlledTerminology = (state, action) => {
                 newState = addControlledTerminology(newState, { updateObj: { ctList: { [ctId]: ctList[ctId] } } });
             }
         });
-        // Remove CTs which do not exist anymore
-        state.allIds.forEach(ctId => {
-            if (!Object.keys(ctList).includes(ctId)) {
-                delete newState.byId[ctId];
-            }
-            newState.allIds = Object.keys(ctList);
-        });
-
-        return newState;
+        // Without the CTs which do not exist anymore
+        const allIds = Object.keys(ctList);
+        return { byId: Object.fromEntries(allIds.map(ctId => [ctId, newState.byId[ctId]])), allIds };
     } else {
         return state;
     }
 };
 
+/** @type {Update<State>} */
 const handleDeleteStudy = (state, action) => {
     return state;
 };
 
+/** @type {Update<State>} */
 const handleDeleteDefine = (state, action) => {
     return state;
 };
 
+/** @type {Reducer<State>} */
 const controlledTerminology = (state = initialState, action) => {
     switch (action.type) {
         case CT_ADD:

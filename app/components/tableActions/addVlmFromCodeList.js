@@ -12,22 +12,22 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import store from 'store/index.js';
-import clone from 'clone';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import IconButton from '@material-ui/core/IconButton';
-import Checkbox from '@material-ui/core/Checkbox';
-import InputAdornment from '@material-ui/core/InputAdornment';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import ClearIcon from '@material-ui/icons/Clear';
-import DoneAll from '@material-ui/icons/DoneAll';
+import clone from 'utils/clone.js';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Dialog from '@mui/material/Dialog';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import DialogContent from '@mui/material/DialogContent';
+import IconButton from '@mui/material/IconButton';
+import Checkbox from '@mui/material/Checkbox';
+import InputAdornment from '@mui/material/InputAdornment';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import ClearIcon from '@mui/icons-material/Clear';
+import DoneAll from '@mui/icons-material/DoneAll';
 import InternalHelp from 'components/utils/internalHelp.js';
 import CodedValueSelectorTable from 'components/utils/codedValueSelectorTable.js';
 import getSelectionList from 'utils/getSelectionList.js';
@@ -39,7 +39,8 @@ import {
 const styles = theme => ({
     root: {
         width: '100%',
-        overflowX: 'auto'
+        overflowX: 'auto',
+        paddingRight: theme.spacing(1),
     },
     variableField: {
         minWidth: 150,
@@ -61,18 +62,6 @@ const styles = theme => ({
         overflowY: 'auto',
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
-    },
-    title: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
     content: {
         display: 'flex',
@@ -187,10 +176,12 @@ const AddVlmFromCodeList = (props) => {
     const CodeListSelector = () => {
         return (
             <Grid container spacing={1} className={classes.root}>
-                <Grid item>
+                <Grid>
                     { Object.keys(itemDefList).length !== 0 && (
-                        <Grid container spacing={1} alignItems='flex-end' wrap='nowrap'>
-                            <Grid item>
+                        <Grid container spacing={1} wrap='nowrap' sx={{
+                            alignItems: 'flex-end'
+                        }}>
+                            <Grid>
                                 <TextField
                                     label='Variable'
                                     disabled={Object.keys(itemDefList).length === 0}
@@ -202,7 +193,7 @@ const AddVlmFromCodeList = (props) => {
                                     {Object.keys(itemDefList).length > 0 && getSelectionList(itemDefList)}
                                 </TextField>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <FormControlLabel
                                     control={
                                         <Checkbox
@@ -216,30 +207,31 @@ const AddVlmFromCodeList = (props) => {
                                     label="Copy Attributes"
                                 />
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label='Attributes'
                                     value={selectedAttributes}
                                     multiline
                                     select
-                                    SelectProps={{ multiple: true }}
                                     disabled={!copyAttributes}
                                     onChange={(event) => { setSelectedAttributes(event.target.value); }}
                                     className={classes.attributeField}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <IconButton
-                                                    color={selectedAttributes.length > 0 ? 'primary' : 'default'}
-                                                    onClick={handleSelectAllClick}
-                                                    disabled={!copyAttributes}
-                                                >
-                                                    <DoneAll />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        )
-                                    }}
-                                >
+                                    slotProps={{
+                                        input: {
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <IconButton
+                                                        color={selectedAttributes.length > 0 ? 'primary' : 'default'}
+                                                        onClick={handleSelectAllClick}
+                                                        disabled={!copyAttributes}>
+                                                        <DoneAll />
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            )
+                                        },
+
+                                        select: { multiple: true }
+                                    }}>
                                     {getSelectionList(attrList)}
                                 </TextField>
                             </Grid>
@@ -257,30 +249,32 @@ const AddVlmFromCodeList = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
             fullWidth
             maxWidth={false}
-            PaperProps={{ className: classes.dialog }}
             tabIndex='0'
-        >
-            <DialogTitle id="alert-dialog-title" className={classes.title}>
-                <Grid container spacing={0} justify='space-between' alignItems='center'>
-                    <Grid item>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle id="alert-dialog-title" spacing='none'>
+                <Grid
+                    container
+                    spacing={0}
+                    sx={{
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                    }}>
+                    <Grid>
                         Create Value Level Metadata from Variable Values
                         <InternalHelp helpId='CODELIST_TO_VLM'/>
                     </Grid>
-                    <Grid item>
-                        <IconButton
-                            color="secondary"
-                            onClick={props.onCancel}
-                        >
+                    <Grid>
+                        <IconButton color="default" onClick={props.onCancel}>
                             <ClearIcon />
                         </IconButton>
                     </Grid>
                 </Grid>
-            </DialogTitle>
+            </HeaderDialogTitle>
             <DialogContent className={classes.content}>
                 <CodedValueSelectorTable
                     key={codeListOid}
@@ -296,4 +290,4 @@ const AddVlmFromCodeList = (props) => {
     );
 };
 
-export default withStyles(styles)(AddVlmFromCodeList);
+export default withStyles(AddVlmFromCodeList, styles);

@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     ADD_REVIEWCOMMENT,
     ADD_REPLYCOMMENT,
@@ -26,16 +28,23 @@ import {
     ADD_IMPORTMETADATA,
 } from 'constants/action-types';
 import { ReviewComment } from 'core/mainStructure.js';
+
+/** @import * as T from '../core/defineTypes' */
+/** @typedef {T.Odm['reviewComments']} State */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
 const initialState = {};
 
+/** @type {Update<State>} */
 const addReviewComment = (state, action) => {
     return { ...state, [action.updateObj.oid]: { ...new ReviewComment({ ...action.updateObj.attrs }) } };
 };
 
+/** @type {Update<State>} */
 const updateReviewComment = (state, action) => {
     return { ...state, [action.updateObj.oid]: { ...new ReviewComment({ ...state[action.updateObj.oid], ...action.updateObj.attrs }) } };
 };
 
+/** @type {Update<State>} */
 const deleteReviewComment = (state, action) => {
     // TODO When adding ability to attach same review comment to different items, implement removal of references
     let newState = { ...state };
@@ -66,6 +75,7 @@ const deleteReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const toggleResolveComment = (state, action) => {
     const reviewComment = state[action.updateObj.oid];
     if (reviewComment.resolvedBy) {
@@ -86,6 +96,7 @@ const toggleResolveComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addReplyComment = (state, action) => {
     return { ...state,
         [action.updateObj.oid]: { ...new ReviewComment({ ...action.updateObj.attrs }) },
@@ -96,6 +107,7 @@ const addReplyComment = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const handleDeleteItems = (state, action) => {
     // Check if there are any comments to delete;
     let commentsExist;
@@ -123,6 +135,7 @@ const handleDeleteItems = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDeleteItemGroups = (state, action) => {
     // action.deleteObj.reviewCommentOids contains:
     // {reviewCommentOid1: [itemOid1, itemOid2], reviewCommentOid2: [itemOid3, itemOid1]}
@@ -167,6 +180,7 @@ const handleDeleteItemGroups = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDeleteResultDisplays = (state, action) => {
     // Check if there are any comments to delete;
     let commentsExist;
@@ -195,6 +209,7 @@ const handleDeleteResultDisplays = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let removedAnalysisResults = action.updateObj.removedSources.reviewComments.analysisResults;
     if (Object.keys(removedAnalysisResults).length > 0) {
@@ -215,6 +230,7 @@ const addImportMetadata = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const reviewComments = (state = initialState, action) => {
     switch (action.type) {
         case ADD_REVIEWCOMMENT:

@@ -12,11 +12,17 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     STG_UPDATESETTINGS,
 } from 'constants/action-types';
 import { settings as initialState } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
+/** @type {Update<State>} */
 const updateSettings = (state, action) => {
     let newState = { ...state };
     Object.keys(action.updateObj).forEach(category => {
@@ -28,6 +34,7 @@ const updateSettings = (state, action) => {
     return newState;
 };
 
+/** @type {Reducer<State>} */
 const settings = (state = initialState, action) => {
     switch (action.type) {
         case STG_UPDATESETTINGS:

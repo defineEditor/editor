@@ -13,17 +13,16 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles, makeStyles, lighten } from '@material-ui/core/styles';
+import { makeStyles, withStyles } from 'tss-react/mui';
 import GeneralTable from 'components/utils/generalTable.js';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Checkbox from '@material-ui/core/Checkbox';
-import Toolbar from '@material-ui/core/Toolbar';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import FormGroup from '@material-ui/core/FormGroup';
-import Button from '@material-ui/core/Button';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Checkbox from '@mui/material/Checkbox';
+import Toolbar from '@mui/material/Toolbar';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormGroup from '@mui/material/FormGroup';
+import Button from '@mui/material/Button';
 import getSelectionList from 'utils/getSelectionList.js';
 import getTableDataForImport from 'utils/getTableDataForImport.js';
 import { copyVariables } from 'utils/copyUtils.js';
@@ -41,7 +40,7 @@ const styles = theme => ({
     },
 });
 
-const useToolbarStyles = makeStyles(theme => ({
+const useToolbarStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
@@ -49,8 +48,8 @@ const useToolbarStyles = makeStyles(theme => ({
     highlight: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
-        color: theme.palette.text.primary,
-        backgroundColor: lighten(theme.palette.primary.light, 0.85),
+        color: theme.vars.palette.text.primary,
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     datasetSelector: {
         minWidth: 100,
@@ -263,35 +262,34 @@ class AddVariableFromDefineConnected extends React.Component {
     }
 
     Toolbar = props => {
-        const classes = useToolbarStyles();
+        // eslint-disable-next-line react-hooks/rules-of-hooks -- GeneralTable (a function component) calls this while rendering
+        const { classes } = useToolbarStyles();
         let numSelected = this.state.selected.length;
 
         return (
             <Toolbar className={numSelected > 0 ? classes.highlight : classes.root}>
                 <Grid
                     container
-                    justify='space-between'
-                    alignItems='center'
-                >
-                    <Grid item>
+                    sx={{
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                    }}>
+                    <Grid>
                         <Grid
                             container
-                            justify='flex-start'
-                            alignItems='center'
-                        >
-                            <Grid item>
+                            sx={{
+                                justifyContent: 'flex-start',
+                                alignItems: 'center'
+                            }}>
+                            <Grid>
                                 {numSelected > 0 ? (
-                                    <Grid item>
-                                        <Button
-                                            onClick={this.handleAddVariables}
-                                            color='default'
-                                            variant='contained'
-                                        >
+                                    <Grid>
+                                        <Button onClick={this.handleAddVariables} variant='contained'>
                                             Add {numSelected} variable{numSelected > 1 && 's'}
                                         </Button>
                                     </Grid>
                                 ) : (
-                                    <Grid item>
+                                    <Grid>
                                         <TextField
                                             label='Dataset'
                                             value={this.state.sourceItemGroupOid}
@@ -304,7 +302,7 @@ class AddVariableFromDefineConnected extends React.Component {
                                     </Grid>
                                 )}
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <FormGroup row className={classes.checkBoxes}>
                                     <FormControlLabel
                                         control={
@@ -357,7 +355,7 @@ class AddVariableFromDefineConnected extends React.Component {
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <TextField
                             onChange={this.handleChangeSearchString}
                             value={this.state.searchString}
@@ -442,19 +440,7 @@ class AddVariableFromDefineConnected extends React.Component {
     }
 }
 
-AddVariableFromDefineConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    sourceMdv: PropTypes.object.isRequired,
-    sameDefine: PropTypes.bool.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string.isRequired,
-    sourceDefineId: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    onClose: PropTypes.func.isRequired,
-};
-
 const addVariableFromDefine = connect(mapStateToProps, mapDispatchToProps)(
     AddVariableFromDefineConnected
 );
-export default withStyles(styles)(addVariableFromDefine);
+export default withStyles(addVariableFromDefine, styles);

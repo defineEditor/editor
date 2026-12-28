@@ -167,4 +167,5 @@ const stdConstants = {
     armAnalysisPurpose,
 };
 
+export { comparators };
 export default stdConstants;

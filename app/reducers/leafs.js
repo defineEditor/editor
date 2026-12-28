@@ -12,8 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { Leaf } from 'core/defineStructure.js';
-import getOid from 'utils/getOid.js';
+// @ts-check
+
 import {
     UPD_LEAFS,
     ADD_VARS,
@@ -21,8 +21,11 @@ import {
     ADD_RESULTDISPLAYS,
 } from 'constants/action-types';
 
-const initialState = { ...new Leaf({ oid: getOid('Leaf') }) };
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.Leaf>} State */
 
+/** @type {Update<State>} */
 const updateLeafs = (state, action) => {
     let newState = { ...state };
     // action.updateObj.removedLeafIds - list of removed leaf OIDs
@@ -40,6 +43,7 @@ const updateLeafs = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleAddItems = (state, action) => {
     if (Object.keys(action.updateObj.leafs).length > 0) {
         return { ...state, ...action.updateObj.leafs };
@@ -48,6 +52,7 @@ const handleAddItems = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     let allLeafs = {};
     const { itemGroups } = action.updateObj;
@@ -57,7 +62,8 @@ const handleAddItemGroups = (state, action) => {
     return { ...state, ...allLeafs };
 };
 
-const leafs = (state = initialState, action) => {
+/** @type {Reducer<State>} */
+const leafs = (state = {}, action) => {
     switch (action.type) {
         case UPD_LEAFS:
             return updateLeafs(state, action);

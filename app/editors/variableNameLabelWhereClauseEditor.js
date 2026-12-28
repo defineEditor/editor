@@ -13,16 +13,16 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import classNames from 'classnames';
-import Grid from '@material-ui/core/Grid';
+import classNames from 'utils/classNames.js';
+import Grid from '@mui/material/Grid';
 import VariableNameLabelEditor from 'editors/variableNameLabelEditor.js';
 import WhereClauseEditor from 'editors/whereClauseEditor.js';
 import SaveCancel from 'editors/saveCancel.js';
 import CommentEditor from 'editors/commentEditor.js';
-import { WhereClause, TranslatedText } from 'core/defineStructure.js';
+import { WhereClause } from 'core/defineStructure.js';
+import { changedText } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
     root: {
@@ -81,8 +81,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                         }
                     });
                     if (value !== undefined) {
-                        let lang = this.props.lang;
-                        additionalAttrs.descriptions = [{ ...new TranslatedText({ lang, value }) }];
+                        additionalAttrs.descriptions = [changedText(this.state.descriptions?.[0], value, this.props.lang)];
                     }
                 }
             }
@@ -116,9 +115,8 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
             }
         } else if (name === 'label') {
             // Create a new description;
-            let lang = this.props.lang;
             let value = updateObj.target.value;
-            let descriptions = [{ ...new TranslatedText({ lang, value }) }];
+            let descriptions = [changedText(this.state.descriptions?.[0], value, this.props.lang)];
             this.setState({ descriptions });
         } else if (name === 'name') {
             // Upcase name value
@@ -148,7 +146,6 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
             // Focusing on the root element to fire all onBlur events for input fields
             this.rootRef.current.focus();
             // Call save through dummy setState to verify all states were updated
-            // TODO Check if this guarantees that all onBlurs are finished, looks like it is not
             this.setState({}, this.save);
         }
     }
@@ -171,7 +168,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                 className={classNames(classes.root, 'generalEditorClass')}
             >
                 <Grid container spacing={1}>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <VariableNameLabelEditor
                             handleChange={this.handleChange}
                             label={label}
@@ -181,7 +178,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                     </Grid>
                     {vlmLevel > 0 &&
                             <React.Fragment>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <WhereClauseEditor
                                         itemGroup={this.state.dataset}
                                         label='Where Clause'
@@ -191,7 +188,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                                         isRequired={true}
                                     />
                                 </Grid>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <CommentEditor
                                         comment={this.state.wcComment}
                                         onUpdate={this.handleChange('comment')}
@@ -200,7 +197,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                                 </Grid>
                             </React.Fragment>
                     }
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <SaveCancel save={this.save} cancel={this.cancel}/>
                     </Grid>
                 </Grid>
@@ -209,15 +206,5 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
     }
 }
 
-ConnectedVariableNameLabelWhereClauseEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-    getNameLabelFromWhereClause: PropTypes.bool,
-    mdv: PropTypes.object,
-    row: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-};
-
 const VariableNameLabelWhereClauseEditor = connect(mapStateToProps, null, null, { forwardRef: true })(ConnectedVariableNameLabelWhereClauseEditor);
-export default withStyles(styles)(VariableNameLabelWhereClauseEditor);
+export default withStyles(VariableNameLabelWhereClauseEditor, styles);

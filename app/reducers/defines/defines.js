@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     DEFINE_ADD,
     DEFINE_DEL,
@@ -22,6 +24,10 @@ import {
 } from 'constants/action-types';
 import { defines as initialState } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
+/** @type {Update<State>} */
 const addDefine = (state, action) => {
     // In case the Define is replaced, update only the define info
     if (state.allIds.includes(action.updateObj.define.id)) {
@@ -43,6 +49,7 @@ const addDefine = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteStudy = (state, action) => {
     let idExists = action.deleteObj.defineIds.some(defineId => {
         return state.allIds.includes(defineId);
@@ -66,6 +73,7 @@ const deleteStudy = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateDefine = (state, action) => {
     if (state.byId.hasOwnProperty(action.updateObj.defineId)) {
         let newState = { ...state };
@@ -82,6 +90,7 @@ const updateDefine = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteDefine = (state, action) => {
     if (state.allIds.includes(action.deleteObj.defineId)) {
         let newState = {
@@ -101,13 +110,14 @@ const deleteDefine = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const appSave = (state, action) => {
     if (state.allIds.includes(action.updateObj.defineId)) {
         let newById = {
             ...state.byId,
             [action.updateObj.defineId]: {
                 ...state.byId[action.updateObj.defineId],
-                stats: action.updateObj.stats,
+                stats: action.updateObj.stats || state.byId[action.updateObj.defineId].stats,
                 lastChanged: new Date().toISOString(),
             }
         };
@@ -117,6 +127,7 @@ const appSave = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleImportStudy = (state, action) => {
     return {
         ...state,
@@ -125,6 +136,7 @@ const handleImportStudy = (state, action) => {
     };
 };
 
+/** @type {Reducer<State>} */
 const defines = (state = initialState, action) => {
     switch (action.type) {
         case DEFINE_ADD:

@@ -13,19 +13,18 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { EditorState, ContentState, convertFromHTML } from 'draft-js';
-import { stateToHTML } from 'draft-js-export-html';
-import classNames from 'classnames';
-import { withStyles } from '@material-ui/core/styles';
-import Divider from '@material-ui/core/Divider';
-import Grid from '@material-ui/core/Grid';
+import classNames from 'utils/classNames.js';
+import deepEqual from 'utils/equal.js';
+import { withStyles } from 'tss-react/mui';
+import Divider from '@mui/material/Divider';
+import Grid from '@mui/material/Grid';
 import CommentEditor from 'editors/commentEditor.js';
 import MethodEditor from 'editors/methodEditor.js';
 import OriginEditor from 'editors/originEditor.js';
 import NoteEditor from 'editors/noteEditor.js';
 import SaveCancel from 'editors/saveCancel.js';
+import { cleanHtml } from 'utils/richText.js';
 
 const styles = theme => ({
     button: {
@@ -55,22 +54,12 @@ class ConnectedItemDescriptionEditor extends React.Component {
         super(props);
         this.rootRef = React.createRef();
 
-        let noteState;
-        let note = this.props.defaultValue.note;
-        if (note !== undefined) {
-            const blocksFromHTML = convertFromHTML(note);
-            if (blocksFromHTML.contentBlocks === null) {
-                noteState = EditorState.createEmpty();
-            } else {
-                const content = ContentState.createFromBlockArray(blocksFromHTML.contentBlocks, blocksFromHTML.entityMap);
-                noteState = EditorState.createWithContent(content);
-            }
-        }
         this.state = {
             origins: this.props.defaultValue.origins,
             comment: this.props.defaultValue.comment,
             method: this.props.defaultValue.method,
-            noteState,
+            // the stored HTML, which only an edit changes
+            noteState: cleanHtml(this.props.defaultValue.note),
         };
     }
 
@@ -79,16 +68,12 @@ class ConnectedItemDescriptionEditor extends React.Component {
     }
 
     save = () => {
-        let note;
-        if (this.state.noteState !== undefined) {
-            note = stateToHTML(this.state.noteState.getCurrentContent());
-        }
-        this.props.onUpdate({
-            origins: this.state.origins,
-            comment: this.state.comment,
-            method: this.state.method,
-            note,
-        });
+        const { origins, comment, method, noteState: note } = this.state;
+        const updated = { origins, comment, method, note };
+        const { defaultValue } = this.props;
+        const unchanged = Object.keys(updated).every(key => deepEqual(updated[key], defaultValue[key]));
+        // the value which was given has more in it, so that the table would take any other object for a change
+        this.props.onUpdate(unchanged ? defaultValue : updated);
     }
 
     cancel = () => {
@@ -102,7 +87,6 @@ class ConnectedItemDescriptionEditor extends React.Component {
             // Focusing on the root element to fire all onBlur events for input fields
             this.rootRef.current.focus();
             // Call save through dummy setState to verify all states were updated
-            // TODO Check if this guarantees that all onBlurs are finished, looks like it is not
             this.setState({}, this.save);
         }
     }
@@ -122,40 +106,42 @@ class ConnectedItemDescriptionEditor extends React.Component {
                 ref={this.rootRef}
                 className={classNames(classes.root, 'generalEditorClass')}
             >
-                <Grid container spacing={1} alignItems='center'>
-                    <Grid item xs={12} className={classes.gridItem}>
+                <Grid container spacing={1} sx={{
+                    alignItems: 'center'
+                }}>
+                    <Grid className={classes.gridItem} size={12}>
                         <OriginEditor origins={this.state.origins} onUpdate={this.handleChange('origins')}/>
                     </Grid>
-                    <Grid item xs={12} className={classes.gridItem}>
+                    <Grid className={classes.gridItem} size={12}>
                         <Divider/>
                     </Grid>
                     {(['Derived', 'Assigned'].includes(originType) || this.state.method !== undefined) &&
                             <React.Fragment>
-                                <Grid item xs={12} className={classes.gridItem}>
+                                <Grid className={classes.gridItem} size={12}>
                                     <MethodEditor method={this.state.method} onUpdate={this.handleChange('method')} stateless={true} fullName={this.props.row.fullName}/>
                                 </Grid>
-                                <Grid item xs={12} className={classes.gridItem}>
+                                <Grid className={classes.gridItem} size={12}>
                                     <Divider/>
                                 </Grid>
                             </React.Fragment>
                     }
-                    <Grid item xs={12} className={classes.gridItem}>
+                    <Grid className={classes.gridItem} size={12}>
                         <CommentEditor comment={this.state.comment} onUpdate={this.handleChange('comment')}/>
                     </Grid>
-                    <Grid item xs={12} className={classes.gridItem}>
+                    <Grid className={classes.gridItem} size={12}>
                         <Divider/>
                     </Grid>
                     { (this.props.enableProgrammingNote || this.state.noteState !== undefined) && [(
-                        <Grid item xs={12} className={classes.gridItem} key='note'>
+                        <Grid className={classes.gridItem} key='note' size={12}>
                             <NoteEditor noteState={this.state.noteState} onUpdate={this.handleChange('noteState')}/>
                         </Grid>
                     ), (
-                        <Grid item xs={12} className={classes.gridItem} key='divider'>
+                        <Grid className={classes.gridItem} key='divider' size={12}>
                             <Divider/>
                         </Grid>
                     )]
                     }
-                    <Grid item xs={12} className={classes.gridItem}>
+                    <Grid className={classes.gridItem} size={12}>
                         <SaveCancel save={this.save} cancel={this.cancel} />
                     </Grid>
                 </Grid>
@@ -164,11 +150,7 @@ class ConnectedItemDescriptionEditor extends React.Component {
     }
 }
 
-ConnectedItemDescriptionEditor.propTypes = {
-    defaultValue: PropTypes.object,
-    lang: PropTypes.string,
-};
 ConnectedItemDescriptionEditor.displayName = 'itemDescriptionEditor';
 
 const ItemDescriptionEditor = connect(mapStateToProps)(ConnectedItemDescriptionEditor);
-export default withStyles(styles)(ItemDescriptionEditor);
+export default withStyles(ItemDescriptionEditor, styles);

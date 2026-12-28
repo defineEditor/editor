@@ -1,0 +1,102 @@
+/*! The highlighted code of analysis results (components/utils/codeBlock.js). Taken from the default theme and
+   the line-numbers plugin of Prism (https://prismjs.com), MIT, Copyright (c) 2012 Lea Verou */
+
+code[class*="language-"],
+pre[class*="language-"] {
+    color: var(--mui-palette-text-primary);
+    background: none;
+    font-family: 'JetBrains Mono Variable', monospace;
+    font-size: 1em;
+    text-align: left;
+    white-space: pre;
+    word-spacing: normal;
+    word-break: normal;
+    word-wrap: normal;
+    line-height: 1.5;
+    tab-size: 4;
+    hyphens: none;
+}
+
+pre[class*="language-"]::selection, pre[class*="language-"] ::selection,
+code[class*="language-"]::selection, code[class*="language-"] ::selection {
+    background: var(--mui-palette-app-selectedBg);
+}
+
+pre[class*="language-"] {
+    padding: 0;
+    margin: .5em 0;
+    overflow: auto;
+    background: var(--mui-palette-background-paper);
+}
+
+[data-dark] pre[class*="language-"],
+[data-dark] code[class*="language-"] {
+    background: var(--mui-palette-app-headerBg);
+    color: var(--mui-palette-text-primary);
+}
+
+.token.comment,
+.token.punctuation {
+    color: var(--mui-palette-app-codeComment);
+}
+
+.token.boolean,
+.token.number {
+    color: var(--mui-palette-app-codeProperty);
+}
+
+.token.string,
+.token.builtin {
+    color: var(--mui-palette-app-codeString);
+}
+
+.token.operator {
+    color: var(--mui-palette-app-codeOperator);
+}
+
+.token.keyword {
+    color: var(--mui-palette-app-codeKeyword);
+}
+
+.token.function,
+.token.class-name {
+    color: var(--mui-palette-app-codeFunction);
+}
+
+/* Line numbers */
+pre[class*="language-"].line-numbers {
+    position: relative;
+    padding-left: 3.8em;
+    padding-bottom: 5px;
+    counter-reset: linenumber;
+}
+
+pre[class*="language-"].line-numbers > code {
+    position: relative;
+    white-space: inherit;
+}
+
+.line-numbers .line-numbers-rows {
+    position: absolute;
+    pointer-events: none;
+    top: 0;
+    font-size: 100%;
+    left: -3.8em;
+    width: 3em; /* works for line numbers below 1000 lines */
+    letter-spacing: -1px;
+    border-right: 1px solid var(--mui-palette-divider);
+    user-select: none;
+}
+
+.line-numbers-rows > span {
+    display: block;
+    counter-increment: linenumber;
+}
+
+.line-numbers-rows > span::before {
+    content: counter(linenumber);
+    color: var(--mui-palette-app-codeComment);
+    display: block;
+    padding-right: 0.8em;
+    text-align: right;
+}

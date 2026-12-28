@@ -12,8 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import ItemFilter from 'components/utils/itemFilter.js';
 import {
@@ -46,13 +44,6 @@ const ModalFilter = (props) => {
             onClose={onClose}
         />
     );
-};
-
-ModalFilter.propTypes = {
-    type: PropTypes.string.isRequired,
-    filterType: PropTypes.string.isRequired,
-    source: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
 };
 
 export default ModalFilter;

@@ -12,22 +12,20 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useDispatch } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import ReactMarkdown from 'react-markdown';
-import Button from '@material-ui/core/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Markdown from 'components/utils/markdown.js';
+import Button from '@mui/material/Button';
 import {
     closeModal,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         paddingBottom: theme.spacing(1),
         position: 'absolute',
@@ -38,21 +36,11 @@ const getStyles = makeStyles(theme => ({
         maxHeight: '70%',
         overflowY: 'auto',
     },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
-    },
 }));
 
 const ModalGeneral = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
+    let { classes } = getStyles();
 
     const onClose = () => {
         dispatch(closeModal({ type: props.type }));
@@ -66,34 +54,27 @@ const ModalGeneral = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             tabIndex='0'
-        >
-            <DialogTitle className={classes.title} disableTypography>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle>
                 {props.title}
-            </DialogTitle>
+            </HeaderDialogTitle>
             <DialogContent>
                 <DialogContentText>
-                    {props.markdown === true ? <ReactMarkdown source={props.message} /> : props.message}
+                    {props.markdown === true ? <Markdown>{props.message}</Markdown> : props.message}
                 </DialogContentText>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalGeneral.propTypes = {
-    title: PropTypes.string.isRequired,
-    message: PropTypes.string.isRequired,
-    type: PropTypes.string.isRequired,
 };
 
 export default ModalGeneral;

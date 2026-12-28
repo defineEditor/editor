@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { updateItemRefOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -49,17 +48,10 @@ class VariableOrderEditorConnected extends React.Component {
         });
 
         return (
-            <GeneralOrderEditor title='Variable Order' items={items} onSave={this.onSave} disabled={this.props.reviewMode} xptOrder={true} />
+            <GeneralOrderEditor title='Variable order' items={items} onSave={this.onSave} disabled={this.props.reviewMode} xptOrder={true} />
         );
     }
 }
-
-VariableOrderEditorConnected.propTypes = {
-    itemGroupOid: PropTypes.string.isRequired,
-    itemGroups: PropTypes.object.isRequired,
-    itemDefs: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const VariableOrderEditor = connect(mapStateToProps, mapDispatchToProps)(VariableOrderEditorConnected);
 export default VariableOrderEditor;

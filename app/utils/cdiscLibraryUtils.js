@@ -12,17 +12,19 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 import store from 'store/index.js';
-import { CdiscLibrary } from 'cla-wrapper';
-import clone from 'clone';
+import { openSnackbar } from 'actions/index.js';
+import { nciSiteUrl } from 'utils/nciCt.js';
+import { CdiscLibrary } from 'library/cdiscLibrary.js';
+import clone from 'utils/clone.js';
 import { encrypt, decrypt } from 'utils/encryptDecrypt.js';
-import { openDB } from 'idb';
+import { getCached, putCached } from 'library/cache.js';
 import Jszip from 'jszip';
 
 const getRequestId = async (request) => {
     // NCI site requests
-    if (request.url.includes('/ftp1/CDISC/')) {
+    if (request.url.includes('/ftp1/')) {
         let shortenedUrl = request.url
-            .replace(/.*\/ftp1\/CDISC\/(.*)/, '$1')
+            .replace(/.*\/ftp1\/(?:CDISC\/)?(.*)/, '$1')
         ;
         return 'nci/' + shortenedUrl;
     } else {
@@ -65,26 +67,15 @@ const claMatch = async (request) => {
     // Get an id
     let id = await getRequestId(request);
 
-    const db = await openDB('cdiscLibrary-store', 1, {
-        upgrade (db) {
-            db.createObjectStore('cdiscLibrary', {});
-        },
-    });
-
     // Search for the response in cache
-    let response = await db.get('cdiscLibrary', id);
+    const response = await getCached(id);
     if (response !== undefined) {
         let zippedData = response.data;
         let zip = new Jszip();
         await zip.loadAsync(zippedData);
         if (Object.keys(zip.files).includes('response.json')) {
             let result = await zip.file('response.json').async('string');
-            let headers = {};
-            if (!id.startsWith('nci')) {
-                headers = { 'content-type': 'application/json' };
-            } else {
-                headers = { 'content-type': '' };
-            }
+            const headers = { 'content-type': id.startsWith('nci') ? '' : 'application/json' };
             return { statusCode: 200, body: result, headers };
         }
     }
@@ -114,14 +105,8 @@ const claPut = async (request, response) => {
         }
     });
 
-    const db = await openDB('cdiscLibrary-store', 1, {
-        upgrade (db) {
-            db.createObjectStore('cdiscLibrary', {});
-        },
-    });
-
     // Add response to cache
-    await db.put('cdiscLibrary', { date: new Date(), data: zippedData }, id);
+    await putCached(id, { date: new Date(), data: zippedData });
 };
 
 const initCdiscLibrary = (settings) => {
@@ -140,48 +125,32 @@ const initCdiscLibrary = (settings) => {
     let options = {
         baseUrl: claSettings.baseUrl,
         cache: { match: claMatch, put: claPut },
-        useNciSiteForCt: !claSettings.useCdiscLibraryForCt,
+        // Controlled Terminology from the NCI site is handled by utils/nciCt.js
+        nciSiteUrl,
     };
     if (info) {
         options.traffic = info.traffic;
     }
-    if (claSettings.enableCdiscLibrary === true) {
-        if (claSettings.apiKey) {
-            options.apiKey = decrypt(claSettings.apiKey);
-        }
-        return new CdiscLibrary(options);
-    } else if (claSettings.useCdiscLibraryForCt !== true) {
-        // Initialize the library to download CT from NCI site, it does not require API key
-        return new CdiscLibrary(options);
-    } else {
-        return {};
+    // Without the CDISC Library the object is still needed to download CT from the NCI site
+    if (claSettings.enableCdiscLibrary === true && claSettings.apiKey) {
+        options.apiKey = decrypt(claSettings.apiKey);
     }
+    return new CdiscLibrary(options);
 };
 
 const updateCdiscLibrarySettings = (settingsDiff, originalSettings, cdiscLibraryKit) => {
-    // Encrypt the cdiscLibrary password/apiKey
+    // Encrypt the cdiscLibrary apiKey
     let diff = clone(settingsDiff);
-    if (diff.password) {
-        diff.password = encrypt(diff.password);
-    }
     if (diff.apiKey) {
         diff.apiKey = encrypt(diff.apiKey);
     }
     // Enable/Disable the CDISC Library
-    if (diff.enableCdiscLibrary === true) {
+    if (diff.enableCdiscLibrary !== undefined) {
         let settings = { ...originalSettings, ...diff };
         cdiscLibraryKit.updateCdiscLibrary(initCdiscLibrary(settings));
-    } else if (diff.enableCdiscLibrary === false) {
-        cdiscLibraryKit.updateCdiscLibrary({});
     } else if (originalSettings.enableCdiscLibrary === true) {
-        // If the credentials were changed, use the new
+        // If the key or the address were changed, use the new
         let coreObject = cdiscLibraryKit.cdiscLibrary.coreObject;
-        if (diff.username !== undefined) {
-            coreObject.username = diff.username;
-        }
-        if (diff.password !== undefined) {
-            coreObject.password = decrypt(diff.password);
-        }
         if (diff.apiKey !== undefined) {
             coreObject.apiKey = decrypt(diff.apiKey);
         }
@@ -189,21 +158,19 @@ const updateCdiscLibrarySettings = (settingsDiff, originalSettings, cdiscLibrary
             coreObject.baseUrl = diff.baseUrl;
         }
     }
-    // Returns settings with encrypted password/apiKey if it was in diff
+    // Returns settings with encrypted apiKey if it was in diff
     return diff;
 };
 
-const dummyRequest = async (cl) => {
-    // There is a glitch in linux, which causes the response not to come back in some cases
-    // https://github.com/electron/electron/issues/10570
-    // It is currently fixed by sending a dummy request in 1 second if the main response did not come back
-    try {
-        if (process.platform === 'linux') {
-            await cl.coreObject.apiRequest('/dummyEndpoint', { noCache: true });
-        }
-    } catch (error) {
-        // It is expected to fail, so do nothing
-    }
+// Shows why loading failed: the library does not throw, its core object keeps the last reason
+const showLibraryError = (message, coreObject) => {
+    const reason = coreObject?.lastError;
+    delete coreObject?.lastError;
+    store.dispatch(openSnackbar({
+        type: 'error',
+        message: reason ? `${message}. ${reason}` : message,
+        props: { duration: 10000 },
+    }));
 };
 
 const getProductTitle = (id) => {
@@ -222,4 +189,4 @@ const getProductTitle = (id) => {
     });
 };
 
-export default { initCdiscLibrary, updateCdiscLibrarySettings, dummyRequest, getProductTitle };
+export { initCdiscLibrary, updateCdiscLibrarySettings, showLibraryError, getProductTitle };

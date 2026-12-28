@@ -13,20 +13,19 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import Tooltip from '@material-ui/core/Tooltip';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import AddIcon from '@material-ui/icons/AddCircleOutline';
-import LowPriority from '@material-ui/icons/LowPriority';
-import IconButton from '@material-ui/core/IconButton';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import AddIcon from '@mui/icons-material/AddCircleOutlineOutlined';
+import LowPriority from '@mui/icons-material/LowPriority';
+import IconButton from '@mui/material/IconButton';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 
@@ -38,7 +37,7 @@ const styles = theme => ({
         margin: '0',
     },
     caption: {
-        color: '#000000',
+        color: 'var(--mui-palette-text-primary)',
     },
 });
 
@@ -101,8 +100,10 @@ class ArmAnalysisVariableEditor extends React.Component {
         });
 
         return (
-            <Grid container justify='space-around'>
-                <Grid item xs={12}>
+            <Grid container sx={{
+                justifyContent: 'space-around'
+            }}>
+                <Grid size={12}>
                     <Typography variant="body1" className={classes.caption}>
                         Analysis Variables
                         <Tooltip title='Add Reference Dataset' placement='bottom' enterDelay={1000}>
@@ -114,8 +115,7 @@ class ArmAnalysisVariableEditor extends React.Component {
                                     onClick={this.handleAddClick}
                                     color='primary'
                                     disabled={nonAnalysisVariables.length === 0}
-                                    className={classes.button}
-                                >
+                                    className={classes.button}>
                                     <AddIcon/>
                                 </IconButton>
                             </span>
@@ -129,8 +129,7 @@ class ArmAnalysisVariableEditor extends React.Component {
                                     onClick={this.handleRemoveClick}
                                     color='secondary'
                                     disabled={analysisVariables.length === 0}
-                                    className={classes.button}
-                                >
+                                    className={classes.button}>
                                     <RemoveIcon/>
                                 </IconButton>
                             </span>
@@ -140,14 +139,13 @@ class ArmAnalysisVariableEditor extends React.Component {
                                 color='primary'
                                 onClick={() => { this.setState({ showDatasetOrderEditor: true }); }}
                                 className={classes.button}
-                                disabled = {this.props.analysisVariables.length <= 1}
-                            >
+                                disabled = {this.props.analysisVariables.length <= 1}>
                                 <LowPriority/>
                             </IconButton>
                         </Tooltip>
                     </Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <List dense>
                         {this.props.analysisVariables.map(oid => {
                             if (this.props.itemDefs.hasOwnProperty(oid)) {
@@ -167,7 +165,7 @@ class ArmAnalysisVariableEditor extends React.Component {
                     </List>
                 </Grid>
                 { this.state.showDatasetOrderEditor && (
-                    <Grid item xs={12} >
+                    <Grid size={12}>
                         <GeneralOrderEditor
                             items={this.props.analysisVariables.map(oid => ({
                                 oid,
@@ -186,10 +184,12 @@ class ArmAnalysisVariableEditor extends React.Component {
                     anchorEl={addAnchorEl}
                     open={Boolean(addAnchorEl)}
                     onClose={this.handleAddClose}
-                    PaperProps={{
-                        style: {
-                            width: 200,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 200,
+                            },
+                        }
                     }}
                 >
                     {nonAnalysisVariables
@@ -207,10 +207,12 @@ class ArmAnalysisVariableEditor extends React.Component {
                     anchorEl={removeAnchorEl}
                     open={Boolean(removeAnchorEl)}
                     onClose={this.handleRemoveClose}
-                    PaperProps={{
-                        style: {
-                            width: 200,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 200,
+                            },
+                        }
                     }}
                 >
                     {this.props.analysisVariables.map(oid => (
@@ -224,11 +226,4 @@ class ArmAnalysisVariableEditor extends React.Component {
     }
 }
 
-ArmAnalysisVariableEditor.propTypes = {
-    analysisVariables: PropTypes.array.isRequired,
-    itemGroup: PropTypes.object.isRequired,
-    itemDefs: PropTypes.object.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
-
-export default withStyles(styles)(ArmAnalysisVariableEditor);
+export default withStyles(ArmAnalysisVariableEditor, styles);

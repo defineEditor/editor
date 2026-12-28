@@ -13,12 +13,12 @@
 ***********************************************************************************/
 
 import React from 'react';
-import TextField from '@material-ui/core/TextField';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import Drawer from '@material-ui/core/Drawer';
-import { withStyles } from '@material-ui/core/styles';
+import TextField from '@mui/material/TextField';
+import List from '@mui/material/List';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemText from '@mui/material/ListItemText';
+import Drawer from '@mui/material/Drawer';
+import { withStyles } from 'tss-react/mui';
 
 const styles = theme => ({
     list: {
@@ -28,13 +28,13 @@ const styles = theme => ({
         fontWeight: 'bold',
     },
     currentLine: {
-        backgroundColor: '#EEEEEE',
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     filteredGroup: {
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
     notFilteredGroup: {
-        color: theme.palette.grey[500],
+        color: theme.vars.palette.text.secondary,
     },
     drawer: {
         zIndex: 9001,
@@ -76,7 +76,7 @@ class GroupTabDrawer extends React.Component {
         let result = groupSearchFilter.map(groupOid => {
             if (groupOid === currentGroupOid) {
                 return (
-                    <ListItem button key={groupOid} className={this.props.classes.currentLine} onClick={this.props.selectGroup(groupOid)}>
+                    <ListItemButton key={groupOid} className={this.props.classes.currentLine} onClick={this.props.selectGroup(groupOid)}>
                         <ListItemText
                             primary={
                                 <span className={this.props.classes.currentItem}>
@@ -85,20 +85,20 @@ class GroupTabDrawer extends React.Component {
                             }
                             secondary={lastItemToolTip}
                         />
-                    </ListItem>
+                    </ListItemButton>
                 );
             } else if (!this.props.filter.isEnabled || this.props.groupClass !== 'Variables') {
                 return (
-                    <ListItem button key={groupOid} onClick={this.props.selectGroup(groupOid)}>
+                    <ListItemButton key={groupOid} onClick={this.props.selectGroup(groupOid)}>
                         <ListItemText
                             primary={this.props.groups[groupOid].name}
                             secondary={lastItemToolTip}
                         />
-                    </ListItem>
+                    </ListItemButton>
                 );
             } else {
                 return (
-                    <ListItem button key={groupOid} onClick={this.props.selectGroup(groupOid)}>
+                    <ListItemButton key={groupOid} onClick={this.props.selectGroup(groupOid)}>
                         <ListItemText
                             primary={
                                 <span className={filteredGroupOids.includes(groupOid) ? this.props.classes.filteredGroup : this.props.classes.notFilteredGroup}>
@@ -107,7 +107,7 @@ class GroupTabDrawer extends React.Component {
                             }
                             secondary={lastItemToolTip}
                         />
-                    </ListItem>
+                    </ListItemButton>
                 );
             }
         });
@@ -181,4 +181,4 @@ class GroupTabDrawer extends React.Component {
     }
 }
 
-export default withStyles(styles)(GroupTabDrawer);
+export default withStyles(GroupTabDrawer, styles);

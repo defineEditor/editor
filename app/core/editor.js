@@ -13,13 +13,14 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import { withStyles } from '@material-ui/core/styles';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import Typography from '@material-ui/core/Typography';
-import Button from '@material-ui/core/Button';
+import { bus } from 'platform';
+import { withStyles } from 'tss-react/mui';
+import Skeleton from '@mui/material/Skeleton';
+import Typography from '@mui/material/Typography';
+import CheekyText from 'components/utils/cheekyText.js';
+import { loadingTexts } from 'constants/cheekyTexts.js';
+import Button from '@mui/material/Button';
 import EditorTabs from 'tabs/editorTabs.js';
 import CommentMethodTable from 'components/utils/commentMethodTable.js';
 import {
@@ -31,10 +32,7 @@ const styles = theme => ({
     root: {
         flexGrow: 1,
         marginTop: theme.spacing(3),
-        backgroundColor: theme.palette.background.paper
-    },
-    progress: {
-        margin: theme.spacing(2)
+        backgroundColor: theme.vars.palette.background.default
     },
     noDefineMessage: {
         position: 'absolute',
@@ -43,11 +41,10 @@ const styles = theme => ({
         transform: 'translate(0%, -47%)',
     },
     loading: {
-        position: 'absolute',
-        top: '47%',
-        left: '47%',
-        transform: 'translate(-47%, -47%)',
-        textAlign: 'center'
+        padding: theme.spacing(7, 3),
+    },
+    toolbarPlaceholder: {
+        margin: theme.spacing(2, 0),
     }
 });
 
@@ -78,12 +75,12 @@ class ConnectedEditor extends React.Component {
     componentDidMount () {
         // If the currently loaded define is different, load the specified define
         if (this.props.changePageOrigin === 'searchStudies') {
-            ipcRenderer.send('loadDefineObject', this.props.currentDefineId, 'searchStudies');
+            bus.send('loadDefineObject', this.props.currentDefineId, 'searchStudies');
         } else if (this.props.changePageOrigin === 'reviewInNewWindow') {
-            ipcRenderer.send('loadDefineObject', this.props.currentDefineId, this.props.changePageOrigin);
+            bus.send('loadDefineObject', this.props.currentDefineId, this.props.changePageOrigin);
         } else if (this.props.currentDefineId !== this.props.loadedDefineId && this.props.currentDefineId) {
             // If the currently loaded define is different, load the correct one
-            ipcRenderer.send('loadDefineObject', this.props.currentDefineId, 'initialLoad');
+            bus.send('loadDefineObject', this.props.currentDefineId, 'initialLoad');
         }
     }
 
@@ -104,15 +101,15 @@ class ConnectedEditor extends React.Component {
                     </Typography>
                 )}
                 {this.props.currentDefineId && !this.props.odmLoaded && (
-                    <div className={classes.loading}>
-                        <Typography variant="h5">
-                            Loading Define-XML.
+                    <div className={classes.loading} role='status'>
+                        <Typography variant="h6">
+                            <CheekyText texts={loadingTexts}>Loading Define-XML.</CheekyText>
                         </Typography>
                         <Typography variant="caption" gutterBottom color='textSecondary'>
                             Taking too long? Use Ctrl+M to open the menu.
                         </Typography>
-                        <br />
-                        <CircularProgress className={classes.progress} />
+                        <Skeleton variant='rounded' height={40} className={classes.toolbarPlaceholder}/>
+                        {[0, 1, 2, 3, 4, 5, 6, 7].map(row => <Skeleton key={row} height={44}/>)}
                     </div>
                 )}
                 {this.props.odmLoaded && (
@@ -130,13 +127,5 @@ class ConnectedEditor extends React.Component {
     }
 }
 
-ConnectedEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    odmLoaded: PropTypes.bool.isRequired,
-    currentDefineId: PropTypes.string.isRequired,
-    changePageOrigin: PropTypes.string.isRequired,
-    changePage: PropTypes.func.isRequired,
-};
-
 const Editor = connect(mapStateToProps, mapDispatchToProps)(ConnectedEditor);
-export default withStyles(styles)(Editor);
+export default withStyles(Editor, styles);

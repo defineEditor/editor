@@ -12,30 +12,28 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
+import { Component, Suspense } from 'react';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import { openDB } from 'idb';
-import { MuiThemeProvider, createMuiTheme } from '@material-ui/core/styles';
+import { bus, appInfo, report } from 'platform';
+import { forgetProducts } from 'library/cache.js';
+import AppTheme from 'core/theme.js';
 import ModalRoot from 'components/modal/modalRoot.js';
 import SnackbarRoot from 'components/utils/snackbarRoot.js';
 import MainMenu from 'core/mainMenu.js';
 import KeyboardShortcuts from 'components/utils/keyboardShortcuts.js';
 import Editor from 'core/editor.js';
-import ControlledTerminology from 'core/controlledTerminology.js';
-import CdiscLibraryMain from 'core/cdiscLibraryMain.js';
-import Settings from 'core/settings.js';
 import Studies from 'core/studies.js';
-import About from 'core/about.js';
+import { About, CdiscLibraryMain, ControlledTerminology, Settings } from 'core/lazyPages.js';
 import RedoUndo from 'components/utils/redoUndo.js';
 import saveState from 'utils/saveState.js';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import changeAppTitle from 'utils/changeAppTitle.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
-import { initCdiscLibrary, dummyRequest } from 'utils/cdiscLibraryUtils.js';
+import { restoreApiKey } from 'utils/apiKey.js';
+import { initCdiscLibrary } from 'utils/cdiscLibraryUtils.js';
 import { getUpdatedDefineBeforeSave } from 'utils/getUpdatedDefineBeforeSave.js';
 import quitApplication from 'utils/quitApplication.js';
+import offerOldData from 'utils/offerOldData.js';
 import {
     openModal,
     openSnackbar,
@@ -46,51 +44,7 @@ import {
     updateSearchInfo,
 } from 'actions/index.js';
 
-const baseThemeObj = {
-    palette: {
-        primary: {
-            light: '#757ce8',
-            main: '#3f50b5',
-            dark: '#002884',
-            contrastText: '#fff'
-        },
-        secondary: {
-            light: '#ff7961',
-            main: '#f44336',
-            dark: '#ba000d',
-            contrastText: '#000'
-        }
-    },
-    props: {
-        MuiInput: {
-            inputProps: { spellCheck: 'false' }
-        }
-    },
-    overrides: {
-        MuiTableRow: {
-            root: { '&$selected, &$selected:hover': { backgroundColor: '#eaebfb', } }
-        },
-    }
-};
-
-const disabledAnimationThemeObj = {
-    ...baseThemeObj,
-    transitions: {
-        // So we have `transition: none;` everywhere
-        create: () => 'none',
-    },
-    props: {
-        ...baseThemeObj.props,
-        MuiButtonBase: {
-            // The properties to apply
-            disableRipple: true, // No more ripple, on the whole application 💣!
-        },
-    }
-};
-
-const baseTheme = createMuiTheme(baseThemeObj);
-const disabledAnimationTheme = createMuiTheme(disabledAnimationThemeObj);
-const type = process.argv.filter(arg => arg.startsWith('--vdeType')).map(arg => arg.replace(/.*:\s*(.*)/, '$1').replace(/_/g, ' '))[0];
+const type = appInfo.type;
 
 // Redux functions
 const mapStateToProps = state => {
@@ -104,11 +58,14 @@ const mapStateToProps = state => {
         disableFindToggle = true;
     }
     let bugModalOpened = state.present.ui && state.present.ui.modal && state.present.ui.modal.type.includes('BUG_REPORT');
+    const odm = state.present.odm;
+    const define = odm && state.present.defines.byId[odm.defineId];
     return {
         currentPage,
+        pathToDefine: define && define.pathToFile,
         showInitialMessage: state.present.settings.popUp.onStartUp,
         disableAnimations: state.present.settings.general.disableAnimations,
-        checkForUpdates: state.present.settings.general.checkForUpdates,
+        appearance: state.present.settings.general.appearance,
         backup: state.present.settings.backup,
         lastBackupDate: state.present.ui.main.lastBackupDate,
         cdiscLibrarySettings: state.present.settings.cdiscLibrary,
@@ -160,7 +117,7 @@ class ConnectedApp extends Component {
             this.props.changePage({
                 page: 'studies',
             });
-            ipcRenderer.once('reviewWindowData', (event, data) => {
+            bus.once('reviewWindowData', (event, data) => {
                 if (data.selectedItem !== undefined) {
                     this.props.updateSearchInfo({
                         matchedStudies: {},
@@ -175,14 +132,10 @@ class ConnectedApp extends Component {
                     origin: 'reviewInNewWindow',
                 });
             });
-            ipcRenderer.send('reviewWindowGetData');
+            bus.send('reviewWindowGetData');
         } else {
             // Comparing to other event listeners which are defined in index.js, this one needs to be here, so that CDISC Library object can be used
-            ipcRenderer.on('quit', this.handleQuitApplication);
-            ipcRenderer.once('updateInformationStartup', this.handleUpdateInformation);
-            if (this.props.checkForUpdates) {
-                ipcRenderer.send('checkForUpdates', 'updateInformationStartup');
-            }
+            bus.on('quit', this.handleQuitApplication);
             if (this.props.showInitialMessage) {
                 this.props.openModal({
                     type: 'INITIAL_MESSAGE',
@@ -190,17 +143,13 @@ class ConnectedApp extends Component {
                 });
             }
             if (!this.props.sampleStudyCopied) {
-                ipcRenderer.once('sampleStudyCopied', (event) => {
+                bus.once('sampleStudyCopied', (event) => {
                     this.props.updateMainUi({ sampleStudyCopied: true });
                 });
-                ipcRenderer.send('copySampleStudy');
+                bus.send('copySampleStudy');
             }
-            if (this.props.cdiscLibrarySettings) {
-                const { enableCdiscLibrary, checkForCLUpdates } = this.props.cdiscLibrarySettings;
-                if (enableCdiscLibrary === true && checkForCLUpdates === true) {
-                    this.checkCdiscLibraryForUpdates();
-                }
-            }
+            offerOldData();
+            this.startCdiscLibrary();
             // Set title of the application
             if (this.props.currentStudyId && this.props.currentDefineId) {
                 changeAppTitle({ studyId: this.props.currentStudyId, defineId: this.props.currentDefineId });
@@ -212,7 +161,7 @@ class ConnectedApp extends Component {
                 compareDate = new Date(compareDate.setDate(lastBackupDate.getDate() + this.props.backup.backupInterval));
                 // Perform backup once per time interval
                 if ((new Date() > compareDate)) {
-                    ipcRenderer.send('autoBackup', this.props.backup);
+                    bus.send('autoBackup', this.props.backup);
                 }
             }
         }
@@ -222,8 +171,14 @@ class ConnectedApp extends Component {
         window.removeEventListener('keydown', this.onKeyDown);
         window.removeEventListener('dragover', this.onDragOver);
         window.removeEventListener('drop', this.onDrop);
-        ipcRenderer.remove('updateInformationStartup', this.handleUpdateInformation);
-        ipcRenderer.remove('quit', this.handleQuitApplication);
+        bus.removeListener('quit', this.handleQuitApplication);
+    }
+
+    componentDidUpdate (prevProps) {
+        // The window keeps its scroll position between pages; the editor restores the positions of its tabs itself
+        if (prevProps.currentPage !== this.props.currentPage && this.props.currentPage !== 'editor') {
+            window.scrollTo(0, 0);
+        }
     }
 
     componentDidCatch (error, info) {
@@ -237,6 +192,19 @@ class ConnectedApp extends Component {
         this.setState({ cdiscLibraryKit: { cdiscLibrary: value, updateCdiscLibrary: this.state.cdiscLibraryKit.updateCdiscLibrary } });
     };
 
+    startCdiscLibrary = async () => {
+        const apiKey = await restoreApiKey(this.props.cdiscLibrarySettings);
+        // The settings may have changed while the user was unlocking the keychain
+        const { enableCdiscLibrary, checkForCLUpdates } = this.props.cdiscLibrarySettings || {};
+        const { coreObject } = this.state.cdiscLibraryKit.cdiscLibrary;
+        if (enableCdiscLibrary === true && !coreObject.apiKey) {
+            coreObject.apiKey = apiKey;
+        }
+        if (enableCdiscLibrary === true && checkForCLUpdates === true) {
+            this.checkCdiscLibraryForUpdates();
+        }
+    };
+
     checkCdiscLibraryForUpdates = async (value) => {
         let { cdiscLibraryVersion, cdiscLibraryLastChecked } = this.props.cdiscLibraryInfo;
         let lastCheckedDate = new Date(cdiscLibraryLastChecked || '2000-01-01');
@@ -245,30 +213,9 @@ class ConnectedApp extends Component {
         // Check only once a day
         if ((new Date() > compareDate) && this.state.cdiscLibraryKit) {
             let cl = this.state.cdiscLibraryKit.cdiscLibrary;
-            // As bug workaround, send a dummy request in 1 seconds if the object did not load
-            if (process.platform === 'linux') {
-                setTimeout(() => {
-                    dummyRequest(cl);
-                }, 1000);
-            }
             let lastUpdated = await cl.getLastUpdated();
             if (typeof lastUpdated === 'object' && lastUpdated.overall && lastUpdated.overall > (cdiscLibraryVersion || '')) {
-                const db = await openDB('cdiscLibrary-store', 1, {
-                    upgrade (db) {
-                        // Create a store of objects
-                        db.createObjectStore('cdiscLibrary', {});
-                    },
-                });
-
-                await db.delete('cdiscLibrary', 'products');
-                // Delete all root keys as they can be also updated
-                let allKeys = await db.getAllKeys('cdiscLibrary');
-                for (let i = 0; i < allKeys.length; i++) {
-                    let key = allKeys[i];
-                    if (key.startsWith('r/')) {
-                        await db.delete('cdiscLibrary', key);
-                    }
-                }
+                await forgetProducts();
 
                 // Reset the library contents
                 cl.reset();
@@ -292,15 +239,9 @@ class ConnectedApp extends Component {
         quitApplication();
     };
 
-    handleUpdateInformation = (event, updateAvailable, data) => {
-        if (updateAvailable) {
-            this.props.updateMainUi({ updateInfo: { releaseNotes: data.updateInfo.releaseNotes, version: data.updateInfo.version } });
-        }
-    };
-
     openWithStylesheet = (event) => {
         const updatedOdm = getUpdatedDefineBeforeSave(this.props.odm);
-        ipcRenderer.send('openWithStylesheet', updatedOdm.odm);
+        bus.send('openWithStylesheet', updatedOdm.odm, this.props.pathToDefine);
     };
 
     onKeyDown = (event) => {
@@ -328,10 +269,13 @@ class ConnectedApp extends Component {
 
     onDrop = (event) => {
         event.preventDefault();
-        if (event.dataTransfer && event.dataTransfer.files &&
-            event.dataTransfer.files.length > 0 && event.dataTransfer.files[0].type === 'text/xml'
-        ) {
-            ipcRenderer.send('openDroppedFile', event.dataTransfer.files[0].path);
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file && (file.type === 'text/xml' || /\.xml$/i.test(file.name))) {
+            // The webview does not reveal where the file is, so its content is read here
+            file.arrayBuffer().then(
+                content => bus.send('openDroppedFile', new Uint8Array(content)),
+                error => report(`Could not read ${file.name}: ${error.message}`, error),
+            );
         }
     }
 
@@ -344,20 +288,20 @@ class ConnectedApp extends Component {
     }
 
     findInPage = () => {
-        ipcRenderer.send('openFindInPage');
+        bus.send('openFindInPage');
     }
 
     render () {
         if (this.props.bugModalOpened) {
             return (
-                <MuiThemeProvider theme={this.props.disableAnimations ? disabledAnimationTheme : baseTheme}>
+                <AppTheme appearance={this.props.appearance} disableAnimations={this.props.disableAnimations}>
                     <ModalRoot />
-                </MuiThemeProvider>
+                </AppTheme>
             );
         }
         return (
             <CdiscLibraryContext.Provider value={this.state.cdiscLibraryKit}>
-                <MuiThemeProvider theme={this.props.disableAnimations ? disabledAnimationTheme : baseTheme}>
+                <AppTheme appearance={this.props.appearance} disableAnimations={this.props.disableAnimations}>
                     { this.props.windowType !== 'reviewWindow' && (
                         <MainMenu
                             onToggleRedoUndo={this.toggleRedoUndo}
@@ -368,41 +312,20 @@ class ConnectedApp extends Component {
                     <KeyboardShortcuts open={this.state.showShortcuts} onToggleShortcuts={this.toggleShortcuts}/>
                     {this.props.currentPage === 'studies' && <Studies />}
                     {this.props.currentPage === 'editor' && <Editor onToggleRedoUndo={this.toggleRedoUndo}/>}
-                    {this.props.currentPage === 'controlledTerminology' && <ControlledTerminology />}
-                    {this.props.currentPage === 'cdiscLibrary' && <CdiscLibraryMain mountPoint='main'/>}
-                    {this.props.currentPage === 'settings' && <Settings />}
-                    {this.props.currentPage === 'about' && <About />}
+                    <Suspense fallback={null}>
+                        {this.props.currentPage === 'controlledTerminology' && <ControlledTerminology />}
+                        {this.props.currentPage === 'cdiscLibrary' && <CdiscLibraryMain mountPoint='main'/>}
+                        {this.props.currentPage === 'settings' && <Settings />}
+                        {this.props.currentPage === 'about' && <About />}
+                    </Suspense>
                     <ModalRoot />
                     <SnackbarRoot />
                     { this.state.showRedoUndo && <RedoUndo onToggleRedoUndo={this.toggleRedoUndo}/> }
-                </MuiThemeProvider>
+                </AppTheme>
             </CdiscLibraryContext.Provider>
         );
     }
 }
-
-ConnectedApp.propTypes = {
-    currentPage: PropTypes.string.isRequired,
-    currentStudyId: PropTypes.string.isRequired,
-    currentDefineId: PropTypes.string.isRequired,
-    showInitialMessage: PropTypes.bool.isRequired,
-    disableFindToggle: PropTypes.bool.isRequired,
-    disableAnimations: PropTypes.bool.isRequired,
-    checkForUpdates: PropTypes.bool.isRequired,
-    cdiscLibrarySettings: PropTypes.object,
-    backup: PropTypes.object,
-    lastBackupDate: PropTypes.string,
-    bugModalOpened: PropTypes.bool,
-    openModal: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-    updateSearchInfo: PropTypes.func.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    updateMainUi: PropTypes.func,
-    saveCdiscLibraryInfo: PropTypes.func,
-    cdiscLibraryInfo: PropTypes.object,
-    odm: PropTypes.object,
-    windowType: PropTypes.string,
-};
 
 const App = connect(mapStateToProps, mapDispatchToProps)(ConnectedApp);
 export default App;

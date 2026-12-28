@@ -13,56 +13,47 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
-import { SortableContainer, SortableElement, arrayMove } from 'react-sortable-hoc';
-import deepEqual from 'fast-deep-equal';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import Tooltip from '@material-ui/core/Tooltip';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItem from '@material-ui/core/ListItem';
-import List from '@material-ui/core/List';
-import LowPriority from '@material-ui/icons/LowPriority';
-import { FaSortAlphaUp, FaSortAlphaDown, FaBook, FaTable } from 'react-icons/fa';
-import Fab from '@material-ui/core/Fab';
-import IconButton from '@material-ui/core/IconButton';
-import Grid from '@material-ui/core/Grid';
+import { withStyles } from 'tss-react/mui';
+import { bus } from 'platform';
+import deepEqual from 'utils/equal.js';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import Tooltip from '@mui/material/Tooltip';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import LowPriority from '@mui/icons-material/LowPriority';
+import ArrowDownward from '@mui/icons-material/ArrowDownward';
+import ArrowUpward from '@mui/icons-material/ArrowUpward';
+import MenuBook from '@mui/icons-material/MenuBook';
+import TableChart from '@mui/icons-material/TableChart';
+import Fab from '@mui/material/Fab';
+import IconButton from '@mui/material/IconButton';
+import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
-import classNames from 'classnames';
+import SortableList from 'components/orderEditors/sortableList.js';
+import classNames from 'utils/classNames.js';
 
 const styles = theme => ({
     dialog: {
         paddingBottom: theme.spacing(1),
         position: 'absolute',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         top: '10%',
-        transform: 'translate(0%, calc(-10%+0.5px))',
         overflowX: 'none',
         maxHeight: '90%',
         overflowY: 'auto',
     },
     editButton: {
-        transform: 'translate(0%, -6%)',
     },
     list: {
-        backgroundColor: '#F9F9F9',
+        backgroundColor: theme.vars.palette.background.default,
         padding: '0px',
         maxHeight: '600px',
         overflowX: 'auto',
     },
     listItem: {
         borderWidth: '1px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: theme.vars.palette.background.paper,
         borderStyle: 'solid',
-        borderColor: 'rgba(0, 0, 0, 0.12)',
-    },
-    sortableHelper: {
-        zIndex: 3000,
+        borderColor: theme.vars.palette.divider,
     },
     noSelect: {
         userSelect: 'none',
@@ -71,39 +62,6 @@ const styles = theme => ({
         transform: 'translate(0, -5%)',
         marginLeft: theme.spacing(1),
     },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
-    },
-});
-
-const SortableItem = SortableElement(({
-    value,
-    className,
-}) =>
-    <ListItem className={className}>
-        <ListItemText>{value}</ListItemText>
-    </ListItem>
-);
-
-const SortableList = SortableContainer(({
-    items,
-    className,
-    itemClass,
-}) => {
-    return (
-        <List className={className}>
-            {items.map((value, index) => (
-                <SortableItem key={value.oid} index={index} value={value.name} className={itemClass} />
-            ))}
-        </List>
-    );
 });
 
 class GeneralOrderEditor extends React.Component {
@@ -120,13 +78,13 @@ class GeneralOrderEditor extends React.Component {
 
     componentDidMount () {
         if (this.props.xptOrder) {
-            ipcRenderer.on('xptMetadata', this.sortAsInXpt);
+            bus.on('xptMetadata', this.sortAsInXpt);
         }
     }
 
     componentWillUnmount () {
         if (this.props.xptOrder) {
-            ipcRenderer.removeListener('xptMetadata', this.sortAsInXpt);
+            bus.removeListener('xptMetadata', this.sortAsInXpt);
         }
     }
 
@@ -174,10 +132,8 @@ class GeneralOrderEditor extends React.Component {
         }
     }
 
-    handleChange = ({ oldIndex, newIndex }) => {
-        this.setState({
-            items: arrayMove(this.state.items, oldIndex, newIndex),
-        });
+    handleChange = (items) => {
+        this.setState({ items });
     };
 
     sortPerSpecification = () => {
@@ -203,7 +159,7 @@ class GeneralOrderEditor extends React.Component {
     }
 
     sortAsInXptInit = () => {
-        ipcRenderer.send('loadXptMetadata');
+        bus.send('loadXptMetadata');
     }
 
     sortAsInXpt = (event, data) => {
@@ -291,69 +247,79 @@ class GeneralOrderEditor extends React.Component {
                             edge={this.props.edge || 'end'}
                             onClick={this.handleOpen}
                             className={this.props.iconClass}
-                            disabled={this.props.disabled}
-                        >
+                            disabled={this.props.disabled}>
                             <LowPriority/>
                         </IconButton>
                     </Tooltip>
                 }
                 <Dialog
-                    disableBackdropClick
-                    disableEscapeKeyDown
                     open={this.state.dialogOpened}
-                    PaperProps={{ className: classes.dialog, style: { width: paperWidth } }}
                     onKeyDown={this.onKeyDown}
                     tabIndex='0'
-                >
-                    <DialogTitle className={classes.title} disableTypography>
-                        <Grid container spacing={0} alignItems='center' justify='space-between'>
-                            <Grid item>
+                    slotProps={{
+                        paper: { className: classes.dialog, style: { width: paperWidth } }
+                    }}>
+                    <HeaderDialogTitle>
+                        <Grid
+                            container
+                            spacing={0}
+                            sx={{
+                                alignItems: 'center',
+                                justifyContent: 'space-between'
+                            }}>
+                            <Grid>
                                 {this.props.title}
                             </Grid>
-                            <Grid item>
-                                <Grid container spacing={0} alignItems='center' justify='flex-end'>
+                            <Grid>
+                                <Grid
+                                    container
+                                    spacing={0}
+                                    sx={{
+                                        alignItems: 'center',
+                                        justifyContent: 'flex-end'
+                                    }}>
                                     { this.props.classTypes !== undefined && (
-                                        <Grid item>
+                                        <Grid>
                                             <Tooltip title='Sort per Define-XML Specification' placement='bottom' enterDelay={700}>
                                                 <Fab size='small' color='default' onClick={this.sortPerSpecification} className={classes.icon}>
-                                                    <FaBook />
+                                                    <MenuBook />
                                                 </Fab>
                                             </Tooltip>
                                         </Grid>
                                     )}
                                     { this.props.xptOrder === true && (
-                                        <Grid item>
+                                        <Grid>
                                             <Tooltip title='Sort as in XPT' placement='bottom' enterDelay={700}>
                                                 <Fab size='small' color='default' onClick={this.sortAsInXptInit} className={classes.icon}>
-                                                    <FaTable />
+                                                    <TableChart />
                                                 </Fab>
                                             </Tooltip>
                                         </Grid>
                                     )}
-                                    <Grid item>
+                                    <Grid>
                                         <Tooltip title={ this.state.sortAscending ? 'Sort Ascending' : 'Sort Descending' } placement='bottom' enterDelay={700}>
                                             <Fab size='small' color='default' onClick={this.sortAlphabetically} className={classes.icon}>
-                                                { this.state.sortAscending ? <FaSortAlphaDown /> : <FaSortAlphaUp /> }
+                                                { this.state.sortAscending ? <ArrowDownward /> : <ArrowUpward /> }
                                             </Fab>
                                         </Tooltip>
                                     </Grid>
                                 </Grid>
                             </Grid>
                         </Grid>
-                    </DialogTitle>
+                    </HeaderDialogTitle>
                     <DialogContent>
-                        <Grid container spacing={1} alignItems='flex-end' className={classes.noSelect}>
-                            <Grid item xs={12}>
+                        <Grid container spacing={1} className={classes.noSelect} sx={{
+                            alignItems: 'flex-end'
+                        }}>
+                            <Grid size={12}>
                                 <SortableList
                                     items={this.state.items}
-                                    axis={'xy'}
-                                    onSortEnd={this.handleChange}
+                                    onChange={this.handleChange}
                                     className={classes.list}
                                     itemClass={classes.listItem}
-                                    helperClass={classes.sortableHelper}
                                 />
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <SaveCancel save={this.handleSaveAndClose} cancel={this.handleCancelAndClose} justify='space-around'/>
                             </Grid>
                         </Grid>
@@ -364,18 +330,4 @@ class GeneralOrderEditor extends React.Component {
     }
 }
 
-GeneralOrderEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    items: PropTypes.array.isRequired,
-    onSave: PropTypes.func.isRequired,
-    title: PropTypes.string.isRequired,
-    iconClass: PropTypes.string,
-    width: PropTypes.string,
-    noButton: PropTypes.bool,
-    iconButton: PropTypes.bool,
-    onCancel: PropTypes.func,
-    disabled: PropTypes.bool,
-    xptOrder: PropTypes.bool,
-};
-
-export default withStyles(styles)(GeneralOrderEditor);
+export default withStyles(GeneralOrderEditor, styles);

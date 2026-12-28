@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import { createTranslatedText, createDocumentRef, removeBlankAttributes } from './createUtils.js';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 
 function createArm (rawData, rawOptions) {
     let result = {};

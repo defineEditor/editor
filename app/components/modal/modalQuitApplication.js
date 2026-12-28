@@ -13,20 +13,18 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
+import { bus } from 'platform';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
 import saveState from 'utils/saveState.js';
 import {
     appQuit,
-    appSave,
     closeModal,
 } from 'actions/index.js';
 
@@ -40,16 +38,6 @@ const styles = theme => ({
         overflowX: 'auto',
         maxHeight: '85%',
         overflowY: 'auto',
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -66,21 +54,18 @@ const mapDispatchToProps = dispatch => {
     return {
         closeModal: (updateObj) => dispatch(closeModal(updateObj)),
         appQuit: () => dispatch(appQuit()),
-        appSave: (updateObj) => dispatch(appSave(updateObj)),
     };
 };
 
 class ConnectedModalQuitApplication extends React.Component {
     onSave = () => {
-        this.props.appQuit();
         this.props.closeModal({ type: this.props.type });
-        this.props.appSave({ defineId: this.props.defineId, lastSaveHistoryIndex: 0 });
-        saveState('noWrite');
-        ipcRenderer.once('writeDefineObjectFinished', () => { ipcRenderer.send('quitConfirmed'); window.close(); });
-        ipcRenderer.send('writeDefineObject', {
-            defineId: this.props.defineId,
-            tabs: this.props.tabs,
-            odm: this.props.odm,
+        // The same as Save, so the Define-XML file is written too if that is enabled. A failed save keeps
+        // the application open.
+        saveState(undefined, () => {
+            this.props.appQuit();
+            saveState('noWrite');
+            bus.send('quitConfirmed');
         });
     }
 
@@ -88,8 +73,7 @@ class ConnectedModalQuitApplication extends React.Component {
         this.props.appQuit();
         this.props.closeModal({ type: this.props.type });
         saveState('noWrite');
-        ipcRenderer.send('quitConfirmed');
-        window.close();
+        bus.send('quitConfirmed');
     }
 
     onCancel = () => {
@@ -120,21 +104,20 @@ class ConnectedModalQuitApplication extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
                 open
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
-            >
-                <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle id="alert-dialog-title">
                     Quit Visual Define-XML Editor
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
-                        You have unsaved changed in your current Define-XML document
+                        You have unsaved changes in your current Define-XML document
                         (
                         {studyName !== undefined && 'Study: ' + studyName + ', '}
                         {defineName !== undefined && 'Define: ' + defineName}
@@ -146,10 +129,10 @@ class ConnectedModalQuitApplication extends React.Component {
                     <Button onClick={this.onSave} color="primary">
                         Save
                     </Button>
-                    <Button onClick={this.onDiscard} color="primary">
-                        Discard Changes
+                    <Button onClick={this.onDiscard} color="secondary">
+                        Discard changes
                     </Button>
-                    <Button onClick={this.onCancel} color="primary">
+                    <Button onClick={this.onCancel} color="default">
                         Cancel
                     </Button>
                 </DialogActions>
@@ -158,18 +141,5 @@ class ConnectedModalQuitApplication extends React.Component {
     }
 }
 
-ConnectedModalQuitApplication.propTypes = {
-    classes: PropTypes.object.isRequired,
-    appQuit: PropTypes.func.isRequired,
-    appSave: PropTypes.func.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    currentDefineId: PropTypes.string.isRequired,
-    currentStudyId: PropTypes.string.isRequired,
-    defineId: PropTypes.string.isRequired,
-    odm: PropTypes.object.isRequired,
-    tabs: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-};
-
 const ModalQuitApplication = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalQuitApplication);
-export default withStyles(styles)(ModalQuitApplication);
+export default withStyles(ModalQuitApplication, styles);

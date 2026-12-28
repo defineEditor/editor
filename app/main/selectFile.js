@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
  * This file is part of Visual Define-XML Editor. A program which allows to review  *
  * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,38 +13,27 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import fs from 'fs';
-import { dialog } from 'electron';
+import { dialog } from 'platform';
 
 const sendToRender = (mainWindow, title, options, openDialogResult) => {
     const { filePaths, canceled } = openDialogResult;
     if (!canceled && filePaths !== undefined && filePaths.length > 0) {
         let id = options && options.id;
-        mainWindow.webContents.send('selectedFile', filePaths[0], title, id);
+        mainWindow.send('selectedFile', filePaths[0], title, id);
     }
 };
 
 const selectFile = async (mainWindow, title, options) => {
-    let defaultPath;
-    try {
-        fs.accessSync(options.initialFolder, fs.constants.R_OK);
-        if (options.initialFolder !== undefined && fs.statSync(options.initialFolder).isDirectory()) {
-            defaultPath = options.initialFolder;
-        }
-    } catch (e) {
-        console.log('Specified folder does not exist: ' + options.initialFolder);
-    }
+    // A folder which does not exist is ignored by the dialog
+    let defaultPath = options.initialFolder;
 
-    let result = await dialog.showOpenDialog(
-        mainWindow,
-        {
-            title,
-            properties: [options.type],
-            defaultPath,
-
-        }
-    );
+    let result = await dialog.showOpenDialog({
+        title,
+        properties: [options.type],
+        defaultPath,
+        recursive: options.recursive,
+    });
     sendToRender(mainWindow, title, options, result);
 };
 
-module.exports = selectFile;
+export default selectFile;

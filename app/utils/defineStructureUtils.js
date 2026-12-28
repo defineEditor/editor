@@ -12,6 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+import { htmlToText } from 'utils/htmlText.js';
 import { Document, TranslatedText } from 'core/defineStructure.js';
 
 export const addDocument = (object, document) => {
@@ -55,75 +56,44 @@ export const getDecode = (object, language) => {
     }
 };
 
+/** A text with a new value: its language and its translations stay */
+export const changedText = (text, value, language) => (
+    { ...new TranslatedText({ ...text, lang: text?.lang || language || undefined, value }) }
+);
+
+/**
+ * Descriptions changed by a function of createReplacement.js, undefined if there is nothing to replace
+ */
+export const replaceInDescriptions = (descriptions, replace) => {
+    const values = descriptions.map(({ value }) => replace(value || ''));
+    return values.some(value => value !== undefined)
+        ? descriptions.map((text, index) => values[index] === undefined ? text : changedText(text, values[index]))
+        : undefined;
+};
+
 export const setDescription = (object, value, language = 'en') => {
-    let updatedFlag = false;
-    if (value === '') {
+    const { descriptions } = object;
+    // The editor shows and changes the only description, whatever its language is
+    const index = descriptions.length === 1 ? 0 : descriptions.findIndex(({ lang }) => lang === language);
+    if (index === -1) {
+        if (value !== '' && descriptions.length === 0) {
+            object.descriptions = [changedText(undefined, value, language)];
+        }
+    } else if (value === '' && descriptions[index].translations === undefined) {
         // Blank description should be removed
-        if (object.descriptions.length > 0) {
-            // Search for a description with a specific language and update it
-            object.descriptions.forEach((description, index) => {
-                if (description.lang === language) {
-                    object.descriptions.splice(index, 1);
-                    updatedFlag = true;
-                }
-            });
-            // In case nothing was found and there is a description without language, delete it
-            if (
-                updatedFlag === false &&
-                object.descriptions.length === 1 &&
-                object.descriptions[0].lang === undefined &&
-                language === 'en'
-            ) {
-                object.descriptions = [];
-            }
-        }
+        object.descriptions = descriptions.filter((description, position) => position !== index);
     } else {
-        // No description yet
-        if (object.descriptions.length === 0) {
-            object.descriptions.push(
-                { ...new TranslatedText({ lang: language, value: value }) }
-            );
-            updatedFlag = true;
-        } else {
-            // Search for a description with a specific language and update it
-            object.descriptions.forEach((description, index) => {
-                if (description.lang === language) {
-                    object.descriptions[index] = { ...new TranslatedText({
-                        lang: language,
-                        value: value
-                    }) };
-                    updatedFlag = true;
-                }
-            });
-        }
-        // In case there is a description without language, use it as default;
-        if (
-            updatedFlag === false &&
-            object.descriptions.length === 1 &&
-            object.descriptions[0].lang === undefined &&
-            language === 'en'
-        ) {
-            object.descriptions[0] = { ...new TranslatedText({ lang: language, value: value }) };
-        }
+        object.descriptions = descriptions.map((text, position) => position === index ? changedText(text, value) : text);
     }
 };
 
+// Quoted so that utils/parseWhereClause.js reads the same value: a quote within the same quotes is doubled
 const surroundWithQuotes = (value, type) => {
-    if (/'/.test(value) && /"/.test(value) && /\s/.test(value)) {
-        // TODO Throw an error -> cannot handle such values at the moment
+    if (['float', 'integer'].includes(type) && /^[\w.+-]+$/.test(value)) {
         return value;
     }
-    if (/"/.test(value) && /\s/.test(value)) {
-        return "'" + value + "'";
-    } else if (/'/.test(value) || /\s/.test(value)) {
-        return '"' + value + '"';
-    } else {
-        if (!['float', 'integer'].includes(type) || value === '') {
-            return '"' + value + '"';
-        } else {
-            return value;
-        }
-    }
+    const quote = value.includes('"') && !value.includes("'") ? "'" : '"';
+    return quote + value.replaceAll(quote, quote + quote) + quote;
 };
 
 const getRangeCheckAsText = (object, mdv, options = {}) => {
@@ -184,7 +154,7 @@ export const getMaxLength = (object) => {
 
 export const getNote = (object) => {
     if (object.note) {
-        return object.note.replace(/(<([^>]+)>)/gi, '');
+        return htmlToText(object.note);
     } else {
         return '';
     }

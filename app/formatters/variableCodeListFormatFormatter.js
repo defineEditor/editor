@@ -12,9 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import PropTypes from 'prop-types';
-import Grid from '@material-ui/core/Grid';
+import Grid from '@mui/material/Grid';
 import VariableCodeListFormatter from 'formatters/variableCodeListFormatter.js';
 
 const VariableCodeListFormatFormatter = (props) => {
@@ -25,21 +23,17 @@ const VariableCodeListFormatFormatter = (props) => {
     return (
         <Grid container spacing={0}>
             {codeListOid !== undefined &&
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <VariableCodeListFormatter codeListOid={codeListOid} codeListLabel={codeListLabel}/>
                 </Grid>
             }
             {displayFormat !== undefined &&
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <abbr title='Display Format'>DF</abbr>: {displayFormat}
                 </Grid>
             }
         </Grid>
     );
-};
-
-VariableCodeListFormatFormatter.propTypes = {
-    value: PropTypes.object,
 };
 
 export default VariableCodeListFormatFormatter;

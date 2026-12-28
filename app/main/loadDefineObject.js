@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,26 +13,15 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
 import Jszip from 'jszip';
-import path from 'path';
-import { app } from 'electron';
-import { promisify } from 'util';
-
-const readFile = promisify(fs.readFile);
+import { fs } from 'platform';
+import definePath from './definePath.js';
 
 async function loadDefineObject (windowObj, defineId, id, pathToFile) {
-    let pathToDefines;
-    let file;
-    if (pathToFile !== undefined) {
-        file = pathToFile;
-    } else {
-        pathToDefines = path.join(app.getPath('userData'), 'defines');
-        file = path.join(pathToDefines, defineId + '.nogz');
-    }
+    let file = pathToFile !== undefined ? pathToFile : definePath(defineId);
 
     let zip = new Jszip();
-    let data = await readFile(file);
+    let data = await fs.readFile(file);
 
     let result = {};
 
@@ -40,26 +30,26 @@ async function loadDefineObject (windowObj, defineId, id, pathToFile) {
 
     if (['import', 'search'].includes(id) && files.includes('odm.json')) {
         // Load only the ODM
-        let contents = await zip.file('odm.json').async('string');
+        let contents = await /** @type {import('jszip').JSZipObject} */ (zip.file('odm.json')).async('string');
         result.odm = JSON.parse(contents);
         if (id === 'import') {
-            windowObj.webContents.send('loadDefineObjectForImport', result, id);
+            windowObj.send('loadDefineObjectForImport', result, id);
         } else {
-            windowObj.webContents.send('loadDefineObjectForSearch', result, id);
+            windowObj.send('loadDefineObjectForSearch', result, id);
         }
     } else if (id !== 'import') {
         await Promise.all(files.map(async (file) => {
-            let contents = await zip.file(file).async('string');
+            let contents = await /** @type {import('jszip').JSZipObject} */ (zip.file(file)).async('string');
             result[file.replace(/\.json$/, '')] = JSON.parse(contents);
         }));
         if (pathToFile !== undefined) {
-            windowObj.webContents.send('define', result, pathToFile);
+            windowObj.send('define', result, pathToFile);
         } else {
-            windowObj.webContents.send('loadDefineObjectToRender', result, id);
+            windowObj.send('loadDefineObjectToRender', result, id);
         }
     }
 
     return undefined;
 }
 
-module.exports = loadDefineObject;
+export default loadDefineObject;

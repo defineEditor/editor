@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UPD_ITEMDESCRIPTION,
     DEL_VARS,
@@ -23,10 +25,17 @@ import {
     ADD_IMPORTMETADATA,
     DEL_DUPLICATEMETHODS,
 } from 'constants/action-types';
-import { Method, TranslatedText } from 'core/defineStructure.js';
-import deepEqual from 'fast-deep-equal';
-import clone from 'clone';
+import { Method } from 'core/defineStructure.js';
+import { replaceInDescriptions } from 'utils/defineStructureUtils.js';
+import createReplacement from 'utils/createReplacement.js';
+import deepEqual from 'utils/equal.js';
+import clone from 'utils/clone.js';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.Method>} State */
+
+/** @type {Update<State>} */
 const addMethod = (state, action) => {
     // Check if the item to which method is attached is already referenced
     // in the list of method sources
@@ -53,10 +62,12 @@ const addMethod = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateMethod = (state, action) => {
     return { ...state, [action.method.oid]: action.method };
 };
 
+/** @type {Update<State>} */
 const deleteMethod = (state, action) => {
     // Get number of sources for the method;
     let idArray = [];
@@ -88,6 +99,7 @@ const deleteMethod = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteMethodRefereces = (state, action) => {
     // action.deleteObj.methodOids contains:
     // { methodOids : {methodOid1: { itemGroups : { itemGroupOid1: [itemRefOid1, itemRefOid2]} , valueLists: {  valueListOid1: [itemRefOid3, itemRefOid4] }} }
@@ -96,6 +108,7 @@ const deleteMethodRefereces = (state, action) => {
         Object.keys(action.deleteObj.methodOids[methodOid]).forEach(type => {
             Object.keys(action.deleteObj.methodOids[methodOid][type]).forEach(groupOid => {
                 action.deleteObj.methodOids[methodOid][type][groupOid].forEach(itemRefOid => {
+                    /** @type {any} */
                     let subAction = {};
                     subAction.method = newState[methodOid];
                     subAction.source = { type, oid: itemRefOid, typeOid: groupOid };
@@ -107,6 +120,7 @@ const deleteMethodRefereces = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleItemDescriptionUpdate = (state, action) => {
     let type = action.source.vlm ? 'valueLists' : 'itemGroups';
     if (!deepEqual(action.updateObj.method, action.prevObj.method)) {
@@ -121,18 +135,21 @@ const handleItemDescriptionUpdate = (state, action) => {
 
         if (previousMethodOid === undefined) {
             // Add a method
+            /** @type {any} */
             let subAction = {};
             subAction.method = action.updateObj.method;
             subAction.source = { type, oid: action.source.itemRefOid, typeOid: action.source.itemGroupOid };
             return addMethod(state, subAction);
         } else if (newMethodOid === undefined) {
             // Delete a method
+            /** @type {any} */
             let subAction = {};
             subAction.method = action.prevObj.method;
             subAction.source = { type, oid: action.source.itemRefOid, typeOid: action.source.itemGroupOid };
             return deleteMethod(state, subAction);
         } else if (newMethodOid !== previousMethodOid) {
             // Method was replaced;
+            /** @type {any} */
             let subAction = {};
             subAction.method = action.prevObj.method;
             subAction.source = { type, oid: action.source.itemRefOid, typeOid: action.source.itemGroupOid };
@@ -143,6 +160,7 @@ const handleItemDescriptionUpdate = (state, action) => {
             return addMethod(newState, subAction);
         } else {
             // Method was just updated
+            /** @type {any} */
             let subAction = {};
             subAction.method = action.updateObj.method;
             subAction.oid = action.source.oid;
@@ -153,6 +171,7 @@ const handleItemDescriptionUpdate = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteVariableMethods = (state, action) => {
     // DeleteObj.methodOids contains:
     // {methodOid1: [itemRefOid1, itemRefOid2], methodOid2: [itemRefOid3, itemRefOid1]}
@@ -162,6 +181,7 @@ const deleteVariableMethods = (state, action) => {
     Object.keys(action.deleteObj.methodOids).forEach(methodOid => {
         action.deleteObj.methodOids[methodOid].forEach(itemRefOid => {
             let type = 'itemGroups';
+            /** @type {any} */
             let subAction = {};
             subAction.method = newState[methodOid];
             subAction.source = { type, oid: itemRefOid, typeOid: action.source.itemGroupOid };
@@ -172,6 +192,7 @@ const deleteVariableMethods = (state, action) => {
         Object.keys(action.deleteObj.vlmMethodOids[methodOid]).forEach(valueListOid => {
             action.deleteObj.vlmMethodOids[methodOid][valueListOid].forEach(itemRefOid => {
                 let type = 'valueLists';
+                /** @type {any} */
                 let subAction = {};
                 subAction.method = newState[methodOid];
                 subAction.source = { type, oid: itemRefOid, typeOid: valueListOid };
@@ -182,6 +203,7 @@ const deleteVariableMethods = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const deleteItemGroups = (state, action) => {
     // action.deleteObj.itemGroupData contains:
     // {[itemGroupOid] : methodOids: { methodOid1: {}, methodOid2 : {}, ....]}}
@@ -196,6 +218,7 @@ const deleteItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleItemsBulkUpdate = (state, action) => {
     let field = action.updateObj.fields[0];
     // Get all itemDefs for update.
@@ -221,7 +244,7 @@ const handleItemsBulkUpdate = (state, action) => {
             });
 
         let newState = { ...state };
-        const { regex, matchCase, wholeWord, source, target, value } = field.updateValue;
+        const { value } = field.updateValue;
         if (field.updateType === 'set') {
             // Delete references
             let deleteOids = {};
@@ -274,7 +297,7 @@ const handleItemsBulkUpdate = (state, action) => {
                             }
                         });
                     });
-                    newState = { ...newState, [currentMethod.oid]: { ...new Method({ ...currentMethod, sources: newSources }) } };
+                    newState = { ...newState, [value.oid]: { ...new Method({ ...currentMethod, sources: newSources }) } };
                 } else {
                     // Add new method
                     newState = { ...newState, [value.oid]: { ...new Method({ ...value, sources: itemGroupItemRefs }) } };
@@ -282,18 +305,7 @@ const handleItemsBulkUpdate = (state, action) => {
             }
             return newState;
         } else if (field.updateType === 'replace') {
-            let regExp;
-            let escapedTarget;
-            if (regex === true) {
-                regExp = new RegExp(source, matchCase ? 'g' : 'gi');
-            } else {
-                let escapedSource = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                if (wholeWord === true) {
-                    escapedSource = '\\b' + escapedSource + '\\b';
-                }
-                escapedTarget = target.replace(/[$]/g, '$$');
-                regExp = new RegExp(escapedSource, matchCase ? 'g' : 'gi');
-            }
+            const replace = createReplacement(field.updateValue);
             // Replace is update of the method text
             let updatedMethods = {};
             Object.keys(state).forEach(methodOid => {
@@ -312,32 +324,18 @@ const handleItemsBulkUpdate = (state, action) => {
                 if (updateNeeded === false) {
                     return;
                 }
-                let newDescriptions = method.descriptions.slice();
-                let updated = false;
-                method.descriptions.forEach((description, index) => {
-                    let currentValue = description.value || '';
-                    if (regex === false && regExp !== undefined && regExp.test(currentValue)) {
-                        let newDescription = { ...new TranslatedText({ ...description, value: currentValue.replace(regExp, escapedTarget) }) };
-                        newDescriptions.splice(index, 1, newDescription);
-                        updated = true;
-                    } else if (regex === true && regExp.test(currentValue)) {
-                        let newDescription = { ...new TranslatedText({ ...description, value: currentValue.replace(regExp, target) }) };
-                        newDescriptions.splice(index, 1, newDescription);
-                        updated = true;
-                    }
-                });
-                if (updated === true) {
-                    updatedMethods[methodOid] = { ...new Method({ ...state[methodOid], descriptions: newDescriptions }) };
+                const descriptions = replaceInDescriptions(method.descriptions, replace);
+                if (descriptions !== undefined) {
+                    updatedMethods[methodOid] = { ...new Method({ ...method, descriptions }) };
                 }
             });
             return { ...state, ...updatedMethods };
         }
-    } else {
-        return state;
     }
+    return state;
 };
 
-const updateMethodSource = ({ methodSource, itemRefs, state, action, groupOid, type } = {}) => {
+const updateMethodSource = ({ methodSource, itemRefs, state, action, groupOid, type }) => {
     let methodSourceUpdated = clone(methodSource);
     Object.keys(itemRefs).forEach(itemRefOid => {
         let itemRef = itemRefs[itemRefOid];
@@ -359,6 +357,7 @@ const updateMethodSource = ({ methodSource, itemRefs, state, action, groupOid, t
     return methodSourceUpdated;
 };
 
+/** @type {Update<State>} */
 const handleAddVariables = (state, action) => {
     // Some of the methods can be just referenced and not copied
     // Find all added ItemRefs with method links, which do not link to any of the new methods
@@ -439,6 +438,7 @@ const handleAddVariables = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     const { itemGroups } = action.updateObj;
     let newState = { ...state };
@@ -448,6 +448,7 @@ const handleAddItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleUpdatedLeafs = (state, action) => {
     // action.updateObj.removedLeafIds - list of removed leaf OIDs
     if (Object.keys(action.updateObj.removedLeafIds).length > 0) {
@@ -474,6 +475,7 @@ const handleUpdatedLeafs = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let newMethods = action.updateObj.methodResult;
     let removedMethodSources = action.updateObj.removedSources.methods;
@@ -492,6 +494,7 @@ const addImportMetadata = (state, action) => {
                     sourceTypeOids.forEach(sourceTypeOid => {
                         let sourceOids = removedMethodSources[methodOid][sourceType][sourceTypeOid];
                         sourceOids.forEach(sourceOid => {
+                            /** @type {any} */
                             let subAction = {};
                             subAction.method = newState[methodOid];
                             subAction.source = { type: sourceType, oid: sourceOid, typeOid: sourceTypeOid };
@@ -507,6 +510,7 @@ const addImportMetadata = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteDuplicateMethods = (state, action) => {
     const { duplicates, unitedSources, changedNames } = action.updateObj;
     if (Object.keys(duplicates).length > 0) {
@@ -532,6 +536,7 @@ const deleteDuplicateMethods = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const methods = (state = {}, action) => {
     switch (action.type) {
         case UPD_ITEMDESCRIPTION:

@@ -13,18 +13,17 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
 import DocumentEditor from 'editors/documentEditor.js';
-import Grid from '@material-ui/core/Grid';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import AddIcon from '@material-ui/icons/AddCircle';
-import Typography from '@material-ui/core/Typography';
-import InsertLink from '@material-ui/icons/InsertLink';
-import Tooltip from '@material-ui/core/Tooltip';
+import Grid from '@mui/material/Grid';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import AddIcon from '@mui/icons-material/AddCircle';
+import Typography from '@mui/material/Typography';
+import InsertLink from '@mui/icons-material/InsertLink';
+import Tooltip from '@mui/material/Tooltip';
 import { Document } from 'core/defineStructure.js';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
@@ -40,7 +39,7 @@ const styles = theme => ({
     },
     helperText: {
         whiteSpace: 'pre-wrap',
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
 });
 
@@ -84,7 +83,7 @@ class ConnectedArmDocumentationView extends React.Component {
 
         return (
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="subtitle1">
                         Documentation
                         <Tooltip title={documentation === undefined ? 'Add Documentation' : 'Remove Documentation'} placement='bottom' enterDelay={1000}>
@@ -92,8 +91,7 @@ class ConnectedArmDocumentationView extends React.Component {
                                 <IconButton
                                     onClick={documentation === undefined ? this.props.onChange('addDocumentation') : this.props.onChange('deleteDocumentation')}
                                     className={classes.iconButton}
-                                    color={documentation === undefined ? 'primary' : 'secondary'}
-                                >
+                                    color={documentation === undefined ? 'primary' : 'secondary'}>
                                     {documentation === undefined ? <AddIcon/> : <RemoveIcon/>}
                                 </IconButton>
                             </span>
@@ -104,8 +102,7 @@ class ConnectedArmDocumentationView extends React.Component {
                                     onClick={this.addDocument}
                                     className={classes.iconButton}
                                     color='primary'
-                                    disabled={documentation === undefined || Object.keys(this.props.leafs).length < 1}
-                                >
+                                    disabled={documentation === undefined || Object.keys(this.props.leafs).length < 1}>
                                     <InsertLink/>
                                 </IconButton>
                             </span>
@@ -113,19 +110,20 @@ class ConnectedArmDocumentationView extends React.Component {
                     </Typography>
                 </Grid>
                 { documentation !== undefined &&
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <TextField
                                 label="Text"
                                 multiline
                                 fullWidth
-                                rowsMax="10"
+                                maxRows="10"
                                 helperText={issue && helperText}
-                                inputProps={{ spellCheck: 'true' }}
-                                FormHelperTextProps={{ className: classes.helperText }}
                                 value={descriptionText}
                                 className={classes.resultDisplayInput}
                                 onChange={this.props.onChange('textUpdate')}
-                            />
+                                slotProps={{
+                                    htmlInput: { spellCheck: 'true' },
+                                    formHelperText: { className: classes.helperText }
+                                }} />
                             <DocumentEditor
                                 parentObj={docObj}
                                 handleChange={this.props.onChange('updateDocument')}
@@ -138,12 +136,5 @@ class ConnectedArmDocumentationView extends React.Component {
     }
 }
 
-ConnectedArmDocumentationView.propTypes = {
-    documentation: PropTypes.object,
-    leafs: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
-
 const ArmDocumentationView = connect(mapStateToProps)(ConnectedArmDocumentationView);
-export default withStyles(styles)(ArmDocumentationView);
+export default withStyles(ArmDocumentationView, styles);

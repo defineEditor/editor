@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
  * This file is part of Visual Define-XML Editor. A program which allows to review  *
  * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,9 +13,8 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import Xport from 'xport-js';
-import { dialog } from 'electron';
-import path from 'path';
+import { dialog, path } from 'platform';
+import { readXptMetadata } from 'utils/xpt.js';
 
 const readContents = async (mainWindow, openDialogResult) => {
     const { filePaths, canceled } = openDialogResult;
@@ -23,24 +23,18 @@ const readContents = async (mainWindow, openDialogResult) => {
 
         await Promise.all(filePaths.map(async (file) => {
             try {
-                let xport = new Xport(file);
-                let varMetadata = await xport.getMetadata();
-                if (xport.members && xport.members.length === 1) {
-                    let ds = xport.members[0];
-                    metadata[ds.name] = {
-                        dsMetadata: { name: ds.name, label: ds.label, fileName: path.basename(file) },
-                        varMetadata,
-                        filePath: file,
-                    };
-                } else {
-                    metadata[path.basename(file).toUpperCase()] = { loadFailed: true };
-                }
+                const { name, label, variables } = await readXptMetadata(file);
+                metadata[name] = {
+                    dsMetadata: { name, label, fileName: path.basename(file) },
+                    varMetadata: variables,
+                    filePath: file,
+                };
             } catch (error) {
                 metadata[path.basename(file).toUpperCase()] = { loadFailed: true };
             }
         }));
 
-        mainWindow.webContents.send('xptMetadata', metadata);
+        mainWindow.send('xptMetadata', metadata);
     }
 };
 
@@ -49,15 +43,12 @@ const loadXptMetadata = async (mainWindow, options = {}) => {
     if (options.multiSelections) {
         properties.push('multiSelections');
     }
-    let result = await dialog.showOpenDialog(
-        mainWindow,
-        {
-            title: 'Load XPT Metadata',
-            filters: [{ name: 'XPT', extensions: ['xpt'] }],
-            properties
-        }
-    );
-    readContents(mainWindow, result);
+    let result = await dialog.showOpenDialog({
+        title: 'Load XPT Metadata',
+        filters: [{ name: 'XPT', extensions: ['xpt'] }],
+        properties
+    });
+    await readContents(mainWindow, result);
 };
 
 export default loadXptMetadata;

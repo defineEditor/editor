@@ -12,22 +12,20 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Link from '@material-ui/core/Link';
+import { makeStyles } from 'tss-react/mui';
+import Link from '@mui/material/Link';
 import { openModal } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     link: {
-        color: '#007BFF',
+        color: 'var(--mui-palette-primary-main)',
     },
 }));
 
 const VariableCodeListFormatter = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
+    let { classes } = getStyles();
 
     const handleOpen = (event) => {
         event.preventDefault();
@@ -49,10 +47,6 @@ const VariableCodeListFormatter = (props) => {
             {props.codeListLabel}
         </Link>
     );
-};
-
-VariableCodeListFormatter.propTypes = {
-    codeListOid: PropTypes.string,
 };
 
 export default VariableCodeListFormatter;

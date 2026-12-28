@@ -12,19 +12,22 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState, useEffect } from 'react';
-import { ipcRenderer } from 'electron';
-import classNames from 'classnames';
-import { makeStyles } from '@material-ui/core/styles';
-import { IconButton, Tooltip, Grid, Divider, InputBase } from '@material-ui/core';
-import {
-    KeyboardArrowDown as PreviousIcon,
-    KeyboardArrowUp as NextIcon,
-    TextFormat as MatchCaseIcon,
-    Clear as ClearIcon
-} from '@material-ui/icons';
+import { useState, useEffect, useSyncExternalStore } from 'react';
+import { bus } from 'platform';
+import { makeStyles } from 'tss-react/mui';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import Grid from '@mui/material/Grid';
+import Divider from '@mui/material/Divider';
+import InputBase from '@mui/material/InputBase';
+import PreviousIcon from '@mui/icons-material/KeyboardArrowDown';
+import NextIcon from '@mui/icons-material/KeyboardArrowUp';
+import MatchCaseIcon from '@mui/icons-material/TextFormat';
+import ClearIcon from '@mui/icons-material/Clear';
+import AppTheme from 'core/theme.js';
+import store from 'store/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     button: {
         marginLeft: theme.spacing(2),
     },
@@ -35,12 +38,13 @@ const getStyles = makeStyles(theme => ({
         borderRadius: '15px',
     },
     normal: {
-        backgroundImage: 'radial-gradient(#FFFFFF,#DDDDDD)',
-        border: '2px solid #CCCCCC',
+        backgroundColor: 'var(--mui-palette-background-paper)',
+        border: '1px solid var(--mui-palette-divider)',
     },
     noMatch: {
-        backgroundColor: '#ff6347',
-        border: '2px solid #ff6347',
+        backgroundColor: 'var(--mui-palette-background-paper)',
+        backgroundImage: 'linear-gradient(rgba(var(--mui-palette-error-mainChannel) / 0.2), rgba(var(--mui-palette-error-mainChannel) / 0.2))',
+        border: '2px solid var(--mui-palette-error-main)',
     },
     input: {
         marginLeft: theme.spacing(1),
@@ -49,8 +53,8 @@ const getStyles = makeStyles(theme => ({
     count: {
         width: 50,
         textAlign: 'center',
-        color: '#AAAAAA',
-        fontFamily: 'monospace',
+        color: 'var(--mui-palette-text-secondary)',
+        fontFamily: "'JetBrains Mono Variable', monospace",
         fontSize: 'large',
         marginLeft: theme.spacing(1),
         marginRight: theme.spacing(1),
@@ -58,7 +62,7 @@ const getStyles = makeStyles(theme => ({
 }));
 
 const FindInPage = (props) => {
-    const classes = getStyles();
+    const { classes, cx } = getStyles();
     const [result, setResult] = useState({});
     const [text, setText] = useState('');
     const [options, setOptions] = useState({
@@ -67,42 +71,47 @@ const FindInPage = (props) => {
 
     const onKeyDown = (event, searchText) => {
         if (event.keyCode === 27) {
-            ipcRenderer.send('closeFindInPage');
+            bus.send('closeFindInPage');
         } else if (event.keyCode === 13) {
             // Coming from onKeyDown event
             if (text === '') {
                 if (result.matches > 0) {
-                    ipcRenderer.send('findInPageClear');
+                    bus.send('findInPageClear');
                 }
                 setResult({});
             } else {
                 if (result === undefined || result.matches === undefined) {
-                    ipcRenderer.send('findInPageNext', { text, options: { ...options } });
+                    bus.send('findInPageNext', { text, options: { ...options } });
                 } else {
-                    ipcRenderer.send('findInPageNext', { text, options: { ...options, findNext: true } });
+                    bus.send('findInPageNext', { text, options: { ...options, findNext: true } });
                 }
             }
         } else if (typeof searchText === 'string') {
             // Coming from onHandleChange event
             if (searchText.length < 2) {
                 if (result.matches > 0) {
-                    ipcRenderer.send('findInPageClear');
+                    bus.send('findInPageClear');
                     setResult({});
                 }
             } else {
-                ipcRenderer.send('findInPageNext', { text: searchText, options: { ...options } });
+                bus.send('findInPageNext', { text: searchText, options: { ...options } });
             }
         }
     };
 
     const goTo = (forward) => () => {
         if (text !== '') {
-            ipcRenderer.send('findInPageNext', { text, options: { ...options, forward } });
+            bus.send('findInPageNext', { text, options: { ...options, forward } });
         }
     };
 
     const handleOption = (option) => (event) => {
-        setOptions({ ...options, [option]: !options[option] });
+        const newOptions = { ...options, [option]: !options[option] };
+        setOptions(newOptions);
+        // Search again, if something is being searched for
+        if (text !== '' && result.matches !== undefined) {
+            bus.send('findInPageNext', { text, options: newOptions });
+        }
     };
 
     useEffect(() => {
@@ -110,15 +119,15 @@ const FindInPage = (props) => {
             setResult(result);
         };
 
-        ipcRenderer.on('foundInPage', onFoundInPage);
+        bus.on('foundInPage', onFoundInPage);
 
         return function cleanup () {
-            ipcRenderer.removeListener('foundInPage', onFoundInPage);
+            bus.removeListener('foundInPage', onFoundInPage);
         };
     });
 
     const close = () => {
-        ipcRenderer.send('closeFindInPage');
+        bus.send('closeFindInPage');
     };
 
     const handleChange = (event) => {
@@ -129,8 +138,10 @@ const FindInPage = (props) => {
     return (
         <Grid
             container
-            alignItems='center'
-            className={classNames(classes.grid, result.matches === 0 && text.length > 0 ? classes.noMatch : classes.normal)}
+            className={cx(classes.grid, result.matches === 0 && text.length > 0 ? classes.noMatch : classes.normal)}
+            sx={{
+                alignItems: 'center'
+            }}
         >
             <InputBase
                 placeholder='Search'
@@ -150,32 +161,35 @@ const FindInPage = (props) => {
             <Tooltip title='Match Case' placement='right' enterDelay={500}>
                 <IconButton
                     color={options.matchCase ? 'primary' : 'default'}
-                    onClick={handleOption('matchCase')}
-                >
+                    onClick={handleOption('matchCase')}>
                     <MatchCaseIcon />
                 </IconButton>
             </Tooltip>
             <Divider orientation='vertical' flexItem />
-            <IconButton
-                color="default"
-                onClick={goTo(true)}
-            >
+            <IconButton color="default" onClick={goTo(true)}>
                 <PreviousIcon />
             </IconButton>
-            <IconButton
-                color="default"
-                onClick={goTo(false)}
-            >
+            <IconButton color="default" onClick={goTo(false)}>
                 <NextIcon />
             </IconButton>
-            <IconButton
-                color="default"
-                onClick={close}
-            >
+            <IconButton color="default" onClick={close}>
                 <ClearIcon />
             </IconButton>
         </Grid>
     );
 };
 
-export default FindInPage;
+const getGeneralSettings = () => store.getState().present.settings.general;
+
+// The find bar has a root of its own, outside of the application's theme. The colour mode is set on the
+// document, so its theme has to follow the settings too, or it would switch the whole window to "system"
+const ThemedFindInPage = () => {
+    const { appearance, disableAnimations } = useSyncExternalStore(store.subscribe, getGeneralSettings);
+    return (
+        <AppTheme appearance={appearance} disableAnimations={disableAnimations}>
+            <FindInPage />
+        </AppTheme>
+    );
+};
+
+export default ThemedFindInPage;

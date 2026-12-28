@@ -12,14 +12,20 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UI_OPENMODAL,
     UI_CLOSEMODAL,
 } from 'constants/action-types';
 import { ui } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {{ type: string[], props: Record<string, any> }} State */
+
 const initialState = ui.modal;
 
+/** @type {Update<State>} */
 const closeModal = (state, action) => {
     if (action.updateObj !== undefined && action.updateObj.type !== undefined) {
         let newState = { ...state };
@@ -39,6 +45,7 @@ const closeModal = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const openModal = (state, action) => {
     let newType = state.type.slice();
     newType.push(action.updateObj.type);
@@ -48,6 +55,7 @@ const openModal = (state, action) => {
     };
 };
 
+/** @type {Reducer<State>} */
 const modal = (state = initialState, action) => {
     switch (action.type) {
         case UI_OPENMODAL:

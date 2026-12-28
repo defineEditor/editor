@@ -12,13 +12,14 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Button from '@material-ui/core/Button';
-import Grid from '@material-ui/core/Grid';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Button from '@mui/material/Button';
+import Grid from '@mui/material/Grid';
+import Skeleton from '@mui/material/Skeleton';
+import Typography from '@mui/material/Typography';
+import CheekyText from 'components/utils/cheekyText.js';
+import { failedTexts, loadingTexts } from 'constants/cheekyTexts.js';
 
 const styles = theme => ({
     root: {
@@ -32,26 +33,34 @@ const styles = theme => ({
 
 class Loading extends React.Component {
     render () {
-        const { classes, onRetry } = this.props;
+        const { classes, onRetry, failed } = this.props;
         return (
             <div className={classes.root}>
-                <Grid container spacing={3} direction='column' alignItems='center'>
-                    <Grid item>
-                        <Typography variant="h6" color='textSecondary' display='inline'>
-                            Loading
+                <Grid container spacing={3} sx={{
+                    flexDirection: 'column',
+                    alignItems: 'center'
+                }}>
+                    <Grid>
+                        <Typography variant="h6" color='textSecondary' sx={{
+                            display: 'inline'
+                        }}>
+                            {failed
+                                ? <CheekyText key='failed' texts={failedTexts}>Not loaded</CheekyText>
+                                : <CheekyText key='loading' texts={loadingTexts}>Loading</CheekyText>
+                            }
                         </Typography>
                     </Grid>
-                    <Grid item>
-                        <CircularProgress className={classes.progress} />
-                    </Grid>
-                    <Grid item>
+                    { !failed && (
+                        <Grid>
+                            {[0, 1, 2, 3].map(row => <Skeleton key={row} width={360} height={28}/>)}
+                        </Grid>
+                    )}
+                    <Grid>
                         <Button
-                            color='default'
                             size='large'
                             variant='contained'
                             className={classes.button}
-                            onClick={onRetry}
-                        >
+                            onClick={onRetry}>
                             Retry
                         </Button>
                     </Grid>
@@ -61,9 +70,4 @@ class Loading extends React.Component {
     }
 }
 
-Loading.propTypes = {
-    classes: PropTypes.object.isRequired,
-    onRetry: PropTypes.func.isRequired,
-};
-
-export default withStyles(styles)(Loading);
+export default withStyles(Loading, styles);

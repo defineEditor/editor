@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
 import {
@@ -60,13 +59,11 @@ class ConnectedLinkedCodeListEditor extends React.Component {
     }
 
     handleChange = (event, option) => {
-        // tell bootstrap table to exit editing cell
+        // tell the table to exit editing the cell
         this.props.onUpdate(this.props.defaultValue);
         let selectedCodeListOid = option.value;
         if (selectedCodeListOid === this.props.row.linkedCodeListOid) {
             // when Esc is pressed, do nothing and exit editor
-            // rule disabled to show what happens if the value is not changed
-            // eslint-disable-next-line no-useless-return
             return;
         } else if (selectedCodeListOid === '') {
             // if empty row is selected, unlink the codelist if linked
@@ -151,13 +148,6 @@ class ConnectedLinkedCodeListEditor extends React.Component {
         );
     }
 }
-
-ConnectedLinkedCodeListEditor.propTypes = {
-    codeLists: PropTypes.object.isRequired,
-    defaultValue: PropTypes.string.isRequired,
-    row: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func
-};
 
 const LinkedCodeListEditor = connect(mapStateToProps, mapDispatchToProps, null, { forwardRef: true })(ConnectedLinkedCodeListEditor);
 export default LinkedCodeListEditor;

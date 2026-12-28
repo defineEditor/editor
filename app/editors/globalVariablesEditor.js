@@ -13,13 +13,12 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import TextField from '@mui/material/TextField';
 import EditingControlIcons from 'editors/editingControlIcons.js';
 
 const styles = theme => ({
@@ -103,9 +102,11 @@ class GlobalVariablesEditor extends React.Component {
                             value={this.state.studyDescription}
                             fullWidth
                             multiline
-                            inputProps={{ spellCheck: 'true' }}
                             onChange={this.handleChange('studyDescription')}
                             className={classes.inputField}
+                            slotProps={{
+                                htmlInput: { spellCheck: 'true' }
+                            }}
                         />
                     </ListItem>
                 </List>
@@ -114,13 +115,4 @@ class GlobalVariablesEditor extends React.Component {
     }
 }
 
-GlobalVariablesEditor.propTypes = {
-    globalVariables: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    onHelp: PropTypes.func,
-    onComment: PropTypes.func,
-};
-
-export default withStyles(styles)(GlobalVariablesEditor);
+export default withStyles(GlobalVariablesEditor, styles);

@@ -13,21 +13,25 @@
  ***********************************************************************************/
 
 import React from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import Switch from '@material-ui/core/Switch';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import TextField from '@material-ui/core/TextField';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import IconButton from '@material-ui/core/IconButton';
-import FolderOpen from '@material-ui/icons/FolderOpen';
-import InputAdornment from '@material-ui/core/InputAdornment';
+import { makeStyles } from 'tss-react/mui';
+import Switch from '@mui/material/Switch';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
+import IconButton from '@mui/material/IconButton';
+import FolderOpen from '@mui/icons-material/FolderOpen';
+import InputAdornment from '@mui/material/InputAdornment';
 import InternalHelp from 'components/utils/internalHelp.js';
-import MenuItem from '@material-ui/core/MenuItem';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
+import FormControl from '@mui/material/FormControl';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormLabel from '@mui/material/FormLabel';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import OldDataButton from 'components/settings/oldDataButton.js';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
     adorementIcon: {
         outline: 'none'
     },
@@ -67,21 +71,21 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const General = (props) => {
-    const classes = useStyles();
+    const { classes } = useStyles();
 
     return (
         <React.Fragment>
             <Typography variant="h4" gutterBottom align="left" color='textSecondary'>
-                General Settings
+                General settings
                 <InternalHelp helpId='SETTINGS_GENERAL'/>
             </Typography>
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="h6" gutterBottom align="left" color='textSecondary'>
                         System
                     </Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label="User Name"
                         value={props.state.settings.general.userName}
@@ -89,41 +93,46 @@ const General = (props) => {
                         className={classes.userName}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label="Controlled Terminology Folder"
                         value={props.state.settings.general.controlledTerminologyLocation}
                         disabled={true}
                         className={classes.location}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <InternalHelp helpId='CT_LOCATION' buttonType='icon'/>
-                                    <IconButton
-                                        color="default"
-                                        onClick={() => { props.selectLocation('ct'); }}
-                                        className={classes.adorementIcon}
-                                    >
-                                        <FolderOpen />
-                                    </IconButton>
-                                </InputAdornment>
-                            )
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <InternalHelp helpId='CT_LOCATION' buttonType='icon'/>
+                                        <IconButton
+                                            color="default"
+                                            onClick={() => { props.selectLocation('ct'); }}
+                                            className={classes.adorementIcon}>
+                                            <FolderOpen />
+                                        </IconButton>
+                                    </InputAdornment>
+                                )
+                            }
                         }}
                     />
                 </Grid>
-                <Grid item xs={12}>
-                    <TextField
-                        label="PDF Viewer"
-                        value={props.state.settings.general.pdfViewer}
-                        onChange={props.handleChange('general', 'pdfViewer')}
-                        className={classes.selector}
-                        select
-                    >
-                        <MenuItem key='pdf.js' value='PDF.js'>PDF.js</MenuItem>
-                        <MenuItem key='pdfium' value='PDFium'>PDFium</MenuItem>
-                    </TextField>
+                <Grid size={12}>
+                    <FormControl component='fieldset' margin='dense' sx={{ mx: 1 }}>
+                        <FormLabel component='legend'>Appearance</FormLabel>
+                        <RadioGroup
+                            row
+                            name='appearance'
+                            value={props.state.settings.general.appearance}
+                            onChange={props.handleChange('general', 'appearance')}
+                        >
+                            <FormControlLabel value='system' control={<Radio/>} label='System'/>
+                            <FormControlLabel value='light' control={<Radio/>} label='Light'/>
+                            <FormControlLabel value='dark' control={<Radio/>} label='Dark'/>
+                            <FormControlLabel value='trialAndError' control={<Radio/>} label='Trial &amp; Error (not serious)'/>
+                        </RadioGroup>
+                    </FormControl>
                 </Grid>
-                <Grid item>
+                <Grid>
                     <FormGroup>
                         <FormControlLabel
                             control={
@@ -136,27 +145,19 @@ const General = (props) => {
                             }
                             label='Disable UI animations'
                         />
-                        <FormControlLabel
-                            control={
-                                <Switch
-                                    checked={props.state.settings.general.checkForUpdates}
-                                    onChange={props.handleChange('general', 'checkForUpdates')}
-                                    color='primary'
-                                    className={classes.switch}
-                                />
-                            }
-                            label='Check for application updates'
-                        />
                     </FormGroup>
+                </Grid>
+                <Grid size={12}>
+                    <OldDataButton />
                 </Grid>
             </Grid>
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="h6" gutterBottom align="left" color='textSecondary'>
-                        Define-XML Save
+                        Define-XML save
                     </Typography>
                 </Grid>
-                <Grid item>
+                <Grid>
                     <FormGroup>
                         <FormControlLabel
                             control={
@@ -212,12 +213,12 @@ const General = (props) => {
                 </Grid>
             </Grid>
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="h6" gutterBottom align="left" color='textSecondary'>
-                        Define-XML Attributes
+                        Define-XML attributes
                     </Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label="Default Stylesheet Location"
                         value={props.state.settings.define.stylesheetLocation}
@@ -226,15 +227,16 @@ const General = (props) => {
                         className={classes.textField}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label="Schema Location (v2.0)"
                         value={props.state.settings.define.schemaLocation200}
                         onChange={props.handleChange('define', 'schemaLocation200')}
+                        helperText="Pairs of a namespace and the location of its schema, separated by spaces"
                         className={classes.textField}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label="Schema Location (v2.1)"
                         value={props.state.settings.define.schemaLocation210}
@@ -242,7 +244,7 @@ const General = (props) => {
                         className={classes.textField}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     <Switch
                         checked={!props.state.defaultSource}
                         onChange={props.handleChange('defaultSource')}
@@ -250,7 +252,7 @@ const General = (props) => {
                         className={classes.switchSource}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     <TextField
                         label="Source System"
                         disabled={props.state.defaultSource}
@@ -259,7 +261,7 @@ const General = (props) => {
                         className={classes.sourceSystem}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     <TextField
                         label="Source System Version"
                         disabled={props.state.defaultSource || props.state.settings.sourceSystem === props.appName}

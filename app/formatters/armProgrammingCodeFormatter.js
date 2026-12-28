@@ -13,17 +13,17 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import DocumentFormatter from 'formatters/documentFormatter.js';
+import CodeBlock from 'components/utils/codeBlock.js';
 
 const styles = theme => ({
     context: {
         fontSize: '11px',
-        color: '#000000',
+        color: 'var(--mui-palette-text-primary)',
     },
     code: {
-        fontFamily: 'Courier',
+        fontFamily: "'JetBrains Mono Variable', monospace",
         fontWeight: 500,
         whiteSpace: 'pre-wrap',
     },
@@ -47,11 +47,7 @@ class ArmProgrammingCodeFormatter extends React.Component {
                 { context !== undefined && (<div className={classes.context} key='context'>{context}</div>) }
                 { code !== undefined && (
                     language ? (
-                        <pre className={this.props.showLineNumbersInCode ? 'line-numbers' : undefined}>
-                            <code className={`language-${language}`}>
-                                {code}
-                            </code>
-                        </pre>
+                        <CodeBlock code={code} language={language} lineNumbers={this.props.showLineNumbersInCode}/>
                     ) : (
                         <div className={classes.code} key='code'>
                             {code}
@@ -64,11 +60,4 @@ class ArmProgrammingCodeFormatter extends React.Component {
     }
 }
 
-ArmProgrammingCodeFormatter.propTypes = {
-    classes: PropTypes.object,
-    programmingCode: PropTypes.object.isRequired,
-    leafs: PropTypes.object.isRequired,
-    showLineNumbersInCode: PropTypes.bool,
-};
-
-export default withStyles(styles)(ArmProgrammingCodeFormatter);
+export default withStyles(ArmProgrammingCodeFormatter, styles);

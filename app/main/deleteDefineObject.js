@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,17 +13,17 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
-import path from 'path';
-import { app } from 'electron';
+import { fs } from 'platform';
+import definePath from './definePath.js';
 
-function deleteDefineObject (defineId) {
-    let pathToDefines = path.join(app.getPath('userData'), 'defines');
-    let file = path.join(pathToDefines, defineId + '.nogz');
+async function deleteDefineObject (defineId) {
+    let file = definePath(defineId);
 
-    fs.unlink(file, (err) => {
-        if (err) throw new Error('Could not remove file ' + file + '.');
-    });
+    try {
+        await fs.unlink(file);
+    } catch (err) {
+        throw new Error('Could not remove file ' + file + '.', { cause: err });
+    }
 }
 
-module.exports = deleteDefineObject;
+export default deleteDefineObject;

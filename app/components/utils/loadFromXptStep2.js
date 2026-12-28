@@ -12,19 +12,18 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import React, { useState } from 'react';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import TextField from '@material-ui/core/TextField';
-import FormControl from '@material-ui/core/FormControl';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Switch from '@material-ui/core/Switch';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
+import { useState } from 'react';
+import { makeStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
+import FormControl from '@mui/material/FormControl';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Switch from '@mui/material/Switch';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     button: {
         marginRight: theme.spacing(1),
     },
@@ -43,7 +42,7 @@ const getStyles = makeStyles(theme => ({
 
 const LoadFromXptStep2 = (props) => {
     const [options, setOptions] = useState(props.options);
-    let classes = getStyles();
+    let { classes } = getStyles();
 
     const handleChange = (option) => (event) => {
         // Get the next dataType in the list
@@ -70,11 +69,11 @@ const LoadFromXptStep2 = (props) => {
     }
 
     return (
-        <Grid container direction='column' spacing={1}>
-            <Grid item className={classes.options}>
+        <Grid container sx={{ flexDirection: 'column' }} spacing={1}>
+            <Grid className={classes.options}>
                 <FormControl component="fieldset" className={classes.formControl}>
                     <Typography variant="h5" gutterBottom align="left" color='textSecondary'>
-                        Metadata Options
+                        Metadata options
                     </Typography>
                     <FormGroup>
                         <FormControlLabel
@@ -127,7 +126,7 @@ const LoadFromXptStep2 = (props) => {
                         />
                     </FormGroup>
                     <Typography variant="h5" gutterBottom align="left" color='textSecondary'>
-                        Data Options
+                        Data options
                     </Typography>
                     <FormGroup>
                         <FormControlLabel
@@ -155,7 +154,7 @@ const LoadFromXptStep2 = (props) => {
                             label='Derive Numeric Type and Length'
                         />
                         <Grid container>
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label="Minimal Length"
                                     disabled={!options.deriveNumericType}
@@ -166,7 +165,7 @@ const LoadFromXptStep2 = (props) => {
                                     className={classes.minNumLength}
                                 />
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label="Max Number of Decimal Places"
                                     disabled={!options.deriveNumericType}
@@ -185,11 +184,13 @@ const LoadFromXptStep2 = (props) => {
                     </FormGroup>
                 </FormControl>
             </Grid>
-            <Grid item>
-                <Grid container justify='flex-end'>
-                    <Grid item>
+            <Grid>
+                <Grid container sx={{
+                    justifyContent: 'flex-end'
+                }}>
+                    <Grid>
                         <Button
-                            color="primary"
+                            color="default"
                             onClick={props.onCancel}
                             className={classes.button}
                         >
@@ -197,7 +198,7 @@ const LoadFromXptStep2 = (props) => {
                         </Button>
                         <Button
                             variant="contained"
-                            color="primary"
+                            color="default"
                             onClick={props.onBack}
                             className={classes.button}
                         >
@@ -217,14 +218,6 @@ const LoadFromXptStep2 = (props) => {
             </Grid>
         </Grid>
     );
-};
-
-LoadFromXptStep2.propTypes = {
-    options: PropTypes.object.isRequired,
-    handleOptions: PropTypes.func.isRequired,
-    onBack: PropTypes.func.isRequired,
-    onNext: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
 };
 
 export default LoadFromXptStep2;

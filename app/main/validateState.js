@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
  * This file is part of Visual Define-XML Editor. A program which allows to review  *
  * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,42 +13,27 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import fs from 'fs';
-import { app } from 'electron';
-import path from 'path';
-import { promisify } from 'util';
+import { fs, path } from 'platform';
 
-const access = promisify(fs.access);
-const readFile = promisify(fs.readFile);
-const writeFile = promisify(fs.writeFile);
-
-const isAccessible = async (path) => {
-    const result = await access(path, fs.constants.F_OK)
-        .then(() => true)
-        .catch(() => false);
-
-    return result;
-};
-
-const validateState = async (options = {}) => {
+// Checks the state.json in "directory" against the define and CT files, and writes back a cleaned
+// version. ctTargetDir is where the CT files are going to be used from.
+const validateState = async ({ directory, definesDir, ctDir, ctTargetDir = ctDir, cleanDefines = false, cleanCodeLists = false }) => {
     try {
-        const cleanCodeLists = options.cleanCodeLists || false;
-        const cleanDefines = options.cleanDefines || false;
-        const pathToUserData = app.getPath('userData');
-        const pathToState = path.join(pathToUserData, 'state.json');
+        const pathToState = path.join(directory, 'state.json');
 
-        let fileData = await readFile(pathToState);
-        let state = JSON.parse(fileData);
+        let state = JSON.parse(await fs.readFile(pathToState, 'utf8'));
 
         let ctPathUpdated = false;
+        /** @type {{ defines: string[], ct: string[] }} */
         let missingFiles = { defines: [], ct: [] };
 
         // Check for missing CT
         if (state && state.controlledTerminology && state.controlledTerminology.byId) {
             await Promise.all(Object.values(state.controlledTerminology.byId).map(async (ct) => {
-                // Check if file exists;
-                let pathToCurrentCt = path.join(pathToUserData, 'controlledTerminology', path.basename(ct.pathToFile));
-                if (!await isAccessible(pathToCurrentCt)) {
+                // Check if file exists; the stored path can use the separators of another system
+                const fileName = path.basename(ct.pathToFile.replace(/\\/g, '/'));
+                const pathToCurrentCt = path.join(ctTargetDir, fileName);
+                if (!(await fs.exists(path.join(ctDir, fileName)))) {
                     missingFiles.ct.push(ct.id);
                     if (cleanCodeLists) {
                         delete state.controlledTerminology.byId[ct.id];
@@ -67,7 +53,7 @@ const validateState = async (options = {}) => {
         if (state && state.defines && state.defines.byId) {
             await Promise.all(Object.values(state.defines.byId).map(async (define) => {
                 // Check if file exists;
-                if (!await isAccessible(path.join(pathToUserData, 'defines', define.id + '.nogz'))) {
+                if (!(await fs.exists(path.join(definesDir, define.id + '.nogz')))) {
                     missingFiles.defines.push(define.id);
                     if (cleanDefines) {
                         delete state.defines.byId[define.id];
@@ -81,13 +67,8 @@ const validateState = async (options = {}) => {
         // Check references to missing defines in studies
         if (cleanDefines) {
             if (state && state.studies && state.studies.byId) {
-                Object.keys(state.studies.byId).forEach(studyId => {
-                    const study = state.studies.byId[studyId];
-                    study.defineIds.forEach(defineId => {
-                        if (missingFiles.defines.includes(defineId)) {
-                            study.defineIds.splice(study.defineIds.indexOf(defineId), 1);
-                        }
-                    });
+                Object.values(state.studies.byId).forEach(study => {
+                    study.defineIds = study.defineIds.filter(defineId => !missingFiles.defines.includes(defineId));
                 });
             } else {
                 return { passed: false, issues: ['Invalid state.json - no studies'] };
@@ -95,11 +76,11 @@ const validateState = async (options = {}) => {
         }
 
         if ((cleanCodeLists && missingFiles.ct.length > 0) || (cleanDefines && missingFiles.defines.length > 0) || ctPathUpdated) {
-            await writeFile(pathToState, JSON.stringify(state, null, 4));
+            await fs.writeFile(pathToState, JSON.stringify(state, null, 4));
         }
-        return { passed: true, issues: missingFiles.defines.concat(missingFiles.ct) };
+        return { passed: true, issues: missingFiles.defines.concat(missingFiles.ct), missing: missingFiles };
     } catch (error) {
-        return { passed: false, issues: ['Validation of state.json failed' + error.message] };
+        return { passed: false, issues: ['Validation of state.json failed: ' + error.message] };
     }
 };
 

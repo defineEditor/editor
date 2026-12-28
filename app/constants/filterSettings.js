@@ -101,4 +101,5 @@ const filterSettings = {
     comparators,
 };
 
+export { filterFieldsByType, comparators };
 export default filterSettings;

@@ -12,16 +12,14 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import React from 'react';
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import CdiscLibraryProducts from 'components/cdiscLibrary/products.js';
 import CdiscLibraryItemGroups from 'components/cdiscLibrary/itemGroups.js';
 import CdiscLibraryItems from 'components/cdiscLibrary/items.js';
 import NavigationBar from 'core/navigationBar.js';
 
-const getStylesMain = makeStyles(theme => ({
+const getStylesMain = makeStyles()(theme => ({
     body: {
         paddingTop: theme.spacing(8),
         height: '100%',
@@ -35,7 +33,7 @@ const getStylesMain = makeStyles(theme => ({
     }
 }));
 
-const getStylesVarDs = makeStyles(theme => ({
+const getStylesVarDs = makeStyles()(theme => ({
     body: {
         display: 'flex',
         width: '100%',
@@ -51,10 +49,10 @@ const CdiscLibraryMain = (props) => {
     const settings = useSelector(state => state.present.settings.cdiscLibrary);
     let currentView, classes;
     if (mountPoint === 'main') {
-        classes = getStylesMain();
+        classes = getStylesMain().classes;
         currentView = useSelector(state => state.present.ui.cdiscLibrary.currentView); // eslint-disable-line react-hooks/rules-of-hooks
     } else if (['variables', 'datasets'].includes(mountPoint)) {
-        classes = getStylesVarDs();
+        classes = getStylesVarDs().classes;
         currentView = useSelector(state => state.present.ui.tabs.settings[state.present.ui.tabs.currentTab].cdiscLibrary.currentView); // eslint-disable-line react-hooks/rules-of-hooks
     }
 
@@ -83,13 +81,6 @@ const CdiscLibraryMain = (props) => {
             )}
         </div>
     );
-};
-
-CdiscLibraryMain.propTypes = {
-    mountPoint: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    onClose: PropTypes.func,
-    position: PropTypes.number,
 };
 
 export default CdiscLibraryMain;

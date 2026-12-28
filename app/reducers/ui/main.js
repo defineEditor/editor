@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UI_TOGGLEMAINMENU,
     UI_CHANGEPAGE,
@@ -29,8 +31,13 @@ import {
 } from 'constants/action-types';
 import { ui } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {Omit<typeof ui.main, 'quitNormally' | 'actionHistory'> & { quitNormally: boolean | null, actionHistory: string[] }} State */
+
+/** @type {State} */
 const initialState = ui.main;
 
+/** @type {Update<State>} */
 const toggleMainMenu = (state, action) => {
     return {
         ...state,
@@ -38,6 +45,7 @@ const toggleMainMenu = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const changePage = (state, action) => {
     // After the page is selected, close main menu
     if (action.updateObj.page === 'editor' && action.updateObj.defineId) {
@@ -60,6 +68,7 @@ const changePage = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDefineAdd = (state, action) => {
     // If Define-XML is replaced, then reset the current Define/Study settings
     if (action.updateObj.define && action.updateObj.define.id === state.currentDefineId) {
@@ -75,6 +84,7 @@ const handleDefineAdd = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDefineDelete = (state, action) => {
     // If Define or study is removed and it is a current define, set currentDefine/StudyId to blank
     if (action.deleteObj.defineId === state.currentDefineId) {
@@ -90,6 +100,7 @@ const handleDefineDelete = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleStudyDelete = (state, action) => {
     let idExists = action.deleteObj.defineIds.some(defineId => {
         return state.currentDefineId === defineId;
@@ -107,14 +118,17 @@ const handleStudyDelete = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const appQuit = (state, action) => {
     return { ...state, quitNormally: true, isCurrentDefineSaved: true };
 };
 
+/** @type {Update<State>} */
 const appSave = (state, action) => {
     return { ...state, isCurrentDefineSaved: true, lastSaveHistoryIndex: action.updateObj.lastSaveHistoryIndex };
 };
 
+/** @type {Update<State>} */
 const updateMain = (state, action) => {
     if (action.updateObj.hasOwnProperty('rowsPerPage')) {
         return { ...state, ...action.updateObj, rowsPerPage: { ...state.rowsPerPage, ...action.updateObj.rowsPerPage } };
@@ -123,31 +137,37 @@ const updateMain = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const toggleReviewMode = (state, action) => {
     return { ...state, reviewMode: !state.reviewMode };
 };
 
+/** @type {Update<State>} */
 const updateCopyBuffer = (state, action) => {
     return { ...state, copyBuffer: { ...state.copyBuffer, [action.updateObj.tab]: action.updateObj.buffer } };
 };
 
+/** @type {Update<State>} */
 const deleteCodeLists = (state, action) => {
     if (state.copyBuffer.hasOwnProperty('codeLists') && action.deleteObj.codeListOids.includes(state.copyBuffer.codeLists.codeListOid)) {
-        return { ...state, copyBuffer: { ...state.copyBuffer, codeLists: undefined }, };
+        return { ...state, isCurrentDefineSaved: false, copyBuffer: { ...state.copyBuffer, codeLists: undefined }, };
     } else {
-        return state;
+        return { ...state, isCurrentDefineSaved: false };
     }
 };
 
+/** @type {Update<State>} */
 const handleDummyAction = (state, action) => {
     return { ...state, dummyActionTimeStamp: new Date().toString() };
 };
 
+/** @type {Update<State>} */
 const handleOdmChange = (state, action) => {
     // Set copy buffer to blank
     return { ...state, copyBuffer: {} };
 };
 
+/** @type {Reducer<State>} */
 const main = (state = initialState, action) => {
     let newState;
     // Save action in the history
