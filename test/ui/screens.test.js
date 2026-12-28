@@ -52,6 +52,35 @@ describe('the editor', () => {
     });
 });
 
+describe('a where clause written as text', () => {
+    const save = () => browser.key('s', 'KeyS', 83, { modifiers: 2 });
+    const write = async text => {
+        await click('[role=dialog] textarea:not([aria-hidden])');
+        await browser.key('a', 'KeyA', 65, { modifiers: 2 });
+        await browser.type(text);
+    };
+
+    it('is saved only when it is valid', async () => {
+        await openTab('Analysis Results');
+        await click('button:has([data-testid=EditIcon])');
+        await click('[aria-label="Edit Selection Criteria"] button');
+        await click('[role=dialog] label', 'Interactive Mode');
+        await write('PARAMCD EQ "AL');
+        await save();
+        await browser.sleep(300);
+        expectNoErrors('invalid where clause');
+        expect(await browser.evaluate(() => document.querySelector('[role=dialog] textarea').value)).toBe('PARAMCD EQ "AL');
+        await write('PARAMCD LE "5"" x"');
+        await save();
+        await browser.until(() => !document.querySelector('[role=dialog]'));
+        await click('button', 'Save');
+        await browser.until(() => !document.querySelector('[aria-label="Edit Selection Criteria"]'));
+        await shot('Where clause');
+        expect(await browser.evaluate(() => document.getElementById('root').innerText)).toContain('PARAMCD LE \'5" x\'');
+        expectNoErrors('valid where clause');
+    });
+});
+
 describe('the menu of a row', () => {
     it('adds one row when an item is double-clicked', async () => {
         const rows = () => browser.evaluate(() => document.querySelectorAll('tbody tr').length);

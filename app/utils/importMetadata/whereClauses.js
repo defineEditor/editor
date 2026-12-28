@@ -18,6 +18,8 @@
 import { WhereClause } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 import clone from 'utils/clone.js';
+import deepEqual from 'utils/equal.js';
+import { getWhereClauseAsText } from 'utils/defineStructureUtils.js';
 import { convertWhereClauseLineToRangeChecks, validateWhereClauseLine } from 'utils/parseWhereClause.js';
 import { addSource } from 'utils/importMetadata/changes.js';
 import { isChanged } from 'utils/importMetadata/common.js';
@@ -41,6 +43,20 @@ const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourc
     const newOid = () => getOid('WhereClause', Object.keys({ ...mdv.whereClauses, ...newWhereClauses }));
     // A copy, as sources are added to it, with what earlier rows of this import changed
     const present = () => clone(updatedWhereClauses[/** @type {string} */ (whereClauseOid)] || mdv.whereClauses[/** @type {string} */ (whereClauseOid)]);
+    // Several items can share a where clause: the last one would win
+    const checkConsistency = (/** @type {any[]} */ rangeChecks) => {
+        if (whereClauseOid === undefined) {
+            return;
+        }
+        const imported = changes.importedRangeChecks[whereClauseOid];
+        if (imported !== undefined && !deepEqual(imported, rangeChecks)) {
+            errors.push({
+                id: 'inconsistentImport',
+                message: `Where Clause **${getWhereClauseAsText(mdv.whereClauses[whereClauseOid], mdv)}** is used by different items and is imported more than once with different conditions. Either use the same conditions or unlink the where clause first.`
+            });
+        }
+        changes.importedRangeChecks[whereClauseOid] = rangeChecks;
+    };
     if (text) {
         if (!validateWhereClauseLine(text, mdv, itemGroupOid)) {
             errors.push({
@@ -50,6 +66,7 @@ const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourc
             return undefined;
         }
         const rangeChecks = convertWhereClauseLineToRangeChecks(text, mdv, itemGroupOid);
+        checkConsistency(rangeChecks);
         /** @type {any} */
         let whereClause;
         if (whereClauseOid === undefined) {
@@ -78,6 +95,7 @@ const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourc
         return whereClause.oid;
     } else if (text === '' && sourceType === 'valueLists') {
         // Keep the where clause and set it to blank
+        checkConsistency([]);
         /** @type {any} */
         let whereClause;
         if (whereClauseOid === undefined) {

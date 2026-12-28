@@ -220,12 +220,6 @@ class WhereClause {
             rangeChecks: this.rangeChecks
         });
     }
-    /** @param {T.MetaDataVersion} [mdv] required: there is no text without the names */
-    toString (mdv) {
-        return this.rangeChecks
-            .map(rangeCheck => /** @type {RangeCheck} */ (rangeCheck).toString(mdv))
-            .join(' AND ');
-    }
 }
 
 /** @implements {T.RangeCheck} */
@@ -257,43 +251,6 @@ class RangeCheck {
             checkValues: this.checkValues.slice(),
             itemGroupOid: this.itemGroupOid
         });
-    }
-    /** @param {T.MetaDataVersion} [mdv] required: there is no text without the names */
-    toString (mdv) {
-        const { itemDefs, itemGroups } = /** @type {T.MetaDataVersion} */ (mdv);
-        /** @param {string} value */
-        function surroundWithQuotes (value) {
-            if (/'/.test(value) && /"/.test(value) && /\s/.test(value)) {
-                // TODO Throw an error -> cannot handle such values at the moment
-                return value;
-            }
-            if (/"/.test(value) && /\s/.test(value)) {
-                return "'" + value + "'";
-            } else if (/'/.test(value) || /\s/.test(value)) {
-                return '"' + value + '"';
-            } else {
-                return value;
-            }
-        }
-        let result;
-        let itemName = itemDefs[/** @type {string} */ (this.itemOid)].name;
-        if (this.itemGroupOid !== undefined) {
-            let itemGroupName = itemGroups[this.itemGroupOid].name;
-            result = itemGroupName + '.' + itemName + ' ' + this.comparator + ' ';
-        } else {
-            result = itemName + ' ' + this.comparator + ' ';
-        }
-        if (this.checkValues.length > 0) {
-            if (['IN', 'NOTIN'].indexOf(/** @type {string} */ (this.comparator)) >= 0) {
-                result +=
-          '(' +
-          this.checkValues.map(value => surroundWithQuotes(value)).join(', ') +
-          ')';
-            } else {
-                result += surroundWithQuotes(this.checkValues[0]);
-            }
-        }
-        return result;
     }
 }
 

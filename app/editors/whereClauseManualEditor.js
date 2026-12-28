@@ -59,6 +59,12 @@ class WhereClauseManualEditor extends React.Component {
         ));
     }
 
+    isValid = () => {
+        const { mdv, dataset, fixedDataset, isRequired } = this.props;
+        const { whereClauseLine } = this.state;
+        return !(isRequired && whereClauseLine.trim() === '') && validateWhereClauseLine(whereClauseLine, mdv, dataset.oid, fixedDataset);
+    }
+
     save = () => {
         // Convert to range checks
         this.props.onSave(convertWhereClauseLineToRangeChecks(
@@ -76,23 +82,16 @@ class WhereClauseManualEditor extends React.Component {
         if (event.key === 'Escape' || event.keyCode === 27) {
             this.cancel();
         } else if (event.ctrlKey && (event.keyCode === 83)) {
-            this.save();
+            if (this.isValid()) {
+                this.save();
+            }
         }
         event.stopPropagation();
     }
 
     render () {
         const { classes } = this.props;
-        let wcIsInvalid = !validateWhereClauseLine(
-            this.state.whereClauseLine,
-            this.props.mdv,
-            this.props.dataset.oid,
-            this.props.fixedDataset,
-        );
-
-        if (this.props.isRequired && this.state.whereClauseLine.trim() === '') {
-            wcIsInvalid = true;
-        }
+        const wcIsInvalid = !this.isValid();
 
         return (
             <Grid container spacing={2} onKeyDown={this.onKeyDown} tabIndex='0' sx={{
@@ -105,6 +104,7 @@ class WhereClauseManualEditor extends React.Component {
                                 <Switch
                                     checked={false}
                                     onChange={this.changeEditingMode}
+                                    disabled={!validateWhereClauseLine(this.state.whereClauseLine, this.props.mdv, this.props.dataset.oid)}
                                     className={classes.switch}
                                     color="primary"
                                 />

@@ -112,7 +112,6 @@ class ConnectedDescriptionEditor extends React.Component {
             // Focusing on the root element to fire all onBlur events for input fields
             this.rootRef.current.focus();
             // Call save through dummy setState to verify all states were updated
-            // TODO Check if this guarantees that all onBlurs are finished, looks like it is not
             this.setState({}, this.save);
         }
     }

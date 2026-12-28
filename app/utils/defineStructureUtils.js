@@ -77,22 +77,13 @@ export const setDescription = (object, value, language = 'en') => {
     }
 };
 
+// Quoted so that utils/parseWhereClause.js reads the same value: a quote within the same quotes is doubled
 const surroundWithQuotes = (value, type) => {
-    if (/'/.test(value) && /"/.test(value) && /\s/.test(value)) {
-        // TODO Throw an error -> cannot handle such values at the moment
+    if (['float', 'integer'].includes(type) && /^[\w.+-]+$/.test(value)) {
         return value;
     }
-    if (/"/.test(value) && /\s/.test(value)) {
-        return "'" + value + "'";
-    } else if (/'/.test(value) || /\s/.test(value)) {
-        return '"' + value + '"';
-    } else {
-        if (!['float', 'integer'].includes(type) || value === '') {
-            return '"' + value + '"';
-        } else {
-            return value;
-        }
-    }
+    const quote = value.includes('"') && !value.includes("'") ? "'" : '"';
+    return quote + value.replaceAll(quote, quote + quote) + quote;
 };
 
 const getRangeCheckAsText = (object, mdv, options = {}) => {

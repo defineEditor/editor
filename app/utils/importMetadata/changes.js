@@ -40,6 +40,8 @@ export const createChanges = (mdv) => ({
     newWhereClauses: {},
     /** @type {Record<string, any>} */
     updatedWhereClauses: {},
+    /** @type {Record<string, any[]>} range checks of the present where clauses which are in the import */
+    importedRangeChecks: {},
     addedSources: {
         /** @type {Record<string, string[]>} */
         codeLists: {},

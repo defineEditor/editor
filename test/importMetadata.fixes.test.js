@@ -217,6 +217,17 @@ describe('variables of new datasets and where clauses', () => {
         expect(only(result.newWhereClauses).rangeChecks[0].itemOid).toBe(added.oid);
     });
 
+    it('reports different conditions for one where clause', () => {
+        // WC.ALT is used by the value level and by the analysis result
+        const both = (whereClause, criteria) => convert({
+            varData: [{ dataset: 'ADLB', variable: 'AVAL.ALT', whereClause }], ...analysisResult({ criteria }),
+        });
+        const message = /^Where Clause \*\*ADLB\.PARAMCD EQ "ALT"\*\* is used by different items/;
+        expect(() => both('PARAMCD EQ AST', 'PARAMCD EQ ALT')).toThrow(message);
+        expect(() => both('PARAMCD EQ ALT', 'PARAMCD EQ AST')).toThrow(message);
+        expect(both('PARAMCD EQ AST', 'ADLB.PARAMCD EQ "AST"').updatedWhereClauses['WC.ALT'].rangeChecks[0].checkValues).toEqual(['AST']);
+    });
+
     it('updates the where clause of an existing value level with an added variable', () => {
         const result = convert({
             varData: [{ dataset: 'ADLB', variable: 'AVAL.ALT', whereClause: 'ADDED EQ 1' }, { dataset: 'ADLB', variable: 'ADDED' }],
