@@ -37,6 +37,7 @@ import {
 } from 'constants/action-types';
 import deepEqual from 'utils/equal.js';
 import { ItemDef, TranslatedText, Origin } from 'core/defineStructure.js';
+import { changedText } from 'utils/defineStructureUtils.js';
 import { deleteDuplicateComments } from 'utils/deleteDuplicateUtils.js';
 
 const updateItemDef = (state, action) => {
@@ -353,7 +354,7 @@ const updateItemsBulk = (state, action) => {
                     // For those attributes it is a simple set
                     updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], [field.attr]: value }) };
                 } else if (field.attr === 'label') {
-                    let descriptions = [{ ...new TranslatedText({ lang: action.updateObj.lang, value }) }];
+                    let descriptions = [changedText(state[itemDefOid].descriptions[0], value, action.updateObj.lang)];
                     updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], descriptions }) };
                 }
             } else if (field.updateType === 'replace') {

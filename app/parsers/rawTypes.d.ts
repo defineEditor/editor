@@ -95,6 +95,7 @@ export interface CodeListAttributes extends Partial<T.CodeList> {
     sASFormatName?: string;
 }
 export interface CodeList extends Element<CodeListAttributes> {
+    description?: Description[];
     alias?: Alias[];
     codeListItem?: CodeListItem[];
     enumeratedItem?: EnumeratedItem[];

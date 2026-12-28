@@ -38,7 +38,8 @@ import {
     DEL_DUPLICATEMETHODS,
     DEL_CODELISTS,
 } from 'constants/action-types';
-import { ItemGroup, TranslatedText, DatasetClass, Leaf, ItemRef } from 'core/defineStructure.js';
+import { ItemGroup, DatasetClass, Leaf, ItemRef } from 'core/defineStructure.js';
+import { setDescription } from 'utils/defineStructureUtils.js';
 import getOid from 'utils/getOid.js';
 import { deleteDuplicateComments, deleteDuplicateMethods } from 'utils/deleteDuplicateUtils.js';
 import deleteRoleCodeLists from 'utils/deleteRoleCodeLists.js';
@@ -71,15 +72,11 @@ const updateItemGroup = (state, action) => {
     }
 
     if (updateObj.hasOwnProperty('description')) {
-        // Delete description if the value is blank;
-        if (updateObj.description === '') {
-            updateObj.descriptions = [];
-            delete updateObj.description;
-        } else {
-            // Otherwise update the description;
-            let newDescription = { ...new TranslatedText({ value: updateObj.description }) };
-            updateObj.descriptions = [newDescription];
-        }
+        // A blank value deletes the description
+        const described = { descriptions: state[action.oid].descriptions };
+        setDescription(described, updateObj.description);
+        updateObj.descriptions = described.descriptions;
+        delete updateObj.description;
     }
 
     if (updateObj.hasOwnProperty('datasetClass')) {

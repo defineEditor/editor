@@ -486,9 +486,7 @@ function createItemGroupDef (data, options) {
             result['ItemRef'].push(createItemRef(itemRef, options));
         });
         // Add alias
-        if (data.alias !== undefined) {
-            result['Alias'] = createAlias(data.alias, options);
-        }
+        addAliases(result, data, options);
         // Add leaf. Datasets without a location can have a blank one.
         if (data.leaf !== undefined && (data.leaf.id || data.leaf.href || data.leaf.title)) {
             result['def:leaf'] = createLeaf(data.leaf, options);
@@ -496,6 +494,18 @@ function createItemGroupDef (data, options) {
     }
 
     return result;
+}
+
+/**
+ * @param {XmlSpec} result
+ * @param {{ alias?: T.Alias, otherAliases?: T.Alias[] }} data
+ * @param {VersionOptions} options
+ */
+function addAliases (result, { alias, otherAliases = [] }, options) {
+    const aliases = alias === undefined ? otherAliases : [alias, ...otherAliases];
+    if (aliases.length > 0) {
+        result['Alias'] = aliases.map(item => createAlias(item, options));
+    }
 }
 
 /**
@@ -588,6 +598,8 @@ function createItemDef (data, options) {
         if (data.codeListOid !== undefined) {
             result['CodeListRef'] = { '@CodeListOID': data.codeListOid };
         }
+        // Add Alias
+        addAliases(result, data, options);
         // Add Origin
         // 2.0.0 allows only one origin
         if (data.origins.length !== 0) {
@@ -660,6 +672,11 @@ function createCodeList (data, options) {
                 result['@' + attr] = attributes[attr];
             }
         }
+        // Add Description
+        // Codelists saved by old versions do not have descriptions
+        if (data.descriptions?.length > 0) {
+            result['Description'] = data.descriptions.map(description => createTranslatedText(description, options));
+        }
         // Add EnumeratedItem
         if (data.enumeratedItems !== undefined && data.itemOrder.length > 0) {
             result['EnumeratedItem'] = [];
@@ -679,9 +696,7 @@ function createCodeList (data, options) {
             result['ExternalCodeList'] = createExternalCodeList(data.externalCodeList, options);
         }
         // Add Alias
-        if (data.alias !== undefined) {
-            result['Alias'] = createAlias(data.alias, options);
-        }
+        addAliases(result, data, options);
     }
 
     return result;
@@ -711,9 +726,7 @@ function createEnumeratedItem (data, position, options) {
             }
         }
         // Add Alias
-        if (data.alias !== undefined) {
-            result['Alias'] = createAlias(data.alias, options);
-        }
+        addAliases(result, data, options);
     }
 
     return result;
@@ -751,9 +764,7 @@ function createCodeListItem (data, position, options) {
         }
 
         // Add Alias
-        if (data.alias !== undefined) {
-            result['Alias'] = createAlias(data.alias, options);
-        }
+        addAliases(result, data, options);
     }
 
     return result;

@@ -75,22 +75,11 @@ function parseDocumentCollection (documentsRaw) {
  * @param {Raw.Description} item
  */
 function parseTranslatedText (item) {
-    /** @type {Partial<T.TranslatedText>} */
-    let args;
-    const text = item.translatedText[0];
-    if (typeof text === 'string') {
-        args = {
-            lang: undefined,
-            value: text
-        };
-    } else {
-        args = {
-            lang: (text.$ || {}).lang,
-            value: text._ || '',
-        };
-    }
-
-    return new TranslatedText(args);
+    const [text, ...translations] = item.translatedText.map(raw => (
+        typeof raw === 'string' ? { lang: undefined, value: raw } : { lang: raw.$?.lang, value: raw._ || '' }
+    ));
+    // The editor works with the first text, the other languages are only kept
+    return new TranslatedText({ ...text, translations: translations.length > 0 ? translations : undefined });
 }
 
 /**

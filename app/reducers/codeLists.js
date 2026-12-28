@@ -84,6 +84,7 @@ const updateLinkedCodeList = (state, action) => {
             let enumeratedItem = { ...linkedCodeList.codeListItems[itemOid] };
             delete enumeratedItem.codedValue;
             delete enumeratedItem.alias;
+            delete enumeratedItem.otherAliases;
             if (enumeratedItem.decodes.length > 0) {
                 enumeratedItem.codedValue = enumeratedItem.decodes[0].value;
             } else {
@@ -150,6 +151,7 @@ const updateLinkedCodeList = (state, action) => {
                 let enumeratedItem = { ...sourceCodeList.codeListItems[itemOid] };
                 delete enumeratedItem.codedValue;
                 delete enumeratedItem.alias;
+                delete enumeratedItem.otherAliases;
                 if (enumeratedItem.decodes.length > 0) {
                     enumeratedItem.codedValue = enumeratedItem.decodes[0].value;
                 } else {
@@ -567,6 +569,7 @@ const addCodedValues = (state, action, skipLinkedCodeListUpdate) => {
             if (linkedCodeList.standardOid === undefined && item.hasOwnProperty('alias')) {
                 delete item.alias;
             }
+            delete item.otherAliases;
             subActionItemsObject[oid] = item;
         });
 

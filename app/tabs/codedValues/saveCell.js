@@ -17,8 +17,7 @@
 import clone from 'utils/clone.js';
 import deepEqual from 'utils/equal.js';
 import getCodedValuesAsArray from 'utils/getCodedValuesAsArray.js';
-import { getDecode } from 'utils/defineStructureUtils.js';
-import { TranslatedText } from 'core/defineStructure.js';
+import { changedText, getDecode } from 'utils/defineStructureUtils.js';
 import { isFromStandard, standardCodeList } from './standard.js';
 
 /** A new coded value of an extensible standard codelist is marked as extended */
@@ -43,7 +42,7 @@ export function codedValueUpdate (row, cellName, cellValue, { codeList, stdCodeL
     /** @type {any} */
     const update = {};
     if (cellName === 'decode') {
-        update.decodes = [{ ...new TranslatedText({ value: cellValue, lang }) }];
+        update.decodes = [changedText(codeList.codeListItems?.[row.oid]?.decodes[0], cellValue, lang)];
     } else if (cellName !== 'value') {
         update[cellName] = cellValue;
     } else {

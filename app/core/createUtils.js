@@ -81,14 +81,16 @@ export function createTranslatedText (data, options) {
     /** @type {XmlSpec} */
     let result = {};
     if (options.version === '2.0.0') {
-        if (data.value !== undefined) {
-            result = { 'TranslatedText': { '#text': data.value } };
+        const translations = (data.translations || []).map(({ lang, value }) => ({ '#text': value, '@xml:lang': lang || 'en' }));
+        // The language set for the document is that of the texts which the editor shows,
+        // unless the text already has a translation to it
+        const isTranslated = translations.some(translation => translation['@xml:lang'] === options.lang);
+        const lang = (!isTranslated && options.lang) || data.lang || 'en';
+        const text = { '#text': data.value || '', '@xml:lang': lang };
+        if (translations.length === 0) {
+            result = { 'TranslatedText': text };
         } else {
-            result = { 'TranslatedText': { '#text': '' } };
-        }
-        const lang = data.lang ?? options.lang;
-        if (lang) {
-            result['TranslatedText']['@xml:lang'] = lang;
+            result = { 'TranslatedText': data.value ? [text, ...translations] : translations };
         }
     }
 

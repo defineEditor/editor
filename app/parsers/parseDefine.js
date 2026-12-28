@@ -81,15 +81,39 @@ function parseLeafs (leafsRaw, mdv) {
     return leafs;
 }
 
+// Contexts of the aliases which the editor shows: C-code and description of the parent domain
+const usedContexts = ['nci:ExtCodeID', 'DomainDescription'];
+
 /**
+ * The alias which the editor uses, and the rest which it only keeps
  * @param {Raw.Alias[]} aliasRaw
  */
-function parseAlias (aliasRaw) {
-    const attrs = aliasRaw[0].$ || {};
-    return new def.Alias({
-        name: attrs.name,
-        context: attrs.context
-    });
+function parseAliases (aliasRaw) {
+    const aliases = aliasRaw.map(({ $: attrs = {} }) => new def.Alias({ name: attrs.name, context: attrs.context }));
+    const alias = aliases.find(({ context }) => usedContexts.includes(context || '')) || aliases[0];
+    const otherAliases = aliases.filter(item => item !== alias);
+    return { alias, otherAliases: otherAliases.length > 0 ? otherAliases : undefined };
+}
+
+/**
+ * The language of the texts which the editor shows, blank if there are several
+ * @param {unknown} raw parsed XML
+ */
+function getLanguage (raw) {
+    /** @type {Set<string>} */
+    const languages = new Set();
+    const collect = (/** @type {any} */ element) => {
+        if (element === null || typeof element !== 'object') {
+            return;
+        }
+        if (Array.isArray(element.translatedText)) {
+            languages.add(element.translatedText[0]?.$?.lang || 'en');
+        } else {
+            Object.values(element).forEach(collect);
+        }
+    };
+    collect(raw);
+    return languages.size > 1 ? '' : [...languages][0];
 }
 
 /**
@@ -247,7 +271,7 @@ function parseCodelists (codeListsRaw, mdv) {
         }
         let args = codeListRaw.$;
         if (codeListRaw.alias !== undefined) {
-            args.alias = parseAlias(codeListRaw.alias);
+            Object.assign(args, parseAliases(codeListRaw.alias));
         }
         if (codeListRaw.hasOwnProperty('codeListItem')) {
             args.codeListType = 'decoded';
@@ -265,6 +289,7 @@ function parseCodelists (codeListsRaw, mdv) {
             delete args['sASFormatName'];
         }
         let codeList = new def.CodeList(args);
+        (codeListRaw.description || []).forEach(item => codeList.addDescription(parseTranslatedText(item)));
 
         /** @type {Record<string, number>} */
         let itemOrderRaw = {};
@@ -276,7 +301,7 @@ function parseCodelists (codeListsRaw, mdv) {
                 // CodedValue is required, but can be blank
                 let codeListItem = new def.CodeListItem({ ...attrs, codedValue: attrs.codedValue || '' });
                 if (item.alias !== undefined) {
-                    codeListItem.alias = parseAlias(item.alias);
+                    Object.assign(codeListItem, parseAliases(item.alias));
                 }
                 (item.decode || []).forEach(function (item) {
                     codeListItem.addDecode(parseTranslatedText(item));
@@ -295,7 +320,7 @@ function parseCodelists (codeListsRaw, mdv) {
                 const attrs = item.$ || {};
                 let enumeratedItem = new def.EnumeratedItem({ ...attrs, codedValue: attrs.codedValue || '' });
                 if (item.alias !== undefined) {
-                    enumeratedItem.alias = parseAlias(item.alias);
+                    Object.assign(enumeratedItem, parseAliases(item.alias));
                 }
                 let oid = codeList.addEnumeratedItem(enumeratedItem);
 
@@ -453,7 +478,9 @@ function parseItemDefs (itemDefsRaw, mdv) {
             args.codeListOid = itemDefRaw.codeListRef[0].$.codeListOid;
         }
         if (itemDefRaw.alias !== undefined) {
-            args.alias = parseAlias(itemDefRaw.alias);
+            // The editor does not use aliases of variables
+            const { alias, otherAliases = [] } = parseAliases(itemDefRaw.alias);
+            args.otherAliases = [alias, ...otherAliases];
         }
         if (itemDefRaw.origin !== undefined) {
             args.origins = parseOrigins(itemDefRaw.origin, mdv);
@@ -551,7 +578,7 @@ function parseItemGroups (itemGroupsRaw, mdv) {
             delete args['class'];
         }
         if (itemGroupRaw.alias !== undefined) {
-            args.alias = parseAlias(itemGroupRaw.alias);
+            Object.assign(args, parseAliases(itemGroupRaw.alias));
         }
         if (itemGroupRaw.leaf !== undefined) {
             // Only one leaf is possible per domain -> take the first
@@ -769,6 +796,7 @@ function parseMetaDataVersion (metadataRaw) {
         comments: mdv.comments,
         leafs: mdv.leafs,
         order: mdv.order,
+        lang: getLanguage(metadataRaw),
     };
 
     // Obtain CDISC model of the study from the default standard

@@ -21,7 +21,8 @@ import VariableNameLabelEditor from 'editors/variableNameLabelEditor.js';
 import WhereClauseEditor from 'editors/whereClauseEditor.js';
 import SaveCancel from 'editors/saveCancel.js';
 import CommentEditor from 'editors/commentEditor.js';
-import { WhereClause, TranslatedText } from 'core/defineStructure.js';
+import { WhereClause } from 'core/defineStructure.js';
+import { changedText } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
     root: {
@@ -80,8 +81,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                         }
                     });
                     if (value !== undefined) {
-                        let lang = this.props.lang;
-                        additionalAttrs.descriptions = [{ ...new TranslatedText({ lang, value }) }];
+                        additionalAttrs.descriptions = [changedText(this.state.descriptions?.[0], value, this.props.lang)];
                     }
                 }
             }
@@ -115,9 +115,8 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
             }
         } else if (name === 'label') {
             // Create a new description;
-            let lang = this.props.lang;
             let value = updateObj.target.value;
-            let descriptions = [{ ...new TranslatedText({ lang, value }) }];
+            let descriptions = [changedText(this.state.descriptions?.[0], value, this.props.lang)];
             this.setState({ descriptions });
         } else if (name === 'name') {
             // Upcase name value

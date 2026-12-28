@@ -11,6 +11,8 @@ export type NumberValue = string | number;
 export interface TranslatedText {
     lang?: string;
     value: string;
+    /** The same text in other languages: the editor keeps them, but does not show them */
+    translations?: { lang?: string; value: string }[];
 }
 
 export interface Alias {
@@ -93,6 +95,8 @@ export interface EnumeratedItem {
     /** def:ExtendedValue */
     extendedValue?: string;
     alias?: Alias;
+    /** Aliases which the editor does not use, but keeps */
+    otherAliases?: Alias[];
 }
 
 export interface CodeListItem extends EnumeratedItem {
@@ -111,6 +115,8 @@ export interface CodeList {
     commentOid?: string;
     externalCodeList?: ExternalCodeList;
     alias?: Alias;
+    /** Aliases which the editor does not use, but keeps */
+    otherAliases?: Alias[];
     descriptions: TranslatedText[];
     enumeratedItems?: ByOid<EnumeratedItem>;
     codeListItems?: ByOid<CodeListItem>;
@@ -217,6 +223,8 @@ export interface ItemGroup {
     /** Define-XML 2.1 */
     standardOid?: string;
     alias?: Alias;
+    /** Aliases which the editor does not use, but keeps */
+    otherAliases?: Alias[];
     /** Blank if the dataset has no location */
     leaf: Leaf;
     /** Programming note, not part of Define-XML */
@@ -251,6 +259,8 @@ export interface ItemDef {
     valueListOid?: string;
     origins: Origin[];
     descriptions: TranslatedText[];
+    /** Aliases which the editor does not use, but keeps */
+    otherAliases?: Alias[];
     /** The rest is not part of Define-XML */
     parentItemDefOid?: string;
     reviewCommentOids: string[];

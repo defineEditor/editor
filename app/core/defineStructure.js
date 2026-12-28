@@ -43,9 +43,12 @@ class Alias {
 /** @implements {T.TranslatedText} */
 class TranslatedText {
     /** @param {Partial<T.TranslatedText>} [args] */
-    constructor ({ lang = 'en', value = '' } = {}) {
+    constructor ({ lang = 'en', value = '', translations } = {}) {
         this.lang = lang;
         this.value = value;
+        if (translations !== undefined) {
+            this.translations = translations;
+        }
     }
     clone () {
         return new TranslatedText(this);
@@ -136,28 +139,17 @@ class BasicFunctions {
      * @param {string} [language]
      */
     setDescription (value, language = 'en') {
-        let updatedFlag = false;
         // No description yet
         if (this.descriptions.length === 0) {
             this.descriptions.push(
                 new TranslatedText({ lang: language, value: value })
             );
-            updatedFlag = true;
         } else {
-            // Search for a description with a specific language and update it
-            this.descriptions.forEach((description, index) => {
-                if (description.lang === language) {
-                    this.descriptions[index] = new TranslatedText({
-                        lang: language,
-                        value: value
-                    });
-                    updatedFlag = true;
-                }
-            });
-        }
-        // The editor shows and changes the only description, whatever its language is
-        if (updatedFlag === false && this.descriptions.length === 1 && language === 'en') {
-            this.descriptions[0] = new TranslatedText({ lang: this.descriptions[0].lang, value: value });
+            // The editor shows and changes the only description, whatever its language is
+            const index = this.descriptions.length === 1 ? 0 : this.descriptions.findIndex(({ lang }) => lang === language);
+            if (index !== -1) {
+                this.descriptions[index] = new TranslatedText({ ...this.descriptions[index], value });
+            }
         }
     }
     /**
@@ -317,6 +309,7 @@ class CodeList extends BasicFunctions {
         commentOid,
         externalCodeList,
         alias,
+        otherAliases,
         cdiscSubmissionValue,
         linkedCodeListOid,
         codeListType,
@@ -336,6 +329,7 @@ class CodeList extends BasicFunctions {
         this.commentOid = commentOid; // 2.1D
         this.externalCodeList = externalCodeList;
         this.alias = alias;
+        this.otherAliases = otherAliases;
         this.descriptions = descriptions; // 2.1D
         this.enumeratedItems = enumeratedItems;
         if (codeListType === 'enumerated' && enumeratedItems === undefined) {
@@ -439,11 +433,12 @@ class CodeList extends BasicFunctions {
 /** @implements {T.EnumeratedItem} */
 class EnumeratedItem {
     /** @param {Partial<T.EnumeratedItem>} [args] */
-    constructor ({ codedValue, rank, extendedValue, alias } = {}) {
+    constructor ({ codedValue, rank, extendedValue, alias, otherAliases } = {}) {
         this.codedValue = codedValue;
         this.rank = rank;
         this.extendedValue = extendedValue;
         this.alias = alias;
+        this.otherAliases = otherAliases;
     }
 }
 
@@ -455,13 +450,15 @@ class CodeListItem extends EnumeratedItem {
         rank,
         extendedValue,
         alias,
+        otherAliases,
         decodes = []
     } = {}) {
         super({
             codedValue: codedValue,
             rank: rank,
             extendedValue: extendedValue,
-            alias: alias
+            alias: alias,
+            otherAliases,
         });
         this.decodes = decodes;
     }
@@ -823,6 +820,7 @@ class ItemGroup extends BasicFunctions {
         hasNoData,
         standardOid,
         alias,
+        otherAliases,
         leaf,
         note,
         descriptions = [],
@@ -851,6 +849,7 @@ class ItemGroup extends BasicFunctions {
         this.itemRefOrder = itemRefOrder;
         this.keyOrder = keyOrder;
         this.alias = alias;
+        this.otherAliases = otherAliases;
         if (leaf !== undefined) {
             this.leaf = leaf;
         } else {
@@ -931,6 +930,7 @@ class ItemDef extends BasicFunctions {
         parentItemDefOid,
         origins = [],
         descriptions = [],
+        otherAliases,
         sources,
         reviewCommentOids = [],
     } = {}) {
@@ -947,6 +947,7 @@ class ItemDef extends BasicFunctions {
         this.codeListOid = codeListOid;
         this.valueListOid = valueListOid;
         this.descriptions = descriptions;
+        this.otherAliases = otherAliases;
         // Non-define XML properties
         // Parent Item for VLM records
         this.parentItemDefOid = parentItemDefOid;
