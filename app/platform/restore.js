@@ -27,7 +27,7 @@ export async function recoverDataFiles (dataDir) {
         const saved = path.join(previous, name);
         const movedOld = await fs.exists(saved);
         const movedNew = !existed && !(await fs.exists(path.join(staging, name)));
-        if ((movedOld || movedNew) && await fs.exists(live)) {
+        if ((movedOld || movedNew) && (await fs.exists(live))) {
             await fs.rm(live);
         }
         if (movedOld) {

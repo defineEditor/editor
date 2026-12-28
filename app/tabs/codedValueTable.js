@@ -18,24 +18,22 @@ import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 import clone from 'clone';
 import deepEqual from 'fast-deep-equal';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import Tooltip from '@material-ui/core/Tooltip';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import Fab from '@material-ui/core/Fab';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
-import indigo from '@material-ui/core/colors/indigo';
-import grey from '@material-ui/core/colors/grey';
-import { withStyles } from '@material-ui/core/styles';
-import RemoveRedEyeIcon from '@material-ui/icons/RemoveRedEye';
-import MoreVertIcon from '@material-ui/icons/MoreVert';
-import CommentIcon from '@material-ui/icons/Comment';
-import ArchiveIcon from '@material-ui/icons/Archive';
-import OpenDrawer from '@material-ui/icons/VerticalSplit';
-import Typography from '@material-ui/core/Typography';
-import TablePagination from '@material-ui/core/TablePagination';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Fab from '@mui/material/Fab';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
+import { withStyles } from 'tss-react/mui';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import CommentIcon from '@mui/icons-material/Comment';
+import ArchiveIcon from '@mui/icons-material/Archive';
+import OpenDrawer from '@mui/icons-material/VerticalSplit';
+import Typography from '@mui/material/Typography';
+import TablePagination from '@mui/material/TablePagination';
 import SimpleInputEditor from 'editors/simpleInputEditor.js';
 import CodedValueEditor from 'editors/codedValueEditor.js';
 import CodedValueOrderEditor from 'components/orderEditors/codedValueOrderEditor.js';
@@ -60,6 +58,8 @@ import {
     openModal,
     openSnackbar,
 } from 'actions/index.js';
+
+import { indigo, grey } from '@mui/material/colors';
 
 const styles = theme => ({
     buttonGroup: {
@@ -90,9 +90,6 @@ const styles = theme => ({
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-    },
-    searchLabel: {
-        transform: 'translate(10px, 10px)',
     },
     tableHeader: {
         backgroundColor: indigo[500],
@@ -336,8 +333,7 @@ class ConnectedCodedValueTable extends React.Component {
         return (
             <IconButton
                 onClick={this.handleMenuOpen(codedValueMenuParams)}
-                color='default'
-            >
+                color='default'>
                 <MoreVertIcon/>
             </IconButton>
         );
@@ -482,10 +478,10 @@ class ConnectedCodedValueTable extends React.Component {
         return (
             <ButtonGroup className={this.props.classes.buttonGroup}>
                 <Grid container spacing={2}>
-                    <Grid item>
+                    <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             color='primary'
                             onClick={handleClick}
@@ -495,7 +491,7 @@ class ConnectedCodedValueTable extends React.Component {
                             Add
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             color='secondary'
                             onClick={this.deleteRows}
@@ -505,20 +501,18 @@ class ConnectedCodedValueTable extends React.Component {
                             Delete
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
-                            color='default'
                             onClick={ this.handleShowCodedValueSelector() }
                             disabled={codeList.standardOid === undefined || enumAndHasLinked || this.props.reviewMode}
-                            variant='contained'
-                        >
+                            variant='contained'>
                             Add Std. Codes
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <CodedValueOrderEditor codeListOid={this.props.codeListOid}/>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title={'Review Comment'} placement='bottom' enterDelay={700}>
                             <Fab
                                 size='small'
@@ -530,7 +524,7 @@ class ConnectedCodedValueTable extends React.Component {
                             </Fab>
                         </Tooltip>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title={'Import Metadata'} placement='bottom' enterDelay={700}>
                             <Fab
                                 size='small'
@@ -549,28 +543,35 @@ class ConnectedCodedValueTable extends React.Component {
 
     createCustomToolBar = props => {
         return (
-            <Grid container spacing={2} justify='space-between'>
-                <Grid item style={{ paddingLeft: '8px' }}>
+            <Grid container spacing={2} sx={{
+                justifyContent: 'space-between'
+            }}>
+                <Grid>
                     { props.components.btnGroup }
                 </Grid>
-                <Grid item style={{ paddingRight: '25px' }}>
-                    <Grid container spacing={2} justify='flex-end'>
-                        <Grid item>
+                <Grid style={{ paddingRight: '17px' }}>
+                    <Grid container spacing={2} sx={{
+                        justifyContent: 'flex-end'
+                    }}>
+                        <Grid>
                             <TextField
                                 variant='outlined'
                                 label='Search'
                                 placeholder='Ctrl+F'
                                 inputRef={this.searchFieldRef}
-                                inputProps={{ className: this.props.classes.searchInput, spellCheck: 'false' }}
-                                InputLabelProps={{ className: this.props.classes.searchLabel, shrink: true }}
                                 className={this.props.classes.searchField}
                                 defaultValue={this.state.searchString}
                                 onKeyDown={this.onSearchKeyDown}
                                 onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
-                            />
+                                slotProps={{
+                                    htmlInput: { className: this.props.classes.searchInput, spellCheck: 'false' },
+                                    inputLabel: { shrink: true }
+                                }} />
                         </Grid>
-                        <Grid item>
-                            <Button variant="contained" color="default" onClick={ () => { this.setState({ showSelectColumn: true }); } }>
+                        <Grid>
+                            <Button
+                                variant="contained"
+                                onClick={ () => { this.setState({ showSelectColumn: true }); } }>
                                 Columns
                                 <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
                             </Button>
@@ -677,12 +678,10 @@ class ConnectedCodedValueTable extends React.Component {
         // Normal buttons
         let items = Object.keys(codeListVariables).map(variableName => (
             <Button
-                color='default'
                 key={variableName}
                 onClick={() => { this.openDataset(codeListVariables[variableName]); }}
                 variant='contained'
-                className={this.props.classes.variableName}
-            >
+                className={this.props.classes.variableName}>
                 {variableName}
             </Button>
         ));
@@ -691,12 +690,10 @@ class ConnectedCodedValueTable extends React.Component {
         if (Object.keys(menuVariables).length > 0) {
             items.push(
                 <Button
-                    color='default'
                     key='more items'
                     onClick={ (event) => { this.setState({ moreVariablesAnchor: event.currentTarget }); } }
                     variant='contained'
-                    className={this.props.classes.variableName}
-                >
+                    className={this.props.classes.variableName}>
                     MORE
                 </Button>
             );
@@ -903,14 +900,18 @@ class ConnectedCodedValueTable extends React.Component {
                             count={itemNum}
                             page={page}
                             rowsPerPage={rowsPerPage === 'All' ? dataToShow.length : rowsPerPage}
-                            backIconButtonProps={{
-                                'aria-label': 'Previous Page',
+                            slotProps={{
+                                actions: {
+                                    previousButton: {
+                                        'aria-label': 'Previous Page',
+                                    },
+                                    nextButton: {
+                                        'aria-label': 'Next Page',
+                                    },
+                                }
                             }}
-                            nextIconButtonProps={{
-                                'aria-label': 'Next Page',
-                            }}
-                            onChangePage={this.handleChangePage}
-                            onChangeRowsPerPage={this.handleChangeRowsPerPage}
+                            onPageChange={this.handleChangePage}
+                            onRowsPerPageChange={this.handleChangeRowsPerPage}
                             rowsPerPageOptions={rowsPerPage === 'All' ? [25, 50, 100, 250, 'All', dataToShow.length] : [25, 50, 100, 250, 'All']}
                         />
                 }
@@ -950,4 +951,4 @@ ConnectedCodedValueTable.propTypes = {
 ConnectedCodedValueTable.displayName = 'CodedValueTable';
 
 const CodedValueTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodedValueTable);
-export default withStyles(styles)(CodedValueTable);
+export default withStyles(CodedValueTable, styles);

@@ -13,19 +13,19 @@
 ***********************************************************************************/
 
 import React, { useState } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import PropTypes from 'prop-types';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Stepper from '@material-ui/core/Stepper';
-import Step from '@material-ui/core/Step';
-import StepLabel from '@material-ui/core/StepLabel';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Stepper from '@mui/material/Stepper';
+import Step from '@mui/material/Step';
+import StepLabel from '@mui/material/StepLabel';
 import LoadFromXptStep1 from 'components/utils/loadFromXptStep1.js';
 import LoadFromXptStep2 from 'components/utils/loadFromXptStep2.js';
 import LoadFromXptStep3 from 'components/utils/loadFromXptStep3.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(2),
@@ -72,7 +72,7 @@ const LoadFromXpt = (props) => {
         minNumLength: 8,
         maxNumFractionDigits: 3,
     });
-    let classes = getStyles();
+    let { classes } = getStyles();
 
     const handleNext = () => {
         setActiveStep(activeStep + 1);
@@ -153,12 +153,11 @@ const LoadFromXpt = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
-            PaperProps={{ className: classes.dialog }}
             tabIndex='0'
-        >
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
             <DialogTitle>Load XPT Metadata</DialogTitle>
             <DialogContent>
                 <Stepper activeStep={activeStep - 1}>

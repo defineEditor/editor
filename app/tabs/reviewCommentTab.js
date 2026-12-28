@@ -16,26 +16,26 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { ipcRenderer } from 'platform';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import DOMPurify from 'dompurify';
-import Grid from '@material-ui/core/Grid';
-import Tooltip from '@material-ui/core/Tooltip';
-import TextField from '@material-ui/core/TextField';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableRow from '@material-ui/core/TableRow';
-import Accordion from '@material-ui/core/Accordion';
+import Grid from '@mui/material/Grid';
+import Tooltip from '@mui/material/Tooltip';
+import TextField from '@mui/material/TextField';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableRow from '@mui/material/TableRow';
+import Accordion from '@mui/material/Accordion';
 import { FaArrowCircleRight as GoToSourceIcon, FaCheck, FaTimes, FaFileDownload } from 'react-icons/fa';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import ExpandLessIcon from '@material-ui/icons/ExpandLess';
-import AccordionDetails from '@material-ui/core/AccordionDetails';
-import AccordionSummary from '@material-ui/core/AccordionSummary';
-import Typography from '@material-ui/core/Typography';
-import Button from '@material-ui/core/Button';
-import Fab from '@material-ui/core/Fab';
-import IconButton from '@material-ui/core/IconButton';
-import CommentIcon from '@material-ui/icons/Comment';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import Fab from '@mui/material/Fab';
+import IconButton from '@mui/material/IconButton';
+import CommentIcon from '@mui/icons-material/Comment';
 import setScrollPosition from 'utils/setScrollPosition.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 import {
@@ -76,9 +76,6 @@ const styles = theme => ({
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-    },
-    searchLabel: {
-        transform: 'translate(10px, 10px)',
     },
     exportComments: {
         transform: 'translate(0, -5%)',
@@ -131,14 +128,14 @@ const panelLabels = {
 
 const panels = Object.keys(panelLabels);
 
-const CustomTableCell = withStyles(theme => ({
+const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
         backgroundColor: theme.palette.primary.main,
         color: '#EEEEEE',
         fontSize: 16,
         fontWeight: 'bold',
     },
-}))(TableCell);
+}));
 
 class ConnectedReviewCommentTab extends React.Component {
     constructor (props) {
@@ -462,12 +459,17 @@ class ConnectedReviewCommentTab extends React.Component {
                                     </IconButton>
                                 </Tooltip>
                                 <Tooltip title="Go to source" placement="bottom" enterDelay={700}>
-                                    <IconButton onClick={this.goToSource(panelId, row.parentItemOid)} className={classes.icon}>
+                                    <IconButton
+                                        onClick={this.goToSource(panelId, row.parentItemOid)}
+                                        className={classes.icon}>
                                         <GoToSourceIcon/>
                                     </IconButton>
                                 </Tooltip>
                                 <Tooltip title={row.resolved ? 'Unresolve' : 'Resolve'} placement="bottom" enterDelay={700}>
-                                    <IconButton onClick={this.toggleResolve(row.id)} className={classes.icon} disabled={this.props.windowType === 'reviewWindow'}>
+                                    <IconButton
+                                        onClick={this.toggleResolve(row.id)}
+                                        className={classes.icon}
+                                        disabled={this.props.windowType === 'reviewWindow'}>
                                         {row.resolved ? <FaTimes/> : <FaCheck/>}
                                     </IconButton>
                                 </Tooltip>
@@ -483,28 +485,35 @@ class ConnectedReviewCommentTab extends React.Component {
         const { classes, reviewComments, mdv, showResolved } = this.props;
         return (
             <div className={classes.root}>
-                <Grid container spacing={1} justify='space-between'>
-                    <Grid item>
-                        <Typography variant="h4" color='textSecondary' display='inline'>
+                <Grid container spacing={1} sx={{
+                    justifyContent: 'space-between'
+                }}>
+                    <Grid>
+                        <Typography variant="h4" color='textSecondary' sx={{
+                            display: 'inline'
+                        }}>
                             Review Comments
                         </Typography>
                     </Grid>
-                    <Grid item>
-                        <Grid container spacing={2} justify='flex-end'>
-                            <Grid item>
+                    <Grid>
+                        <Grid container spacing={2} sx={{
+                            justifyContent: 'flex-end'
+                        }}>
+                            <Grid>
                                 <TextField
                                     variant='outlined'
                                     label='Search'
                                     placeholder='Ctrl+F'
                                     inputRef={this.searchFieldRef}
-                                    inputProps={{ className: classes.searchInput, spellCheck: 'false' }}
-                                    InputLabelProps={{ className: classes.searchLabel, shrink: true }}
                                     defaultValue={this.state.searchString}
                                     onKeyDown={this.onSearchKeyDown}
                                     onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
-                                />
+                                    slotProps={{
+                                        htmlInput: { className: classes.searchInput, spellCheck: 'false' },
+                                        inputLabel: { shrink: true }
+                                    }} />
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <Tooltip title="Export comments" placement="bottom" enterDelay={700}>
                                     <Fab
                                         size='small'
@@ -516,7 +525,7 @@ class ConnectedReviewCommentTab extends React.Component {
                                     </Fab>
                                 </Tooltip>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <Button
                                     variant='contained'
                                     color={showResolved ? 'default' : 'primary'}
@@ -525,19 +534,15 @@ class ConnectedReviewCommentTab extends React.Component {
                                     {`${showResolved ? 'Hide' : 'Show'} resolved`}
                                 </Button>
                             </Grid>
-                            <Grid item>
-                                <Button
-                                    variant='contained'
-                                    color='default'
-                                    onClick={this.toggleExpand}
-                                >
+                            <Grid>
+                                <Button variant='contained' onClick={this.toggleExpand}>
                                     {`${this.state.expandedToggled ? 'Expand' : 'Collapse'} all`}
                                     {this.state.expandedToggled ? <ExpandMoreIcon style={{ marginLeft: '7px' }}/> : <ExpandLessIcon style={{ marginLeft: '7px' }}/>}
                                 </Button>
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         { panels.map(panelId => {
                             let data = this.getReviewCommentData(reviewComments, panelId, showResolved, mdv, this.state.searchString);
                             let panelStats = this.getPanelStats(data);
@@ -586,4 +591,4 @@ ConnectedReviewCommentTab.propTypes = {
 ConnectedReviewCommentTab.displayName = 'ReviewCommentTab';
 
 const ReviewCommentTab = connect(mapStateToProps, mapDispatchToProps)(ConnectedReviewCommentTab);
-export default withStyles(styles)(ReviewCommentTab);
+export default withStyles(ReviewCommentTab, styles);

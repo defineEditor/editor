@@ -15,24 +15,22 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { shell } from 'platform';
 import { BootstrapTable, ButtonGroup } from 'react-bootstrap-table';
 import deepEqual from 'fast-deep-equal';
 import clone from 'clone';
-import Grid from '@material-ui/core/Grid';
-import Link from '@material-ui/core/Link';
-import TextField from '@material-ui/core/TextField';
-import Button from '@material-ui/core/Button';
-import Fab from '@material-ui/core/Fab';
-import Tooltip from '@material-ui/core/Tooltip';
-import indigo from '@material-ui/core/colors/indigo';
-import grey from '@material-ui/core/colors/grey';
-import RemoveRedEyeIcon from '@material-ui/icons/RemoveRedEye';
-import TablePagination from '@material-ui/core/TablePagination';
-import Public from '@material-ui/icons/Public';
-import ArchiveIcon from '@material-ui/icons/Archive';
-import CallMerge from '@material-ui/icons/CallMerge';
+import Grid from '@mui/material/Grid';
+import Link from '@mui/material/Link';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import Fab from '@mui/material/Fab';
+import Tooltip from '@mui/material/Tooltip';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import TablePagination from '@mui/material/TablePagination';
+import Public from '@mui/icons-material/Public';
+import ArchiveIcon from '@mui/icons-material/Archive';
+import CallMerge from '@mui/icons-material/CallMerge';
 import AddCodeList from 'components/tableActions/addCodeList.js';
 import renderColumns from 'utils/renderColumns.js';
 import openCodeList from 'utils/openCodeList.js';
@@ -63,6 +61,8 @@ import {
     changeTablePageDetails,
 } from 'actions/index.js';
 
+import { indigo, grey } from '@mui/material/colors';
+
 const styles = theme => ({
     buttonGroup: {
         marginLeft: theme.spacing(2),
@@ -76,9 +76,6 @@ const styles = theme => ({
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-    },
-    searchLabel: {
-        transform: 'translate(10px, 10px)',
     },
     tableHeader: {
         backgroundColor: indigo[500],
@@ -379,20 +376,18 @@ class ConnectedCodeListTable extends React.Component {
         return (
             <ButtonGroup className={this.props.classes.buttonGroup}>
                 <Grid container spacing={2}>
-                    <Grid item>
+                    <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             variant='contained'
-                            color='default'
                             disabled={this.props.reviewMode}
-                            onClick={ () => { this.setState({ showAddCodeList: true, insertPosition: null }); } }
-                        >
+                            onClick={ () => { this.setState({ showAddCodeList: true, insertPosition: null }); } }>
                             Add
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             color='secondary'
                             onClick={this.deleteRows}
@@ -402,7 +397,7 @@ class ConnectedCodeListTable extends React.Component {
                             Delete
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title={'Populate Standard Codelists'} placement='bottom' enterDelay={700}>
                             <Fab
                                 color='default'
@@ -415,7 +410,7 @@ class ConnectedCodeListTable extends React.Component {
                             </Fab>
                         </Tooltip>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title={'Link Decoded and Enumerated Codelists'} placement='bottom' enterDelay={700}>
                             <Fab
                                 color='default'
@@ -428,10 +423,10 @@ class ConnectedCodeListTable extends React.Component {
                             </Fab>
                         </Tooltip>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <CodeListOrderEditor/>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title={'Import Metadata'} placement='bottom' enterDelay={700}>
                             <Fab
                                 size='small'
@@ -450,28 +445,35 @@ class ConnectedCodeListTable extends React.Component {
 
     createCustomToolBar = props => {
         return (
-            <Grid container spacing={2} justify='space-between'>
-                <Grid item style={{ paddingLeft: '8px' }}>
+            <Grid container spacing={2} sx={{
+                justifyContent: 'space-between'
+            }}>
+                <Grid>
                     { props.components.btnGroup }
                 </Grid>
-                <Grid item style={{ paddingRight: '25px' }}>
-                    <Grid container spacing={2} justify='flex-end'>
-                        <Grid item>
+                <Grid style={{ paddingRight: '17px' }}>
+                    <Grid container spacing={2} sx={{
+                        justifyContent: 'flex-end'
+                    }}>
+                        <Grid>
                             <TextField
                                 variant='outlined'
                                 label='Search'
                                 placeholder='Ctrl+F'
                                 inputRef={this.searchFieldRef}
-                                inputProps={{ className: this.props.classes.searchInput, spellCheck: 'false' }}
-                                InputLabelProps={{ className: this.props.classes.searchLabel, shrink: true }}
                                 className={this.props.classes.searchField}
                                 defaultValue={this.state.searchString}
                                 onKeyDown={this.onSearchKeyDown}
                                 onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
-                            />
+                                slotProps={{
+                                    htmlInput: { className: this.props.classes.searchInput, spellCheck: 'false' },
+                                    inputLabel: { shrink: true }
+                                }} />
                         </Grid>
-                        <Grid item>
-                            <Button variant="contained" color="default" onClick={ () => { this.setState({ showSelectColumn: true }); } }>
+                        <Grid>
+                            <Button
+                                variant="contained"
+                                onClick={ () => { this.setState({ showSelectColumn: true }); } }>
                                 Columns
                                 <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
                             </Button>
@@ -747,14 +749,18 @@ class ConnectedCodeListTable extends React.Component {
                             count={itemNum}
                             page={page}
                             rowsPerPage={rowsPerPage === 'All' ? dataToShow.length : rowsPerPage}
-                            backIconButtonProps={{
-                                'aria-label': 'Previous Page',
+                            slotProps={{
+                                actions: {
+                                    previousButton: {
+                                        'aria-label': 'Previous Page',
+                                    },
+                                    nextButton: {
+                                        'aria-label': 'Next Page',
+                                    },
+                                }
                             }}
-                            nextIconButtonProps={{
-                                'aria-label': 'Next Page',
-                            }}
-                            onChangePage={this.handleChangePage}
-                            onChangeRowsPerPage={this.handleChangeRowsPerPage}
+                            onPageChange={this.handleChangePage}
+                            onRowsPerPageChange={this.handleChangeRowsPerPage}
                             rowsPerPageOptions={rowsPerPage === 'All' ? [25, 50, 100, 250, 'All', dataToShow.length] : [25, 50, 100, 250, 'All']}
                         />
                 }
@@ -783,4 +789,4 @@ ConnectedCodeListTable.propTypes = {
 ConnectedCodeListTable.displayName = 'codeListTable';
 
 const CodeListTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodeListTable);
-export default withStyles(styles)(CodeListTable);
+export default withStyles(CodeListTable, styles);

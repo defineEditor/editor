@@ -14,17 +14,17 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import EditingControlIcons from 'editors/editingControlIcons.js';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import Tooltip from '@material-ui/core/Tooltip';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import Tooltip from '@mui/material/Tooltip';
 import { Standard } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 
@@ -122,8 +122,7 @@ class ControlledTerminologyEditor extends React.Component {
                             <IconButton
                                 color='secondary'
                                 onClick={this.handleChange('deleteCt', standardOid)}
-                                className={this.props.classes.button}
-                            >
+                                className={this.props.classes.button}>
                                 <RemoveIcon />
                             </IconButton>
                         </Tooltip>
@@ -170,12 +169,10 @@ class ControlledTerminologyEditor extends React.Component {
                 <List>
                     <ListItem dense>
                         <Button
-                            color='default'
                             size='small'
                             variant='contained'
                             onClick={this.handleChange('addCt')}
-                            className={classes.button}
-                        >
+                            className={classes.button}>
                             Add Controlled Terminology
                         </Button>
                     </ListItem>
@@ -197,4 +194,4 @@ ControlledTerminologyEditor.propTypes = {
     onComment: PropTypes.func,
 };
 
-export default withStyles(styles)(ControlledTerminologyEditor);
+export default withStyles(ControlledTerminologyEditor, styles);

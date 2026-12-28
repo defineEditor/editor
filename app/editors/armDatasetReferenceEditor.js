@@ -13,15 +13,15 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import IconButton from '@material-ui/core/IconButton';
+import { withStyles } from 'tss-react/mui';
+import IconButton from '@mui/material/IconButton';
 import PropTypes from 'prop-types';
-import LowPriority from '@material-ui/icons/LowPriority';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import AddIcon from '@material-ui/icons/AddCircle';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import Tooltip from '@material-ui/core/Tooltip';
+import LowPriority from '@mui/icons-material/LowPriority';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import AddIcon from '@mui/icons-material/AddCircle';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
 import { AnalysisDataset } from 'core/armStructure.js';
 import ArmAnalysisDatasetEditor from 'editors/armAnalysisDatasetEditor.js';
@@ -128,7 +128,7 @@ class ArmDatasetReferenceEditor extends React.Component {
 
         return (
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="subtitle1">
                         Datasets
                         <Tooltip title='Add Reference Dataset' placement='bottom' enterDelay={1000}>
@@ -137,8 +137,7 @@ class ArmDatasetReferenceEditor extends React.Component {
                                     onClick={this.handleChange('addDataset')}
                                     className={classes.iconButton}
                                     disabled={datasetsNotUsed.length === 0}
-                                    color='primary'
-                                >
+                                    color='primary'>
                                     <AddIcon/>
                                 </IconButton>
                             </span>
@@ -147,28 +146,34 @@ class ArmDatasetReferenceEditor extends React.Component {
                             <IconButton
                                 color='primary'
                                 onClick={() => { this.setState({ showDatasetOrderEditor: true }); }}
-                                className={classes.iconButton}
-                            >
+                                className={classes.iconButton}>
                                 <LowPriority/>
                             </IconButton>
                         </Tooltip>
                     </Typography>
                 </Grid>
-                <Grid item xs={12} >
+                <Grid size={12}>
                     { this.props.analysisDatasetOrder.map((oid, index) => (
-                        <Grid container justify='flex-start' alignItems='flex-start' spacing={1} key={index} wrap='nowrap'>
-                            <Grid item>
+                        <Grid
+                            container
+                            spacing={1}
+                            key={index}
+                            wrap='nowrap'
+                            sx={{
+                                justifyContent: 'flex-start',
+                                alignItems: 'flex-start'
+                            }}>
+                            <Grid>
                                 <Tooltip title="Remove Dataset" placement="bottom-end" enterDelay={1000}>
                                     <IconButton
                                         color='secondary'
                                         onClick={this.handleChange('deleteDataset', oid)}
-                                        className={classes.button}
-                                    >
+                                        className={classes.button}>
                                         <RemoveIcon />
                                     </IconButton>
                                 </Tooltip>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <ArmAnalysisDatasetEditor
                                     analysisDataset={this.props.analysisDatasets[oid]}
                                     datasets={datasets}
@@ -184,7 +189,7 @@ class ArmDatasetReferenceEditor extends React.Component {
                     ))
                     }
                 </Grid>
-                <Grid item xs={12} >
+                <Grid size={12}>
                     { this.state.showDatasetOrderEditor && (
                         <GeneralOrderEditor
                             items={Object.keys(this.props.analysisDatasets).map(oid => ({ oid, name: datasets[oid] }))}
@@ -210,4 +215,4 @@ ArmDatasetReferenceEditor.propTypes = {
     onChange: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(ArmDatasetReferenceEditor);
+export default withStyles(ArmDatasetReferenceEditor, styles);

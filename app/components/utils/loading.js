@@ -14,11 +14,11 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Button from '@material-ui/core/Button';
-import Grid from '@material-ui/core/Grid';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Button from '@mui/material/Button';
+import Grid from '@mui/material/Grid';
+import CircularProgress from '@mui/material/CircularProgress';
+import Typography from '@mui/material/Typography';
 
 const styles = theme => ({
     root: {
@@ -35,25 +35,28 @@ class Loading extends React.Component {
         const { classes, onRetry, failed } = this.props;
         return (
             <div className={classes.root}>
-                <Grid container spacing={3} direction='column' alignItems='center'>
-                    <Grid item>
-                        <Typography variant="h6" color='textSecondary' display='inline'>
+                <Grid container spacing={3} sx={{
+                    flexDirection: 'column',
+                    alignItems: 'center'
+                }}>
+                    <Grid>
+                        <Typography variant="h6" color='textSecondary' sx={{
+                            display: 'inline'
+                        }}>
                             {failed ? 'Not loaded' : 'Loading'}
                         </Typography>
                     </Grid>
                     { !failed && (
-                        <Grid item>
+                        <Grid>
                             <CircularProgress className={classes.progress} />
                         </Grid>
                     )}
-                    <Grid item>
+                    <Grid>
                         <Button
-                            color='default'
                             size='large'
                             variant='contained'
                             className={classes.button}
-                            onClick={onRetry}
-                        >
+                            onClick={onRetry}>
                             Retry
                         </Button>
                     </Grid>
@@ -69,4 +72,4 @@ Loading.propTypes = {
     failed: PropTypes.bool,
 };
 
-export default withStyles(styles)(Loading);
+export default withStyles(Loading, styles);

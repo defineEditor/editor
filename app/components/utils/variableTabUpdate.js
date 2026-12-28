@@ -14,24 +14,24 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import store from 'store/index.js';
 import clone from 'clone';
 import deepEqual from 'fast-deep-equal';
-import Grid from '@material-ui/core/Grid';
-import Popover from '@material-ui/core/Popover';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
+import Grid from '@mui/material/Grid';
+import Popover from '@mui/material/Popover';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import ItemFilter from 'components/utils/itemFilter.js';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import FilterListIcon from '@material-ui/icons/FilterList';
-import Button from '@material-ui/core/Button';
-import Fab from '@material-ui/core/Fab';
-import Typography from '@material-ui/core/Typography';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import Button from '@mui/material/Button';
+import Fab from '@mui/material/Fab';
+import Typography from '@mui/material/Typography';
 import getSelectionList from 'utils/getSelectionList.js';
 import VariableTabUpdateField from 'components/utils/variableTabUpdateField.js';
 import getTableDataAsText from 'utils/getTableDataAsText.js';
@@ -56,16 +56,6 @@ const styles = theme => ({
         borderRadius: '10px',
         border: '2px solid',
         borderColor: 'primary',
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
     textField: {
         whiteSpace: 'normal',
@@ -517,19 +507,20 @@ class ConnectedVariableTabUpdate extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open
                 fullWidth
-                PaperProps={{ className: classes.dialog }}
-            >
-                <DialogTitle className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle>
                     Variable Update
                     <InternalHelp helpId='VARIABLE_UPDATE' />
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
-                    <Grid container spacing={2} alignItems='flex-end'>
-                        <Grid item xs={12}>
+                    <Grid container spacing={2} sx={{
+                        alignItems: 'flex-end'
+                    }}>
+                        <Grid size={12}>
                             <Typography>
                                 <Fab
                                     aria-owns={showSelectedRecords ? 'selectedRecordsPopover' : null}
@@ -553,12 +544,14 @@ class ConnectedVariableTabUpdate extends React.Component {
                                 </Fab>
                             </Typography>
                         </Grid>
-                        <Grid item xs={12} className={classes.controlButtons}>
+                        <Grid className={classes.controlButtons} size={12}>
                             {this.getUpdateFields()}
                         </Grid>
-                        <Grid item xs={12} className={classes.controlButtons}>
-                            <Grid container spacing={2} justify='flex-start'>
-                                <Grid item>
+                        <Grid className={classes.controlButtons} size={12}>
+                            <Grid container spacing={2} sx={{
+                                justifyContent: 'flex-start'
+                            }}>
+                                <Grid>
                                     <Button
                                         color='primary'
                                         size='small'
@@ -570,7 +563,7 @@ class ConnectedVariableTabUpdate extends React.Component {
                                         Update
                                     </Button>
                                 </Grid>
-                                <Grid item>
+                                <Grid>
                                     <Button
                                         color='secondary'
                                         size='small'
@@ -631,4 +624,4 @@ ConnectedVariableTabUpdate.propTypes = {
 };
 
 const VariableTabUpdate = connect(mapStateToProps, mapDispatchToProps)(ConnectedVariableTabUpdate);
-export default withStyles(styles)(VariableTabUpdate);
+export default withStyles(VariableTabUpdate, styles);

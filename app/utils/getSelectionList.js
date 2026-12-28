@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import MenuItem from '@material-ui/core/MenuItem';
+import MenuItem from '@mui/material/MenuItem';
 
 function getSelectionList (rawList, optional, disabledItems) {
     let selectionList = [];

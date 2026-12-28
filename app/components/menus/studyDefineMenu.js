@@ -16,16 +16,16 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { ipcRenderer } from 'platform';
 import { useDispatch } from 'react-redux';
-import IconButton from '@material-ui/core/IconButton';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import OpenInBrowserIcon from '@material-ui/icons/OpenInBrowser';
-import ReplaceIcon from '@material-ui/icons/Cached';
-import DeleteIcon from '@material-ui/icons/Delete';
-import MenuIcon from '@material-ui/icons/MoreVert';
-import ArrowForwardIcon from '@material-ui/icons/ArrowForward';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import OpenInBrowserIcon from '@mui/icons-material/OpenInBrowser';
+import ReplaceIcon from '@mui/icons-material/Cached';
+import DeleteIcon from '@mui/icons-material/Delete';
+import MenuIcon from '@mui/icons-material/MoreVert';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import {
     openModal,
     toggleAddDefineForm
@@ -73,10 +73,7 @@ const StudyDefineMenu = (props) => {
 
     return (
         <React.Fragment>
-            <IconButton
-                color="default"
-                onClick={handleOpen}
-            >
+            <IconButton color="default" onClick={handleOpen}>
                 <MenuIcon />
             </IconButton>
             <Menu
@@ -84,7 +81,9 @@ const StudyDefineMenu = (props) => {
                 anchorEl={anchorEl}
                 open={Boolean(anchorEl)}
                 onClose={handleClose}
-                PaperProps={{ style: { width: 145, }, }}
+                slotProps={{
+                    paper: { style: { width: 145, }, }
+                }}
             >
                 <MenuItem key='Open' onClick={props.onOpenDefine}>
                     <ListItemIcon>

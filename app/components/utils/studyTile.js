@@ -14,25 +14,25 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Card from '@material-ui/core/Card';
-import CardActions from '@material-ui/core/CardActions';
-import CardContent from '@material-ui/core/CardContent';
-import Grid from '@material-ui/core/Grid';
-import IconButton from '@material-ui/core/IconButton';
-import Button from '@material-ui/core/Button';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import TextField from '@material-ui/core/TextField';
-import Typography from '@material-ui/core/Typography';
-import ClearIcon from '@material-ui/icons/Clear';
-import EditIcon from '@material-ui/icons/Edit';
-import SaveIcon from '@material-ui/icons/Save';
-import AddIcon from '@material-ui/icons/Add';
-import MoreVertIcon from '@material-ui/icons/MoreVert';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import ListItemText from '@material-ui/core/ListItemText';
+import Card from '@mui/material/Card';
+import CardActions from '@mui/material/CardActions';
+import CardContent from '@mui/material/CardContent';
+import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Button from '@mui/material/Button';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import ClearIcon from '@mui/icons-material/Clear';
+import EditIcon from '@mui/icons-material/Edit';
+import SaveIcon from '@mui/icons-material/Save';
+import AddIcon from '@mui/icons-material/Add';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import ListItemText from '@mui/material/ListItemText';
 import StudyMenu from 'components/menus/studyMenu.js';
 import StudyDefineMenu from 'components/menus/studyDefineMenu.js';
 import {
@@ -234,7 +234,8 @@ class ConnectedStudyTile extends React.Component {
                             this.props.defines.byId[defineId].name
                         )}
                         className={classes.defineTitle}/>
-                    <ListItemSecondaryAction className={classes.studyDefineMenu}>
+                    {/* Clicks on the button and in its menu must not reach the item, which opens the document */}
+                    <ListItemSecondaryAction className={classes.studyDefineMenu} onClick={(event) => event.stopPropagation()}>
                         <StudyDefineMenu
                             studyId={this.state.study.id}
                             defineId={defineId}
@@ -322,53 +323,52 @@ class ConnectedStudyTile extends React.Component {
                 <Card className={isCurrent ? classes.currentCard : classes.card} raised={true}>
                     <CardActions className={classes.actions}>
                         {this.state.editMode ? (
-                            <Grid container justify="flex-start">
-                                <Grid item>
+                            <Grid container sx={{
+                                justifyContent: "flex-start"
+                            }}>
+                                <Grid>
                                     <IconButton
                                         color="primary"
                                         onClick={this.onSave}
-                                        className={classes.icon}
-                                    >
+                                        className={classes.icon}>
                                         <SaveIcon />
                                     </IconButton>
                                     <IconButton
                                         color="secondary"
                                         onClick={this.onCancel}
-                                        className={classes.icon}
-                                    >
+                                        className={classes.icon}>
                                         <ClearIcon />
                                     </IconButton>
                                 </Grid>
                             </Grid>
                         ) : (
-                            <Grid container justify="space-between">
-                                <Grid item>
-                                    <Grid container justify="flex-start">
-                                        <Grid item>
+                            <Grid container sx={{
+                                justifyContent: "space-between"
+                            }}>
+                                <Grid>
+                                    <Grid container sx={{
+                                        justifyContent: "flex-start"
+                                    }}>
+                                        <Grid>
                                             <IconButton
                                                 color="default"
                                                 onClick={this.toggleEditMode}
-                                                className={classes.icon}
-                                            >
+                                                className={classes.icon}>
                                                 <EditIcon />
                                             </IconButton>
                                         </Grid>
-                                        <Grid item>
+                                        <Grid>
                                             <IconButton
                                                 color="primary"
                                                 onClick={this.toggleAddDefineForm}
-                                                className={classes.icon}
-                                            >
+                                                className={classes.icon}>
                                                 <AddIcon />
                                             </IconButton>
                                         </Grid>
                                     </Grid>
                                 </Grid>
-                                <Grid item>
-                                    <IconButton
-                                        onClick={this.handleStudyMenuOpen}
-                                        color='default'
-                                    >
+                                <Grid>
+                                    <IconButton onClick={this.handleStudyMenuOpen} color='default'>
                                         <MoreVertIcon/>
                                     </IconButton>
                                 </Grid>
@@ -413,7 +413,6 @@ class ConnectedStudyTile extends React.Component {
                         vertical: 'bottom',
                         horizontal: 'left'
                     }}
-                    getContentAnchorEl={null}
                 >
                     {this.getDefines(classes, this.handleDefineMenuClose)}
                 </Menu>
@@ -443,4 +442,4 @@ ConnectedStudyTile.propTypes = {
 };
 
 const StudyTile = connect(undefined, mapDispatchToProps)(ConnectedStudyTile);
-export default withStyles(styles)(StudyTile);
+export default withStyles(StudyTile, styles);

@@ -15,12 +15,12 @@
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
 import SearchInTable from 'components/utils/searchInTable.js';
-import Breadcrumbs from '@material-ui/core/Breadcrumbs';
+import Breadcrumbs from '@mui/material/Breadcrumbs';
 import {
     changeCtView,
 } from 'actions/index.js';
@@ -37,9 +37,6 @@ const styles = theme => ({
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-    },
-    searchLabel: {
-        transform: 'translate(10px, 10px)',
     },
 });
 
@@ -100,8 +97,10 @@ class ConnectedControlledTerminologyBreadcrumbs extends React.Component {
             }
         }
         return (
-            <Grid container justify='space-between'>
-                <Grid item>
+            <Grid container sx={{
+                justifyContent: 'space-between'
+            }}>
+                <Grid>
                     <Breadcrumbs className={classes.breadcrumbs}>
                         <Button
                             color={currentView === 'packages' ? 'default' : 'primary'}
@@ -119,27 +118,30 @@ class ConnectedControlledTerminologyBreadcrumbs extends React.Component {
                                 </Button>
                         }
                         { (currentView === 'codedValues') &&
-                                <Button
-                                    color={'default'}
-                                    disabled={true}
-                                >
+                                <Button disabled={true}>
                                     {codeListName}
                                 </Button>
                         }
                     </Breadcrumbs>
                 </Grid>
-                <Grid item>
-                    <Grid container justify='flex-end' alignItems='center' spacing={1}>
+                <Grid>
+                    <Grid
+                        container
+                        spacing={1}
+                        sx={{
+                            justifyContent: 'flex-end',
+                            alignItems: 'center'
+                        }}>
                         { this.props.additionalActions && (
                             this.props.additionalActions.map((action, index) => {
                                 return (
-                                    <Grid key={index} item>
+                                    <Grid key={index}>
                                         {action}
                                     </Grid>
                                 );
                             })
                         )}
-                        <Grid item>
+                        <Grid>
                             { currentView === 'codeLists' || currentView === 'codedValues' ? (
                                 <SearchInTable
                                     header={this.props.header}
@@ -153,13 +155,14 @@ class ConnectedControlledTerminologyBreadcrumbs extends React.Component {
                                     label='Search'
                                     placeholder='Ctrl+F'
                                     inputRef={this.searchFieldRef}
-                                    inputProps={{ className: classes.searchInput, spellCheck: 'false' }}
-                                    InputLabelProps={{ className: classes.searchLabel, shrink: true }}
                                     className={classes.searchField}
                                     defaultValue={this.props.searchString}
                                     onKeyDown={this.onSearchKeyDown}
                                     onBlur={(event) => { this.props.onSearchUpdate(event); }}
-                                />
+                                    slotProps={{
+                                        htmlInput: { className: classes.searchInput, spellCheck: 'false' },
+                                        inputLabel: { shrink: true }
+                                    }} />
                             )}
                         </Grid>
                     </Grid>
@@ -184,4 +187,4 @@ ConnectedControlledTerminologyBreadcrumbs.propTypes = {
 ConnectedControlledTerminologyBreadcrumbs.displayName = 'ControlledTerminologyBreadcrumbs';
 
 const ControlledTerminologyBreadcrumbs = connect(mapStateToProps, mapDispatchToProps)(ConnectedControlledTerminologyBreadcrumbs);
-export default withStyles(styles)(ControlledTerminologyBreadcrumbs);
+export default withStyles(ControlledTerminologyBreadcrumbs, styles);

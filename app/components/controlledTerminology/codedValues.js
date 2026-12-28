@@ -14,22 +14,22 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles, makeStyles, lighten } from '@material-ui/core/styles';
+import { lighten } from '@mui/material/styles';
+import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect, useSelector, useDispatch } from 'react-redux';
 import { clipboard } from 'platform';
-import Typography from '@material-ui/core/Typography';
-import withWidth from '@material-ui/core/withWidth';
-import Toolbar from '@material-ui/core/Toolbar';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import ButtonGroup from '@material-ui/core/ButtonGroup';
-import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
-import ClickAwayListener from '@material-ui/core/ClickAwayListener';
-import Grow from '@material-ui/core/Grow';
-import Paper from '@material-ui/core/Paper';
-import Popper from '@material-ui/core/Popper';
-import MenuItem from '@material-ui/core/MenuItem';
-import MenuList from '@material-ui/core/MenuList';
+import Typography from '@mui/material/Typography';
+import Toolbar from '@mui/material/Toolbar';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import ButtonGroup from '@mui/material/ButtonGroup';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import ClickAwayListener from '@mui/material/ClickAwayListener';
+import Grow from '@mui/material/Grow';
+import Paper from '@mui/material/Paper';
+import Popper from '@mui/material/Popper';
+import MenuItem from '@mui/material/MenuItem';
+import MenuList from '@mui/material/MenuList';
 import GeneralTable from 'components/utils/generalTable.js';
 import ControlledTerminologyBreadcrumbs from 'components/controlledTerminology/breadcrumbs.js';
 import handleSearchInTable from 'utils/handleSearchInTable.js';
@@ -65,7 +65,7 @@ const mapDispatchToProps = dispatch => {
     };
 };
 
-const useToolbarStyles = makeStyles(theme => ({
+const useToolbarStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
@@ -84,7 +84,7 @@ const useToolbarStyles = makeStyles(theme => ({
     },
 }));
 
-const getButtonStyles = makeStyles(theme => ({
+const getButtonStyles = makeStyles()(theme => ({
     popper: {
         zIndex: 1100,
     },
@@ -100,7 +100,7 @@ const options = {
 const CopyToBuffer = (props) => {
     const [open, setOpen] = React.useState(false);
     const anchorRef = React.useRef(null);
-    const classes = getButtonStyles();
+    const { classes } = getButtonStyles();
     const { selected, disabled } = props;
     const [selectedIndex, setSelectedIndex] = React.useState('tab');
     const codeListSettings = useSelector(state => state.present.ui.controlledTerminology.codeLists);
@@ -179,19 +179,20 @@ const CopyToBuffer = (props) => {
     };
 
     return (
-        <Grid container direction='column' alignItems='center'>
-            <Grid item xs={12}>
+        <Grid container sx={{
+            flexDirection: 'column',
+            alignItems: 'center'
+        }}>
+            <Grid size={12}>
                 <ButtonGroup variant='contained' color='default' ref={anchorRef} aria-label='split button' disabled={disabled}>
-                    <Button onClick={handleClick} color='default'>Copy to Clipboard</Button>
+                    <Button onClick={handleClick}>Copy to Clipboard</Button>
                     <Button
-                        color='default'
                         size='small'
                         aria-controls={open ? 'split-button-menu' : undefined}
                         aria-expanded={open ? 'true' : undefined}
                         aria-label='select merge strategy'
                         aria-haspopup='menu'
-                        onClick={handleToggle}
-                    >
+                        onClick={handleToggle}>
                         <ArrowDropDownIcon />
                     </Button>
                 </ButtonGroup>
@@ -248,13 +249,18 @@ class ConnectedCodedValues extends React.Component {
         let numSelected = this.state.selected.length;
         if (numSelected) {
             result.push(
-                <Grid container justify='flex-start' alignItems='center'>
-                    <Grid item>
+                <Grid
+                    container
+                    sx={{
+                        justifyContent: 'flex-start',
+                        alignItems: 'center'
+                    }}>
+                    <Grid>
                         <Typography className={classes.title} variant='subtitle1'>
                             {numSelected} item{numSelected === 1 ? '' : 's'} selected
                         </Typography>
                     </Grid>
-                    <Grid item className={classes.copyToBuffer}>
+                    <Grid className={classes.copyToBuffer}>
                         <CopyToBuffer selected={this.state.selected}/>
                     </Grid>
                 </Grid>
@@ -271,7 +277,7 @@ class ConnectedCodedValues extends React.Component {
 
     CtToolbar = props => {
         // eslint-disable-next-line react-hooks/rules-of-hooks -- GeneralTable (a function component) calls this while rendering
-        const classes = useToolbarStyles();
+        const { classes } = useToolbarStyles();
         let numSelected = this.state.selected.length;
 
         return (
@@ -369,4 +375,4 @@ ConnectedCodedValues.propTypes = {
 };
 
 const CodedValues = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodedValues);
-export default withWidth()(withStyles(styles)(CodedValues));
+export default withStyles(CodedValues, styles);

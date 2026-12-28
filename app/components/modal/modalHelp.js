@@ -16,18 +16,18 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { shell } from 'platform';
 import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import { closeModal } from 'actions/index.js';
 
-const useModalStyles = makeStyles(theme => ({
+const useModalStyles = makeStyles()(theme => ({
     dialog: {
         paddingBottom: theme.spacing(1),
         position: 'absolute',
@@ -38,16 +38,6 @@ const useModalStyles = makeStyles(theme => ({
         maxHeight: '85%',
         overflowY: 'auto',
     },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
-    },
 }));
 
 const ModalHelp = (props) => {
@@ -55,7 +45,7 @@ const ModalHelp = (props) => {
     const [open, setOpen] = useState(false);
     const [data, setData] = useState({ content: '' });
 
-    const classes = useModalStyles();
+    const { classes } = useModalStyles();
 
     const onClose = () => {
         dispatch(closeModal({ type: props.type }));
@@ -87,21 +77,20 @@ const ModalHelp = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             aria-labelledby="modal-dialog-title"
             aria-describedby="modal-dialog-description"
             open={open}
             fullWidth
             maxWidth={false}
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             onClick={onClick}
             tabIndex='0'
-        >
-            <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle id="alert-dialog-title">
                 {data.title}
-            </DialogTitle>
+            </HeaderDialogTitle>
             <DialogContent>
                 {/* Raw HTML is rendered: the help texts are part of the application */}
                 <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>{data.content}</ReactMarkdown>

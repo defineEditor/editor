@@ -33,7 +33,7 @@ export async function initPlatform () {
     setHost({ windows, cwd: windows ? 'C:\\' : '/' });
     setFsBackend(tauriFs);
     installWebviewGuards();
-    if (appInfo.type === 'main' && await recoverDataFiles(appInfo.dataDir)) {
+    if (appInfo.type === 'main' && (await recoverDataFiles(appInfo.dataDir))) {
         report('Replacing the data was interrupted. The data from before has been restored.');
     }
     await initStores({

@@ -14,13 +14,13 @@
 
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import Packages from 'components/controlledTerminology/packages.js';
 import CodeLists from 'components/controlledTerminology/codeLists.js';
 import CodedValues from 'components/controlledTerminology/codedValues.js';
 import NavigationBar from 'core/navigationBar.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     body: {
         paddingTop: theme.spacing(8),
         height: '100%',
@@ -31,7 +31,7 @@ const getStyles = makeStyles(theme => ({
 }));
 
 const ControlledTerminology = () => {
-    let classes = getStyles();
+    let { classes } = getStyles();
     let currentView = useSelector(state => state.present.ui.controlledTerminology.currentView);
 
     return (

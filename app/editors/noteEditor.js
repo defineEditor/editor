@@ -15,13 +15,13 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import { Editor, EditorState } from 'draft-js';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import IconButton from '@material-ui/core/IconButton';
-import Typography from '@material-ui/core/Typography';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import AddIcon from '@material-ui/icons/AddCircle';
-import Tooltip from '@material-ui/core/Tooltip';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import AddIcon from '@mui/icons-material/AddCircle';
+import Tooltip from '@mui/material/Tooltip';
 
 const styles = theme => ({
     iconButton: {
@@ -43,7 +43,7 @@ class ProgrammingNoteRaw extends React.Component {
         const { noteState, classes } = this.props;
         return (
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="subtitle1">
                         Programming note
                         <Tooltip title={noteState === undefined ? 'Add Programming Note' : 'Remove Programmig Note'} placement='bottom' enterDelay={700}>
@@ -51,8 +51,7 @@ class ProgrammingNoteRaw extends React.Component {
                                 <IconButton
                                     onClick={noteState === undefined ? this.handleChange('addNote') : this.handleChange('deleteNote')}
                                     className={classes.iconButton}
-                                    color={noteState === undefined ? 'primary' : 'secondary'}
-                                >
+                                    color={noteState === undefined ? 'primary' : 'secondary'}>
                                     {noteState === undefined ? <AddIcon/> : <RemoveIcon/>}
                                 </IconButton>
                             </span>
@@ -60,7 +59,7 @@ class ProgrammingNoteRaw extends React.Component {
                     </Typography>
                 </Grid>
                 { noteState !== undefined && (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Typography variant="caption" gutterBottom color='primary'>
                             Programming note is not included in Define-XML
                         </Typography>
@@ -82,5 +81,5 @@ ProgrammingNoteRaw.propTypes = {
     onUpdate: PropTypes.func,
 };
 
-const ProgrammingNote = withStyles(styles)(ProgrammingNoteRaw);
+const ProgrammingNote = withStyles(ProgrammingNoteRaw, styles);
 export default ProgrammingNote;

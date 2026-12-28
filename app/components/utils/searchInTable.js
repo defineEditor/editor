@@ -14,12 +14,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import TextField from '@material-ui/core/TextField';
-import Autocomplete from '@material-ui/lab/Autocomplete';
+import { makeStyles } from 'tss-react/mui';
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
 import handleSearchInTable from 'utils/handleSearchInTable.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     searchField: {
         marginTop: '0',
         marginLeft: theme.spacing(3),
@@ -32,7 +32,8 @@ const getStyles = makeStyles(theme => ({
 const SearchInTable = (props) => {
     // Search
     const searchFieldRef = useRef(null);
-    let classes = props.classes || getStyles();
+    const defaultClasses = getStyles().classes;
+    const classes = props.classes || defaultClasses;
     const [options, setOptions] = useState([]);
 
     useEffect(() => {
@@ -109,10 +110,14 @@ const SearchInTable = (props) => {
                         variant={props.variant || 'outlined'}
                         onKeyDown={handleSearchKeyDown}
                         inputRef={searchFieldRef}
-                        InputLabelProps={{
-                            className: classes.searchLabel,
-                            shrink: true,
-                            focused: false,
+                        slotProps={{
+                            ...params.slotProps,
+
+                            inputLabel: {
+                                className: classes.searchLabel,
+                                shrink: true,
+                                focused: false,
+                            }
                         }}
                     />
                 )}

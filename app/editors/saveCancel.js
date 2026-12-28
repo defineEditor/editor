@@ -14,12 +14,12 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import SaveIcon from '@material-ui/icons/Save';
-import ClearIcon from '@material-ui/icons/Clear';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import SaveIcon from '@mui/icons-material/Save';
+import ClearIcon from '@mui/icons-material/Clear';
 
 const styles = theme => ({
     buttonMini: {
@@ -43,14 +43,16 @@ class SaveCancel extends React.Component {
         return (
             <React.Fragment>
                 {mini !== true &&
-                        <Grid container spacing={0} justify={justify}>
-                            <Grid item>
+                        <Grid container spacing={0} sx={{
+                            justifyContent: justify
+                        }}>
+                            <Grid>
                                 <Button color='primary' size='small' onClick={this.props.save} variant='contained' className={style} disabled={this.props.disabled}>
                                     { this.props.icon && <SaveIcon className={classes.icon}/>}
                                     Save
                                 </Button>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <Button color='secondary' size='small' onClick={this.props.cancel} variant='contained' className={style}>
                                     { this.props.icon && <ClearIcon className={classes.icon}/>}
                                     Cancel
@@ -59,14 +61,23 @@ class SaveCancel extends React.Component {
                         </Grid>
                 }
                 {mini === true &&
-                        <Grid container spacing={0} justify={justify}>
-                            <Grid item xs={6}>
-                                <IconButton color='primary' onClick={this.props.save} className={style} disabled={this.props.disabled}>
+                        <Grid container spacing={0} sx={{
+                            justifyContent: justify
+                        }}>
+                            <Grid size={6}>
+                                <IconButton
+                                    color='primary'
+                                    onClick={this.props.save}
+                                    className={style}
+                                    disabled={this.props.disabled}>
                                     <SaveIcon/>
                                 </IconButton>
                             </Grid>
-                            <Grid item xs={6}>
-                                <IconButton color='secondary' onClick={this.props.cancel} className={style}>
+                            <Grid size={6}>
+                                <IconButton
+                                    color='secondary'
+                                    onClick={this.props.cancel}
+                                    className={style}>
                                     <ClearIcon/>
                                 </IconButton>
                             </Grid>
@@ -86,4 +97,4 @@ SaveCancel.propTypes = {
     justify: PropTypes.string,
 };
 
-export default withStyles(styles)(SaveCancel);
+export default withStyles(SaveCancel, styles);

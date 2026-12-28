@@ -15,18 +15,16 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { BootstrapTable, ButtonGroup } from 'react-bootstrap-table';
 import clone from 'clone';
 import deepEqual from 'fast-deep-equal';
-import Grid from '@material-ui/core/Grid';
-import Fab from '@material-ui/core/Fab';
-import Button from '@material-ui/core/Button';
-import Tooltip from '@material-ui/core/Tooltip';
-import indigo from '@material-ui/core/colors/indigo';
-import grey from '@material-ui/core/colors/grey';
-import RemoveRedEyeIcon from '@material-ui/icons/RemoveRedEye';
-import ArchiveIcon from '@material-ui/icons/Archive';
+import Grid from '@mui/material/Grid';
+import Fab from '@mui/material/Fab';
+import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import ArchiveIcon from '@mui/icons-material/Archive';
 import DescriptionEditor from 'editors/descriptionEditor.js';
 import InteractiveKeyOrderEditor from 'components/orderEditors/interactiveKeyOrderEditor.js';
 import AddItem from 'components/tableActions/addItem.js';
@@ -54,6 +52,8 @@ import {
     deleteItemGroups,
     openModal,
 } from 'actions/index.js';
+
+import { indigo, grey } from '@mui/material/colors';
 
 const styles = theme => ({
     tableHeader: {
@@ -338,20 +338,18 @@ class ConnectedDatasetTable extends React.Component {
         return (
             <ButtonGroup className={this.props.classes.buttonGroup}>
                 <Grid container spacing={2}>
-                    <Grid item>
+                    <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             variant='contained'
-                            color='default'
                             disabled={this.props.reviewMode}
-                            onClick={ () => { this.setState({ showAddDataset: true, insertPosition: null }); } }
-                        >
+                            onClick={ () => { this.setState({ showAddDataset: true, insertPosition: null }); } }>
                             Add
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             color='secondary'
                             onClick={this.deleteRows}
@@ -361,10 +359,10 @@ class ConnectedDatasetTable extends React.Component {
                             Delete
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <DatasetOrderEditor/>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title={'Import Metadata'} placement='bottom' enterDelay={700}>
                             <Fab
                                 size='small'
@@ -383,14 +381,20 @@ class ConnectedDatasetTable extends React.Component {
 
     createCustomToolBar = props => {
         return (
-            <Grid container spacing={2} justify='space-between'>
-                <Grid item style={{ paddingLeft: '8px' }}>
+            <Grid container spacing={2} sx={{
+                justifyContent: 'space-between'
+            }}>
+                <Grid>
                     { props.components.btnGroup }
                 </Grid>
-                <Grid item style={{ paddingRight: '25px' }}>
-                    <Grid container spacing={2} justify='flex-end'>
-                        <Grid item>
-                            <Button variant="contained" color="default" onClick={ () => { this.setState({ showSelectColumn: true }); } }>
+                <Grid style={{ paddingRight: '17px' }}>
+                    <Grid container spacing={2} sx={{
+                        justifyContent: 'flex-end'
+                    }}>
+                        <Grid>
+                            <Button
+                                variant="contained"
+                                onClick={ () => { this.setState({ showSelectColumn: true }); } }>
                                 Columns
                                 <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
                             </Button>
@@ -581,4 +585,4 @@ ConnectedDatasetTable.propTypes = {
 ConnectedDatasetTable.displayName = 'datasetTable';
 
 const DatasetTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedDatasetTable);
-export default withStyles(styles)(DatasetTable);
+export default withStyles(DatasetTable, styles);

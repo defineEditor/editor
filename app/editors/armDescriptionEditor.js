@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import deepEqual from 'fast-deep-equal';
 import clone from 'clone';
-import Grid from '@material-ui/core/Grid';
+import Grid from '@mui/material/Grid';
 import { connect } from 'react-redux';
 import DescriptionView from 'editors/view/descriptionView.js';
 import SaveCancel from 'editors/saveCancel.js';
@@ -94,7 +94,7 @@ class ConnectedArmDescriptionEditor extends React.Component {
                 style={{ outline: 'none' }}
             >
                 <Grid container spacing={1}>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <DescriptionView
                             descriptionText={this.state.descriptionText}
                             docObj={this.state.docObj}
@@ -102,7 +102,7 @@ class ConnectedArmDescriptionEditor extends React.Component {
                             title='Description'
                         />
                     </Grid>
-                    <Grid item xs={12} >
+                    <Grid size={12}>
                         <SaveCancel save={this.save} cancel={this.cancel}/>
                     </Grid>
                 </Grid>

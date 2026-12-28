@@ -14,17 +14,17 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { ipcRenderer, path } from 'platform';
-import Radio from '@material-ui/core/Radio';
-import RadioGroup from '@material-ui/core/RadioGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import FormControl from '@material-ui/core/FormControl';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import FolderOpen from '@material-ui/icons/FolderOpen';
-import Typography from '@material-ui/core/Typography';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormControl from '@mui/material/FormControl';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import FolderOpen from '@mui/icons-material/FolderOpen';
+import Typography from '@mui/material/Typography';
 import parseDefine from 'parsers/parseDefine.js';
 import checkDefineXml from 'utils/checkDefineXml.js';
 import removeTrailingSpaces from 'utils/removeTrailingSpaces.js';
@@ -38,7 +38,7 @@ const styles = theme => ({
         margin: theme.spacing(3),
     },
     group: {
-        margin: `${theme.spacing(1)}px 0`,
+        margin: `${theme.spacing(1)} 0`,
     },
 });
 
@@ -115,8 +115,8 @@ class AddDefineFormStep1 extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container direction='column' spacing={1}>
-                <Grid item>
+            <Grid container sx={{ flexDirection: 'column' }} spacing={1}>
+                <Grid>
                     <FormControl component="fieldset" required className={classes.formControl}>
                         <RadioGroup
                             aria-label="DefineXMLSelect"
@@ -131,12 +131,18 @@ class AddDefineFormStep1 extends React.Component {
                         </RadioGroup>
                         { this.state.defineCreationMethod === 'import' && (
                             <React.Fragment>
-                                <Grid container spacing={1} justify='flex-start' alignItems='center'>
+                                <Grid
+                                    container
+                                    spacing={1}
+                                    sx={{
+                                        justifyContent: 'flex-start',
+                                        alignItems: 'center'
+                                    }}>
                                     <Typography variant='body1' color='primary'>
                                         It is important to verify that the imported Define-XML file does not have any structural (technical) issues.
                                         Otherwise it might result in application issues and you might not be able to save the changes done in the editor.
                                     </Typography>
-                                    <Grid item>
+                                    <Grid>
                                         { this.state.defineData === null ? (
                                             <Typography variant='body1'>
                                                 Select Define-XML
@@ -151,12 +157,11 @@ class AddDefineFormStep1 extends React.Component {
                                             </Typography>
                                         )}
                                     </Grid>
-                                    <Grid item>
+                                    <Grid>
                                         <IconButton
                                             color='default'
                                             onClick={this.openDefineXml}
-                                            className={classes.menuToggle}
-                                        >
+                                            className={classes.menuToggle}>
                                             <FolderOpen/>
                                         </IconButton>
                                     </Grid>
@@ -218,4 +223,4 @@ AddDefineFormStep1.propTypes = {
     updateMainUi: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(AddDefineFormStep1);
+export default withStyles(AddDefineFormStep1, styles);

@@ -14,11 +14,11 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Grid from '@material-ui/core/Grid';
-import Checkbox from '@material-ui/core/Checkbox';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
+import Grid from '@mui/material/Grid';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import {
     updateItemRef
 } from 'actions/index.js';
@@ -101,11 +101,7 @@ class ConnectedMandatoryEditor extends React.Component {
                     container
                     spacing={0}
                 >
-                    <Grid
-                        item
-                        xs={12}
-                        className={classes.gridItem}
-                    >
+                    <Grid className={classes.gridItem} size={12}>
                         <FormControlLabel
                             control={
                                 <Checkbox
@@ -133,4 +129,4 @@ ConnectedMandatoryEditor.propTypes = {
 };
 
 const MandatoryEditor = connect(undefined, mapDispatchToProps)(ConnectedMandatoryEditor);
-export default withStyles(styles)(MandatoryEditor);
+export default withStyles(MandatoryEditor, styles);

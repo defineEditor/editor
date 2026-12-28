@@ -14,11 +14,11 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Fab from '@material-ui/core/Fab';
-import Grid from '@material-ui/core/Grid';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import ExpandLessIcon from '@material-ui/icons/ExpandLess';
+import { withStyles } from 'tss-react/mui';
+import Fab from '@mui/material/Fab';
+import Grid from '@mui/material/Grid';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import CommentFormatter from 'formatters/commentFormatter.js';
 import { getWhereClauseAsText } from 'utils/defineStructureUtils.js';
 
@@ -28,6 +28,9 @@ const styles = theme => ({
     },
     nameLabel: {
         flexWrap: 'nowrap',
+        // The name line reaches into the spacing around the items below, as the other cells are aligned with it
+        margin: theme.spacing(-0.5),
+        width: `calc(100% + ${theme.spacing(1)})`,
     },
     expandIcon: {
         marginLeft: theme.spacing(1),
@@ -65,13 +68,22 @@ class VariableNameLabelWhereClauseFormatter extends React.Component {
         }
 
         return (
-            <Grid container spacing={1} justify='space-between' alignItems='flex-end' className={classes.main}>
-                <Grid container justify='space-between' className={classes.nameLabel}>
-                    <Grid item>
+            <Grid
+                container
+                spacing={1}
+                className={classes.main}
+                sx={{
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-end'
+                }}>
+                <Grid container className={classes.nameLabel} sx={{
+                    justifyContent: 'space-between'
+                }}>
+                    <Grid>
                         {nameLabel}
                     </Grid>
                     {hasVlm &&
-                            <Grid item>
+                            <Grid>
                                 <Fab
                                     size='small'
                                     color='default'
@@ -85,12 +97,12 @@ class VariableNameLabelWhereClauseFormatter extends React.Component {
                     }
                 </Grid>
                 {isVlm &&
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             {whereClauseLine}
                         </Grid>
                 }
                 {comment !== undefined &&
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <CommentFormatter comment={comment} leafs={this.props.mdv.leafs}/>
                         </Grid>
                 }
@@ -110,4 +122,4 @@ VariableNameLabelWhereClauseFormatter.propTypes = {
     toggleVlmRow: PropTypes.func,
 };
 
-export default withStyles(styles)(VariableNameLabelWhereClauseFormatter);
+export default withStyles(VariableNameLabelWhereClauseFormatter, styles);

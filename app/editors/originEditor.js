@@ -14,19 +14,19 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
-import Grid from '@material-ui/core/Grid';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
+import Grid from '@mui/material/Grid';
 import clone from 'clone';
-import Typography from '@material-ui/core/Typography';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import DescriptionIcon from '@material-ui/icons/Description';
-import InsertLink from '@material-ui/icons/InsertLink';
-import AddIcon from '@material-ui/icons/AddCircle';
-import Tooltip from '@material-ui/core/Tooltip';
-import ClearIcon from '@material-ui/icons/Clear';
+import Typography from '@mui/material/Typography';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import DescriptionIcon from '@mui/icons-material/Description';
+import InsertLink from '@mui/icons-material/InsertLink';
+import AddIcon from '@mui/icons-material/AddCircle';
+import Tooltip from '@mui/material/Tooltip';
+import ClearIcon from '@mui/icons-material/Clear';
 import getSelectionList from 'utils/getSelectionList.js';
 import getModelFromStandard from 'utils/getModelFromStandard.js';
 import DocumentEditor from 'editors/documentEditor.js';
@@ -193,49 +193,52 @@ class ConnectedOriginEditor extends React.Component {
 
         return (
             <Grid container spacing={1}>
-                <Grid item xs={12}>
-                    <Grid container spacing={0} justify='flex-start' alignItems='center'>
-                        <Grid item className={classes.editorHeading}>
+                <Grid size={12}>
+                    <Grid
+                        container
+                        spacing={0}
+                        sx={{
+                            justifyContent: 'flex-start',
+                            alignItems: 'center'
+                        }}>
+                        <Grid className={classes.editorHeading}>
                             <Typography variant='subtitle1'>
                                 Origin
                             </Typography>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Tooltip title={origin === undefined ? 'Add Origin' : 'Remove Origin'} placement='bottom' enterDelay={1000}>
                                 <span>
                                     <IconButton
                                         onClick={origin === undefined ? this.handleChange('addOrigin', 0) : this.handleChange('deleteOrigin', 0)}
                                         className={classes.iconButton}
-                                        color={origin === undefined ? 'primary' : 'secondary'}
-                                    >
+                                        color={origin === undefined ? 'primary' : 'secondary'}>
                                         {origin === undefined ? <AddIcon/> : <RemoveIcon/>}
                                     </IconButton>
                                 </span>
                             </Tooltip>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Tooltip title='Add Link to Document' placement='bottom' enterDelay={1000}>
                                 <span>
                                     <IconButton
                                         onClick={this.handleChange('addDocument', 0)}
                                         disabled={origin === undefined || Object.keys(this.props.leafs).length < 1}
                                         className={classes.iconButton}
-                                        color={origin !== undefined ? 'primary' : 'default'}
-                                    >
+                                        color={origin !== undefined ? 'primary' : 'default'}>
                                         <InsertLink/>
                                     </IconButton>
                                 </span>
                             </Tooltip>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Tooltip title={originDescription === undefined ? 'Add Description' : 'Remove Description'} placement='bottom' enterDelay={1000}>
                                 <span>
                                     <IconButton
                                         onClick={originDescription === undefined ? this.handleChange('addDescription', 0) : this.handleChange('deleteDescription', 0)}
                                         className={classes.iconButton}
                                         disabled={origin === undefined}
-                                        color={originDescription === undefined || origin === undefined ? 'primary' : 'secondary'}
-                                    >
+                                        color={originDescription === undefined || origin === undefined ? 'primary' : 'secondary'}>
                                         {originDescription === undefined ? <DescriptionIcon/> : <ClearIcon/>}
                                     </IconButton>
                                 </span>
@@ -244,10 +247,12 @@ class ConnectedOriginEditor extends React.Component {
                     </Grid>
                 </Grid>
                 {origin !== undefined &&
-                        <Grid item xs={12}>
-                            <Grid container spacing={2} justify='flex-start'>
+                        <Grid size={12}>
+                            <Grid container spacing={2} sx={{
+                                justifyContent: 'flex-start'
+                            }}>
                                 <React.Fragment>
-                                    <Grid item>
+                                    <Grid>
                                         <TextField
                                             label='Origin Type'
                                             select
@@ -259,7 +264,7 @@ class ConnectedOriginEditor extends React.Component {
                                         </TextField>
                                     </Grid>
                                     { originDescription !== undefined &&
-                                            <Grid item>
+                                            <Grid>
                                                 <TextField
                                                     label='Origin Description'
                                                     defaultValue={originDescription}
@@ -294,4 +299,4 @@ ConnectedOriginEditor.propTypes = {
 };
 
 const OriginEditor = connect(mapStateToProps)(ConnectedOriginEditor);
-export default withStyles(styles)(OriginEditor);
+export default withStyles(OriginEditor, styles);

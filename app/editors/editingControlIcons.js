@@ -15,19 +15,19 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import SaveIcon from '@material-ui/icons/Save';
-import ClearIcon from '@material-ui/icons/Clear';
-import HelpIcon from '@material-ui/icons/HelpOutline';
-import CommentIcon from '@material-ui/icons/Comment';
-import AddIcon from '@material-ui/icons/Add';
-import LowPriority from '@material-ui/icons/LowPriority';
-import IconButton from '@material-ui/core/IconButton';
+import { makeStyles } from 'tss-react/mui';
+import SaveIcon from '@mui/icons-material/Save';
+import ClearIcon from '@mui/icons-material/Clear';
+import HelpIcon from '@mui/icons-material/HelpOutlineOutlined';
+import CommentIcon from '@mui/icons-material/Comment';
+import AddIcon from '@mui/icons-material/Add';
+import LowPriority from '@mui/icons-material/LowPriority';
+import IconButton from '@mui/material/IconButton';
 import {
     openModal,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     icon: {
         transform: 'translate(0, -5%)',
     }
@@ -35,7 +35,7 @@ const getStyles = makeStyles(theme => ({
 
 const EditingControlIcons = (props) => {
     const dispatch = useDispatch();
-    const classes = getStyles();
+    const { classes } = getStyles();
 
     const openHelp = (id) => {
         dispatch(
@@ -48,16 +48,26 @@ const EditingControlIcons = (props) => {
 
     return (
         <React.Fragment>
-            <IconButton color='primary' onClick={props.onSave} className={classes.icon} disabled={props.saveDisabled}>
+            <IconButton
+                color='primary'
+                onClick={props.onSave}
+                className={classes.icon}
+                disabled={props.saveDisabled}>
                 <SaveIcon/>
             </IconButton>
             { props.onComment !== undefined && (
-                <IconButton color='default' onClick={props.onComment} className={classes.icon}>
+                <IconButton
+                    color='default'
+                    onClick={props.onComment}
+                    className={classes.icon}>
                     <CommentIcon/>
                 </IconButton>
             )}
             { props.onAdd !== undefined && (
-                <IconButton color='primary' onClick={props.onAdd} className={classes.icon}>
+                <IconButton
+                    color='primary'
+                    onClick={props.onAdd}
+                    className={classes.icon}>
                     <AddIcon/>
                 </IconButton>
             )}
@@ -67,11 +77,17 @@ const EditingControlIcons = (props) => {
                 </IconButton>
             )}
             { props.onSort !== undefined && (
-                <IconButton color='default' onClick={props.onSort} className={classes.icon}>
+                <IconButton
+                    color='default'
+                    onClick={props.onSort}
+                    className={classes.icon}>
                     <LowPriority/>
                 </IconButton>
             )}
-            <IconButton color='secondary' onClick={props.onCancel} className={classes.icon}>
+            <IconButton
+                color='secondary'
+                onClick={props.onCancel}
+                className={classes.icon}>
                 <ClearIcon/>
             </IconButton>
         </React.Fragment>

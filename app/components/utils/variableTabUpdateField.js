@@ -14,15 +14,15 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import FormControl from '@material-ui/core/FormControl';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Radio from '@material-ui/core/Radio';
-import RadioGroup from '@material-ui/core/RadioGroup';
-import FormGroup from '@material-ui/core/FormGroup';
-import Checkbox from '@material-ui/core/Checkbox';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import FormControl from '@mui/material/FormControl';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormGroup from '@mui/material/FormGroup';
+import Checkbox from '@mui/material/Checkbox';
 import getSelectionList from 'utils/getSelectionList.js';
 import CommentEditor from 'editors/commentEditor.js';
 import MethodEditor from 'editors/methodEditor.js';
@@ -71,7 +71,7 @@ class VariableTabUpdateField extends React.Component {
         }
         return (
             <Grid container spacing={1}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='Field'
                         autoFocus
@@ -95,7 +95,7 @@ class VariableTabUpdateField extends React.Component {
                         <FormControlLabel value="replace" control={<Radio color="primary"/>} label="Replace" />
                     </RadioGroup>
                 </FormControl>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { updateType === 'set' && editor === 'TextField' && (
                         <TextField
                             label='Value'
@@ -135,8 +135,10 @@ class VariableTabUpdateField extends React.Component {
                         />
                     )}
                     { updateType === 'replace' && ['TextField', 'MethodEditor', 'CommentEditor'].includes(editor) && (
-                        <Grid container spacing={1} alignItems='flex-start'>
-                            <Grid item>
+                        <Grid container spacing={1} sx={{
+                            alignItems: 'flex-start'
+                        }}>
+                            <Grid>
                                 <TextField
                                     label='Find What'
                                     error={field.updateValue.regex === true && field.updateValue.regexIsValid === false}
@@ -145,7 +147,7 @@ class VariableTabUpdateField extends React.Component {
                                     className={classes.textField}
                                 />
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label='Replace With'
                                     value={field.updateValue.target}
@@ -153,7 +155,7 @@ class VariableTabUpdateField extends React.Component {
                                     className={classes.textField}
                                 />
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <FormGroup row>
                                     <FormControlLabel
                                         control={
@@ -195,8 +197,10 @@ class VariableTabUpdateField extends React.Component {
                         </Grid>
                     )}
                     { updateType === 'replace' && ['Select', 'OriginEditor'].includes(editor) && (
-                        <Grid container spacing={1} alignItems='flex-start'>
-                            <Grid item>
+                        <Grid container spacing={1} sx={{
+                            alignItems: 'flex-start'
+                        }}>
+                            <Grid>
                                 <TextField
                                     label='Find What'
                                     select
@@ -207,7 +211,7 @@ class VariableTabUpdateField extends React.Component {
                                     {getSelectionList(this.props.values[field.attr], true)}
                                 </TextField>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label='Replace With'
                                     select
@@ -235,4 +239,4 @@ VariableTabUpdateField.propTypes = {
     values: PropTypes.object.isRequired,
 };
 
-export default withStyles(styles)(VariableTabUpdateField);
+export default withStyles(VariableTabUpdateField, styles);

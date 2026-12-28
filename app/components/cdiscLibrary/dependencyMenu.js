@@ -15,18 +15,18 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import Fab from '@material-ui/core/Fab';
-import Tooltip from '@material-ui/core/Tooltip';
+import { makeStyles } from 'tss-react/mui';
+import Fab from '@mui/material/Fab';
+import Tooltip from '@mui/material/Tooltip';
 import { FaCodeBranch } from 'react-icons/fa';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListSubheader from '@material-ui/core/ListSubheader';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import ListSubheader from '@mui/material/ListSubheader';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import { getProductTitle } from 'utils/cdiscLibraryUtils.js';
 import { changeCdiscLibraryView } from 'actions/index.js';
 
-const getButtonStyles = makeStyles(theme => ({
+const getButtonStyles = makeStyles()(theme => ({
     fab: {
         marginTop: '4px',
         marginLeft: theme.spacing(1),
@@ -42,7 +42,7 @@ const categories = {
 };
 
 const DependencyMenu = (props) => {
-    const classes = getButtonStyles();
+    const { classes } = getButtonStyles();
     const [anchorEl, setAnchorEl] = useState(null);
     const [dependencies, setDependencies] = useState(null);
     const cl = useContext(CdiscLibraryContext).cdiscLibrary;

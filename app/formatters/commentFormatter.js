@@ -14,7 +14,7 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 
@@ -44,4 +44,4 @@ CommentFormatter.propTypes = {
     leafs: PropTypes.object
 };
 
-export default withStyles(styles)(CommentFormatter);
+export default withStyles(CommentFormatter, styles);

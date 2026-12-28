@@ -15,15 +15,15 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import clone from 'clone';
 import CodedValueSelectorTable from 'components/utils/codedValueSelectorTable.js';
 import { addCodedValues } from 'actions/index.js';
 
-const getForcedClasses = makeStyles(theme => ({
+const getForcedClasses = makeStyles()(theme => ({
     root: {
         display: 'flex',
         width: '100%',
@@ -67,7 +67,6 @@ const getForcedClasses = makeStyles(theme => ({
         color: '#FFFFFF',
     },
     searchLabel: {
-        transform: 'translate(10px, 10px)',
         color: '#FFFFFF',
     },
     shrinkLabel: {
@@ -78,7 +77,7 @@ const getForcedClasses = makeStyles(theme => ({
     }
 }));
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         position: 'absolute',
         top: '5%',
@@ -95,18 +94,16 @@ const getStyles = makeStyles(theme => ({
     },
     title: {
         backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
+        color: theme.palette.primary.contrastText,
         fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
         fontSize: '1.25rem',
         lineHeight: '1.6',
-        paddingLeft: theme.spacing(2),
-        paddingTop: theme.spacing(1),
-        paddingBottom: theme.spacing(1),
+        padding: theme.spacing(1, 0, 1, 2),
         letterSpacing: '0.0075em',
     },
     content: {
         padding: 0,
+        '.MuiDialogTitle-root + &': { paddingTop: 0 },
         display: 'flex',
     },
 }));
@@ -115,7 +112,7 @@ const CodedValueSelector = (props) => {
     const { sourceCodeList, codeList } = props;
     const defineVersion = useSelector(state => state.present.odm.study.metaDataVersion.defineVersion);
     const dispatch = useDispatch();
-    const classes = getStyles();
+    const { classes } = getStyles();
     const handleAddCodedValues = (selected) => {
         // Get items which are copied from the standard
         let sourceItems;
@@ -151,15 +148,14 @@ const CodedValueSelector = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             tabIndex='0'
-        >
-            <DialogTitle className={classes.title} disableTypography>
-            </DialogTitle>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle spacing='dense'>
+            </HeaderDialogTitle>
             <DialogContent className={classes.content}>
                 <CodedValueSelectorTable
                     onAdd={handleAddCodedValues}

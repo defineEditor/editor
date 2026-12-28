@@ -14,15 +14,15 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { path, ipcRenderer } from 'platform';
-import Paper from '@material-ui/core/Paper';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Typography from '@material-ui/core/Typography';
+import Paper from '@mui/material/Paper';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Typography from '@mui/material/Typography';
 import FormattingControlIcons from 'formatters/formattingControlIcons.js';
 
 const styles = theme => ({
@@ -39,7 +39,7 @@ const styles = theme => ({
     },
 });
 
-const CustomTableCell = withStyles(theme => ({
+const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
         backgroundColor: theme.palette.primary.main,
         color: '#EEEEEE',
@@ -49,7 +49,7 @@ const CustomTableCell = withStyles(theme => ({
     body: {
         fontSize: 14,
     },
-}))(TableCell);
+}));
 
 class DocumentTableFormatter extends React.Component {
     openPdf = (event) => {
@@ -113,4 +113,4 @@ DocumentTableFormatter.propTypes = {
     onComment: PropTypes.func,
 };
 
-export default withStyles(styles)(DocumentTableFormatter);
+export default withStyles(DocumentTableFormatter, styles);

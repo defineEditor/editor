@@ -15,11 +15,11 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Link from '@material-ui/core/Link';
+import { makeStyles } from 'tss-react/mui';
+import Link from '@mui/material/Link';
 import { openModal } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     link: {
         color: '#007BFF',
     },
@@ -27,7 +27,7 @@ const getStyles = makeStyles(theme => ({
 
 const VariableCodeListFormatter = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
+    let { classes } = getStyles();
 
     const handleOpen = (event) => {
         event.preventDefault();

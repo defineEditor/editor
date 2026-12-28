@@ -14,12 +14,12 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { toggleRowSelect } from 'actions/index.js';
-import MoreVertIcon from '@material-ui/icons/MoreVert';
-import DoneIcon from '@material-ui/icons/DoneAll';
-import Fab from '@material-ui/core/Fab';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DoneIcon from '@mui/icons-material/DoneAll';
+import Fab from '@mui/material/Fab';
 
 const styles = theme => ({
     editButton: {
@@ -87,4 +87,4 @@ ToggleRowSelectConnected.propTypes = {
 };
 
 const ToggleRowSelect = connect(mapStateToProps, mapDispatchToProps)(ToggleRowSelectConnected);
-export default withStyles(styles)(ToggleRowSelect);
+export default withStyles(ToggleRowSelect, styles);

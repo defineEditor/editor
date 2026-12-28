@@ -15,15 +15,15 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import clone from 'clone';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Switch from '@material-ui/core/Switch';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import IconButton from '@material-ui/core/IconButton';
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Switch from '@mui/material/Switch';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import IconButton from '@mui/material/IconButton';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import getSelectionList from 'utils/getSelectionList.js';
 import SaveCancel from 'editors/saveCancel.js';
 import getOidByName from 'utils/getOidByName.js';
@@ -34,6 +34,12 @@ import { WhereClause, RangeCheck } from 'core/defineStructure.js';
 const styles = theme => ({
     root: {
         outline: 'none',
+    },
+    // Rows of fields, which are containers themselves, and the lines between them: only the lines are spaced
+    rows: {
+        margin: theme.spacing(-1),
+        width: `calc(100% + ${theme.spacing(2)})`,
+        '& > .MuiGrid-root:not(.MuiGrid-container)': { padding: theme.spacing(1) },
     },
     textField: {
         whiteSpace: 'normal',
@@ -368,15 +374,15 @@ class WhereClauseEditorInteractive extends React.Component {
         const { classes } = this.props;
 
         let result = [(
-            <Grid container spacing={1} key='buttonLine' alignItems='flex-end'>
-                <Grid item xs={12} className={classes.buttonLine}>
+            <Grid container spacing={1} key='buttonLine' sx={{
+                alignItems: 'flex-end'
+            }}>
+                <Grid className={classes.buttonLine} size={12}>
                     <Button
-                        color='default'
                         size='small'
                         variant='contained'
                         onClick={this.handleChange('addRangeCheck', 0)}
-                        className={classes.button}
-                    >
+                        className={classes.button}>
                         Add condition
                     </Button>
                 </Grid>
@@ -395,25 +401,26 @@ class WhereClauseEditorInteractive extends React.Component {
             }
 
             result.push(
-                <Grid container spacing={1} key={index} alignItems='flex-end'>
+                <Grid container spacing={1} key={index} sx={{
+                    alignItems: 'flex-end'
+                }}>
                     {index !== 0 &&
-                            <Grid item xs={12} className={classes.andLine}>
+                            <Grid className={classes.andLine} size={12}>
                                 <Typography variant="subtitle1" >
                                     AND
                                 </Typography>
                             </Grid>
                     }
-                    <Grid item>
+                    <Grid>
                         <IconButton
                             color='secondary'
                             onClick={this.handleChange('deleteRangeCheck', index)}
-                            className={classes.button}
-                        >
+                            className={classes.button}>
                             <RemoveIcon />
                         </IconButton>
                     </Grid>
                     { !this.props.fixedDataset &&
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label='Dataset'
                                     fullWidth
@@ -426,7 +433,7 @@ class WhereClauseEditorInteractive extends React.Component {
                                 </TextField>
                             </Grid>
                     }
-                    <Grid item>
+                    <Grid>
                         <TextField
                             label='Variable'
                             fullWidth
@@ -442,7 +449,7 @@ class WhereClauseEditorInteractive extends React.Component {
                             }
                         </TextField>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <TextField
                             label='Comparator'
                             fullWidth
@@ -455,23 +462,25 @@ class WhereClauseEditorInteractive extends React.Component {
                         </TextField>
                     </Grid>
                     { valueSelect && (
-                        <Grid item className={classes.valuesGridItem}>
+                        <Grid className={classes.valuesGridItem}>
                             <TextField
                                 label='Values'
                                 select
                                 fullWidth
                                 multiline
                                 value={value}
-                                SelectProps={{ multiple: multipleValuesSelect }}
                                 onChange={this.handleChange('checkValues', index)}
                                 className={classes.textFieldValues}
+                                slotProps={{
+                                    select: { multiple: multipleValuesSelect }
+                                }}
                             >
                                 {getSelectionList(this.state.listOfCodeValues[rangeCheck.itemOid])}
                             </TextField>
                         </Grid>
                     )}
                     { multipleValuesType && (
-                        <Grid item>
+                        <Grid>
                             <TextField
                                 label='Values'
                                 fullWidth
@@ -483,7 +492,7 @@ class WhereClauseEditorInteractive extends React.Component {
                         </Grid>
                     )}
                     { (!multipleValuesType && !valueSelect) && (
-                        <Grid item>
+                        <Grid>
                             <TextField
                                 label='Values'
                                 fullWidth
@@ -506,14 +515,15 @@ class WhereClauseEditorInteractive extends React.Component {
         return (
             <Grid
                 container
-                spacing={2}
-                alignItems='flex-end'
                 onKeyDown={this.onKeyDown}
-                className={classes.root}
+                className={`${classes.root} ${classes.rows}`}
                 tabIndex='0'
+                sx={{
+                    alignItems: 'flex-end'
+                }}
             >
                 { this.props.onChangeEditingMode !== undefined && (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <FormControlLabel
                             control={
                                 <Switch
@@ -529,9 +539,11 @@ class WhereClauseEditorInteractive extends React.Component {
                     </Grid>
                 )}
                 {this.getRangeChecks()}
-                <Grid item xs={12} className={classes.saveCancelButtons}>
-                    <Grid container spacing={2} justify='flex-start'>
-                        <Grid item>
+                <Grid className={classes.saveCancelButtons} size={12}>
+                    <Grid container spacing={2} sx={{
+                        justifyContent: 'flex-start'
+                    }}>
+                        <Grid>
                             <SaveCancel
                                 save={this.save} cancel={this.cancel}
                                 disabled={this.props.isRequired && this.state.rangeChecks.length === 0}
@@ -556,4 +568,4 @@ WhereClauseEditorInteractive.propTypes = {
     isRequired: PropTypes.bool,
 };
 
-export default withStyles(styles)(WhereClauseEditorInteractive);
+export default withStyles(WhereClauseEditorInteractive, styles);

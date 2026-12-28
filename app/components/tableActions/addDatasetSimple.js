@@ -14,11 +14,11 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Button from '@material-ui/core/Button';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
 import { addItemGroup } from 'actions/index.js';
 import { ItemGroup } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
@@ -105,8 +105,17 @@ class AddDatasetEditorConnected extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container spacing={1} alignItems='flex-start' justify='flex-start' direction='column' onKeyDown={this.onKeyDown} tabIndex='0'>
-                <Grid item>
+            <Grid
+                container
+                spacing={1}
+                onKeyDown={this.onKeyDown}
+                tabIndex='0'
+                sx={{
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    justifyContent: 'flex-start'
+                }}>
+                <Grid>
                     <TextField
                         label='Name'
                         autoFocus
@@ -115,13 +124,11 @@ class AddDatasetEditorConnected extends React.Component {
                         className={classes.name}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     <Button
                         onClick={this.handleSaveAndClose}
-                        color="default"
                         variant="contained"
-                        className={classes.addButton}
-                    >
+                        className={classes.addButton}>
                         Add dataset
                     </Button>
                 </Grid>
@@ -140,4 +147,4 @@ AddDatasetEditorConnected.propTypes = {
 };
 
 const AddDatasetEditor = connect(mapStateToProps, mapDispatchToProps)(AddDatasetEditorConnected);
-export default withStyles(styles)(AddDatasetEditor);
+export default withStyles(AddDatasetEditor, styles);

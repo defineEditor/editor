@@ -14,14 +14,14 @@
 
 import React, { useState, useContext, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
-import Grid from '@material-ui/core/Grid';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
+import Grid from '@mui/material/Grid';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import Loading from 'components/utils/loading.js';
 import SearchInTable from 'components/utils/searchInTable.js';
@@ -34,7 +34,7 @@ import {
     selectGroup,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         position: 'absolute',
         top: '5%',
@@ -49,25 +49,14 @@ const getStyles = makeStyles(theme => ({
         borderColor: 'primary',
         display: 'flex',
     },
-    title: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        paddingLeft: theme.spacing(2),
-        paddingTop: theme.spacing(1),
-        paddingBottom: theme.spacing(1),
-        letterSpacing: '0.0075em',
-    },
     content: {
         padding: 0,
+        '.MuiDialogTitle-root + &': { paddingTop: 0 },
         display: 'flex',
     },
 }));
 
-const getSearchStyles = makeStyles(theme => ({
+const getSearchStyles = makeStyles()(theme => ({
     searchField: {
         marginTop: '0',
         marginLeft: theme.spacing(3),
@@ -80,7 +69,6 @@ const getSearchStyles = makeStyles(theme => ({
         color: '#FFFFFF',
     },
     searchLabel: {
-        transform: 'translate(10px, 10px)',
         color: '#FFFFFF',
     },
     shrinkLabel: {
@@ -143,8 +131,8 @@ const loadFromStdCodeList = (codeLists, codeListOid) => {
 
 const ModalCodeListTable = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
-    let searchClasses = getSearchStyles();
+    let { classes } = getStyles();
+    let { classes: searchClasses } = getSearchStyles();
     let odm = useSelector(state => state.present.odm);
     let stdCodeLists = useSelector(state => state.present.stdCodeLists);
     const [tableData, setTableData] = useState({});
@@ -249,19 +237,23 @@ const ModalCodeListTable = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             tabIndex='0'
-        >
-            <DialogTitle className={classes.title} disableTypography>
-                <Grid container justify='space-between' alignItems='center'>
-                    <Grid item>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle spacing='dense'>
+                <Grid
+                    container
+                    sx={{
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                    }}>
+                    <Grid>
                         {codeListTitle}
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <SearchInTable
                             data={data}
                             header={header}
@@ -271,7 +263,7 @@ const ModalCodeListTable = (props) => {
                         />
                     </Grid>
                 </Grid>
-            </DialogTitle>
+            </HeaderDialogTitle>
             <DialogContent className={classes.content}>
                 { currentData !== undefined ? (
                     <GeneralTable

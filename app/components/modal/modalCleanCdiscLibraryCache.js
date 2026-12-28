@@ -14,14 +14,14 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
 import { openDB, deleteDB } from 'idb';
 import { updateSettings, closeModal } from 'actions/index.js';
 
@@ -35,16 +35,6 @@ const styles = theme => ({
         overflowX: 'auto',
         maxHeight: '85%',
         overflowY: 'auto',
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -105,18 +95,17 @@ class ConnectedModalCleanCdiscLibraryCache extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
                 open
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
-            >
-                <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle id="alert-dialog-title">
                     Clean CDISC Library Cache
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
                         { this.state.info.endpointsCount > 0 && (
@@ -152,4 +141,4 @@ ConnectedModalCleanCdiscLibraryCache.propTypes = {
 };
 
 const ModalCleanCdiscLibraryCache = connect(undefined, mapDispatchToProps)(ConnectedModalCleanCdiscLibraryCache);
-export default withStyles(styles)(ModalCleanCdiscLibraryCache);
+export default withStyles(ModalCleanCdiscLibraryCache, styles);

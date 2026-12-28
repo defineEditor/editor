@@ -14,23 +14,23 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Typography from '@material-ui/core/Typography';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Checkbox from '@material-ui/core/Checkbox';
-import Button from '@material-ui/core/Button';
-import Paper from '@material-ui/core/Paper';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Typography from '@mui/material/Typography';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Checkbox from '@mui/material/Checkbox';
+import Button from '@mui/material/Button';
+import Paper from '@mui/material/Paper';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
 import {
     updateCodeList,
     closeModal,
@@ -52,7 +52,7 @@ const mapDispatchToProps = dispatch => {
     };
 };
 
-const CustomTableCell = withStyles(theme => ({
+const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
         backgroundColor: theme.palette.primary.main,
         color: '#EEEEEE',
@@ -62,7 +62,7 @@ const CustomTableCell = withStyles(theme => ({
     body: {
         fontSize: 14,
     },
-}))(TableCell);
+}));
 
 const styles = theme => ({
     dialog: {
@@ -82,16 +82,6 @@ const styles = theme => ({
         width: '100%',
         marginTop: theme.spacing(1),
         marginBottom: theme.spacing(2),
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -157,14 +147,16 @@ class ConnectedModalLinkCodeList extends React.Component {
                 open
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 fullWidth
                 maxWidth={false}
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}
             >
-                <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+                <HeaderDialogTitle id="alert-dialog-title">
                     Linking Codelists
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
                     {elementsPop.length > 0 &&
                         <div>
@@ -255,4 +247,4 @@ ConnectedModalLinkCodeList.propTypes = {
 };
 
 const ModalLinkCodeList = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalLinkCodeList);
-export default withStyles(styles)(ModalLinkCodeList);
+export default withStyles(ModalLinkCodeList, styles);

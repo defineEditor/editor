@@ -14,10 +14,10 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
-import TextField from '@material-ui/core/TextField';
+import TextField from '@mui/material/TextField';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
 import sortIdList from 'utils/sortIdList.js';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
@@ -154,7 +154,7 @@ class VariableCodeListFormatEditor extends React.Component {
                 className={classes.root}
             >
                 <Grid container spacing={0}>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <AutocompleteSelectEditor
                             label='Codelist'
                             onChange={this.handleChange('codeListOid')}
@@ -169,19 +169,21 @@ class VariableCodeListFormatEditor extends React.Component {
                             }}
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <TextField
                             label='Display Format'
                             fullWidth
                             error={issue}
                             helperText={issue && helperText}
-                            FormHelperTextProps={{ className: classes.helperText }}
                             value={displayFormat}
                             onChange={this.handleChange('displayFormat')}
                             className={classes.textField}
+                            slotProps={{
+                                formHelperText: { className: classes.helperText }
+                            }}
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <SaveCancel mini icon save={this.save} cancel={this.cancel}/>
                     </Grid>
                 </Grid>
@@ -197,4 +199,4 @@ VariableCodeListFormatEditor.propTypes = {
     onUpdate: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(VariableCodeListFormatEditor);
+export default withStyles(VariableCodeListFormatEditor, styles);

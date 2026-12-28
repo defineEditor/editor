@@ -14,11 +14,11 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Switch from '@material-ui/core/Switch';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Switch from '@mui/material/Switch';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import TextField from '@mui/material/TextField';
 import { getWhereClauseAsText } from 'utils/defineStructureUtils.js';
 import SaveCancel from 'editors/saveCancel.js';
 import { convertWhereClauseLineToRangeChecks, validateWhereClauseLine } from 'utils/parseWhereClause.js';
@@ -96,9 +96,11 @@ class WhereClauseManualEditor extends React.Component {
         }
 
         return (
-            <Grid container spacing={2} alignItems='flex-end' onKeyDown={this.onKeyDown} tabIndex='0'>
+            <Grid container spacing={2} onKeyDown={this.onKeyDown} tabIndex='0' sx={{
+                alignItems: 'flex-end'
+            }}>
                 { this.props.onChangeEditingMode !== undefined && (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <FormControlLabel
                             control={
                                 <Switch
@@ -113,7 +115,7 @@ class WhereClauseManualEditor extends React.Component {
                         />
                     </Grid>
                 )}
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label="Where Clause"
                         multiline
@@ -124,9 +126,11 @@ class WhereClauseManualEditor extends React.Component {
                         className={classes.textField}
                     />
                 </Grid>
-                <Grid item xs={12} className={classes.saveCancelButtons}>
-                    <Grid container spacing={2} justify='flex-start'>
-                        <Grid item>
+                <Grid className={classes.saveCancelButtons} size={12}>
+                    <Grid container spacing={2} sx={{
+                        justifyContent: 'flex-start'
+                    }}>
+                        <Grid>
                             <SaveCancel save={this.save} cancel={this.cancel} disabled={wcIsInvalid}/>
                         </Grid>
                     </Grid>
@@ -146,4 +150,4 @@ WhereClauseManualEditor.propTypes = {
     isRequired: PropTypes.bool,
 };
 
-export default withStyles(styles)(WhereClauseManualEditor);
+export default withStyles(WhereClauseManualEditor, styles);

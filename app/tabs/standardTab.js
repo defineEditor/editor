@@ -16,7 +16,7 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import deepEqual from 'fast-deep-equal';
-import Grid from '@material-ui/core/Grid';
+import Grid from '@mui/material/Grid';
 import { ipcRenderer } from 'platform';
 import GlobalVariablesFormatter from 'formatters/globalVariablesFormatter.js';
 import MetaDataVersionFormatter from 'formatters/metaDataVersionFormatter.js';
@@ -376,8 +376,10 @@ class ConnectedStandardTable extends React.Component {
 
     render () {
         return (
-            <Grid container spacing={1} alignItems='stretch'>
-                <Grid item xs={6} style={{ display: 'flex' }}>
+            <Grid container spacing={1} sx={{
+                alignItems: 'stretch'
+            }}>
+                <Grid style={{ display: 'flex' }} size={6}>
                     { this.state.globalVariablesEdit === true ? (
                         <GlobalVariablesEditor
                             globalVariables={this.props.globalVariables}
@@ -394,7 +396,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={6} style={{ display: 'flex' }}>
+                <Grid style={{ display: 'flex' }} size={6}>
                     { this.state.metaDataEdit === true ? (
                         <MetaDataVersionEditor
                             mdvAttrs={this.props.mdvAttrs}
@@ -411,7 +413,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.standardEdit === true ? (
                         <StandardEditor
                             standards={this.props.standards}
@@ -431,7 +433,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.controlledTerminologyEdit === true ? (
                         <ControlledTerminologyEditor
                             standards={this.props.standards}
@@ -452,7 +454,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.odmAttrsEdit === true ? (
                         <OdmAttributesEditor
                             odmAttrs={this.props.odmAttrs}
@@ -467,7 +469,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.otherAttrsEdit === true ? (
                         <OtherAttributesEditor
                             otherAttrs={this.props.otherAttrs}

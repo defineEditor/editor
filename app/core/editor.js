@@ -16,10 +16,10 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
-import { withStyles } from '@material-ui/core/styles';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import Typography from '@material-ui/core/Typography';
-import Button from '@material-ui/core/Button';
+import { withStyles } from 'tss-react/mui';
+import CircularProgress from '@mui/material/CircularProgress';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
 import EditorTabs from 'tabs/editorTabs.js';
 import CommentMethodTable from 'components/utils/commentMethodTable.js';
 import {
@@ -139,4 +139,4 @@ ConnectedEditor.propTypes = {
 };
 
 const Editor = connect(mapStateToProps, mapDispatchToProps)(ConnectedEditor);
-export default withStyles(styles)(Editor);
+export default withStyles(Editor, styles);

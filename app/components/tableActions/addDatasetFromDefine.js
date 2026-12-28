@@ -15,19 +15,19 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import TablePagination from '@material-ui/core/TablePagination';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Checkbox from '@material-ui/core/Checkbox';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import FormGroup from '@material-ui/core/FormGroup';
-import Button from '@material-ui/core/Button';
+import { withStyles } from 'tss-react/mui';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import TablePagination from '@mui/material/TablePagination';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormGroup from '@mui/material/FormGroup';
+import Button from '@mui/material/Button';
 import getDatasetDataForImport from 'utils/getDatasetDataForImport.js';
 import { copyItemGroups } from 'utils/copyUtils.js';
 import { addItemGroups } from 'actions/index.js';
@@ -229,9 +229,11 @@ class AddDatasetFromDefineConnected extends React.Component {
 
         return (
             <Grid container>
-                <Grid item xs={12}>
-                    <Grid container justify='space-between'>
-                        <Grid item>
+                <Grid size={12}>
+                    <Grid container sx={{
+                        justifyContent: 'space-between'
+                    }}>
+                        <Grid>
                             <FormGroup row className={classes.checkBoxes}>
                                 <FormControlLabel
                                     control={
@@ -270,7 +272,7 @@ class AddDatasetFromDefineConnected extends React.Component {
                                 />
                             </FormGroup>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <TextField
                                 onChange={this.handleChangeSearchString}
                                 value={this.state.searchString}
@@ -280,26 +282,25 @@ class AddDatasetFromDefineConnected extends React.Component {
                         </Grid>
                     </Grid>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Grid
                         container
                         spacing={0}
-                        justify="space-between"
-                        alignItems="center"
-                    >
-                        <Grid item>
+                        sx={{
+                            justifyContent: "space-between",
+                            alignItems: "center"
+                        }}>
+                        <Grid>
                             <Button
                                 onClick={this.handleAddDatasets}
-                                color="default"
                                 variant="contained"
-                                className={classes.addButton}
-                            >
+                                className={classes.addButton}>
                                 Add {numSelected} datasets
                             </Button>
                         </Grid>
                     </Grid>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Table className={classes.table}>
                         <TableHead>
                             <TableRow>
@@ -350,20 +351,24 @@ class AddDatasetFromDefineConnected extends React.Component {
                         </TableBody>
                     </Table>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TablePagination
                         component="div"
                         count={data.length}
                         page={page}
                         rowsPerPage={rowsPerPage}
-                        backIconButtonProps={{
-                            'aria-label': 'Previous Page',
+                        slotProps={{
+                            actions: {
+                                previousButton: {
+                                    'aria-label': 'Previous Page',
+                                },
+                                nextButton: {
+                                    'aria-label': 'Next Page',
+                                },
+                            }
                         }}
-                        nextIconButtonProps={{
-                            'aria-label': 'Next Page',
-                        }}
-                        onChangePage={this.handleChangePage}
-                        onChangeRowsPerPage={this.handleChangeRowsPerPage}
+                        onPageChange={this.handleChangePage}
+                        onRowsPerPageChange={this.handleChangeRowsPerPage}
                         rowsPerPageOptions={[25, 50, 100]}
                     />
                 </Grid>
@@ -398,4 +403,4 @@ AddDatasetFromDefineConnected.propTypes = {
 const addDatasetFromDefine = connect(mapStateToProps, mapDispatchToProps)(
     AddDatasetFromDefineConnected
 );
-export default withStyles(styles)(addDatasetFromDefine);
+export default withStyles(addDatasetFromDefine, styles);

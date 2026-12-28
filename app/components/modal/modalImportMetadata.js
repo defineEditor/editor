@@ -13,24 +13,24 @@
 ***********************************************************************************/
 
 import React, { useState } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useDispatch, useSelector } from 'react-redux';
 import { clipboard } from 'platform';
 import csv2json from 'csvtojson';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Button from '@material-ui/core/Button';
-import AppBar from '@material-ui/core/AppBar';
-import MenuItem from '@material-ui/core/MenuItem';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import Toolbar from '@material-ui/core/Toolbar';
-import Typography from '@material-ui/core/Typography';
-import TextField from '@material-ui/core/TextField';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Button from '@mui/material/Button';
+import AppBar from '@mui/material/AppBar';
+import MenuItem from '@mui/material/MenuItem';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
 import { FaRegCopy as CopyIcon, FaRegClipboard as PasteIcon } from 'react-icons/fa';
 import InternalHelp from 'components/utils/internalHelp.js';
 import LoadFromXpt from 'components/utils/loadFromXpt.js';
@@ -45,7 +45,7 @@ import {
     addImportMetadata,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         position: 'absolute',
         top: '5%',
@@ -61,13 +61,6 @@ const getStyles = makeStyles(theme => ({
         display: 'flex',
     },
     title: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
         padding: 0,
     },
     firstAppBar: {
@@ -100,6 +93,7 @@ const getStyles = makeStyles(theme => ({
     },
     content: {
         padding: 0,
+        '.MuiDialogTitle-root + &': { paddingTop: 0 },
         display: 'flex',
     },
     mainContent: {
@@ -223,7 +217,7 @@ let placeholders = {
 
 const ModalImportMetadata = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
+    let { classes } = getStyles();
     const reviewMode = useSelector(state => state.present.ui.main.reviewMode);
     const options = useSelector(state => state.present.ui.main.metadataImportOptions);
     const onlyArmEdit = useSelector(state => state.present.settings.editor.onlyArmEdit);
@@ -437,14 +431,13 @@ const ModalImportMetadata = (props) => {
     return (
         <React.Fragment>
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={onKeyDown}
                 tabIndex='0'
-            >
-                <DialogTitle className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle className={classes.title} spacing='none'>
                     <AppBar position="relative" className={classes.firstAppBar}>
                         <Toolbar variant="dense">
                             <Typography className={classes.titleLabel} variant="h6" noWrap>
@@ -460,18 +453,20 @@ const ModalImportMetadata = (props) => {
                                 className={classes.layoutSelect}
                                 select
                                 margin='dense'
-                                InputProps={{
-                                    disableUnderline: true,
-                                }}
-                                SelectProps={{
-                                    className: classes.select,
-                                    classes: {
-                                        icon: classes.color,
-                                        select: classes.color,
-                                        root: classes.color,
+                                slotProps={{
+                                    input: {
+                                        disableUnderline: true,
                                     },
-                                }}
-                            >
+
+                                    select: {
+                                        className: classes.select,
+                                        classes: {
+                                            icon: classes.color,
+                                            select: classes.color,
+                                            root: classes.color,
+                                        },
+                                    }
+                                }}>
                                 <MenuItem key='csv' value={'csv'}>CSV</MenuItem>
                                 <MenuItem key='excel' value={'excel'}>Excel</MenuItem>
                                 <MenuItem key='table' value={'table'}>Table</MenuItem>
@@ -482,17 +477,13 @@ const ModalImportMetadata = (props) => {
                             <Button
                                 variant='contained'
                                 onClick={() => { setShowXptLoad(true); }}
-                                color='default'
-                                className={classes.button}
-                            >
+                                className={classes.button}>
                                 XPT
                             </Button>
                             <Button
                                 variant='contained'
                                 onClick={() => { setShowDefineLoad(true); }}
-                                color='default'
-                                className={classes.button}
-                            >
+                                className={classes.button}>
                                 Define
                             </Button>
                             <div className={classes.grow} />
@@ -502,10 +493,7 @@ const ModalImportMetadata = (props) => {
                                 placement='bottom'
                                 enterDelay={700}
                             >
-                                <IconButton
-                                    onClick={copyToClipboard}
-                                    className={classes.clipboardIcon}
-                                >
+                                <IconButton onClick={copyToClipboard} className={classes.clipboardIcon}>
                                     <CopyIcon/>
                                 </IconButton>
                             </Tooltip>
@@ -516,8 +504,7 @@ const ModalImportMetadata = (props) => {
                             >
                                 <IconButton
                                     onClick={pasteFromClipboard}
-                                    className={classes.clipboardIcon}
-                                >
+                                    className={classes.clipboardIcon}>
                                     <PasteIcon/>
                                 </IconButton>
                             </Tooltip>
@@ -540,7 +527,7 @@ const ModalImportMetadata = (props) => {
                             }
                         </Tabs>
                     </AppBar>
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent className={classes.content}>
                     { layout === 'table' && typeof currentData === 'object' ? (
                         <MetadataImportTableView data={currentData} />
@@ -553,12 +540,14 @@ const ModalImportMetadata = (props) => {
                             className={classes.mainContent}
                             placeholder={placeholder}
                             onChange={handleChange}
-                            InputProps={{
-                                disableUnderline: true,
-                                classes: {
-                                    root: classes.textFieldRoot,
-                                    input: classes.textFieldInput,
-                                },
+                            slotProps={{
+                                input: {
+                                    disableUnderline: true,
+                                    classes: {
+                                        root: classes.textFieldRoot,
+                                        input: classes.textFieldInput,
+                                    },
+                                }
                             }}
                         />
                     )

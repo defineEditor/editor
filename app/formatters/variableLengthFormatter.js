@@ -14,7 +14,7 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { getMaxLength } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
@@ -64,4 +64,4 @@ VariableLengthFormatter.propTypes = {
     dataType: PropTypes.string.isRequired,
 };
 
-export default withStyles(styles)(VariableLengthFormatter);
+export default withStyles(VariableLengthFormatter, styles);

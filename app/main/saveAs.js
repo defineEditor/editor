@@ -61,7 +61,7 @@ const saveAs = async (mainWindow, data, originalData, options) => {
             if (path.extname(filePath) === '') {
                 filePath = filePath + '.xml';
             }
-            savedPath = await saveFile(data, originalData, options, filePath) || savedPath;
+            savedPath = (await saveFile(data, originalData, options, filePath)) || savedPath;
         }
     } finally {
         mainWindow.webContents.send('fileSavedAs', savedPath);

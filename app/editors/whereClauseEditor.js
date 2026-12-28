@@ -14,16 +14,16 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Typography from '@material-ui/core/Typography';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import Grid from '@material-ui/core/Grid';
-import EditIcon from '@material-ui/icons/Edit';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
+import Typography from '@mui/material/Typography';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import Grid from '@mui/material/Grid';
+import EditIcon from '@mui/icons-material/Edit';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
 import WhereClauseInteractiveEditor from 'editors/whereClauseInteractiveEditor.js';
 import WhereClauseManualEditor from 'editors/whereClauseManualEditor.js';
 import { getWhereClauseAsText } from 'utils/defineStructureUtils.js';
@@ -103,8 +103,10 @@ class ConnectedWhereClauseEditor extends React.Component {
         }
 
         return (
-            <Grid container justify='space-around'>
-                <Grid item xs={12}>
+            <Grid container sx={{
+                justifyContent: 'space-around'
+            }}>
+                <Grid size={12}>
                     <Typography variant="body1">
                         {this.props.label}
                         <Tooltip title={ `Edit ${this.props.label}` } placement='bottom' enterDelay={1000}>
@@ -112,24 +114,22 @@ class ConnectedWhereClauseEditor extends React.Component {
                                 <IconButton
                                     onClick={ () => { this.setState({ dialogOpened: !this.state.dialogOpened, whereClause: this.props.whereClause }); } }
                                     color='primary'
-                                    className={classes.button}
-                                >
+                                    className={classes.button}>
                                     <EditIcon />
                                 </IconButton>
                             </span>
                         </Tooltip>
                     </Typography>
                 </Grid>
-                <Grid item xs={12} className={classes.whereClause}>
+                <Grid className={classes.whereClause} size={12}>
                     {whereClauseLine}
                     <Dialog
-                        disableBackdropClick
-                        disableEscapeKeyDown
                         open={this.state.dialogOpened}
-                        PaperProps={{ className: classes.dialog }}
                         fullWidth
                         maxWidth={false}
-                    >
+                        slotProps={{
+                            paper: { className: classes.dialog }
+                        }}>
                         <DialogTitle>{this.props.label}</DialogTitle>
                         <DialogContent>
                             {!interactiveMode && (
@@ -175,4 +175,4 @@ ConnectedWhereClauseEditor.propTypes = {
 };
 
 const WhereClauseEditor = connect(mapStateToProps)(ConnectedWhereClauseEditor);
-export default withStyles(styles)(WhereClauseEditor);
+export default withStyles(WhereClauseEditor, styles);

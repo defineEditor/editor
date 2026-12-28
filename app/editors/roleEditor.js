@@ -14,9 +14,9 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Grid from '@material-ui/core/Grid';
+import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
 import RoleEditorView from 'editors/view/roleEditorView.js';
 import getCodedValuesAsArray from 'utils/getCodedValuesAsArray.js';
@@ -141,8 +141,10 @@ class ConnectedRoleEditor extends React.Component {
                 tabIndex='0'
                 className={classes.root}
             >
-                <Grid container spacing={1} alignItems='center'>
-                    <Grid item xs={12}>
+                <Grid container spacing={1} sx={{
+                    alignItems: 'center'
+                }}>
+                    <Grid size={12}>
                         <RoleEditorView
                             role={this.state.role}
                             roleCodeListOid={this.state.roleCodeListOid}
@@ -151,7 +153,7 @@ class ConnectedRoleEditor extends React.Component {
                             onChange={this.handleChange}
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <SaveCancel mini icon save={this.save} cancel={this.cancel} />
                     </Grid>
                 </Grid>
@@ -169,4 +171,4 @@ ConnectedRoleEditor.propTypes = {
 };
 
 const RoleEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedRoleEditor);
-export default withStyles(styles)(RoleEditor);
+export default withStyles(RoleEditor, styles);

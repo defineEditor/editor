@@ -14,20 +14,20 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import TextField from '@mui/material/TextField';
 import EditingControlIcons from 'editors/editingControlIcons.js';
-import IconButton from '@material-ui/core/IconButton';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import Tooltip from '@material-ui/core/Tooltip';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Switch from '@material-ui/core/Switch';
+import IconButton from '@mui/material/IconButton';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import Tooltip from '@mui/material/Tooltip';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Switch from '@mui/material/Switch';
 import { Standard } from 'core/defineStructure.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import getModelFromStandard from 'utils/getModelFromStandard.js';
@@ -94,8 +94,7 @@ class StandardEditor extends React.Component {
                                     <IconButton
                                         color='secondary'
                                         onClick={this.handleChange('deleteCt', standardOid)}
-                                        className={this.props.classes.button}
-                                    >
+                                        className={this.props.classes.button}>
                                         <RemoveIcon />
                                     </IconButton>
                                 </Tooltip>
@@ -194,4 +193,4 @@ StandardEditor.propTypes = {
     onComment: PropTypes.func,
 };
 
-export default withStyles(styles)(StandardEditor);
+export default withStyles(StandardEditor, styles);

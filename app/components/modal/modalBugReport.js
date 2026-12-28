@@ -14,16 +14,16 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { shell, appInfo } from 'platform';
 import { ActionCreators } from 'redux-undo';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
 import { actionLabels } from 'constants/action-types';
 import {
     closeModal,
@@ -47,16 +47,6 @@ const styles = theme => ({
     checkbox: {
         position: 'relative',
         float: 'right',
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -130,18 +120,17 @@ class ConnectedModalBugReport extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
                 open
                 fullWidth
                 maxWidth={false}
-                PaperProps={{ className: classes.dialog }}
-            >
-                <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle id="alert-dialog-title">
                     Bug Report
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
                         Something went wrong. It is suggested to go back to the last saved state (action: {actionLabel}).<br/>
@@ -190,4 +179,4 @@ ConnectedModalBugReport.propTypes = {
 };
 
 const ModalBugReport = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalBugReport);
-export default withStyles(styles)(ModalBugReport);
+export default withStyles(ModalBugReport, styles);

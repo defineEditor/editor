@@ -14,15 +14,15 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import CircularProgress from '@mui/material/CircularProgress';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import TextField from '@mui/material/TextField';
 import getDefineStats from 'utils/getDefineStats.js';
 
 const styles = theme => ({
@@ -103,17 +103,19 @@ class AddDefineFormStep3 extends React.Component {
 
       return (
           <Grid container spacing={1} className={classes.root}>
-              <Grid item xs={12}>
+              <Grid size={12}>
                   <TextField
                       label="Name (Used to distinguish Define-XML documents on the Studies page, not part of Define-XML)"
                       id="standard"
                       value={this.state.name}
                       onChange={this.handleChange}
                       className={classes.textField}
-                      InputLabelProps={{ className: classes.nameLabel }}
+                      slotProps={{
+                          inputLabel: { className: classes.nameLabel }
+                      }}
                   />
               </Grid>
-              <Grid item xs={12}>
+              <Grid size={12}>
                   {this.props.defineCreationMethod === 'new' && (
                       <Typography variant="h5">
                           Creating a new Define-XML document
@@ -176,7 +178,7 @@ class AddDefineFormStep3 extends React.Component {
                       )}
                   </List>
               </Grid>
-              <Grid item xs={12}>
+              <Grid size={12}>
                   <Button
                       color="primary"
                       onClick={this.props.onCancel}
@@ -214,4 +216,4 @@ AddDefineFormStep3.propTypes = {
     onCancel: PropTypes.func.isRequired
 };
 
-export default withStyles(styles)(AddDefineFormStep3);
+export default withStyles(AddDefineFormStep3, styles);

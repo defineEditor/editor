@@ -14,13 +14,13 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import AddIcon from '@material-ui/icons/AddCircleOutline';
-import IconButton from '@material-ui/core/IconButton';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import AddIcon from '@mui/icons-material/AddCircleOutlineOutlined';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 
 const styles = theme => ({
     icon: {
@@ -81,8 +81,10 @@ class manageKeysEditor extends React.Component {
         });
 
         return (
-            <Grid container spacing={1} justify='space-around'>
-                <Grid item xs={6}>
+            <Grid container spacing={1} sx={{
+                justifyContent: 'space-around'
+            }}>
+                <Grid size={6}>
                     <IconButton
                         aria-label="Add Key"
                         aria-owns={addAnchorEl ? 'add-key-menu' : null}
@@ -90,12 +92,11 @@ class manageKeysEditor extends React.Component {
                         onClick={this.handleAddClick}
                         color='primary'
                         disabled={nonKeyVariables.length === 0}
-                        className={classes.button}
-                    >
+                        className={classes.button}>
                         <AddIcon className={classes.icon}/>
                     </IconButton>
                 </Grid>
-                <Grid item xs={6}>
+                <Grid size={6}>
                     <IconButton
                         aria-label="Remove Key"
                         aria-owns={removeAnchorEl ? 'remove-key-menu' : null}
@@ -103,8 +104,7 @@ class manageKeysEditor extends React.Component {
                         onClick={this.handleRemoveClick}
                         color='secondary'
                         disabled={keyVariables.length === 0}
-                        className={classes.button}
-                    >
+                        className={classes.button}>
                         <RemoveIcon className={classes.icon}/>
                     </IconButton>
                 </Grid>
@@ -113,10 +113,12 @@ class manageKeysEditor extends React.Component {
                     anchorEl={addAnchorEl}
                     open={Boolean(addAnchorEl)}
                     onClose={this.handleAddClose}
-                    PaperProps={{
-                        style: {
-                            width: 200,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 200,
+                            },
+                        }
                     }}
                 >
                     {nonKeyVariables.map(variable => (
@@ -130,10 +132,12 @@ class manageKeysEditor extends React.Component {
                     anchorEl={removeAnchorEl}
                     open={Boolean(removeAnchorEl)}
                     onClose={this.handleRemoveClose}
-                    PaperProps={{
-                        style: {
-                            width: 200,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 200,
+                            },
+                        }
                     }}
                 >
                     {this.props.keyVariables.map(variable => (
@@ -153,4 +157,4 @@ manageKeysEditor.propTypes = {
     handleChange: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(manageKeysEditor);
+export default withStyles(manageKeysEditor, styles);

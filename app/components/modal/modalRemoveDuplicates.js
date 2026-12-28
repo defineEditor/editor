@@ -14,14 +14,14 @@
 
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
 import GeneralTable from 'components/utils/generalTable.js';
 import getMethodSourceLabels from 'utils/getMethodSourceLabels.js';
 import getSourceLabels from 'utils/getSourceLabels.js';
@@ -34,7 +34,7 @@ import {
     removeDuplicateMethods,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         position: 'absolute',
         top: '5%',
@@ -49,20 +49,9 @@ const getStyles = makeStyles(theme => ({
         borderColor: 'primary',
         display: 'flex',
     },
-    title: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        paddingLeft: theme.spacing(2),
-        paddingTop: theme.spacing(1),
-        paddingBottom: theme.spacing(1),
-        letterSpacing: '0.0075em',
-    },
     content: {
         padding: 0,
+        '.MuiDialogTitle-root + &': { paddingTop: 0 },
         display: 'flex',
     },
     list: {
@@ -182,7 +171,7 @@ const getTableData = (mdv, itemType, duplicates) => {
 
 const ModalRemoveDuplicates = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
+    let { classes } = getStyles();
     let mdv = useSelector(state => state.present.odm.study.metaDataVersion);
     const [data, setData] = useState({});
     const [selected, setSelected] = useState([]);
@@ -298,16 +287,15 @@ const ModalRemoveDuplicates = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             tabIndex='0'
-        >
-            <DialogTitle className={classes.title} disableTypography>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle spacing='dense'>
                 Remove Duplicate {props.itemType}s
-            </DialogTitle>
+            </HeaderDialogTitle>
             <DialogContent className={classes.content}>
                 { dataLoaded && (
                     <GeneralTable

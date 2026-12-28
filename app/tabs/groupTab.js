@@ -14,7 +14,7 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import GroupTabDrawer from 'components/utils/groupTabDrawer.js';
 import VariableTable from 'tabs/variableTable.js';
@@ -264,4 +264,4 @@ ConnectedGroupTab.propTypes = {
 };
 
 const GroupTab = connect(mapStateToProps, mapDispatchToProps)(ConnectedGroupTab);
-export default withStyles(styles)(GroupTab);
+export default withStyles(GroupTab, styles);

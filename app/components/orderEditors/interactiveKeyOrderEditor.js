@@ -15,17 +15,17 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { updateKeyOrder } from 'actions/index.js';
 import { SortableContainer, SortableElement, arrayMove } from 'react-sortable-hoc';
 import deepEqual from 'fast-deep-equal';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItem from '@material-ui/core/ListItem';
-import List from '@material-ui/core/List';
-import Grid from '@material-ui/core/Grid';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import ListItemText from '@mui/material/ListItemText';
+import ListItem from '@mui/material/ListItem';
+import List from '@mui/material/List';
+import Grid from '@mui/material/Grid';
 import ManageKeysEditor from 'editors/manageKeysEditor.js';
 import SaveCancel from 'editors/saveCancel.js';
 
@@ -163,13 +163,12 @@ class InteractiveKeyOrderEditorConnected extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open={this.state.dialogOpened}
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
-            >
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
                 <DialogTitle>Key Order</DialogTitle>
                 <DialogContent>
                     <ManageKeysEditor
@@ -177,8 +176,10 @@ class InteractiveKeyOrderEditorConnected extends React.Component {
                         allVariables={this.state.allVariables}
                         handleChange={this.handleKeyChange}
                     />
-                    <Grid container spacing={1} alignItems='flex-end'>
-                        <Grid item xs={12}>
+                    <Grid container spacing={1} sx={{
+                        alignItems: 'flex-end'
+                    }}>
+                        <Grid size={12}>
                             <SortableList
                                 items={this.state.keyVariables}
                                 onSortEnd={this.handleChange}
@@ -187,7 +188,7 @@ class InteractiveKeyOrderEditorConnected extends React.Component {
                                 helperClass={classes.sortableHelper}
                             />
                         </Grid>
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <SaveCancel save={this.handleSaveAndClose} cancel={this.handleCancelAndClose} justify='space-around'/>
                         </Grid>
                     </Grid>
@@ -204,4 +205,4 @@ InteractiveKeyOrderEditorConnected.propTypes = {
 };
 
 const InteractiveKeyOrderEditor = connect(mapStateToProps, mapDispatchToProps, null, { forwardRef: true })(InteractiveKeyOrderEditorConnected);
-export default withStyles(styles)(InteractiveKeyOrderEditor);
+export default withStyles(InteractiveKeyOrderEditor, styles);

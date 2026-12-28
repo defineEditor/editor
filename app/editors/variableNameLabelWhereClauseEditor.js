@@ -14,10 +14,10 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
-import Grid from '@material-ui/core/Grid';
+import Grid from '@mui/material/Grid';
 import VariableNameLabelEditor from 'editors/variableNameLabelEditor.js';
 import WhereClauseEditor from 'editors/whereClauseEditor.js';
 import SaveCancel from 'editors/saveCancel.js';
@@ -171,7 +171,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                 className={classNames(classes.root, 'generalEditorClass')}
             >
                 <Grid container spacing={1}>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <VariableNameLabelEditor
                             handleChange={this.handleChange}
                             label={label}
@@ -181,7 +181,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                     </Grid>
                     {vlmLevel > 0 &&
                             <React.Fragment>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <WhereClauseEditor
                                         itemGroup={this.state.dataset}
                                         label='Where Clause'
@@ -191,7 +191,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                                         isRequired={true}
                                     />
                                 </Grid>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <CommentEditor
                                         comment={this.state.wcComment}
                                         onUpdate={this.handleChange('comment')}
@@ -200,7 +200,7 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
                                 </Grid>
                             </React.Fragment>
                     }
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <SaveCancel save={this.save} cancel={this.cancel}/>
                     </Grid>
                 </Grid>
@@ -220,4 +220,4 @@ ConnectedVariableNameLabelWhereClauseEditor.propTypes = {
 };
 
 const VariableNameLabelWhereClauseEditor = connect(mapStateToProps, null, null, { forwardRef: true })(ConnectedVariableNameLabelWhereClauseEditor);
-export default withStyles(styles)(VariableNameLabelWhereClauseEditor);
+export default withStyles(VariableNameLabelWhereClauseEditor, styles);

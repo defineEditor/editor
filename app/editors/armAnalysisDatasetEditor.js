@@ -13,10 +13,10 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import PropTypes from 'prop-types';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
 import { AnalysisDataset } from 'core/armStructure.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import ArmAnalysisVariableEditor from 'editors/armAnalysisVariableEditor.js';
@@ -61,7 +61,7 @@ class ArmDatasetEditor extends React.Component {
 
         return (
             <Grid container spacing={1}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='Dataset'
                         value={analysisDataset.itemGroupOid}
@@ -72,7 +72,7 @@ class ArmDatasetEditor extends React.Component {
                         {getSelectionList(datasets, false, disabledDatasets)}
                     </TextField>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <WhereClauseEditor
                         itemGroup={this.props.itemGroups[analysisDataset.itemGroupOid]}
                         label='Selection Criteria'
@@ -81,7 +81,7 @@ class ArmDatasetEditor extends React.Component {
                         fixedDataset={true}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <ArmAnalysisVariableEditor
                         itemGroup={this.props.itemGroups[analysisDataset.itemGroupOid]}
                         itemDefs={this.props.itemDefs}
@@ -104,4 +104,4 @@ ArmDatasetEditor.propTypes = {
     onChange: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(ArmDatasetEditor);
+export default withStyles(ArmDatasetEditor, styles);

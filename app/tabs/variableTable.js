@@ -13,27 +13,25 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 import { BootstrapTable, ButtonGroup } from 'react-bootstrap-table';
 import deepEqual from 'fast-deep-equal';
 import clone from 'clone';
-import TextField from '@material-ui/core/TextField';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import Tooltip from '@material-ui/core/Tooltip';
-import Fab from '@material-ui/core/Fab';
-import grey from '@material-ui/core/colors/grey';
-import indigo from '@material-ui/core/colors/indigo';
-import FilterListIcon from '@material-ui/icons/FilterList';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import ExpandLessIcon from '@material-ui/icons/ExpandLess';
-import CommentIcon from '@material-ui/icons/Comment';
-import ArchiveIcon from '@material-ui/icons/Archive';
-import OpenDrawer from '@material-ui/icons/VerticalSplit';
-import RemoveRedEyeIcon from '@material-ui/icons/RemoveRedEye';
-import TablePagination from '@material-ui/core/TablePagination';
+import TextField from '@mui/material/TextField';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
+import Fab from '@mui/material/Fab';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import CommentIcon from '@mui/icons-material/Comment';
+import ArchiveIcon from '@mui/icons-material/Archive';
+import OpenDrawer from '@mui/icons-material/VerticalSplit';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import TablePagination from '@mui/material/TablePagination';
 import renderColumns from 'utils/renderColumns.js';
 import getItemRefsRelatedOids from 'utils/getItemRefsRelatedOids.js';
 import getColumnHiddenStatus from 'utils/getColumnHiddenStatus.js';
@@ -67,6 +65,8 @@ import {
     changeTablePageDetails, updateMainUi, openModal,
 } from 'actions/index.js';
 
+import { grey, indigo } from '@mui/material/colors';
+
 const styles = theme => ({
     button: {
         margin: theme.spacing(1),
@@ -92,9 +92,6 @@ const styles = theme => ({
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-    },
-    searchLabel: {
-        transform: 'translate(10px, 10px)',
     },
     tableHeader: {
         backgroundColor: indigo[500],
@@ -200,11 +197,11 @@ function variableLengthFormatter (cell, row) {
 function keyOrderFormatter (cell, row) {
     return (
         <Grid container spacing={2}>
-            <Grid item>
+            <Grid>
                 {cell.orderNumber}
             </Grid>
             {cell.keySequence !== undefined &&
-                    <Grid item>
+                    <Grid>
                         <abbr title='Key Sequence'>K</abbr>: {cell.keySequence}
                     </Grid>
             }
@@ -786,30 +783,26 @@ class ConnectedVariableTable extends React.Component {
         return (
             <ButtonGroup className={this.props.classes.buttonGroup}>
                 <Grid container spacing={2}>
-                    <Grid item>
+                    <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             variant='contained'
-                            color='default'
                             disabled={this.props.reviewMode}
-                            onClick={ () => { this.setState({ showAddVariable: true, insertPosition: null }); } }
-                        >
+                            onClick={ () => { this.setState({ showAddVariable: true, insertPosition: null }); } }>
                             Add
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             variant='contained'
-                            color='default'
                             disabled={this.props.reviewMode}
-                            onClick={ () => { this.setState({ showUpdate: true }); } }
-                        >
+                            onClick={ () => { this.setState({ showUpdate: true }); } }>
                             Update
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             color='secondary'
                             onClick={this.deleteRows}
@@ -819,10 +812,10 @@ class ConnectedVariableTable extends React.Component {
                             Delete
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <VariableOrderEditor itemGroupOid={this.props.itemGroupOid}/>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title={'Show Comments'} placement='bottom' enterDelay={700}>
                             <Fab
                                 size='small'
@@ -834,7 +827,7 @@ class ConnectedVariableTable extends React.Component {
                             </Fab>
                         </Tooltip>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title={'Import Metadata'} placement='bottom' enterDelay={700}>
                             <Fab
                                 size='small'
@@ -878,39 +871,42 @@ class ConnectedVariableTable extends React.Component {
         };
 
         return (
-            <Grid container spacing={2} justify='space-between'>
-                <Grid item style={{ paddingLeft: '8px' }}>
+            <Grid container spacing={2} sx={{
+                justifyContent: 'space-between'
+            }}>
+                <Grid>
                     { props.components.btnGroup }
                 </Grid>
-                <Grid item style={{ paddingRight: '25px' }}>
-                    <Grid container spacing={2} justify='flex-end'>
-                        <Grid item>
+                <Grid style={{ paddingRight: '17px' }}>
+                    <Grid container spacing={2} sx={{
+                        justifyContent: 'flex-end'
+                    }}>
+                        <Grid>
                             <TextField
                                 variant='outlined'
                                 label='Search'
                                 placeholder='Ctrl+F'
                                 inputRef={this.searchFieldRef}
-                                inputProps={{ className: this.props.classes.searchInput, spellCheck: 'false' }}
-                                InputLabelProps={{ className: this.props.classes.searchLabel, shrink: true }}
                                 className={this.props.classes.searchField}
                                 defaultValue={this.state.searchString}
                                 onKeyDown={this.onSearchKeyDown}
                                 onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
-                            />
+                                slotProps={{
+                                    htmlInput: { className: this.props.classes.searchInput, spellCheck: 'false' },
+                                    inputLabel: { shrink: true }
+                                }} />
                         </Grid>
                         { hasVlm &&
-                                <Grid item>
+                                <Grid>
                                     <Button
                                         variant="contained"
-                                        color="default"
-                                        onClick={this.toggleVlmRows(vlmState.global === 'collaps' ? 'expand' : 'collaps')}
-                                    >
+                                        onClick={this.toggleVlmRows(vlmState.global === 'collaps' ? 'expand' : 'collaps')}>
                                         {vlmState.global === 'collaps' ? 'Expand' : 'Collaps'} VLM
                                         {vlmState.global === 'collaps' ? <ExpandMoreIcon style={{ marginLeft: '7px' }}/> : <ExpandLessIcon style={{ marginLeft: '7px' }}/>}
                                     </Button>
                                 </Grid>
                         }
-                        <Grid item>
+                        <Grid>
                             <Button
                                 variant="contained"
                                 color={this.props.filter.isEnabled ? 'primary' : 'default'}
@@ -920,8 +916,10 @@ class ConnectedVariableTable extends React.Component {
                                 <FilterListIcon style={{ marginLeft: '7px' }}/>
                             </Button>
                         </Grid>
-                        <Grid item>
-                            <Button variant="contained" color="default" onClick={ () => { this.setState({ showSelectColumn: true }); } }>
+                        <Grid>
+                            <Button
+                                variant="contained"
+                                onClick={ () => { this.setState({ showSelectColumn: true }); } }>
                                 Columns
                                 <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
                             </Button>
@@ -1136,14 +1134,18 @@ class ConnectedVariableTable extends React.Component {
                             count={varNum}
                             page={page}
                             rowsPerPage={rowsPerPage === 'All' ? dataToShow.length : rowsPerPage}
-                            backIconButtonProps={{
-                                'aria-label': 'Previous Page',
+                            slotProps={{
+                                actions: {
+                                    previousButton: {
+                                        'aria-label': 'Previous Page',
+                                    },
+                                    nextButton: {
+                                        'aria-label': 'Next Page',
+                                    },
+                                }
                             }}
-                            nextIconButtonProps={{
-                                'aria-label': 'Next Page',
-                            }}
-                            onChangePage={this.handleChangePage}
-                            onChangeRowsPerPage={this.handleChangeRowsPerPage}
+                            onPageChange={this.handleChangePage}
+                            onRowsPerPageChange={this.handleChangeRowsPerPage}
                             rowsPerPageOptions={rowsPerPage === 'All' ? [25, 50, 100, 250, 'All', dataToShow.length] : [25, 50, 100, 250, 'All']}
                         />
                 }
@@ -1214,4 +1216,4 @@ ConnectedVariableTable.propTypes = {
 ConnectedVariableTable.displayName = 'VariableTable';
 
 const VariableTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedVariableTable);
-export default withStyles(styles)(VariableTable);
+export default withStyles(VariableTable, styles);

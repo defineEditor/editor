@@ -14,8 +14,8 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
 import SimpleSelectEditor from 'editors/simpleSelectEditor.js';
 
 const styles = theme => ({
@@ -31,8 +31,10 @@ class RoleEditorView extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container spacing={0} alignItems='flex-end'>
-                <Grid item xs={12}>
+            <Grid container spacing={0} sx={{
+                alignItems: 'flex-end'
+            }}>
+                <Grid size={12}>
                     <SimpleSelectEditor
                         label='Role'
                         autoFocus
@@ -43,7 +45,7 @@ class RoleEditorView extends React.Component {
                         optional
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <SimpleSelectEditor
                         label='Role Codelist'
                         defaultValue={this.props.roleCodeListOid}
@@ -67,4 +69,4 @@ RoleEditorView.propTypes = {
     onChange: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(RoleEditorView);
+export default withStyles(RoleEditorView, styles);

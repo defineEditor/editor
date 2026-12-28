@@ -14,7 +14,7 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 
 const styles = theme => ({
@@ -71,4 +71,4 @@ ArmProgrammingCodeFormatter.propTypes = {
     showLineNumbersInCode: PropTypes.bool,
 };
 
-export default withStyles(styles)(ArmProgrammingCodeFormatter);
+export default withStyles(ArmProgrammingCodeFormatter, styles);

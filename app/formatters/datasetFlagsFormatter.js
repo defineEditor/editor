@@ -14,13 +14,13 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import FormatAlignLeftIcon from '@material-ui/icons/FormatAlignLeft';
-import FormatAlignJustifyIcon from '@material-ui/icons/FormatAlignJustify';
-import StorageIcon from '@material-ui/icons/Storage';
-import GridOffIcon from '@material-ui/icons/GridOff';
-import Tooltip from '@material-ui/core/Tooltip';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft';
+import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify';
+import StorageIcon from '@mui/icons-material/Storage';
+import GridOffIcon from '@mui/icons-material/GridOff';
+import Tooltip from '@mui/material/Tooltip';
 
 const styles = theme => ({
 });
@@ -33,20 +33,20 @@ class datasetFlagsFormatter extends React.Component {
 
         return (
             <Grid container spacing={2}>
-                <Grid item>
+                <Grid>
                     <Tooltip title={repeatingTooltipText} placement='bottom'>
                         {value.repeating === 'Yes' ? <FormatAlignLeftIcon/> : <FormatAlignJustifyIcon/>}
                     </Tooltip>
                 </Grid>
                 {value.isReferenceData === 'Yes' &&
-                        <Grid item>
+                        <Grid>
                             <Tooltip title='Reference Data' placement='bottom'>
                                 <StorageIcon/>
                             </Tooltip>
                         </Grid>
                 }
                 {value.hasNoData === 'Yes' &&
-                        <Grid item>
+                        <Grid>
                             <Tooltip title='Has No Data' placement='bottom'>
                                 <GridOffIcon/>
                             </Tooltip>
@@ -62,4 +62,4 @@ datasetFlagsFormatter.propTypes = {
     defineVersion: PropTypes.string.isRequired,
 };
 
-export default withStyles(styles)(datasetFlagsFormatter);
+export default withStyles(datasetFlagsFormatter, styles);

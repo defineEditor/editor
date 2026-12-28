@@ -17,12 +17,12 @@ import React from 'react';
 import { Editor, EditorState, ContentState, convertFromHTML } from 'draft-js';
 import { stateToHTML } from 'draft-js-export-html';
 import classNames from 'classnames';
-import { withStyles } from '@material-ui/core/styles';
-import Card from '@material-ui/core/Card';
-import CardActions from '@material-ui/core/CardActions';
-import CardContent from '@material-ui/core/CardContent';
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Card from '@mui/material/Card';
+import CardActions from '@mui/material/CardActions';
+import CardContent from '@mui/material/CardContent';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import getOid from 'utils/getOid.js';
 
 const styles = theme => ({
@@ -274,20 +274,28 @@ class ReviewCommentRaw extends React.Component {
             >
                 <Card className={(isResolved || isParentResolved) && classes.resolved}>
                     <CardContent>
-                        <Typography variant='subtitle2' color='primary' display='inline'>
+                        <Typography variant='subtitle2' color='primary' sx={{
+                            display: 'inline'
+                        }}>
                             {author}
                         </Typography>
                         { createdAt === modifiedAt ? (
-                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} display='inline'>
+                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} sx={{
+                                display: 'inline'
+                            }}>
                                 {'   ' + createdAt.replace(/(.*?)T(\d{2}:\d{2}).*/, '$1 $2')}
                             </Typography>
                         ) : (
-                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} display='inline'>
+                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} sx={{
+                                display: 'inline'
+                            }}>
                                 {'   ' + modifiedAt.replace(/(.*?)T(\d{2}:\d{2}).*/, '$1 $2') + ' (edited)'}
                             </Typography>
                         )}
                         { isResolved && (
-                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} display='inline'>
+                            <Typography variant='subtitle2' color='textSecondary' className={classes.time} sx={{
+                                display: 'inline'
+                            }}>
                                 {`   (Resolved by ${resolvedBy} on ${resolvedAt.replace(/(.*?)T(\d{2}:\d{2}).*/, '$1 $2')})`}
                             </Typography>
                         )}
@@ -381,5 +389,5 @@ ReviewCommentRaw.propTypes = {
     onAdd: PropTypes.func,
 };
 
-const ReviewComment = withStyles(styles)(ReviewCommentRaw);
+const ReviewComment = withStyles(ReviewCommentRaw, styles);
 export default ReviewComment;

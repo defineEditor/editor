@@ -25,7 +25,7 @@ export const listXmlFiles = async (pathToDir) => {
         if (/\.xml$/i.test(entry.name) && !entry.isDirectory) {
             result.push(file);
         } else if (entry.isDirectory && !entry.name.startsWith('.')) {
-            result.push(...await listXmlFiles(file));
+            result.push(...(await listXmlFiles(file)));
         }
     }
     return result;

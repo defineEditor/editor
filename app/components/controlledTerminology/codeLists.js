@@ -14,18 +14,17 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles, makeStyles } from '@material-ui/core/styles';
+import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Typography from '@material-ui/core/Typography';
-import TextField from '@material-ui/core/TextField';
-import Tooltip from '@material-ui/core/Tooltip';
-import Grid from '@material-ui/core/Grid';
-import Fab from '@material-ui/core/Fab';
-import Forward from '@material-ui/icons/Forward';
-import Button from '@material-ui/core/Button';
-import withWidth from '@material-ui/core/withWidth';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import Toolbar from '@material-ui/core/Toolbar';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
+import Grid from '@mui/material/Grid';
+import Fab from '@mui/material/Fab';
+import Forward from '@mui/icons-material/Forward';
+import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
+import Toolbar from '@mui/material/Toolbar';
 import GeneralTable from 'components/utils/generalTable.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 import handleSearchInTable from 'utils/handleSearchInTable.js';
@@ -74,7 +73,7 @@ const mapDispatchToProps = dispatch => {
     };
 };
 
-const useToolbarStyles = makeStyles(theme => ({
+const useToolbarStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
@@ -130,7 +129,7 @@ class ConnectedCodeLists extends React.Component {
 
     CtToolbar = props => {
         // eslint-disable-next-line react-hooks/rules-of-hooks -- GeneralTable (a function component) calls this while rendering
-        const classes = useToolbarStyles();
+        const { classes } = useToolbarStyles();
 
         return (
             <Toolbar className={classes.root}>
@@ -199,13 +198,14 @@ class ConnectedCodeLists extends React.Component {
             <TextField
                 variant='outlined'
                 label='Search In Codelist'
-                inputProps={{ className: classes.searchTermInput }}
-                InputLabelProps={{ className: classes.searchTermLabel, shrink: true }}
                 className={classes.searchTermField}
                 defaultValue={this.state.searchTermString}
                 onKeyDown={this.onSearchKeyDown}
                 onBlur={this.handleSearchTermUpdate}
-            />
+                slotProps={{
+                    htmlInput: { className: classes.searchTermInput },
+                    inputLabel: { className: classes.searchTermLabel, shrink: true }
+                }} />
         );
         return result;
     }
@@ -268,21 +268,22 @@ class ConnectedCodeLists extends React.Component {
             <React.Fragment>
                 <div className={classes.root}>
                     { ctPackage === null && (
-                        <Grid container direction='column' alignItems='center' className={classes.loading}>
-                            <Grid item xs={12}>
+                        <Grid container className={classes.loading} sx={{
+                            flexDirection: 'column',
+                            alignItems: 'center'
+                        }}>
+                            <Grid size={12}>
                                 <Typography variant="h5">
                                     Loading Controlled Terminology
                                 </Typography>
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <CircularProgress className={classes.progress} />
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <Button
                                     variant='contained'
-                                    onClick={() => { this.props.changeCtView({ view: 'packages' }); }}
-                                    color='default'
-                                >
+                                    onClick={() => { this.props.changeCtView({ view: 'packages' }); }}>
                                     Back
                                 </Button>
                             </Grid>
@@ -312,4 +313,4 @@ ConnectedCodeLists.propTypes = {
 };
 
 const CodeLists = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodeLists);
-export default withWidth()(withStyles(styles)(CodeLists));
+export default withStyles(CodeLists, styles);

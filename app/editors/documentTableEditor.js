@@ -16,22 +16,22 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import clone from 'clone';
 import { path, ipcRenderer } from 'platform';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import classNames from 'classnames';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import TextField from '@material-ui/core/TextField';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import TextField from '@mui/material/TextField';
 import EditingControlIcons from 'editors/editingControlIcons.js';
-import IconButton from '@material-ui/core/IconButton';
-import InputAdornment from '@material-ui/core/InputAdornment';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Tooltip from '@material-ui/core/Tooltip';
-import FolderOpen from '@material-ui/icons/FolderOpen';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Tooltip from '@mui/material/Tooltip';
+import FolderOpen from '@mui/icons-material/FolderOpen';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import { FaCopy as CopyIcon } from 'react-icons/fa';
 import { Leaf } from 'core/defineStructure.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -79,14 +79,14 @@ const styles = theme => ({
     },
 });
 
-const CustomTableCell = withStyles(theme => ({
+const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
         backgroundColor: theme.palette.primary.main,
         color: '#EEEEEE',
         fontSize: 16,
         fontWeight: 'bold',
     },
-}))(TableCell);
+}));
 
 class DocumentTableEditor extends React.Component {
     constructor (props) {
@@ -184,8 +184,7 @@ class DocumentTableEditor extends React.Component {
                         <Tooltip title="Remove Document" placement="bottom-end">
                             <IconButton
                                 color='secondary'
-                                onClick={this.handleChange('deleteDoc', leafId)}
-                            >
+                                onClick={this.handleChange('deleteDoc', leafId)}>
                                 <RemoveIcon />
                             </IconButton>
                         </Tooltip>
@@ -193,8 +192,7 @@ class DocumentTableEditor extends React.Component {
                             <IconButton
                                 color='primary'
                                 onClick={this.handleChange('copyDoc', leafId)}
-                                className={this.props.classes.icon}
-                            >
+                                className={this.props.classes.icon}>
                                 <CopyIcon />
                             </IconButton>
                         </Tooltip>
@@ -215,9 +213,11 @@ class DocumentTableEditor extends React.Component {
                             label='Title'
                             value={leafs[leafId].title}
                             fullWidth
-                            inputProps={{ spellCheck: 'true' }}
                             onChange={this.handleChange('title', leafId)}
                             className={this.props.classes.inputField}
+                            slotProps={{
+                                htmlInput: { spellCheck: 'true' }
+                            }}
                         />
                     </CustomTableCell>
                     <CustomTableCell>
@@ -227,17 +227,16 @@ class DocumentTableEditor extends React.Component {
                             fullWidth
                             onChange={this.handleChange('href', leafId)}
                             className={this.props.classes.inputField}
-                            InputProps={this.props.pathToDefine && {
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <IconButton
-                                            color="default"
-                                            onClick={this.selectPathToFile(leafId)}
-                                        >
-                                            <FolderOpen />
-                                        </IconButton>
-                                    </InputAdornment>
-                                )
+                            slotProps={{
+                                input: this.props.pathToDefine ? {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <IconButton color="default" onClick={this.selectPathToFile(leafId)}>
+                                                <FolderOpen />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    )
+                                } : undefined
                             }}
                         />
                     </CustomTableCell>
@@ -331,4 +330,4 @@ DocumentTableEditor.propTypes = {
     onComment: PropTypes.func,
 };
 
-export default withStyles(styles)(DocumentTableEditor);
+export default withStyles(DocumentTableEditor, styles);

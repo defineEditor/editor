@@ -15,17 +15,17 @@
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Button from '@material-ui/core/Button';
-import Grid from '@material-ui/core/Grid';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
+import { withStyles } from 'tss-react/mui';
+import Button from '@mui/material/Button';
+import Grid from '@mui/material/Grid';
+import List from '@mui/material/List';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemText from '@mui/material/ListItemText';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import CdiscLibraryBreadcrumbs from 'components/cdiscLibrary/breadcrumbs.js';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ErrorOutlineIcon from '@material-ui/icons/ErrorOutline';
-import Checkbox from '@material-ui/core/Checkbox';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined';
+import Checkbox from '@mui/material/Checkbox';
 import Loading from 'components/utils/loading.js';
 import { showLibraryError } from 'utils/cdiscLibraryUtils.js';
 import getOid from 'utils/getOid.js';
@@ -349,8 +349,14 @@ class ConnectedItemGroups extends React.Component {
         }
 
         return gridData.map(dataClass => (
-            <Grid container justify='flex-start' alignItems='flex-start' key={dataClass.name}>
-                <Grid item>
+            <Grid
+                container
+                key={dataClass.name}
+                sx={{
+                    justifyContent: 'flex-start',
+                    alignItems: 'flex-start'
+                }}>
+                <Grid>
                     <Button
                         color='primary'
                         size='large'
@@ -397,8 +403,8 @@ class ConnectedItemGroups extends React.Component {
             return (
                 <List>
                     {data.map(itemGroup => (
-                        <ListItem
-                            button
+                        <ListItemButton
+                           
                             key={itemGroup.name}
                             disabled={itemGroup.type === 'headerGroup'}
                             onClick={this.selectItemGroup(itemGroup)}
@@ -408,7 +414,7 @@ class ConnectedItemGroups extends React.Component {
                                 secondary={itemGroup.label}
                                 className={this.getListClassName(itemGroup, classes)}
                             />
-                        </ListItem>
+                        </ListItemButton>
                     ))}
                 </List>
             );
@@ -442,8 +448,8 @@ class ConnectedItemGroups extends React.Component {
         return (
             <List>
                 {data.map(itemGroup => (
-                    <ListItem
-                        button
+                    <ListItemButton
+                       
                         key={itemGroup.name}
                         disabled={itemGroup.type === 'headerGroup' || (itemGroup.type === 'parentGroup' && itemGroup.model !== 'ADaM') }
                         onClick={this.handleSelectItemGroup(itemGroup.id)}
@@ -462,7 +468,7 @@ class ConnectedItemGroups extends React.Component {
                             secondary={itemGroup.label}
                             className={this.getListClassName(itemGroup, classes)}
                         />
-                    </ListItem>
+                    </ListItemButton>
                 ))}
             </List>
         );
@@ -567,10 +573,8 @@ Verify that the correct values are used.
                     size='medium'
                     variant='contained'
                     key='addButton'
-                    color='default'
                     onClick={this.addItemGroups}
-                    className={classes.toolbarButton}
-                >
+                    className={classes.toolbarButton}>
                     Add {numSelected} dataset{numSelected > 1 && 's'}
                 </Button>
             );
@@ -588,8 +592,11 @@ Verify that the correct values are used.
         }
 
         return (
-            <Grid container justify='flex-start' direction='column' wrap='nowrap' className={rootClass}>
-                <Grid item>
+            <Grid container wrap='nowrap' className={rootClass} sx={{
+                flexDirection: 'column',
+                justifyContent: 'flex-start'
+            }}>
+                <Grid>
                     <CdiscLibraryBreadcrumbs
                         traffic={this.context.cdiscLibrary.getTrafficStats()}
                         searchString={this.state.searchString}
@@ -598,7 +605,7 @@ Verify that the correct values are used.
                         mountPoint={this.props.mountPoint}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     { this.state.product === null && <Loading onRetry={this.retry} failed={this.state.failed} /> }
                     { this.props.gridView ? this.showGrid() : this.showList()}
                 </Grid>
@@ -620,4 +627,4 @@ ConnectedItemGroups.propTypes = {
 ConnectedItemGroups.displayName = 'ItemGroups';
 
 const ItemGroups = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemGroups);
-export default withStyles(styles)(ItemGroups);
+export default withStyles(ItemGroups, styles);

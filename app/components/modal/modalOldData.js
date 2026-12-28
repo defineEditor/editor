@@ -1,33 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
-import LinearProgress from '@material-ui/core/LinearProgress';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
+import LinearProgress from '@mui/material/LinearProgress';
 import { ipcRenderer } from 'platform';
 import saveState from 'utils/saveState.js';
 import { hasUserStudies } from 'utils/offerOldData.js';
 import { closeModal, updateMainUi } from 'actions/index.js';
 
-const useStyles = makeStyles(theme => ({
+const useStyles = makeStyles()(theme => ({
     dialog: {
         paddingBottom: theme.spacing(1),
         borderRadius: '10px',
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 }));
 
@@ -36,7 +26,7 @@ const formatSize = size => (size < 1e6 ? `${Math.ceil(size / 1e3)} kB` : `${(siz
 
 const ModalOldData = ({ type, summary, atStart }) => {
     const dispatch = useDispatch();
-    const classes = useStyles();
+    const { classes } = useStyles();
     const [busy, setBusy] = useState(false);
     const state = useSelector(state => state.present);
     const replacesStudies = hasUserStudies(state);
@@ -81,16 +71,15 @@ const ModalOldData = ({ type, summary, atStart }) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             tabIndex='0'
-        >
-            <DialogTitle className={classes.title} disableTypography>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle>
                 Copy data from the previous version
-            </DialogTitle>
+            </HeaderDialogTitle>
             <DialogContent>
                 <DialogContentText>
                     Found {count(summary.defines, 'Define-XML document')} and{' '}

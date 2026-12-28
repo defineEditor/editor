@@ -16,9 +16,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import clone from 'clone';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import Divider from '@material-ui/core/Divider';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Divider from '@mui/material/Divider';
 import getOid from 'utils/getOid.js';
 import { CodeList } from 'core/defineStructure.js';
 import {
@@ -190,10 +190,12 @@ class ConnectedCodeListMenu extends React.Component {
                     anchorEl={this.props.anchorEl}
                     open={Boolean(this.props.anchorEl)}
                     onClose={this.props.onClose}
-                    PaperProps={{
-                        style: {
-                            width: 245,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 245,
+                            },
+                        }
                     }}
                 >
                     { !(this.props.codeListMenuParams.codeListType === 'external') && (

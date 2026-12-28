@@ -14,18 +14,18 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import AppBar from '@material-ui/core/AppBar';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import IconButton from '@material-ui/core/IconButton';
-import ClearIcon from '@material-ui/icons/Clear';
+import AppBar from '@mui/material/AppBar';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import ClearIcon from '@mui/icons-material/Clear';
 import AddResultDisplaySimple from 'components/tableActions/addResultDisplaySimple.js';
 import AddFromOtherStudy from 'components/tableActions/addFromOtherStudy.js';
 import { addItemChangeTab } from 'actions/index.js';
@@ -96,25 +96,27 @@ class AddResultDisplayConnected extends React.Component {
         return (
             <React.Fragment>
                 <Dialog
-                    disableBackdropClick
-                    disableEscapeKeyDown
                     open
                     fullWidth
                     maxWidth={false}
-                    PaperProps={{ className: classes.dialog }}
                     onKeyDown={this.onKeyDown}
                     tabIndex='0'
-                >
+                    slotProps={{
+                        paper: { className: classes.dialog }
+                    }}>
                     <DialogTitle className={classes.title}>
-                        <Grid container spacing={0} justify='space-between' alignItems='center'>
-                            <Grid item>
+                        <Grid
+                            container
+                            spacing={0}
+                            sx={{
+                                justifyContent: 'space-between',
+                                alignItems: 'center'
+                            }}>
+                            <Grid>
                                 Add Result Display
                             </Grid>
-                            <Grid item>
-                                <IconButton
-                                    color="secondary"
-                                    onClick={this.props.onClose}
-                                >
+                            <Grid>
+                                <IconButton color="secondary" onClick={this.props.onClose}>
                                     <ClearIcon />
                                 </IconButton>
                             </Grid>
@@ -169,4 +171,4 @@ AddResultDisplayConnected.propTypes = {
 };
 
 const AddResultDisplay = connect(mapStateToProps, mapDispatchToProps)(AddResultDisplayConnected);
-export default withStyles(styles)(AddResultDisplay);
+export default withStyles(AddResultDisplay, styles);

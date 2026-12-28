@@ -44,7 +44,7 @@ const createBackup = async ({ backupControlledTerminology }) => {
     const zip = new Jszip();
     for (const name of singleFiles) {
         const file = path.join(appInfo.dataDir, name);
-        if (name === 'state.json' || await fs.exists(file)) {
+        if (name === 'state.json' || (await fs.exists(file))) {
             zip.file(name, await fs.readFile(file));
         }
     }
@@ -80,13 +80,13 @@ export const autoBackup = async (mainWindow, backupOptions) => {
         throw missing();
     }
 
-    if (!await fs.exists(path.join(appInfo.dataDir, 'defines')) || !await fs.exists(path.join(appInfo.dataDir, 'state.json'))) {
+    if (!(await fs.exists(path.join(appInfo.dataDir, 'defines'))) || !(await fs.exists(path.join(appInfo.dataDir, 'state.json')))) {
         // Nothing to backup (e.g. first run)
         return;
     }
 
     const written = await withGrantedFolder(backupFolder, { title: 'Select Backup Folder' }, async (folder) => {
-        if (!await fs.exists(folder)) {
+        if (!(await fs.exists(folder))) {
             throw missing();
         }
         const data = await createBackup(backupOptions);

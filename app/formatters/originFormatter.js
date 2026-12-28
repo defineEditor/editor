@@ -14,8 +14,8 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 
@@ -32,7 +32,9 @@ class OriginFormatter extends React.Component {
 
         return (
             <div key='originDescription'>
-                <Typography variant="caption" className={this.props.classes.originName} display='block'>
+                <Typography variant="caption" className={this.props.classes.originName} sx={{
+                    display: 'block'
+                }}>
                     {origin.type}
                 </Typography>
                 { originText !== '' && <div key='originText'>{originText}</div> }
@@ -50,4 +52,4 @@ OriginFormatter.propTypes = {
     leafs: PropTypes.object
 };
 
-export default withStyles(styles)(OriginFormatter);
+export default withStyles(OriginFormatter, styles);

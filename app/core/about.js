@@ -13,19 +13,18 @@
  ***********************************************************************************/
 
 import React from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { shell, appInfo } from 'platform';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import UpdateIcon from '@material-ui/icons/Update';
-import Grid from '@material-ui/core/Grid';
-import Card from '@material-ui/core/Card';
-import CardContent from '@material-ui/core/CardContent';
-import Typography from '@material-ui/core/Typography';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import UpdateIcon from '@mui/icons-material/Update';
+import Grid from '@mui/material/Grid';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Typography from '@mui/material/Typography';
 import NavigationBar from 'core/navigationBar.js';
-import classNames from 'classnames';
 
-const useAboutStyles = makeStyles(theme => ({
+const useAboutStyles = makeStyles()(theme => ({
     root: {
         maxWidth: '95%',
     },
@@ -37,20 +36,20 @@ const useAboutStyles = makeStyles(theme => ({
     },
     heroContent: {
         margin: '0 auto',
-        padding: `${theme.spacing(8)}px 0 ${theme.spacing(6)}px`,
+        padding: `${theme.spacing(8)} 0 ${theme.spacing(6)}`,
     },
     layout: {
         width: 'auto',
         marginLeft: theme.spacing(3),
         marginRight: theme.spacing(3),
-        [theme.breakpoints.up(1100 + theme.spacing(3) * 2)]: {
+        [theme.breakpoints.up(1100 + parseInt(theme.spacing(6), 10))]: {
             width: 1100,
             marginLeft: 'auto',
             marginRight: 'auto',
         },
     },
     features: {
-        padding: `${theme.spacing(8)}px 0`,
+        padding: `${theme.spacing(8)} 0`,
     },
     highlights: {
         backgroundColor: theme.palette.background.paper,
@@ -74,7 +73,7 @@ const openDownloads = () => {
 };
 
 const About = () => {
-    const classes = useAboutStyles();
+    const { classes, cx } = useAboutStyles();
     // Get release notes link
     const appVersion = appInfo.version;
     const releaseNotesLink = 'http://defineeditor.com/releases/#version-' + appVersion.replace('.', '-');
@@ -82,7 +81,7 @@ const About = () => {
     return (
         <div className={classes.root}>
             <NavigationBar />
-            <div className={classNames(classes.firstElement, classes.heroUnit)}>
+            <div className={cx(classes.firstElement, classes.heroUnit)}>
                 <div className={classes.heroContent}>
                     <Typography variant='h5' align='center' color='primary' gutterBottom>
                         Visual Define-XML Editor
@@ -101,20 +100,28 @@ const About = () => {
                             release notes
                         </a> for the list of changes.
                     </Typography>
-                    <Typography variant='h6' align='center' color='textPrimary' paragraph>
+                    <Typography variant='h6' align='center' color='textPrimary' sx={{
+                        marginBottom: "16px"
+                    }}>
                         An open-source application, which allows to review and edit XML files created using the CDISC Define-XML standard.
                     </Typography>
                 </div>
             </div>
             {/* End hero unit */}
-            <div className={classNames(classes.layout, classes.features)}>
+            <div className={cx(classes.layout, classes.features)}>
                 <Grid container spacing={5}>
-                    <Grid item xs={12} md={4}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 4
+                        }}>
                         <Card className={classes.card}>
                             <div className={classes.cardContent}>
                                 <CardContent>
                                     <Typography variant='h6' color='primary'>Contacts</Typography>
-                                    <Typography variant='body1' paragraph>
+                                    <Typography variant='body1' sx={{
+                                        marginBottom: "16px"
+                                    }}>
                                         <a onClick={openLink} href='https://t.me/defineeditor'>
                                             Telegram
                                         </a>
@@ -139,12 +146,18 @@ const About = () => {
                             </div>
                         </Card>
                     </Grid>
-                    <Grid item xs={12} md={4}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 4
+                        }}>
                         <Card className={classes.card}>
                             <div className={classes.cardContent}>
                                 <CardContent>
                                     <Typography variant='h6' color='primary'>Development Team</Typography>
-                                    <Typography variant='body1' paragraph>
+                                    <Typography variant='body1' sx={{
+                                        marginBottom: "16px"
+                                    }}>
                                         <a onClick={openLink} href='https://www.linkedin.com/in/dmitry-kolosov-91751413/'>
                                             Dmitry Kolosov
                                         </a>
@@ -157,12 +170,18 @@ const About = () => {
                             </div>
                         </Card>
                     </Grid>
-                    <Grid item xs={12} md={4}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            md: 4
+                        }}>
                         <Card className={classes.card}>
                             <div className={classes.cardContent}>
                                 <CardContent>
                                     <Typography variant='h6' color='primary'>Source Code and Development</Typography>
-                                    <Typography variant='body1' paragraph>
+                                    <Typography variant='body1' sx={{
+                                        marginBottom: "16px"
+                                    }}>
                                         <a onClick={openLink} href='https://github.com/defineEditor'>
                                             GitHub
                                         </a>

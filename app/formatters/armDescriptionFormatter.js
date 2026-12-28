@@ -14,7 +14,7 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 
@@ -50,4 +50,4 @@ ArmDescriptionFormatter.propTypes = {
     greyText: PropTypes.bool,
 };
 
-export default withStyles(styles)(ArmDescriptionFormatter);
+export default withStyles(ArmDescriptionFormatter, styles);

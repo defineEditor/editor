@@ -14,28 +14,28 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles, lighten, makeStyles } from '@material-ui/core/styles';
+import { lighten } from '@mui/material/styles';
+import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
 import { openDB } from 'idb';
-import Typography from '@material-ui/core/Typography';
-import Button from '@material-ui/core/Button';
-import Tooltip from '@material-ui/core/Tooltip';
-import Fab from '@material-ui/core/Fab';
-import CloudDownload from '@material-ui/icons/CloudDownload';
-import Forward from '@material-ui/icons/Forward';
-import Add from '@material-ui/icons/Add';
-import Cached from '@material-ui/icons/Cached';
-import Visibility from '@material-ui/icons/Visibility';
-import VisibilityOff from '@material-ui/icons/VisibilityOff';
-import CreateNewFolderIcon from '@material-ui/icons/CreateNewFolder';
-import Switch from '@material-ui/core/Switch';
-import withWidth from '@material-ui/core/withWidth';
-import Box from '@material-ui/core/Box';
-import LinearProgress from '@material-ui/core/LinearProgress';
-import TextField from '@material-ui/core/TextField';
-import Toolbar from '@material-ui/core/Toolbar';
-import CircularProgress from '@material-ui/core/CircularProgress';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
+import Fab from '@mui/material/Fab';
+import CloudDownload from '@mui/icons-material/CloudDownload';
+import Forward from '@mui/icons-material/Forward';
+import Add from '@mui/icons-material/Add';
+import Cached from '@mui/icons-material/Cached';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder';
+import Switch from '@mui/material/Switch';
+import Box from '@mui/material/Box';
+import LinearProgress from '@mui/material/LinearProgress';
+import TextField from '@mui/material/TextField';
+import Toolbar from '@mui/material/Toolbar';
+import CircularProgress from '@mui/material/CircularProgress';
 import InternalHelp from 'components/utils/internalHelp.js';
 import GeneralTable from 'components/utils/generalTable.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
@@ -89,7 +89,7 @@ const styles = theme => ({
     },
 });
 
-const UpdatedLinearProgress = withStyles({
+const UpdatedLinearProgress = withStyles(LinearProgress, {
     root: {
         height: 40,
         backgroundColor: lighten('#3f51b5', 0.5),
@@ -99,7 +99,7 @@ const UpdatedLinearProgress = withStyles({
         borderRadius: 30,
         backgroundColor: '#3f51b5',
     },
-})(LinearProgress);
+});
 
 const mapStateToProps = state => {
     return {
@@ -126,7 +126,7 @@ const mapDispatchToProps = dispatch => {
     };
 };
 
-const useToolbarStyles = makeStyles(theme => ({
+const useToolbarStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
@@ -554,7 +554,7 @@ class ConnectedPackages extends React.Component {
 
     CtToolbar = props => {
         // eslint-disable-next-line react-hooks/rules-of-hooks -- GeneralTable (a function component) calls this while rendering
-        const classes = useToolbarStyles();
+        const { classes } = useToolbarStyles();
         let numSelected = this.state.selected.filter(id => this.props.controlledTerminology.allIds.includes(id)).length;
 
         return (
@@ -638,7 +638,9 @@ class ConnectedPackages extends React.Component {
                         />
                     )}
                     { this.state.scanning === true && (
-                        <Box textAlign='center' className={classes.scanBox}>
+                        <Box className={classes.scanBox} sx={{
+                            textAlign: 'center'
+                        }}>
                             <Typography variant='h4' color='textSecondary' className={classes.scanning}>
                                 Scanning Controlled Terminology
                             </Typography>
@@ -672,4 +674,4 @@ ConnectedPackages.propTypes = {
 };
 
 const Packages = connect(mapStateToProps, mapDispatchToProps)(ConnectedPackages);
-export default withWidth()(withStyles(styles)(Packages));
+export default withStyles(Packages, styles);

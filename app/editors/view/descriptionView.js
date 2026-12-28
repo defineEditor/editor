@@ -15,14 +15,14 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
 import DocumentEditor from 'editors/documentEditor.js';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import InsertLink from '@material-ui/icons/InsertLink';
-import Tooltip from '@material-ui/core/Tooltip';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import InsertLink from '@mui/icons-material/InsertLink';
+import Tooltip from '@mui/material/Tooltip';
 import { Document } from 'core/defineStructure.js';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
 
@@ -76,7 +76,7 @@ class ConnectedDescriptionView extends React.Component {
 
         return (
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="subtitle1">
                         {this.props.title}
                         <Tooltip title='Add Link to Document' placement='bottom' enterDelay={1000}>
@@ -85,28 +85,28 @@ class ConnectedDescriptionView extends React.Component {
                                     onClick={this.addDocument}
                                     className={classes.iconButton}
                                     color='primary'
-                                    disabled={Object.keys(this.props.leafs).length < 1}
-                                >
+                                    disabled={Object.keys(this.props.leafs).length < 1}>
                                     <InsertLink/>
                                 </IconButton>
                             </span>
                         </Tooltip>
                     </Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label="Text"
                         multiline
                         fullWidth
-                        rowsMax="10"
+                        maxRows="10"
                         autoFocus
                         helperText={issue && helperText}
-                        inputProps={{ spellCheck: 'true' }}
-                        FormHelperTextProps={{ className: classes.helperText }}
                         value={descriptionText}
                         className={classes.resultDisplayInput}
                         onChange={this.props.onChange('textUpdate')}
-                    />
+                        slotProps={{
+                            htmlInput: { spellCheck: 'true' },
+                            formHelperText: { className: classes.helperText }
+                        }} />
                     <DocumentEditor
                         parentObj={this.props.docObj}
                         handleChange={this.props.onChange('updateDocument')}
@@ -127,4 +127,4 @@ ConnectedDescriptionView.propTypes = {
 };
 
 const DescriptionView = connect(mapStateToProps)(ConnectedDescriptionView);
-export default withStyles(styles)(DescriptionView);
+export default withStyles(DescriptionView, styles);

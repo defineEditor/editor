@@ -16,16 +16,16 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import DeleteIcon from '@material-ui/icons/Delete';
-import LowPriority from '@material-ui/icons/LowPriority';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import DeleteIcon from '@mui/icons-material/Delete';
+import LowPriority from '@mui/icons-material/LowPriority';
 import { FaFileExport, FaFileImport } from 'react-icons/fa';
-import EditIcon from '@material-ui/icons/Edit';
-import AddIcon from '@material-ui/icons/Add';
-import Divider from '@material-ui/core/Divider';
+import EditIcon from '@mui/icons-material/Edit';
+import AddIcon from '@mui/icons-material/Add';
+import Divider from '@mui/material/Divider';
 import { Study, Define } from 'core/mainStructure.js';
 import DefineOrderEditor from 'components/orderEditors/defineOrderEditor.js';
 import {
@@ -132,10 +132,12 @@ class ConnectedStudyMenu extends React.Component {
                     anchorEl={this.props.anchorEl}
                     open={Boolean(this.props.anchorEl)}
                     onClose={this.props.onClose}
-                    PaperProps={{
-                        style: {
-                            width: 145,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 145,
+                            },
+                        }
                     }}
                 >
                     <MenuItem key='Edit' onClick={this.toggleEditMode}>

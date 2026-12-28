@@ -14,11 +14,11 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import TextField from '@material-ui/core/TextField';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
 import getSelectionList from 'utils/getSelectionList.js';
 import getEmptyDefineXml from 'utils/getEmptyDefineXml.js';
 import recreateDefine from 'utils/recreateDefine.js';
@@ -148,11 +148,11 @@ class AddDefineFormStep2 extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container direction="column" spacing={1} className={classes.root}>
-                <Grid item>
+            <Grid container sx={{ flexDirection: 'column' }} spacing={1} className={classes.root}>
+                <Grid>
                     { this.props.defineCreationMethod === 'new' && (
                         <Grid container spacing={2} className={classes.root}>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <TextField
                                     label="Standard"
                                     id="standard"
@@ -166,7 +166,7 @@ class AddDefineFormStep2 extends React.Component {
                                     )}
                                 </TextField>
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <TextField
                                     label="Define Version"
                                     disabled={true}
@@ -183,7 +183,7 @@ class AddDefineFormStep2 extends React.Component {
                     )}
                     { this.props.defineCreationMethod === 'copy' && (
                         <Grid container spacing={2} className={classes.root}>
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label='Study'
                                     value={this.state.studyId}
@@ -194,7 +194,7 @@ class AddDefineFormStep2 extends React.Component {
                                     {getSelectionList(this.state.studyList)}
                                 </TextField>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label='Define'
                                     value={this.state.defineId}
@@ -208,7 +208,7 @@ class AddDefineFormStep2 extends React.Component {
                         </Grid>
                     )}
                 </Grid>
-                <Grid item>
+                <Grid>
                     <Button
                         color="primary"
                         onClick={this.props.onCancel}
@@ -248,4 +248,4 @@ AddDefineFormStep2.propTypes = {
     onCancel: PropTypes.func.isRequired
 };
 
-export default withStyles(styles)(AddDefineFormStep2);
+export default withStyles(AddDefineFormStep2, styles);

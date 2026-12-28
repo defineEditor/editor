@@ -15,15 +15,15 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { path, ipcRenderer } from 'platform';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import InputAdornment from '@material-ui/core/InputAdornment';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
-import FolderOpen from '@material-ui/icons/FolderOpen';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import InputAdornment from '@mui/material/InputAdornment';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
+import FolderOpen from '@mui/icons-material/FolderOpen';
 import EditingControlIcons from 'editors/editingControlIcons.js';
 
 const styles = theme => ({
@@ -116,17 +116,16 @@ class OtherAttributesEditor extends React.Component {
                             fullWidth
                             onChange={this.handleChange('pathToFile')}
                             className={classes.inputField}
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <IconButton
-                                            color="default"
-                                            onClick={this.selectPathToFile}
-                                        >
-                                            <FolderOpen />
-                                        </IconButton>
-                                    </InputAdornment>
-                                )
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <IconButton color="default" onClick={this.selectPathToFile}>
+                                                <FolderOpen />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    )
+                                }
                             }}
                         />
                     </ListItem>
@@ -145,4 +144,4 @@ OtherAttributesEditor.propTypes = {
     onComment: PropTypes.func,
 };
 
-export default withStyles(styles)(OtherAttributesEditor);
+export default withStyles(OtherAttributesEditor, styles);

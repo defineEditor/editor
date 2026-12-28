@@ -14,11 +14,12 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { lighten, makeStyles } from '@material-ui/core/styles';
+import { lighten } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
-import Toolbar from '@material-ui/core/Toolbar';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import Toolbar from '@mui/material/Toolbar';
 import GeneralTable from 'components/utils/generalTable.js';
 import CdiscLibraryDataTypeButton from 'components/utils/cdiscLibraryDataTypeButton.js';
 import CdiscLibraryCodeListButton from 'components/utils/cdiscLibraryCodeListButton.js';
@@ -27,7 +28,7 @@ import { copyVariablesFromCdiscLibrary } from 'utils/copyUtils.js';
 import handleSearchInTable from 'utils/handleSearchInTable.js';
 import { addVariables, openModal } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
@@ -82,7 +83,9 @@ const itemDescription = (layout) => (props) => {
                 { item.valueList !== undefined &&
                         <React.Fragment>
                             <br />
-                            <Typography variant="body2" color='textSecondary' display='inline'>
+                            <Typography variant="body2" color='textSecondary' sx={{
+                                display: 'inline'
+                            }}>
                                 Possible values:&nbsp;
                             </Typography>
                             {item.valueList.join(', ')}
@@ -91,7 +94,9 @@ const itemDescription = (layout) => (props) => {
                 { item.describedValueDomain !== undefined &&
                         <React.Fragment>
                             <br />
-                            <Typography variant="body2" color='textSecondary' display='inline'>
+                            <Typography variant="body2" color='textSecondary' sx={{
+                                display: 'inline'
+                            }}>
                                 Value domain:&nbsp;
                             </Typography>
                             {item.describedValueDomain}
@@ -108,7 +113,9 @@ const itemDescription = (layout) => (props) => {
                         return (
                             <React.Fragment key={index}>
                                 { index !== 0 && <br />}
-                                <Typography variant="body2" color='textSecondary' display='inline'>
+                                <Typography variant="body2" color='textSecondary' sx={{
+                                    display: 'inline'
+                                }}>
                                     {cdashAttributes[attr]}:&nbsp;
                                 </Typography>
                                 {item[attr]}
@@ -132,7 +139,9 @@ const itemRole = (props) => {
                         <Typography variant="body2" color='textSecondary'>
                             Description:&nbsp;
                         </Typography>
-                        <Typography variant="body2" color='textPrimary' display='inline'>
+                        <Typography variant="body2" color='textPrimary' sx={{
+                            display: 'inline'
+                        }}>
                             {row.roleDescription}
                         </Typography>
                     </React.Fragment>
@@ -442,9 +451,7 @@ class ConnectedItemTable extends React.Component {
                     <Button
                         size='medium'
                         variant='contained'
-                        color='default'
-                        onClick={() => { this.openCodeList(props); }}
-                    >
+                        onClick={() => { this.openCodeList(props); }}>
                         {props.codelist}
                     </Button>
                 );
@@ -505,7 +512,7 @@ class ConnectedItemTable extends React.Component {
     }
 
     customToolbar = props => {
-        const classes = getStyles();
+        const { classes } = getStyles();
         let numSelected = this.state.selected.length;
 
         return (
@@ -515,10 +522,8 @@ class ConnectedItemTable extends React.Component {
                         size='medium'
                         variant='contained'
                         key='addButton'
-                        color='default'
                         onClick={this.addItems}
-                        className={classes.toolbarButton}
-                    >
+                        className={classes.toolbarButton}>
                         Add {numSelected} variable{numSelected > 1 && 's'}
                     </Button>,
                     <CdiscLibraryVarAddOptions key='options' options={this.state.options} toggleOption={this.toggleOption}/>

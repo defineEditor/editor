@@ -16,7 +16,7 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import deepEqual from 'fast-deep-equal';
-import Grid from '@material-ui/core/Grid';
+import Grid from '@mui/material/Grid';
 import DocumentTableFormatter from 'formatters/documentTableFormatter.js';
 import DocumentTableEditor from 'editors/documentTableEditor.js';
 import setScrollPosition from 'utils/setScrollPosition.js';
@@ -121,7 +121,7 @@ class ConnectedDocumentTable extends React.Component {
     render () {
         return (
             <Grid container spacing={1}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.documentEdit === true ? (
                         <DocumentTableEditor
                             leafs={this.props.leafs}

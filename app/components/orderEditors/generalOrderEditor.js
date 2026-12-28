@@ -14,22 +14,22 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
 import { SortableContainer, SortableElement, arrayMove } from 'react-sortable-hoc';
 import deepEqual from 'fast-deep-equal';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import Tooltip from '@material-ui/core/Tooltip';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItem from '@material-ui/core/ListItem';
-import List from '@material-ui/core/List';
-import LowPriority from '@material-ui/icons/LowPriority';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import Tooltip from '@mui/material/Tooltip';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import ListItemText from '@mui/material/ListItemText';
+import ListItem from '@mui/material/ListItem';
+import List from '@mui/material/List';
+import LowPriority from '@mui/icons-material/LowPriority';
 import { FaSortAlphaUp, FaSortAlphaDown, FaBook, FaTable } from 'react-icons/fa';
-import Fab from '@material-ui/core/Fab';
-import IconButton from '@material-ui/core/IconButton';
-import Grid from '@material-ui/core/Grid';
+import Fab from '@mui/material/Fab';
+import IconButton from '@mui/material/IconButton';
+import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
 import classNames from 'classnames';
 
@@ -70,16 +70,6 @@ const styles = theme => ({
     icon: {
         transform: 'translate(0, -5%)',
         marginLeft: theme.spacing(1),
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -291,29 +281,39 @@ class GeneralOrderEditor extends React.Component {
                             edge={this.props.edge || 'end'}
                             onClick={this.handleOpen}
                             className={this.props.iconClass}
-                            disabled={this.props.disabled}
-                        >
+                            disabled={this.props.disabled}>
                             <LowPriority/>
                         </IconButton>
                     </Tooltip>
                 }
                 <Dialog
-                    disableBackdropClick
-                    disableEscapeKeyDown
                     open={this.state.dialogOpened}
-                    PaperProps={{ className: classes.dialog, style: { width: paperWidth } }}
                     onKeyDown={this.onKeyDown}
                     tabIndex='0'
-                >
-                    <DialogTitle className={classes.title} disableTypography>
-                        <Grid container spacing={0} alignItems='center' justify='space-between'>
-                            <Grid item>
+                    slotProps={{
+                        paper: { className: classes.dialog, style: { width: paperWidth } }
+                    }}>
+                    <HeaderDialogTitle>
+                        <Grid
+                            container
+                            spacing={0}
+                            sx={{
+                                alignItems: 'center',
+                                justifyContent: 'space-between'
+                            }}>
+                            <Grid>
                                 {this.props.title}
                             </Grid>
-                            <Grid item>
-                                <Grid container spacing={0} alignItems='center' justify='flex-end'>
+                            <Grid>
+                                <Grid
+                                    container
+                                    spacing={0}
+                                    sx={{
+                                        alignItems: 'center',
+                                        justifyContent: 'flex-end'
+                                    }}>
                                     { this.props.classTypes !== undefined && (
-                                        <Grid item>
+                                        <Grid>
                                             <Tooltip title='Sort per Define-XML Specification' placement='bottom' enterDelay={700}>
                                                 <Fab size='small' color='default' onClick={this.sortPerSpecification} className={classes.icon}>
                                                     <FaBook />
@@ -322,7 +322,7 @@ class GeneralOrderEditor extends React.Component {
                                         </Grid>
                                     )}
                                     { this.props.xptOrder === true && (
-                                        <Grid item>
+                                        <Grid>
                                             <Tooltip title='Sort as in XPT' placement='bottom' enterDelay={700}>
                                                 <Fab size='small' color='default' onClick={this.sortAsInXptInit} className={classes.icon}>
                                                     <FaTable />
@@ -330,7 +330,7 @@ class GeneralOrderEditor extends React.Component {
                                             </Tooltip>
                                         </Grid>
                                     )}
-                                    <Grid item>
+                                    <Grid>
                                         <Tooltip title={ this.state.sortAscending ? 'Sort Ascending' : 'Sort Descending' } placement='bottom' enterDelay={700}>
                                             <Fab size='small' color='default' onClick={this.sortAlphabetically} className={classes.icon}>
                                                 { this.state.sortAscending ? <FaSortAlphaDown /> : <FaSortAlphaUp /> }
@@ -340,10 +340,12 @@ class GeneralOrderEditor extends React.Component {
                                 </Grid>
                             </Grid>
                         </Grid>
-                    </DialogTitle>
+                    </HeaderDialogTitle>
                     <DialogContent>
-                        <Grid container spacing={1} alignItems='flex-end' className={classes.noSelect}>
-                            <Grid item xs={12}>
+                        <Grid container spacing={1} className={classes.noSelect} sx={{
+                            alignItems: 'flex-end'
+                        }}>
+                            <Grid size={12}>
                                 <SortableList
                                     items={this.state.items}
                                     axis={'xy'}
@@ -353,7 +355,7 @@ class GeneralOrderEditor extends React.Component {
                                     helperClass={classes.sortableHelper}
                                 />
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <SaveCancel save={this.handleSaveAndClose} cancel={this.handleCancelAndClose} justify='space-around'/>
                             </Grid>
                         </Grid>
@@ -378,4 +380,4 @@ GeneralOrderEditor.propTypes = {
     xptOrder: PropTypes.bool,
 };
 
-export default withStyles(styles)(GeneralOrderEditor);
+export default withStyles(GeneralOrderEditor, styles);

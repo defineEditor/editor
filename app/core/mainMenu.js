@@ -14,34 +14,34 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import Switch from '@material-ui/core/Switch';
-import Drawer from '@material-ui/core/Drawer';
-import IconButton from '@material-ui/core/IconButton';
-import Divider from '@material-ui/core/Divider';
-import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
-import Settings from '@material-ui/icons/Settings';
-import Save from '@material-ui/icons/Save';
-import SaveAlt from '@material-ui/icons/SaveAlt';
-import History from '@material-ui/icons/History';
-import Info from '@material-ui/icons/Info';
-import Keyboard from '@material-ui/icons/Keyboard';
-import Print from '@material-ui/icons/Print';
-import Search from '@material-ui/icons/Search';
-import FindInPage from '@material-ui/icons/FindInPage';
-import Review from '@material-ui/icons/RemoveRedEye';
-import LocalLibrary from '@material-ui/icons/LocalLibrary';
-import Description from '@material-ui/icons/Description';
-import Close from '@material-ui/icons/Close';
-import Assignment from '@material-ui/icons/Assignment';
-import Edit from '@material-ui/icons/Edit';
-import Public from '@material-ui/icons/Public';
+import List from '@mui/material/List';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import Switch from '@mui/material/Switch';
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import Divider from '@mui/material/Divider';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import Settings from '@mui/icons-material/Settings';
+import Save from '@mui/icons-material/Save';
+import SaveAlt from '@mui/icons-material/SaveAlt';
+import History from '@mui/icons-material/History';
+import Info from '@mui/icons-material/Info';
+import Keyboard from '@mui/icons-material/Keyboard';
+import Print from '@mui/icons-material/Print';
+import Search from '@mui/icons-material/Search';
+import FindInPage from '@mui/icons-material/FindInPage';
+import Review from '@mui/icons-material/RemoveRedEye';
+import LocalLibrary from '@mui/icons-material/LocalLibrary';
+import Description from '@mui/icons-material/Description';
+import Close from '@mui/icons-material/Close';
+import Assignment from '@mui/icons-material/Assignment';
+import Edit from '@mui/icons-material/Edit';
+import Public from '@mui/icons-material/Public';
 import { FaTools } from 'react-icons/fa';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import saveState from 'utils/saveState.js';
@@ -206,108 +206,108 @@ class ConnectedMainMenu extends React.Component {
                     <Divider/>
                     <div className={classes.list}>
                         <List>
-                            <ListItem button key='studies' onClick={this.openStudies}>
+                            <ListItemButton key='studies' onClick={this.openStudies}>
                                 <ListItemIcon>
                                     <Assignment/>
                                 </ListItemIcon>
                                 <ListItemText primary={<span><u>S</u>tudies</span>}/>
-                            </ListItem>
-                            <ListItem button key='editor' onClick={this.openEditor} disabled={this.props.currentDefineId === ''}>
+                            </ListItemButton>
+                            <ListItemButton key='editor' onClick={this.openEditor} disabled={this.props.currentDefineId === ''}>
                                 <ListItemIcon>
                                     <Edit/>
                                 </ListItemIcon>
                                 <ListItemText primary={<span><u>E</u>ditor</span>}/>
-                            </ListItem>
-                            <ListItem button key='controlledTerminology' onClick={this.openControlledTerminology}>
+                            </ListItemButton>
+                            <ListItemButton key='controlledTerminology' onClick={this.openControlledTerminology}>
                                 <ListItemIcon>
                                     <Public/>
                                 </ListItemIcon>
                                 <ListItemText primary={<span><u>C</u>ontrolled Terminology</span>}/>
-                            </ListItem>
-                            <ListItem button key='cdiscLibrary' onClick={this.openCdiscLibrary} disabled={!this.props.enableCdiscLibrary}>
+                            </ListItemButton>
+                            <ListItemButton key='cdiscLibrary' onClick={this.openCdiscLibrary} disabled={!this.props.enableCdiscLibrary}>
                                 <ListItemIcon>
                                     <LocalLibrary/>
                                 </ListItemIcon>
                                 <ListItemText primary={<span>CDISC <u>L</u>ibrary</span>}/>
-                            </ListItem>
-                            <ListItem button key='settings' onClick={this.openSettings}>
+                            </ListItemButton>
+                            <ListItemButton key='settings' onClick={this.openSettings}>
                                 <ListItemIcon>
                                     <Settings/>
                                 </ListItemIcon>
                                 <ListItemText primary={<span>Se<u>t</u>tings</span>}/>
-                            </ListItem>
-                            <ListItem button key='about' onClick={() => this.props.changePage({ page: 'about' })}>
+                            </ListItemButton>
+                            <ListItemButton key='about' onClick={() => this.props.changePage({ page: 'about' })}>
                                 <ListItemIcon>
                                     <Info/>
                                 </ListItemIcon>
                                 <ListItemText primary='About'/>
-                            </ListItem>
-                            <ListItem button key='shortcuts' onClick={() => { this.props.toggleMainMenu(); this.props.onToggleShortcuts(); }}>
+                            </ListItemButton>
+                            <ListItemButton key='shortcuts' onClick={() => { this.props.toggleMainMenu(); this.props.onToggleShortcuts(); }}>
                                 <ListItemIcon>
                                     <Keyboard/>
                                 </ListItemIcon>
                                 <ListItemText primary='Keyboard Shortcuts'/>
-                            </ListItem>
+                            </ListItemButton>
                             <Divider/>
-                            <ListItem button key='findInPage' onClick={() => { this.props.toggleMainMenu(); this.props.onToggleFindInPage(); }}>
+                            <ListItemButton key='findInPage' onClick={() => { this.props.toggleMainMenu(); this.props.onToggleFindInPage(); }}>
                                 <ListItemIcon>
                                     <FindInPage/>
                                 </ListItemIcon>
                                 <ListItemText primary={<span><u>F</u>ind in Page</span>}/>
-                            </ListItem>
+                            </ListItemButton>
                             { this.props.currentPage === 'studies' && (
-                                <ListItem button key='searchStudies' onClick={this.openStudySearch}>
+                                <ListItemButton key='searchStudies' onClick={this.openStudySearch}>
                                     <ListItemIcon>
                                         <Search/>
                                     </ListItemIcon>
                                     <ListItemText primary={<span>Sea<u>r</u>ch Studies</span>}/>
-                                </ListItem>
+                                </ListItemButton>
                             )}
                             { this.props.currentPage === 'editor' && ([
                                 (
-                                    <ListItem button key='redoundo' onClick={() => { this.props.toggleMainMenu(); this.props.onToggleRedoUndo(); }}>
+                                    <ListItemButton key='redoundo' onClick={() => { this.props.toggleMainMenu(); this.props.onToggleRedoUndo(); }}>
                                         <ListItemIcon>
                                             <History/>
                                         </ListItemIcon>
                                         <ListItemText primary='History'/>
-                                    </ListItem>
+                                    </ListItemButton>
                                 ), (
-                                    <ListItem button key='save' onClick={this.save}>
+                                    <ListItemButton key='save' onClick={this.save}>
                                         <ListItemIcon>
                                             <Save/>
                                         </ListItemIcon>
                                         <ListItemText primary='Save'/>
-                                    </ListItem>
+                                    </ListItemButton>
                                 ), (
-                                    <ListItem button key='saveAs' onClick={this.saveAs}>
+                                    <ListItemButton key='saveAs' onClick={this.saveAs}>
                                         <ListItemIcon>
                                             <SaveAlt/>
                                         </ListItemIcon>
                                         <ListItemText primary='Save As'/>
-                                    </ListItem>
+                                    </ListItemButton>
                                 ), (
-                                    <ListItem button key='print' onClick={() => { this.print(); this.props.toggleMainMenu(); }}>
+                                    <ListItemButton key='print' onClick={() => { this.print(); this.props.toggleMainMenu(); }}>
                                         <ListItemIcon>
                                             <Print/>
                                         </ListItemIcon>
                                         <ListItemText primary='Print'/>
-                                    </ListItem>
+                                    </ListItemButton>
                                 ), (
-                                    <ListItem button key='commentMethod' onClick={() => { this.props.updateMainUi({ showCommentMethodTable: true }); this.props.toggleMainMenu(); }}>
+                                    <ListItemButton key='commentMethod' onClick={() => { this.props.updateMainUi({ showCommentMethodTable: true }); this.props.toggleMainMenu(); }}>
                                         <ListItemIcon>
                                             <Description/>
                                         </ListItemIcon>
                                         <ListItemText primary='Comments/Methods'/>
-                                    </ListItem>
+                                    </ListItemButton>
                                 ), (
-                                    <ListItem button key='tools' onClick={this.openTools}>
+                                    <ListItemButton key='tools' onClick={this.openTools}>
                                         <ListItemIcon>
                                             <FaTools className={classes.faIcon}/>
                                         </ListItemIcon>
                                         <ListItemText primary='Tools'/>
-                                    </ListItem>
+                                    </ListItemButton>
                                 ), (
-                                    <ListItem button key='reviewModeToggle' onClick={() => { this.props.toggleReviewMode(); }}>
+                                    <ListItemButton key='reviewModeToggle' onClick={() => { this.props.toggleReviewMode(); }}>
                                         <ListItemIcon>
                                             { this.props.reviewMode === true ? (
                                                 <Review/>
@@ -327,15 +327,15 @@ class ConnectedMainMenu extends React.Component {
                                                 <span key='modeText'> Review Mode</span>
                                             )]
                                         }/>
-                                    </ListItem>
+                                    </ListItemButton>
                                 )]
                             )}
-                            <ListItem button key='quit' onClick={() => { this.props.toggleMainMenu(); ipcRenderer.send('appQuit'); }}>
+                            <ListItemButton key='quit' onClick={() => { this.props.toggleMainMenu(); ipcRenderer.send('appQuit'); }}>
                                 <ListItemIcon>
                                     <Close/>
                                 </ListItemIcon>
                                 <ListItemText primary='Quit'/>
-                            </ListItem>
+                            </ListItemButton>
                         </List>
                     </div>
                 </div>
@@ -363,4 +363,4 @@ ConnectedMainMenu.propTypes = {
 };
 
 const MainMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedMainMenu);
-export default withStyles(styles)(MainMenu);
+export default withStyles(MainMenu, styles);

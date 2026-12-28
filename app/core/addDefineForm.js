@@ -14,14 +14,14 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Stepper from '@material-ui/core/Stepper';
-import Step from '@material-ui/core/Step';
-import StepLabel from '@material-ui/core/StepLabel';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Stepper from '@mui/material/Stepper';
+import Step from '@mui/material/Step';
+import StepLabel from '@mui/material/StepLabel';
 import { ipcRenderer } from 'platform';
 import getOid from 'utils/getOid.js';
 import AddDefineFormStep1 from 'core/addDefineFormStep1.js';
@@ -233,13 +233,12 @@ class ConnectedAddDefineForm extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open={this.props.defineForm}
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
-            >
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
                 <DialogTitle>{this.props.createdDefineId ? 'Replace' : 'Add'} Define-XML</DialogTitle>
                 <DialogContent>
                     <Stepper activeStep={activeStep - 1}>
@@ -316,4 +315,4 @@ ConnectedAddDefineForm.propTypes = {
 const AddDefineForm = connect(mapStateToProps, mapDispatchToProps)(
     ConnectedAddDefineForm
 );
-export default withStyles(styles)(AddDefineForm);
+export default withStyles(AddDefineForm, styles);

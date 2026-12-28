@@ -15,14 +15,14 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { clipboard } from 'platform';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import { FaRegCopy as CopyIcon } from 'react-icons/fa';
 import ArmDescriptionFormatter from 'formatters/armDescriptionFormatter.js';
 import ArmProgrammingCodeFormatter from 'formatters/armProgrammingCodeFormatter.js';
@@ -123,14 +123,14 @@ class AnalysisResultFormatter extends React.Component {
                 <List>
                     <ListItem className={classes.firstListItem}>
                         <Grid container>
-                            <Grid item xs={4}>
+                            <Grid size={4}>
                                 <List>
                                     <ListItem className={classes.reason}>
                                         <ListItemText primary='Reason' secondary={analysisReason}/>
                                     </ListItem>
                                 </List>
                             </Grid>
-                            <Grid item xs={4}>
+                            <Grid size={4}>
                                 <List>
                                     <ListItem className={classes.listItem}>
                                         <ListItemText primary='Purpose' secondary={analysisPurpose}/>
@@ -138,7 +138,7 @@ class AnalysisResultFormatter extends React.Component {
                                 </List>
                             </Grid>
                             { parameterName !== undefined && (
-                                <Grid item xs={4}>
+                                <Grid size={4}>
                                     <List>
                                         <ListItem className={classes.listItem}>
                                             <ListItemText primary='Parameter' secondary={parameterName}/>
@@ -150,16 +150,16 @@ class AnalysisResultFormatter extends React.Component {
                     </ListItem>
                     <ListItem className={classes.listItem}>
                         <Grid container spacing={1}>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <ListItemText primary='Datasets' secondary={commentText || ''}/>
                                 { (commentDocuments !== undefined) &&
                                         <DocumentFormatter documents={commentDocuments} leafs={mdv.leafs}/>
                                 }
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <Grid container spacing={1}>
                                     { Object.keys(datasetData).map(dsOid => (
-                                        <Grid key={dsOid} item xs={6}>
+                                        <Grid key={dsOid} size={6}>
                                             <ArmAnalysisDatasetFormatter
                                                 key={dsOid}
                                                 dsData={datasetData[dsOid]}
@@ -173,17 +173,17 @@ class AnalysisResultFormatter extends React.Component {
                     </ListItem>
                     <ListItem className={classes.listItem}>
                         <Grid container spacing={1}>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <ListItemText primary='Documentation'/>
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 { documentation !== undefined && <ArmDescriptionFormatter description={documentation} leafs={mdv.leafs} greyText={true}/> }
                             </Grid>
                         </Grid>
                     </ListItem>
                     <ListItem className={classes.listItem}>
                         <Grid container spacing={1}>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <Typography variant="body1">
                                     Programming Code
                                     <Tooltip
@@ -194,14 +194,13 @@ class AnalysisResultFormatter extends React.Component {
                                         <IconButton
                                             onClick={this.copyToClipboard}
                                             className={classes.icon}
-                                            disabled={!(programmingCode && programmingCode.code)}
-                                        >
+                                            disabled={!(programmingCode && programmingCode.code)}>
                                             <CopyIcon/>
                                         </IconButton>
                                     </Tooltip>
                                 </Typography>
                             </Grid>
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 { programmingCode !== undefined && (
                                     <ArmProgrammingCodeFormatter
                                         programmingCode={programmingCode}
@@ -226,4 +225,4 @@ AnalysisResultFormatter.propTypes = {
     showLineNumbersInCode: PropTypes.bool,
 };
 
-export default withStyles(styles)(AnalysisResultFormatter);
+export default withStyles(AnalysisResultFormatter, styles);

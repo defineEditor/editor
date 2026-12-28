@@ -15,9 +15,9 @@
 import React from 'react';
 import 'typeface-roboto-mono';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
 import clone from 'clone';
 
 const styles = theme => ({
@@ -42,8 +42,10 @@ class FormalExpressionEditor extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container spacing={1} alignItems='center'>
-                <Grid xs={12} item>
+            <Grid container spacing={1} sx={{
+                alignItems: 'center'
+            }}>
+                <Grid size={12}>
                     <TextField
                         label='Expression Context'
                         fullWidth
@@ -53,14 +55,16 @@ class FormalExpressionEditor extends React.Component {
                         className={classes.context}
                     />
                 </Grid>
-                <Grid xs={12} item>
+                <Grid size={12}>
                     <TextField
                         label='Expression Value'
                         multiline
                         fullWidth
                         defaultValue={this.props.value.value}
                         onBlur={this.handleChange('value')}
-                        InputProps={{ classes: { input: classes.value } }}
+                        slotProps={{
+                            input: { classes: { input: classes.value } }
+                        }}
                     />
                 </Grid>
             </Grid>
@@ -74,4 +78,4 @@ FormalExpressionEditor.propTypes = {
     handleChange: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(FormalExpressionEditor);
+export default withStyles(FormalExpressionEditor, styles);

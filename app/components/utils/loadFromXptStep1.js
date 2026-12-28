@@ -14,13 +14,13 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
 import GeneralTable from 'components/utils/generalTable.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     button: {
         marginRight: theme.spacing(1),
     },
@@ -32,7 +32,7 @@ const getStyles = makeStyles(theme => ({
 
 const LoadFromXptStep1 = (props) => {
     const [metadata, setMetadata] = useState(props.metadata);
-    let classes = getStyles();
+    let { classes } = getStyles();
     let header = [
         { id: 'name', label: 'Dataset', key: true },
         { id: 'label', label: 'Label' },
@@ -94,17 +94,19 @@ const LoadFromXptStep1 = (props) => {
     }, []);
 
     return (
-        <Grid container direction='column' spacing={1}>
-            <Grid item className={classes.table}>
+        <Grid container sx={{ flexDirection: 'column' }} spacing={1}>
+            <Grid className={classes.table}>
                 <GeneralTable
                     data={tableData}
                     header={header}
                     disableToolbar
                 />
             </Grid>
-            <Grid item>
-                <Grid container justify='space-between' spacing={1}>
-                    <Grid item>
+            <Grid>
+                <Grid container spacing={1} sx={{
+                    justifyContent: 'space-between'
+                }}>
+                    <Grid>
                         <Button
                             variant="contained"
                             onClick={handleSelect}
@@ -120,7 +122,7 @@ const LoadFromXptStep1 = (props) => {
                             Reset
                         </Button>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Button
                             color="primary"
                             onClick={props.onCancel}

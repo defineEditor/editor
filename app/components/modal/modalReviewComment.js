@@ -14,14 +14,15 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import DialogTitle from '@mui/material/DialogTitle';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
 import ReviewComment from 'components/utils/reviewComment.js';
 import {
     closeModal,
@@ -57,16 +58,8 @@ const styles = theme => ({
     content: {
         marginTop: theme.spacing(2),
         marginBottom: theme.spacing(1),
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
+        paddingTop: theme.spacing(1),
+        paddingBottom: theme.spacing(1),
     },
 });
 
@@ -183,25 +176,26 @@ class ConnectedModalReviewComments extends React.Component {
         return (
             <React.Fragment>
                 <Dialog
-                    disableBackdropClick
-                    disableEscapeKeyDown
                     aria-labelledby="alert-dialog-title"
                     aria-describedby="alert-dialog-description"
                     open
-                    PaperProps={{ className: classes.dialog }}
                     onKeyDown={this.onKeyDown}
                     tabIndex='0'
-                >
-                    <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+                    slotProps={{
+                        paper: { className: classes.dialog }
+                    }}>
+                    <HeaderDialogTitle id="alert-dialog-title">
                         Review Comments
-                    </DialogTitle>
+                    </HeaderDialogTitle>
                     <DialogContent>
-                        <Grid container spacing={2} justify='flex-start' className={classes.content}>
-                            <Grid item xs={12}>
+                        <Grid container spacing={2} className={classes.content} sx={{
+                            justifyContent: 'flex-start'
+                        }}>
+                            <Grid size={12}>
                                 {this.getComments(sources, reviewComments)}
                             </Grid>
                             { !this.props.sources.hasOwnProperty('reviewComments') && !(this.props.windowType === 'reviewWindow') && (
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <ReviewComment
                                         initialComment
                                         sources={sources}
@@ -221,11 +215,10 @@ class ConnectedModalReviewComments extends React.Component {
                 </Dialog>
                 { this.state.confirmClose &&
                         <Dialog
-                            disableBackdropClick
-                            disableEscapeKeyDown
                             open
-                            PaperProps={{ className: classes.dialogConfirm }}
-                        >
+                            slotProps={{
+                                paper: { className: classes.dialogConfirm }
+                            }}>
                             <DialogTitle>
                                 Confirm Close
                             </DialogTitle>
@@ -265,4 +258,4 @@ ConnectedModalReviewComments.propTypes = {
 };
 
 const ModalReviewComments = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalReviewComments);
-export default withStyles(styles)(ModalReviewComments);
+export default withStyles(ModalReviewComments, styles);

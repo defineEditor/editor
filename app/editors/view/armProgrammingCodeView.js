@@ -15,16 +15,16 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
 import DocumentEditor from 'editors/documentEditor.js';
-import Grid from '@material-ui/core/Grid';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import AddIcon from '@material-ui/icons/AddCircle';
-import Typography from '@material-ui/core/Typography';
-import InsertLink from '@material-ui/icons/InsertLink';
-import Tooltip from '@material-ui/core/Tooltip';
+import Grid from '@mui/material/Grid';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import AddIcon from '@mui/icons-material/AddCircle';
+import Typography from '@mui/material/Typography';
+import InsertLink from '@mui/icons-material/InsertLink';
+import Tooltip from '@mui/material/Tooltip';
 import { Document } from 'core/defineStructure.js';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
 
@@ -99,7 +99,7 @@ class ConnectedArmProgrammingCodeView extends React.Component {
 
         return (
             <Grid container>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="subtitle1">
                         Programming Code
                         <Tooltip title={programmingCode === undefined ? 'Add ProgrammingCode' : 'Remove ProgrammingCode'} placement='bottom' enterDelay={1000}>
@@ -107,8 +107,7 @@ class ConnectedArmProgrammingCodeView extends React.Component {
                                 <IconButton
                                     onClick={programmingCode === undefined ? this.props.onChange('addProgrammingCode') : this.props.onChange('deleteProgrammingCode')}
                                     className={classes.iconButton}
-                                    color={programmingCode === undefined ? 'primary' : 'secondary'}
-                                >
+                                    color={programmingCode === undefined ? 'primary' : 'secondary'}>
                                     {programmingCode === undefined ? <AddIcon/> : <RemoveIcon/>}
                                 </IconButton>
                             </span>
@@ -119,8 +118,7 @@ class ConnectedArmProgrammingCodeView extends React.Component {
                                     onClick={this.addDocument}
                                     className={classes.iconButton}
                                     color='primary'
-                                    disabled={programmingCode === undefined || Object.keys(this.props.leafs).length < 1}
-                                >
+                                    disabled={programmingCode === undefined || Object.keys(this.props.leafs).length < 1}>
                                     <InsertLink/>
                                 </IconButton>
                             </span>
@@ -128,30 +126,33 @@ class ConnectedArmProgrammingCodeView extends React.Component {
                     </Typography>
                 </Grid>
                 { programmingCode !== undefined &&
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <TextField
                                 label="Context"
                                 multiline
                                 fullWidth
-                                rowsMax="10"
+                                maxRows="10"
                                 helperText={issueContext && helperTextContext}
-                                FormHelperTextProps={{ className: classes.helperText }}
                                 value={context}
                                 className={classes.resultDisplayInput}
                                 onChange={this.props.onChange('contextUpdate')}
+                                slotProps={{
+                                    formHelperText: { className: classes.helperText }
+                                }}
                             />
                             <TextField
                                 label="Code"
                                 multiline
                                 fullWidth
-                                rowsMax="40"
+                                maxRows="40"
                                 helperText={issueCode && helperTextCode}
-                                FormHelperTextProps={{ className: classes.helperText }}
                                 value={code}
                                 className={classes.resultDisplayInput}
                                 onChange={this.props.onChange('codeUpdate')}
-                                InputProps={{ classes: { input: classes.code } }}
-                            />
+                                slotProps={{
+                                    input: { classes: { input: classes.code } },
+                                    formHelperText: { className: classes.helperText }
+                                }} />
                             <DocumentEditor
                                 parentObj={docObj}
                                 handleChange={this.props.onChange('updateDocument')}
@@ -172,4 +173,4 @@ ConnectedArmProgrammingCodeView.propTypes = {
 };
 
 const ArmProgrammingCodeView = connect(mapStateToProps)(ConnectedArmProgrammingCodeView);
-export default withStyles(styles)(ArmProgrammingCodeView);
+export default withStyles(ArmProgrammingCodeView, styles);

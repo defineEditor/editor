@@ -14,20 +14,20 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Grid from '@material-ui/core/Grid';
-import Switch from '@material-ui/core/Switch';
-import Checkbox from '@material-ui/core/Checkbox';
-import TextField from '@material-ui/core/TextField';
-import Typography from '@material-ui/core/Typography';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Button from '@material-ui/core/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Grid from '@mui/material/Grid';
+import Switch from '@mui/material/Switch';
+import Checkbox from '@mui/material/Checkbox';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Button from '@mui/material/Button';
 import { getItemsWithAliasExtendedValue } from 'utils/codeListUtils.js';
 import InternalHelp from 'components/utils/internalHelp.js';
 import {
@@ -56,16 +56,6 @@ const styles = theme => ({
     },
     checkBox: {
         marginLeft: theme.spacing(2),
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -290,32 +280,31 @@ class ConnectedModalAttachStdCodelists extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
                 open
                 fullWidth
                 maxWidth={false}
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
-            >
-                <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle id="alert-dialog-title">
                     Populate Standard Codelists
                     <InternalHelp helpId='CODELIST_POPULATESTD'/>
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
                     <Grid
                         container
                         spacing={2}
                     >
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <Typography variant="h5" gutterBottom align="left">
                                 Match Options
                             </Typography>
                             <Grid container>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <FormGroup>
                                         <FormControlLabel
                                             control={
@@ -383,12 +372,12 @@ class ConnectedModalAttachStdCodelists extends React.Component {
                                 </Grid>
                             </Grid>
                         </Grid>
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <Typography variant="h5" gutterBottom align="left">
                                 Update Settings
                             </Typography>
                             <Grid container>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <FormGroup>
                                         <FormControlLabel
                                             control={
@@ -403,7 +392,7 @@ class ConnectedModalAttachStdCodelists extends React.Component {
                                         />
                                     </FormGroup>
                                 </Grid>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <FormGroup>
                                         <FormControlLabel
                                             control={
@@ -462,4 +451,4 @@ ConnectedModalAttachStdCodelists.propTypes = {
 };
 
 const ModalAttachStdCodelists = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalAttachStdCodelists);
-export default withStyles(styles)(ModalAttachStdCodelists);
+export default withStyles(ModalAttachStdCodelists, styles);

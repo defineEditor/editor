@@ -14,7 +14,7 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 
 const styles = theme => ({
     context: {
@@ -52,4 +52,4 @@ formalExpressionFormatter.propTypes = {
     classes: PropTypes.object
 };
 
-export default withStyles(styles)(formalExpressionFormatter);
+export default withStyles(formalExpressionFormatter, styles);

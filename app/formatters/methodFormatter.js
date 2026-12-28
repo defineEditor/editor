@@ -14,8 +14,8 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 import FormalExpressionFormatter from 'formatters/formalExpressionFormatter.js';
 import getAutomaticMethodName from 'utils/getAutomaticMethodName.js';
@@ -74,4 +74,4 @@ MethodFormatter.propTypes = {
     hideName: PropTypes.bool,
 };
 
-export default withStyles(styles)(MethodFormatter);
+export default withStyles(MethodFormatter, styles);

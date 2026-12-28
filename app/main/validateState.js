@@ -33,7 +33,7 @@ const validateState = async ({ directory, definesDir, ctDir, ctTargetDir = ctDir
                 // Check if file exists; the stored path can use the separators of another system
                 const fileName = path.basename(ct.pathToFile.replace(/\\/g, '/'));
                 const pathToCurrentCt = path.join(ctTargetDir, fileName);
-                if (!await fs.exists(path.join(ctDir, fileName))) {
+                if (!(await fs.exists(path.join(ctDir, fileName)))) {
                     missingFiles.ct.push(ct.id);
                     if (cleanCodeLists) {
                         delete state.controlledTerminology.byId[ct.id];
@@ -53,7 +53,7 @@ const validateState = async ({ directory, definesDir, ctDir, ctTargetDir = ctDir
         if (state && state.defines && state.defines.byId) {
             await Promise.all(Object.values(state.defines.byId).map(async (define) => {
                 // Check if file exists;
-                if (!await fs.exists(path.join(definesDir, define.id + '.nogz'))) {
+                if (!(await fs.exists(path.join(definesDir, define.id + '.nogz')))) {
                     missingFiles.defines.push(define.id);
                     if (cleanDefines) {
                         delete state.defines.byId[define.id];

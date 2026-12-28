@@ -29,7 +29,7 @@ const writers = {
 // Returns false if the user cancelled
 const writeDefine = async (data, extension, options, pathToFile) => {
     if (stylesheetFormats.includes(extension)) {
-        return await saveUsingStylesheet(pathToFile, data.odm, { title: 'Save Define-XML' }) !== undefined;
+        return (await saveUsingStylesheet(pathToFile, data.odm, { title: 'Save Define-XML' })) !== undefined;
     }
     const written = await writeGrantedFile(pathToFile, await writers[extension](data), { title: 'Save Define-XML' });
     if (written === undefined) {
@@ -57,7 +57,7 @@ const saveDefine = async (mainWindow, data, options) => {
             // Iterate through all save formats
             for (const extension of formats.filter(supported)) {
                 const pathToFile = path.join(defineDir, fileName + '.' + extension);
-                allWritten = await writeDefine(data, extension, options, pathToFile) && allWritten;
+                allWritten = (await writeDefine(data, extension, options, pathToFile)) && allWritten;
             }
             if (unsupported.length > 0) {
                 report(`${unsupported.join(', ').toUpperCase()} export is not available, these files were not written`);

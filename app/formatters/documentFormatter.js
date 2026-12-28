@@ -16,7 +16,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { path, ipcRenderer } from 'platform';
 import store from 'store/index.js';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 
 const styles = theme => ({
     text: {
@@ -88,4 +88,4 @@ DocumentFormatter.propTypes = {
     leafs: PropTypes.object
 };
 
-export default withStyles(styles)(DocumentFormatter);
+export default withStyles(DocumentFormatter, styles);

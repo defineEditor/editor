@@ -17,7 +17,7 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer, appInfo, report } from 'platform';
 import { openDB } from 'idb';
-import { MuiThemeProvider, createMuiTheme } from '@material-ui/core/styles';
+import AppTheme from 'core/theme.js';
 import ModalRoot from 'components/modal/modalRoot.js';
 import SnackbarRoot from 'components/utils/snackbarRoot.js';
 import MainMenu from 'core/mainMenu.js';
@@ -47,50 +47,6 @@ import {
     updateSearchInfo,
 } from 'actions/index.js';
 
-const baseThemeObj = {
-    palette: {
-        primary: {
-            light: '#757ce8',
-            main: '#3f50b5',
-            dark: '#002884',
-            contrastText: '#fff'
-        },
-        secondary: {
-            light: '#ff7961',
-            main: '#f44336',
-            dark: '#ba000d',
-            contrastText: '#000'
-        }
-    },
-    props: {
-        MuiInput: {
-            inputProps: { spellCheck: 'false' }
-        }
-    },
-    overrides: {
-        MuiTableRow: {
-            root: { '&$selected, &$selected:hover': { backgroundColor: '#eaebfb', } }
-        },
-    }
-};
-
-const disabledAnimationThemeObj = {
-    ...baseThemeObj,
-    transitions: {
-        // So we have `transition: none;` everywhere
-        create: () => 'none',
-    },
-    props: {
-        ...baseThemeObj.props,
-        MuiButtonBase: {
-            // The properties to apply
-            disableRipple: true, // No more ripple, on the whole application 💣!
-        },
-    }
-};
-
-const baseTheme = createMuiTheme(baseThemeObj);
-const disabledAnimationTheme = createMuiTheme(disabledAnimationThemeObj);
 const type = appInfo.type;
 
 // Redux functions
@@ -340,14 +296,14 @@ class ConnectedApp extends Component {
     render () {
         if (this.props.bugModalOpened) {
             return (
-                <MuiThemeProvider theme={this.props.disableAnimations ? disabledAnimationTheme : baseTheme}>
+                <AppTheme disableAnimations={this.props.disableAnimations}>
                     <ModalRoot />
-                </MuiThemeProvider>
+                </AppTheme>
             );
         }
         return (
             <CdiscLibraryContext.Provider value={this.state.cdiscLibraryKit}>
-                <MuiThemeProvider theme={this.props.disableAnimations ? disabledAnimationTheme : baseTheme}>
+                <AppTheme disableAnimations={this.props.disableAnimations}>
                     { this.props.windowType !== 'reviewWindow' && (
                         <MainMenu
                             onToggleRedoUndo={this.toggleRedoUndo}
@@ -365,7 +321,7 @@ class ConnectedApp extends Component {
                     <ModalRoot />
                     <SnackbarRoot />
                     { this.state.showRedoUndo && <RedoUndo onToggleRedoUndo={this.toggleRedoUndo}/> }
-                </MuiThemeProvider>
+                </AppTheme>
             </CdiscLibraryContext.Provider>
         );
     }

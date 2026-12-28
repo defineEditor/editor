@@ -14,16 +14,16 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useDispatch } from 'react-redux';
-import HelpIcon from '@material-ui/icons/HelpOutline';
-import IconButton from '@material-ui/core/IconButton';
-import Fab from '@material-ui/core/Fab';
+import HelpIcon from '@mui/icons-material/HelpOutlineOutlined';
+import IconButton from '@mui/material/IconButton';
+import Fab from '@mui/material/Fab';
 import {
     openModal,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     icon: {
         transform: 'translate(0, -5%)',
         marginLeft: theme.spacing(1),
@@ -40,7 +40,7 @@ const getStyles = makeStyles(theme => ({
 
 const InternalHelp = (props) => {
     const dispatch = useDispatch();
-    const classes = getStyles();
+    const { classes } = getStyles();
 
     const openHelp = (id) => {
         dispatch(

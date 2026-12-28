@@ -14,12 +14,12 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import TextField from '@mui/material/TextField';
 import EditingControlIcons from 'editors/editingControlIcons.js';
 
 const styles = theme => ({
@@ -122,4 +122,4 @@ OdmAttributesEditor.propTypes = {
     onComment: PropTypes.func,
 };
 
-export default withStyles(styles)(OdmAttributesEditor);
+export default withStyles(OdmAttributesEditor, styles);

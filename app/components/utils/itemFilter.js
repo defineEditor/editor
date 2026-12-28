@@ -16,21 +16,21 @@ import React from 'react';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 import clone from 'clone';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import FormControl from '@material-ui/core/FormControl';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Switch from '@material-ui/core/Switch';
-import TextField from '@material-ui/core/TextField';
-import IconButton from '@material-ui/core/IconButton';
-import Button from '@material-ui/core/Button';
-import DoneAll from '@material-ui/icons/DoneAll';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import Autocomplete from '@material-ui/lab/Autocomplete';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import FormControl from '@mui/material/FormControl';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
+import IconButton from '@mui/material/IconButton';
+import Button from '@mui/material/Button';
+import DoneAll from '@mui/icons-material/DoneAll';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import Autocomplete from '@mui/material/Autocomplete';
 import { getDescription } from 'utils/defineStructureUtils.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import getTableDataAsText from 'utils/getTableDataAsText.js';
@@ -58,15 +58,11 @@ const styles = theme => ({
         border: '2px solid',
         borderColor: 'primary',
     },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
+    // Rows of fields, which are containers themselves, and the lines between them: only the lines are spaced
+    rows: {
+        margin: theme.spacing(-1),
+        width: `calc(100% + ${theme.spacing(2)})`,
+        '& > .MuiGrid-root:not(.MuiGrid-container)': { padding: theme.spacing(1) },
     },
     textField: {
         whiteSpace: 'normal',
@@ -97,6 +93,7 @@ const styles = theme => ({
     connector: {
         marginLeft: theme.spacing(7),
         marginTop: theme.spacing(2),
+        padding: theme.spacing(0.5, 0.5, 0, 0.5),
     },
     firstRangeCheck: {
         marginLeft: theme.spacing(8),
@@ -609,12 +606,13 @@ class ConnectedItemFilter extends React.Component {
             }
 
             result.push(
-                <Grid container spacing={1} key={index} alignItems='flex-end'>
+                <Grid container spacing={1} key={index} sx={{
+                    alignItems: 'flex-end'
+                }}>
                     {index !== 0 &&
                             [
-                                <Grid item xs={12} key='connector' className={classes.connector}>
+                                <Grid key='connector' className={classes.connector} size={12}>
                                     <Button
-                                        color='default'
                                         size='small'
                                         variant='contained'
                                         disabled={
@@ -624,23 +622,22 @@ class ConnectedItemFilter extends React.Component {
                                             this.props.source !== 'studies'
                                         }
                                         onClick={this.handleChange('switchConnector', index)}
-                                        className={classes.button}
-                                    >
+                                        className={classes.button}>
                                         {this.state.connectors[index - 1]}
                                     </Button>
                                 </Grid>,
-                                <Grid item key='deleteButton'>
+                                <Grid key='deleteButton'>
                                     <IconButton
                                         color='secondary'
                                         onClick={this.handleChange('deleteRangeCheck', index)}
-                                        className={classes.button}
-                                    >
+                                        className={classes.button}>
                                         <RemoveIcon />
                                     </IconButton>
                                 </Grid>
                             ]
                     }
-                    <Grid item className={index === 0 ? classes.firstRangeCheck : classes.followingRangeCheck}>
+                    <Grid
+                        className={index === 0 ? classes.firstRangeCheck : classes.followingRangeCheck}>
                         <TextField
                             label='Field'
                             fullWidth
@@ -654,7 +651,7 @@ class ConnectedItemFilter extends React.Component {
                             {getSelectionList(fields)}
                         </TextField>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <TextField
                             label='Comparator'
                             fullWidth
@@ -667,19 +664,24 @@ class ConnectedItemFilter extends React.Component {
                         </TextField>
                     </Grid>
                     { valueSelect ? (
-                        <Grid item className={classes.valuesGridItem}>
-                            <Grid container wrap='nowrap' justify='flex-start' alignItems='flex-end'>
+                        <Grid className={classes.valuesGridItem}>
+                            <Grid
+                                container
+                                wrap='nowrap'
+                                sx={{
+                                    justifyContent: 'flex-start',
+                                    alignItems: 'flex-end'
+                                }}>
                                 { multipleValuesSelect && (
-                                    <Grid item>
+                                    <Grid>
                                         <IconButton
                                             color="default"
-                                            onClick={this.handleChange('selectAllValues', index)}
-                                        >
+                                            onClick={this.handleChange('selectAllValues', index)}>
                                             <DoneAll />
                                         </IconButton>
                                     </Grid>
                                 )}
-                                <Grid item>
+                                <Grid>
                                     <Autocomplete
                                         clearOnEscape={false}
                                         multiple={multipleValuesSelect}
@@ -702,7 +704,7 @@ class ConnectedItemFilter extends React.Component {
                             </Grid>
                         </Grid>
                     ) : (
-                        <Grid item>
+                        <Grid>
                             <TextField
                                 label='Value'
                                 fullWidth
@@ -718,8 +720,10 @@ class ConnectedItemFilter extends React.Component {
             );
         });
         result.push(
-            <Grid container spacing={1} key='buttonLine' alignItems='flex-end' className={classes.connector}>
-                <Grid item xs={12} className={classes.buttonLine}>
+            <Grid container spacing={1} key='buttonLine' className={classes.connector} sx={{
+                alignItems: 'flex-end'
+            }}>
+                <Grid className={classes.buttonLine} size={12}>
                     <Button
                         color='primary'
                         size='small'
@@ -757,22 +761,23 @@ class ConnectedItemFilter extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open
                 fullWidth
                 maxWidth={false}
-                PaperProps={{ className: classes.dialog }}
-            >
-                <DialogTitle className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle>
                     Filter
                     <InternalHelp helpId='VARIABLE_FILTER'/>
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
-                    <Grid container spacing={2} alignItems='flex-end'>
+                    <Grid container className={classes.rows} sx={{
+                        alignItems: 'flex-end'
+                    }}>
                         {this.getRangeChecks(type)}
                         { type === 'variable' && !this.props.disableVlm && (
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <FormControl component="fieldset">
                                     <FormGroup>
                                         <FormControlLabel
@@ -789,11 +794,13 @@ class ConnectedItemFilter extends React.Component {
                                 </FormControl>
                             </Grid>
                         )}
-                        <Grid item xs={12} className={classes.controlButtons}>
-                            <Grid container spacing={2} justify='flex-start'>
+                        <Grid className={classes.controlButtons} size={12}>
+                            <Grid container spacing={2} sx={{
+                                justifyContent: 'flex-start'
+                            }}>
                                 { this.props.onUpdate === undefined ? (
                                     <React.Fragment>
-                                        <Grid item>
+                                        <Grid>
                                             <Button
                                                 color='primary'
                                                 size='small'
@@ -805,20 +812,18 @@ class ConnectedItemFilter extends React.Component {
                                                 Enable
                                             </Button>
                                         </Grid>
-                                        <Grid item>
+                                        <Grid>
                                             <Button
-                                                color='default'
                                                 size='small'
                                                 onClick={this.disable}
                                                 variant='contained'
-                                                className={classes.button}
-                                            >
+                                                className={classes.button}>
                                                 Disable
                                             </Button>
                                         </Grid>
                                     </React.Fragment>
                                 ) : (
-                                    <Grid item>
+                                    <Grid>
                                         <Button
                                             color='primary'
                                             size='small'
@@ -831,7 +836,7 @@ class ConnectedItemFilter extends React.Component {
                                         </Button>
                                     </Grid>
                                 )}
-                                <Grid item>
+                                <Grid>
                                     <Button
                                         color='secondary'
                                         size='small'
@@ -866,4 +871,4 @@ ConnectedItemFilter.propTypes = {
 };
 
 const ItemFilter = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemFilter);
-export default withStyles(styles)(ItemFilter);
+export default withStyles(ItemFilter, styles);

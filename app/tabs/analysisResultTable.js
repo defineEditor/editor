@@ -18,15 +18,14 @@ import PropTypes from 'prop-types';
 import Prism from 'prismjs';
 import { path, ipcRenderer } from 'platform';
 import store from 'store/index.js';
-import Grid from '@material-ui/core/Grid';
-import Tooltip from '@material-ui/core/Tooltip';
-import Button from '@material-ui/core/Button';
-import CommentIcon from '@material-ui/icons/Comment';
-import ArchiveIcon from '@material-ui/icons/Archive';
-import Fab from '@material-ui/core/Fab';
-import grey from '@material-ui/core/colors/grey';
-import { withStyles } from '@material-ui/core/styles';
-import OpenDrawer from '@material-ui/icons/VerticalSplit';
+import Grid from '@mui/material/Grid';
+import Tooltip from '@mui/material/Tooltip';
+import Button from '@mui/material/Button';
+import CommentIcon from '@mui/icons-material/Comment';
+import ArchiveIcon from '@mui/icons-material/Archive';
+import Fab from '@mui/material/Fab';
+import { withStyles } from 'tss-react/mui';
+import OpenDrawer from '@mui/icons-material/VerticalSplit';
 import AnalysisResultOrderEditor from 'components/orderEditors/analysisResultOrderEditor.js';
 import AnalysisResultTile from 'components/utils/analysisResultTile.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
@@ -34,6 +33,7 @@ import {
     addAnalysisResult,
     openModal,
 } from 'actions/index.js';
+import { grey } from '@mui/material/colors';
 
 const styles = theme => ({
     buttonGroup: {
@@ -193,8 +193,14 @@ class ConnectedAnalysisResultTable extends React.Component {
         return (
             <React.Fragment>
                 <Grid container spacing={1}>
-                    <Grid item xs={12}>
-                        <Grid container alignItems='center' justify='flex-start' wrap='nowrap'>
+                    <Grid size={12}>
+                        <Grid
+                            container
+                            wrap='nowrap'
+                            sx={{
+                                alignItems: 'center',
+                                justifyContent: 'flex-start'
+                            }}>
                             <Grid>
                                 <h3 style={{ marginTop: '20px', marginBottom: '10px', color: grey[600] }}>
                                     {resultDisplayTitle}
@@ -212,23 +218,23 @@ class ConnectedAnalysisResultTable extends React.Component {
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
-                        <Grid container spacing={2} alignItems='center'>
-                            <Grid item>
+                    <Grid size={12}>
+                        <Grid container spacing={2} sx={{
+                            alignItems: 'center'
+                        }}>
+                            <Grid>
                                 <Button
-                                    color='default'
                                     variant='contained'
                                     onClick={this.addAnalysisResult}
                                     className={classes.button}
-                                    disabled={this.props.reviewMode}
-                                >
+                                    disabled={this.props.reviewMode}>
                                     Add Analysis Result
                                 </Button>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <AnalysisResultOrderEditor resultDisplayOid={this.props.resultDisplayOid}/>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <Tooltip title={'Review Comment'} placement='bottom' enterDelay={700}>
                                     <Fab
                                         size='small'
@@ -240,7 +246,7 @@ class ConnectedAnalysisResultTable extends React.Component {
                                     </Fab>
                                 </Tooltip>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <Tooltip title={'Import Metadata'} placement='bottom' enterDelay={700}>
                                     <Fab
                                         size='small'
@@ -254,7 +260,7 @@ class ConnectedAnalysisResultTable extends React.Component {
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         {resultDisplay.analysisResultOrder.map((analysisResultOid, index) => (
                             <AnalysisResultTile key={index} analysisResultOid={analysisResultOid} resultDisplayOid={this.props.resultDisplayOid}/>
                         ))}
@@ -275,4 +281,4 @@ ConnectedAnalysisResultTable.propTypes = {
 ConnectedAnalysisResultTable.displayName = 'AnalysisResultTable';
 
 const AnalysisResultTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultTable);
-export default withStyles(styles)(AnalysisResultTable);
+export default withStyles(AnalysisResultTable, styles);

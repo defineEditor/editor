@@ -15,11 +15,11 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
-import Grid from '@material-ui/core/Grid';
+import Grid from '@mui/material/Grid';
 import clone from 'clone';
-import TextField from '@material-ui/core/TextField';
+import TextField from '@mui/material/TextField';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
 import { addCodeList, selectGroup } from 'actions/index.js';
 import getSelectionList from 'utils/getSelectionList.js';
@@ -30,6 +30,7 @@ const styles = theme => ({
     root: {
         width: '100%',
         display: 'flex',
+        paddingRight: theme.spacing(1),
     },
     table: {
         minWidth: 100
@@ -287,8 +288,10 @@ class ConnectedAddCodeListFromCT extends React.Component {
         }
         if (type === 'CT') {
             return (
-                <Grid container spacing={1} justify='flex-start' className={classes.root} wrap='nowrap'>
-                    <Grid item>
+                <Grid container spacing={1} className={classes.root} wrap='nowrap' sx={{
+                    justifyContent: 'flex-start'
+                }}>
+                    <Grid>
                         <TextField
                             label='Standard'
                             value={this.state.standardOid}
@@ -299,7 +302,7 @@ class ConnectedAddCodeListFromCT extends React.Component {
                             {getSelectionList(this.state.standardList)}
                         </TextField>
                     </Grid>
-                    <Grid item className={classes.codeListSelectionItem}>
+                    <Grid className={classes.codeListSelectionItem}>
                         <AutocompleteSelectEditor
                             key={this.state.standardOid}
                             onChange={this.handleCTChange('codeList')}
@@ -313,8 +316,10 @@ class ConnectedAddCodeListFromCT extends React.Component {
             );
         } else if (type === 'Define') {
             return (
-                <Grid container spacing={1} justify='flex-start' className={classes.root} wrap='nowrap'>
-                    <Grid item>
+                <Grid container spacing={1} className={classes.root} wrap='nowrap' sx={{
+                    justifyContent: 'flex-start'
+                }}>
+                    <Grid>
                         <TextField
                             label='Study'
                             value={this.state.studyId}
@@ -325,7 +330,7 @@ class ConnectedAddCodeListFromCT extends React.Component {
                             {getSelectionList(this.state.studyList)}
                         </TextField>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <TextField
                             label='Define'
                             value={this.state.defineId}
@@ -336,7 +341,7 @@ class ConnectedAddCodeListFromCT extends React.Component {
                             {getSelectionList(this.state.defineList)}
                         </TextField>
                     </Grid>
-                    <Grid item className={classes.codeListSelectionItem}>
+                    <Grid className={classes.codeListSelectionItem}>
                         <AutocompleteSelectEditor
                             key={this.state.defineId}
                             onChange={this.handleDefineChange('codeList')}
@@ -397,4 +402,4 @@ ConnectedAddCodeListFromCT.propTypes = {
 const AddCodeListFromCT = connect(mapStateToProps, mapDispatchToProps)(
     ConnectedAddCodeListFromCT
 );
-export default withStyles(styles)(AddCodeListFromCT);
+export default withStyles(AddCodeListFromCT, styles);

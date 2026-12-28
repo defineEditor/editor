@@ -15,16 +15,16 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import FormLabel from '@material-ui/core/FormLabel';
-import FormControl from '@material-ui/core/FormControl';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Switch from '@material-ui/core/Switch';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Grid from '@material-ui/core/Grid';
+import { withStyles } from 'tss-react/mui';
+import FormLabel from '@mui/material/FormLabel';
+import FormControl from '@mui/material/FormControl';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Switch from '@mui/material/Switch';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
 import clone from 'clone';
 import { selectColumns } from 'actions/index.js';
@@ -42,16 +42,6 @@ const styles = theme => ({
         maxHeight: '85%',
         overflowY: 'auto',
         width: '400px',
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -141,19 +131,18 @@ class ConnectedSelectColumns extends React.Component {
         const { classes } = this.props;
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
-            >
-                <DialogTitle className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle>
                     Column Settings
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
                     <Grid container spacing={0}>
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <FormControl component="fieldset">
                                 <FormLabel component="legend">Toggle column visibility</FormLabel>
                                 <FormGroup>
@@ -161,7 +150,7 @@ class ConnectedSelectColumns extends React.Component {
                                 </FormGroup>
                             </FormControl>
                         </Grid>
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <SaveCancel save={this.save} cancel={this.cancel}/>
                         </Grid>
                     </Grid>
@@ -179,4 +168,4 @@ ConnectedSelectColumns.propTypes = {
 };
 
 const SelectColumns = connect(mapStateToProps, mapDispatchToProps)(ConnectedSelectColumns);
-export default withStyles(styles)(SelectColumns);
+export default withStyles(SelectColumns, styles);

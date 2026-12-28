@@ -14,9 +14,9 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
 import OriginFormatter from 'formatters/originFormatter.js';
 import CommentFormatter from 'formatters/commentFormatter.js';
 import MethodFormatter from 'formatters/methodFormatter.js';
@@ -40,7 +40,7 @@ class DescriptionFormatter extends React.Component {
         if (this.props.value.origins && this.props.value.origins.length > 0) {
             this.props.value.origins.forEach((origin) => {
                 result.push(
-                    <Grid item key={origin} xs={12}>
+                    <Grid key={origin} size={12}>
                         <OriginFormatter origin={origin} leafs={this.props.mdv.leafs}/>
                     </Grid>
                 );
@@ -48,8 +48,8 @@ class DescriptionFormatter extends React.Component {
         }
         if (this.props.value.method !== undefined) {
             result.push(
-                <Grid item key='method' xs={12}>
-                    <Grid item xs={12}>
+                <Grid key='method' size={12}>
+                    <Grid size={12}>
                         <MethodFormatter
                             method={this.props.value.method}
                             mdv={this.props.mdv}
@@ -61,11 +61,11 @@ class DescriptionFormatter extends React.Component {
         }
         if (this.props.value.comment !== undefined) {
             result.push(
-                <Grid item key='comment' xs={12}>
+                <Grid key='comment' size={12}>
                     <Typography variant="caption" gutterBottom color='textSecondary'>
                         Comment
                     </Typography>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <CommentFormatter comment={this.props.value.comment} leafs={this.props.mdv.leafs}/>
                     </Grid>
                 </Grid>
@@ -73,7 +73,7 @@ class DescriptionFormatter extends React.Component {
         }
         if (this.props.value.note !== undefined) {
             result.push(
-                <Grid item key='note' xs={12}>
+                <Grid key='note' size={12}>
                     <Typography variant="caption" gutterBottom color='textSecondary'>
                         Programming note (not included in Define-XML)
                     </Typography>
@@ -97,4 +97,4 @@ DescriptionFormatter.propTypes = {
     model: PropTypes.string.isRequired,
 };
 
-export default withStyles(styles)(DescriptionFormatter);
+export default withStyles(DescriptionFormatter, styles);

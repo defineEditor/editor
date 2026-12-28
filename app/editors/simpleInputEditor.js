@@ -14,8 +14,8 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import TextField from '@material-ui/core/TextField';
-import { withStyles } from '@material-ui/core/styles';
+import TextField from '@mui/material/TextField';
+import { withStyles } from 'tss-react/mui';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
 
 const styles = theme => ({
@@ -100,14 +100,15 @@ class SimpleInputEditor extends React.Component {
                 autoFocus
                 multiline
                 error={error}
-                inputProps={this.props.spellCheck ? { spellCheck: 'true', onKeyDown: this.props.onKeyDown } : { spellCheck: 'false', onKeyDown: this.props.onKeyDown }}
                 helperText={(issue || error) && helperText}
-                FormHelperTextProps={{ className: error ? classes.helperTextError : classes.helperTextNote }}
                 value={this.state.value}
                 onChange={this.handleChange}
                 onBlur={this.save}
                 className={classes.textField}
-            />
+                slotProps={{
+                    htmlInput: this.props.spellCheck ? { spellCheck: 'true', onKeyDown: this.props.onKeyDown } : { spellCheck: 'false', onKeyDown: this.props.onKeyDown },
+                    formHelperText: { className: error ? classes.helperTextError : classes.helperTextNote }
+                }} />
         );
     }
 }
@@ -121,4 +122,4 @@ SimpleInputEditor.propTypes = {
     spellCheck: PropTypes.bool,
 };
 
-export default withStyles(styles)(SimpleInputEditor);
+export default withStyles(SimpleInputEditor, styles);

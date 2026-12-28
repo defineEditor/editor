@@ -15,23 +15,23 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import TablePagination from '@material-ui/core/TablePagination';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Checkbox from '@material-ui/core/Checkbox';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import FormGroup from '@material-ui/core/FormGroup';
-import Button from '@material-ui/core/Button';
+import { withStyles } from 'tss-react/mui';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import TablePagination from '@mui/material/TablePagination';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import DialogTitle from '@mui/material/DialogTitle';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormGroup from '@mui/material/FormGroup';
+import Button from '@mui/material/Button';
 import { addResultDisplays } from 'actions/index.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 import { copyResultDisplays } from 'utils/armUtils.js';
@@ -276,9 +276,11 @@ class AddResultDisplayFromDefineConnected extends React.Component {
 
         return (
             <Grid container>
-                <Grid item xs={12}>
-                    <Grid container justify='space-between'>
-                        <Grid item>
+                <Grid size={12}>
+                    <Grid container sx={{
+                        justifyContent: 'space-between'
+                    }}>
+                        <Grid>
                             <FormGroup row className={classes.checkBoxes}>
                                 <FormControlLabel
                                     control={
@@ -294,7 +296,7 @@ class AddResultDisplayFromDefineConnected extends React.Component {
                                 />
                             </FormGroup>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <TextField
                                 onChange={this.handleChangeSearchString}
                                 value={this.state.searchString}
@@ -304,26 +306,25 @@ class AddResultDisplayFromDefineConnected extends React.Component {
                         </Grid>
                     </Grid>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Grid
                         container
                         spacing={0}
-                        justify="space-between"
-                        alignItems="center"
-                    >
-                        <Grid item>
+                        sx={{
+                            justifyContent: "space-between",
+                            alignItems: "center"
+                        }}>
+                        <Grid>
                             <Button
                                 onClick={this.handleAddResultDisplays}
-                                color="default"
                                 variant="contained"
-                                className={classes.addButton}
-                            >
+                                className={classes.addButton}>
                                 Add {numSelected} Result Displays
                             </Button>
                         </Grid>
                     </Grid>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Table className={classes.table}>
                         <TableHead>
                             <TableRow>
@@ -366,20 +367,24 @@ class AddResultDisplayFromDefineConnected extends React.Component {
                         </TableBody>
                     </Table>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TablePagination
                         component="div"
                         count={data.length}
                         page={page}
                         rowsPerPage={rowsPerPage}
-                        backIconButtonProps={{
-                            'aria-label': 'Previous Page',
+                        slotProps={{
+                            actions: {
+                                previousButton: {
+                                    'aria-label': 'Previous Page',
+                                },
+                                nextButton: {
+                                    'aria-label': 'Next Page',
+                                },
+                            }
                         }}
-                        nextIconButtonProps={{
-                            'aria-label': 'Next Page',
-                        }}
-                        onChangePage={this.handleChangePage}
-                        onChangeRowsPerPage={this.handleChangeRowsPerPage}
+                        onPageChange={this.handleChangePage}
+                        onRowsPerPageChange={this.handleChangeRowsPerPage}
                         rowsPerPageOptions={[25, 50, 100]}
                     />
                 </Grid>
@@ -388,7 +393,7 @@ class AddResultDisplayFromDefineConnected extends React.Component {
     }
 
     getTableOfMissingVariables = () => {
-        const CustomTableCell = withStyles(theme => ({
+        const CustomTableCell = withStyles(TableCell, theme => ({
             head: {
                 backgroundColor: theme.palette.primary.main,
                 color: '#EEEEEE',
@@ -399,7 +404,7 @@ class AddResultDisplayFromDefineConnected extends React.Component {
                 fontSize: 14,
                 whiteSpace: 'pre-wrap',
             },
-        }))(TableCell);
+        }));
 
         let missingItemRefListByResultDisplay = this.state.copiedResultDisplaysData.missingItemRefListByResultDisplay;
 
@@ -461,9 +466,11 @@ class AddResultDisplayFromDefineConnected extends React.Component {
                     aria-describedby="alert-dialog-description"
                     open={this.state.showMissingItemsMessage}
                     onClose={this.close}
-                    PaperProps={{ className: classes.dialog }}
                     onKeyDown={this.onKeyDown}
                     tabIndex='0'
+                    slotProps={{
+                        paper: { className: classes.dialog }
+                    }}
                 >
                     <DialogTitle id="alert-dialog-title">
                         Missing Variables
@@ -501,4 +508,4 @@ AddResultDisplayFromDefineConnected.propTypes = {
 const addResultDisplayFromDefine = connect(mapStateToProps, mapDispatchToProps)(
     AddResultDisplayFromDefineConnected
 );
-export default withStyles(styles)(addResultDisplayFromDefine);
+export default withStyles(addResultDisplayFromDefine, styles);

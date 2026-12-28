@@ -65,5 +65,14 @@ export default defineConfig({
     worker: { format: 'es', plugins: () => [appSources, polyfills()] },
     clearScreen: false,
     server: { port: 1420, strictPort: true },
-    build: { outDir: '../dist-web', emptyOutDir: true, target: 'es2021', chunkSizeWarningLimit: 4000 },
+    build: {
+        outDir: '../dist-web',
+        emptyOutDir: true,
+        target: 'es2021',
+        chunkSizeWarningLimit: 4000,
+        rolldownOptions: {
+            // MUI's modules are marked "use client", which only matters for server rendering
+            onLog: (level, log, handler) => { if (log.code !== 'MODULE_LEVEL_DIRECTIVE') handler(level, log); },
+        },
+    },
 });

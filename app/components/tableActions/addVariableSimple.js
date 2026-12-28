@@ -14,11 +14,11 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Button from '@material-ui/core/Button';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
 import { addVariable } from 'actions/index.js';
 import { ItemRef, ItemDef } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
@@ -122,8 +122,17 @@ class AddVariableSimpleConnected extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container spacing={1} justify='flex-start' alignItems='flex-start' direction='column' onKeyDown={this.onKeyDown} tabIndex='0'>
-                <Grid item>
+            <Grid
+                container
+                spacing={1}
+                onKeyDown={this.onKeyDown}
+                tabIndex='0'
+                sx={{
+                    flexDirection: 'column',
+                    justifyContent: 'flex-start',
+                    alignItems: 'flex-start'
+                }}>
+                <Grid>
                     <TextField
                         label='Name'
                         autoFocus
@@ -132,23 +141,23 @@ class AddVariableSimpleConnected extends React.Component {
                         className={classes.inputField}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     <TextField
                         label='Position'
                         type='number'
-                        InputLabelProps={{ shrink: true }}
                         value={this.state.orderNumber}
                         onChange={this.handleChange('orderNumber')}
                         className={classes.inputField}
+                        slotProps={{
+                            inputLabel: { shrink: true }
+                        }}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     <Button
                         onClick={this.handleSaveAndClose}
-                        color="default"
                         variant="contained"
-                        className={classes.addButton}
-                    >
+                        className={classes.addButton}>
                         Add variable
                     </Button>
                 </Grid>
@@ -168,4 +177,4 @@ AddVariableSimpleConnected.propTypes = {
 };
 
 const AddVariableSimple = connect(mapStateToProps, mapDispatchToProps)(AddVariableSimpleConnected);
-export default withStyles(styles)(AddVariableSimple);
+export default withStyles(AddVariableSimple, styles);

@@ -15,17 +15,17 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import deepEqual from 'fast-deep-equal';
 import clone from 'clone';
 import classNames from 'classnames';
-import Grid from '@material-ui/core/Grid';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import EditIcon from '@material-ui/icons/Edit';
-import ListIcon from '@material-ui/icons/List';
-import TextField from '@material-ui/core/TextField';
-import InputAdornment from '@material-ui/core/InputAdornment';
+import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import EditIcon from '@mui/icons-material/Edit';
+import ListIcon from '@mui/icons-material/List';
+import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
 import { addDocument, getDescription, setDescription } from 'utils/defineStructureUtils.js';
 import SaveCancel from 'editors/saveCancel.js';
 import CommentEditor from 'editors/commentEditor.js';
@@ -391,76 +391,82 @@ class ConnectedAnalysisResultEditor extends React.Component {
                 ref={this.rootRef}
             >
                 <Grid container spacing={1}>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <TextField
                             label='Description'
                             value={this.state.descriptionText}
                             autoFocus
                             fullWidth
-                            inputProps={{ spellCheck: 'true' }}
                             onChange={this.handleChange('main')('descriptionText')}
                             className={classes.inputField}
+                            slotProps={{
+                                htmlInput: { spellCheck: 'true' }
+                            }}
                         />
                     </Grid>
-                    <Grid item xs={12}>
-                        <Grid container justify='space-between' spacing={1}>
-                            <Grid item xs={this.state.analysisReasonManual && 4}>
+                    <Grid size={12}>
+                        <Grid container spacing={1} sx={{
+                            justifyContent: 'space-between'
+                        }}>
+                            <Grid size={this.state.analysisReasonManual && 4}>
                                 <TextField
                                     label='Analysis Reason'
                                     value={this.state.analysisReason}
                                     fullWidth
                                     select={!this.state.analysisReasonManual}
                                     onChange={this.handleChange('main')('analysisReason')}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <Tooltip
-                                                    title={ this.state.analysisReasonManual ? 'Switch to selection' : 'Switch to manual editing' }
-                                                    placement='bottom' enterDelay={1000}
-                                                >
-                                                    <IconButton
-                                                        onClick={ () => { this.setState({ analysisReasonManual: !this.state.analysisReasonManual }); } }
-                                                        color='primary'
-                                                        className={classes.button}
+                                    slotProps={{
+                                        input: {
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <Tooltip
+                                                        title={ this.state.analysisReasonManual ? 'Switch to selection' : 'Switch to manual editing' }
+                                                        placement='bottom' enterDelay={1000}
                                                     >
-                                                        { this.state.analysisReasonManual ? <ListIcon /> : <EditIcon /> }
-                                                    </IconButton>
-                                                </Tooltip>
-                                            </InputAdornment>
-                                        ) }}
+                                                        <IconButton
+                                                            onClick={ () => { this.setState({ analysisReasonManual: !this.state.analysisReasonManual }); } }
+                                                            color='primary'
+                                                            className={classes.button}>
+                                                            { this.state.analysisReasonManual ? <ListIcon /> : <EditIcon /> }
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </InputAdornment>
+                                            ) }
+                                    }}
                                 >
                                     {!this.state.analysisReasonManual && getSelectionList(armAnalysisReason)}
                                 </TextField>
                             </Grid>
-                            <Grid item xs={this.state.analysisPurposeManual && 4}>
+                            <Grid size={this.state.analysisPurposeManual && 4}>
                                 <TextField
                                     label='Analysis Purpose'
                                     value={this.state.analysisPurpose}
                                     fullWidth
                                     select={!this.state.analysisPurposeManual}
                                     onChange={this.handleChange('main')('analysisPurpose')}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <Tooltip
-                                                    title={ this.state.analysisPurposeManual ? 'Switch to selection' : 'Switch to manual editing' }
-                                                    placement='bottom' enterDelay={1000}
-                                                >
-                                                    <IconButton
-                                                        onClick={ () => { this.setState({ analysisPurposeManual: !this.state.analysisPurposeManual }); } }
-                                                        color='primary'
-                                                        className={classes.button}
+                                    slotProps={{
+                                        input: {
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <Tooltip
+                                                        title={ this.state.analysisPurposeManual ? 'Switch to selection' : 'Switch to manual editing' }
+                                                        placement='bottom' enterDelay={1000}
                                                     >
-                                                        { this.state.analysisPurposeManual ? <ListIcon /> : <EditIcon /> }
-                                                    </IconButton>
-                                                </Tooltip>
-                                            </InputAdornment>
-                                        ) }}
+                                                        <IconButton
+                                                            onClick={ () => { this.setState({ analysisPurposeManual: !this.state.analysisPurposeManual }); } }
+                                                            color='primary'
+                                                            className={classes.button}>
+                                                            { this.state.analysisPurposeManual ? <ListIcon /> : <EditIcon /> }
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </InputAdornment>
+                                            ) }
+                                    }}
                                 >
                                     {!this.state.analysisPurposeManual && getSelectionList(armAnalysisPurpose)}
                                 </TextField>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <TextField
                                     label='Parameter'
                                     value={this.state.parameterOid || ''}
@@ -474,14 +480,14 @@ class ConnectedAnalysisResultEditor extends React.Component {
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <CommentEditor
                             comment={this.state.analysisDatasetsComment}
                             onUpdate={this.handleChange('analysisDatasetsComment')('update')}
                             title='Datasets Comment'
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <ArmDatasetReferenceEditor
                             analysisDatasets={this.state.analysisDatasets}
                             analysisDatasetOrder={this.state.analysisDatasetOrder}
@@ -491,19 +497,19 @@ class ConnectedAnalysisResultEditor extends React.Component {
                             onChange={this.handleChange('analysisDatasets')('update')}
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <ArmDocumentationView
                             documentation={this.state.documentation}
                             onChange={this.handleChange('documentation')}
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <ArmProgrammingCodeView
                             programmingCode={this.state.programmingCode}
                             onChange={this.handleChange('programmingCode')}
                         />
                     </Grid>
-                    <Grid item xs={12} >
+                    <Grid size={12}>
                         <SaveCancel save={this.save} cancel={() => { this.props.onUpdateFinished(true); }}/>
                     </Grid>
                 </Grid>
@@ -519,4 +525,4 @@ ConnectedAnalysisResultEditor.propTypes = {
 };
 
 const AnalysisResultEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultEditor);
-export default withStyles(styles)(AnalysisResultEditor);
+export default withStyles(AnalysisResultEditor, styles);

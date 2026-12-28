@@ -14,10 +14,10 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import GeneralTable from 'components/utils/generalTable.js';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
 import SearchInTable from 'components/utils/searchInTable.js';
 import getCodedValuesAsArray from 'utils/getCodedValuesAsArray.js';
 import { getGeneralTableDataFromCodeList } from 'utils/codeListUtils.js';
@@ -108,11 +108,18 @@ class CodedValueSelectorTable extends React.Component {
         const classes = this.props.forcedClasses || this.props.classes;
 
         return (
-            <Grid container justify='space-between' alignItems='center' wrap='nowrap' className={classes.toolbar}>
-                <Grid item className={classes.selector}>
+            <Grid
+                container
+                wrap='nowrap'
+                className={classes.toolbar}
+                sx={{
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                }}>
+                <Grid className={classes.selector}>
                     { this.props.codeListSelector !== undefined && (this.props.codeListSelector()) }
                 </Grid>
-                <Grid item>
+                <Grid>
                     <SearchInTable
                         data={this.state.data}
                         header={this.state.header}
@@ -142,8 +149,8 @@ class CodedValueSelectorTable extends React.Component {
         const classes = this.props.forcedClasses || this.props.classes;
         const { header, currentData } = this.state;
         return (
-            <Grid container spacing={0} className={classes.codeListTable} direction='column' wrap='nowrap'>
-                <Grid item className={classes.tableBody}>
+            <Grid container spacing={0} className={classes.codeListTable} sx={{ flexDirection: 'column' }} wrap='nowrap'>
+                <Grid className={classes.tableBody}>
                     <GeneralTable
                         data={currentData}
                         header={header}
@@ -155,14 +162,16 @@ class CodedValueSelectorTable extends React.Component {
                         rowsPerPageOptions={[25, 50, 100, 250]}
                     />
                 </Grid>
-                <Grid item>
-                    <Grid container spacing={0} justify='flex-end'>
-                        <Grid item>
+                <Grid>
+                    <Grid container spacing={0} sx={{
+                        justifyContent: 'flex-end'
+                    }}>
+                        <Grid>
                             <Button onClick={this.handleAddCodedValues} color="primary" disabled={this.state.selected.length === 0}>
                                 { this.props.addLabel || `Add ${this.state.selected.length} items`}
                             </Button>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Button onClick={this.props.onClose} color="primary">
                                 Close
                             </Button>
@@ -187,4 +196,4 @@ CodedValueSelectorTable.propTypes = {
     searchVariant: PropTypes.string,
 };
 
-export default withStyles(styles)(CodedValueSelectorTable);
+export default withStyles(CodedValueSelectorTable, styles);

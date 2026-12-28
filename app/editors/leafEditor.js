@@ -14,9 +14,9 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import TextField from '@material-ui/core/TextField';
-import Grid from '@material-ui/core/Grid';
-import { withStyles } from '@material-ui/core/styles';
+import TextField from '@mui/material/TextField';
+import Grid from '@mui/material/Grid';
+import { withStyles } from 'tss-react/mui';
 import { Leaf } from 'core/defineStructure.js';
 import SaveCancel from 'editors/saveCancel.js';
 
@@ -62,7 +62,7 @@ class LeafEditor extends React.Component {
 
         return (
             <Grid container spacing={2} onKeyDown={this.onKeyDown} tabIndex='0'>
-                <Grid item>
+                <Grid>
                     <TextField
                         label='Title'
                         fullWidth
@@ -73,7 +73,7 @@ class LeafEditor extends React.Component {
                         className={classes.textField}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     <TextField
                         label='Href'
                         fullWidth
@@ -83,7 +83,7 @@ class LeafEditor extends React.Component {
                         className={classes.textField}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <SaveCancel mini icon save={this.save} cancel={this.cancel}/>
                 </Grid>
             </Grid>
@@ -97,4 +97,4 @@ LeafEditor.propTypes = {
     onUpdate: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(LeafEditor);
+export default withStyles(LeafEditor, styles);

@@ -14,11 +14,11 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import TextField from '@material-ui/core/TextField';
-import Grid from '@material-ui/core/Grid';
-import { withStyles } from '@material-ui/core/styles';
-import Checkbox from '@material-ui/core/Checkbox';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
+import TextField from '@mui/material/TextField';
+import Grid from '@mui/material/Grid';
+import { withStyles } from 'tss-react/mui';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import SaveCancel from 'editors/saveCancel.js';
 
 const styles = theme => ({
@@ -107,18 +107,20 @@ class KeyOrderEditor extends React.Component {
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
             >
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='Position'
                         type='number'
                         autoFocus
-                        InputLabelProps={{ shrink: true }}
                         value={this.state.orderNumber}
                         onChange={this.handleChange('orderNumber')}
                         className={classes.textField}
+                        slotProps={{
+                            inputLabel: { shrink: true }
+                        }}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <FormControlLabel
                         control={
                             <Checkbox
@@ -133,18 +135,20 @@ class KeyOrderEditor extends React.Component {
                     />
                 </Grid>
                 {this.state.key &&
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <TextField
                                 label='Key Sequence'
                                 type='number'
                                 value={this.state.keySequence}
-                                InputLabelProps={{ shrink: true }}
                                 onChange={this.handleChange('keySequence')}
                                 className={classes.textField}
+                                slotProps={{
+                                    inputLabel: { shrink: true }
+                                }}
                             />
                         </Grid>
                 }
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <SaveCancel mini icon save={this.save} cancel={this.cancel}/>
                 </Grid>
             </Grid>
@@ -158,4 +162,4 @@ KeyOrderEditor.propTypes = {
     onUpdate: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(KeyOrderEditor);
+export default withStyles(KeyOrderEditor, styles);
