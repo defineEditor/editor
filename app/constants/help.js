@@ -18,11 +18,11 @@ export const CODELIST_POPULATESTD = {
 ##### About
 Each codelist can be connected to a codelist from a standard Controlled Terminology.
 ##### Match Options
-* **Match by name**. Codelist names are be compared with each other. It is possible to use the following options which are applied on both sides:
+* **Match by name**. Codelist names are compared with each other. It is possible to use the following options which are applied on both sides:
   * **Match case**. When disabled '**No Yes Reponse**' matches '**No yes response**'.
-  * **Ignore whitespaces** (including trailing and leading spaces). When enabled '**No Yes Reponse**' matches '** No   YesResponse   **'.
-  * **Exclude pattern**. A regular expression used to a remove part of the codelist name before the comparison.
- Default value **\\s*\\(.*\\)\\s*$** removes the last parentheses.
+  * **Ignore whitespaces** (including trailing and leading spaces). When enabled '**No Yes Reponse**' matches '\` No   YesResponse   \`'.
+  * **Exclude pattern**. A regular expression used to remove a part of the codelist name before the comparison.
+ Default value \`\\s*\\(.*\\)\\s*$\` removes the last parentheses.
  When specified, '**No Yes Reponse**' matches '**No Yes Response (Y Subset)**'.
 * **Match by C-Code**. In case the imported Define-XML has a standard C-Code specified for the codelists,
  it will be used to select a corresponding codelist in the standard Controlled Terminology.

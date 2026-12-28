@@ -1,11 +1,10 @@
 // @ts-check
-import { fixupPluginRules } from '@eslint/compat';
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import importPlugin from 'eslint-plugin-import-x';
-import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
+import react from './eslint.react.mjs';
 
 const tauriMessage = 'Tauri APIs are only used in app/platform: import what you need from "platform".';
 
@@ -15,8 +14,7 @@ export default defineConfig([
     {
         files: ['**/*.{js,mjs}'],
         plugins: {
-            // eslint-plugin-react does not declare ESLint 10 support yet
-            react: fixupPluginRules(react),
+            react,
             'react-hooks': reactHooks,
             'import-x': importPlugin,
         },
@@ -26,9 +24,10 @@ export default defineConfig([
             parserOptions: { ecmaFeatures: { jsx: true } },
         },
         linterOptions: { reportUnusedDisableDirectives: 'warn' },
-        settings: { react: { version: '16.14' } },
         rules: {
-            ...react.configs.flat.recommended.rules,
+            'react/jsx-key': 'error',
+            'react/no-duplicate-props': 'error',
+            'react/no-state-mutation': 'error',
             'react-hooks/rules-of-hooks': 'error',
             'react-hooks/exhaustive-deps': 'warn',
             'import-x/export': 'error',
@@ -42,15 +41,11 @@ export default defineConfig([
             // legacy code: warnings until it is rewritten
             'no-useless-assignment': 'warn',
             'preserve-caught-error': 'warn',
-            'react/display-name': 'warn',
-            'react/prop-types': 'off',
-            'react/no-string-refs': 'off',
         },
     },
     {
         files: ['app/**/*.js'],
-        // Buffer and process are provided by vite-plugin-node-polyfills
-        languageOptions: { globals: { ...globals.browser, Buffer: 'readonly', process: 'readonly' } },
+        languageOptions: { globals: globals.browser },
     },
     {
         files: ['app/main/ctWorker.js'],

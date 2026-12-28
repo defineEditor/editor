@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import store from 'store/index.js';
 import clone from 'utils/clone.js';
 import { withStyles } from 'tss-react/mui';

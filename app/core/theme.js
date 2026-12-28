@@ -14,7 +14,7 @@
 
 // The look of the application: a calm, dense tool for reviewing metadata. Colours are CSS variables
 // (--mui-palette-*) with a light and a dark scheme; styles must take them from theme.vars.
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import { TssCacheProvider } from 'tss-react';

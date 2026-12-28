@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { useDispatch } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -20,8 +19,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogActions from '@mui/material/DialogActions';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import Markdown from 'components/utils/markdown.js';
 import Button from '@mui/material/Button';
 import {
     closeModal,
@@ -67,7 +65,7 @@ const ModalGeneral = (props) => {
             </HeaderDialogTitle>
             <DialogContent>
                 <DialogContentText>
-                    {props.markdown === true ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{props.message}</ReactMarkdown> : props.message}
+                    {props.markdown === true ? <Markdown>{props.message}</Markdown> : props.message}
                 </DialogContentText>
             </DialogContent>
             <DialogActions>

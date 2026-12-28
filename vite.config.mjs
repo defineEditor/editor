@@ -9,7 +9,7 @@ const appSources = {
     async transform (code, id) {
         if (!id.startsWith(`${appDir}/`)) return null;
         if (!id.endsWith('.js')) return null;
-        return transformWithOxc(code, id, { lang: 'jsx', jsx: { runtime: 'classic' } });
+        return transformWithOxc(code, id, { lang: 'jsx', jsx: { runtime: 'automatic' } });
     },
 };
 

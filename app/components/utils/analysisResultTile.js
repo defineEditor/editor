@@ -15,7 +15,6 @@
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Prism from 'prismjs';
 import Card from '@mui/material/Card';
 import CardActions from '@mui/material/CardActions';
 import CardContent from '@mui/material/CardContent';
@@ -80,12 +79,6 @@ class ConnectedAnalysisResultTile extends React.Component {
         };
     }
 
-    componentDidUpdate () {
-        if (!this.state.editMode) {
-            Prism.highlightAll();
-        }
-    }
-
     toggleEditMode = () => {
         this.setState({ editMode: !this.state.editMode });
     };
@@ -109,15 +102,6 @@ class ConnectedAnalysisResultTile extends React.Component {
             scrollPosition: {},
         };
         this.props.selectGroup(updateObj);
-    }
-
-    changeEditingMode = (noChanges) => {
-        if (noChanges === true) {
-            // If nothing was changed, need to force highlighting. As it is done only when parent component is updated.
-            this.setState({ editMode: !this.state.editMode }, Prism.highlightAll);
-        } else {
-            this.setState({ editMode: !this.state.editMode });
-        }
     }
 
     render () {
@@ -173,7 +157,7 @@ class ConnectedAnalysisResultTile extends React.Component {
                         {this.state.editMode ? (
                             <AnalysisResultEditor
                                 analysisResultOid={this.props.analysisResultOid}
-                                onUpdateFinished={this.changeEditingMode}
+                                onUpdateFinished={this.toggleEditMode}
                             />
                         ) : (
                             <AnalysisResultFormatter

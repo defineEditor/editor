@@ -14,7 +14,7 @@
 
 // Editor of a note or a review comment. The value is HTML; onChange is only called for changes made
 // in the editor, and gives the initial value again when they have all been reverted
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { EditorState } from '@tiptap/pm/state';
 import { Fragment, Slice } from '@tiptap/pm/model';

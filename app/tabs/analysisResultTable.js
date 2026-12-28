@@ -14,7 +14,6 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import Prism from 'prismjs';
 import { path, ipcRenderer } from 'platform';
 import store from 'store/index.js';
 import Grid from '@mui/material/Grid';
@@ -119,7 +118,6 @@ class ConnectedAnalysisResultTable extends React.Component {
     componentDidMount () {
         this.setScroll();
         window.addEventListener('keydown', this.onKeyDown);
-        Prism.highlightAll();
     }
 
     componentWillUnmount () {

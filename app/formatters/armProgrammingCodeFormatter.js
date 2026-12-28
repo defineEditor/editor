@@ -15,6 +15,7 @@
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import DocumentFormatter from 'formatters/documentFormatter.js';
+import CodeBlock from 'components/utils/codeBlock.js';
 
 const styles = theme => ({
     context: {
@@ -46,11 +47,7 @@ class ArmProgrammingCodeFormatter extends React.Component {
                 { context !== undefined && (<div className={classes.context} key='context'>{context}</div>) }
                 { code !== undefined && (
                     language ? (
-                        <pre className={this.props.showLineNumbersInCode ? 'line-numbers' : undefined}>
-                            <code className={`language-${language}`}>
-                                {code}
-                            </code>
-                        </pre>
+                        <CodeBlock code={code} language={language} lineNumbers={this.props.showLineNumbersInCode}/>
                     ) : (
                         <div className={classes.code} key='code'>
                             {code}

@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState, useEffect, useSyncExternalStore } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { ipcRenderer } from 'platform';
 import { makeStyles } from 'tss-react/mui';
 import IconButton from '@mui/material/IconButton';

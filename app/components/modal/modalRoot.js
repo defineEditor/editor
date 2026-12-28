@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
 import { useSelector } from 'react-redux';
 import ModalDeleteStudy from 'components/modal/modalDeleteStudy.js';
 import ModalDeleteDefine from 'components/modal/modalDeleteDefine.js';

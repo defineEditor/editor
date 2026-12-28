@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { shell } from 'platform';
 import { makeStyles } from 'tss-react/mui';
@@ -21,9 +21,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import Button from '@mui/material/Button';
-import ReactMarkdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
-import remarkGfm from 'remark-gfm';
+import Markdown from 'components/utils/markdown.js';
 import { closeModal } from 'actions/index.js';
 
 const useModalStyles = makeStyles()(theme => ({
@@ -92,7 +90,7 @@ const ModalHelp = (props) => {
             </HeaderDialogTitle>
             <DialogContent>
                 {/* Raw HTML is rendered: the help texts are part of the application */}
-                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>{data.content}</ReactMarkdown>
+                <Markdown html>{data.content}</Markdown>
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose} color="default">

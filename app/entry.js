@@ -1,14 +1,6 @@
 // Application entry: the platform is initialised first, because the app modules read appInfo
 // and the persisted state while they are being imported.
-import Prism from 'prismjs';
-import 'prismjs/components/prism-sas';
-import 'prismjs/components/prism-r';
-import 'prismjs/components/prism-python';
-import 'prismjs/plugins/line-numbers/prism-line-numbers';
-import 'prismjs/plugins/line-numbers/prism-line-numbers.css';
 import { initPlatform, flushReports, report } from 'platform';
-
-Prism.manual = true;
 
 const start = async () => {
     await initPlatform();

@@ -1,4 +1,4 @@
-@import 'prism.css';
+@import 'code.css';
 
 /* Base rules of the elements, taken from Bootstrap 4's reboot (MIT). They are written for the
    element alone, so the styles of the components, which are inserted later, take precedence */
@@ -147,14 +147,6 @@ div.htmlContent {
 /* The colours are those of the theme (core/theme.js) */
 table {
     font-variant-numeric: tabular-nums;
-}
-
-[data-dark] pre[class*="language-"],
-[data-dark] :not(pre) > code[class*="language-"],
-[data-dark] code[class*="language-"] {
-    background: var(--mui-palette-app-headerBg);
-    color: var(--mui-palette-text-primary);
-    text-shadow: none;
 }
 
 /* The tables of the editor tabs (components/table) */
