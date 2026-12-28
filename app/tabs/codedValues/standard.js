@@ -30,3 +30,6 @@ export function standardCodeList (codeList, stdCodeLists) {
 
 /** An enumerated codelist which is linked to a decoded one is edited through the latter */
 export const isLinkedEnumeration = codeList => codeList.codeListType === 'enumerated' && codeList.linkedCodeListOid !== undefined;
+
+/** Whether the Add button and Ctrl+N add a value */
+export const canAddCodedValue = (codeList, reviewMode) => !reviewMode && !isLinkedEnumeration(codeList);

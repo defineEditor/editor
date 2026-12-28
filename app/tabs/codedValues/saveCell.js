@@ -35,7 +35,9 @@ export function newExtendedValue (codeList, stdCodeLists) {
  * @returns {{ update?: any, error?: { type: string, message: string, props?: object } } | undefined}
  */
 export function codedValueUpdate (row, cellName, cellValue, { codeList, stdCodeLists, lang, stripWhitespaces, allowNonExtExtension }) {
-    if (deepEqual(row[cellName], cellValue)) {
+    // The value which is saved is the one which is checked
+    const value = cellName === 'value' && stripWhitespaces ? cellValue.trim() : cellValue;
+    if (deepEqual(row[cellName], value)) {
         return undefined;
     }
     /** @type {any} */
@@ -45,15 +47,15 @@ export function codedValueUpdate (row, cellName, cellValue, { codeList, stdCodeL
     } else if (cellName !== 'value') {
         update[cellName] = cellValue;
     } else {
-        update.codedValue = stripWhitespaces ? cellValue.trim() : cellValue;
+        update.codedValue = value;
         // Check if the same value already exists in the codelist
-        if (getCodedValuesAsArray(codeList).includes(cellValue)) {
-            return { error: { type: 'error', message: `Value ${cellValue} already exists` } };
+        if (getCodedValuesAsArray(codeList).includes(value)) {
+            return { error: { type: 'error', message: `Value ${value} already exists` } };
         }
         if (isFromStandard(codeList, stdCodeLists)) {
             const stdCodeList = standardCodeList(codeList, stdCodeLists);
             // Search for the value in the standard codelist items
-            const item = Object.values(stdCodeList.codeListItems).find(stdItem => stdItem.codedValue === cellValue);
+            const item = Object.values(stdCodeList.codeListItems).find(stdItem => stdItem.codedValue === value);
             const itemFound = item !== undefined;
             if (itemFound) {
                 update.alias = clone(item.alias);
@@ -76,7 +78,7 @@ export function codedValueUpdate (row, cellName, cellValue, { codeList, stdCodeL
                 return {
                     error: {
                         type: 'error',
-                        message: `Value ${cellValue} cannot be added as the codelist is not extensible`,
+                        message: `Value ${value} cannot be added as the codelist is not extensible`,
                         props: { duration: 5000 },
                     }
                 };

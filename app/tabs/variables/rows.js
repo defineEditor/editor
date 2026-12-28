@@ -134,3 +134,6 @@ export function buildVariableRows ({ mdv, itemGroupOid, defineVersion, reviewCom
         row.valueList === undefined || vlmState === undefined ? row : { ...row, vlmState: vlmState[row.oid] }
     ));
 }
+
+/** The editors are created anew with the current row: the codelists are taken from it, not from the columns */
+export const codeListEditorProps = props => ({ ...props, codeLists: props.row.mdv.codeLists });

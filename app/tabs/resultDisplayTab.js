@@ -192,19 +192,17 @@ class ConnectedResultDisplayTable extends React.Component {
     }
 
     deleteRows = () => {
-        let analysisResults = this.props.analysisResultDisplays.analysisResults;
-        let resultDisplays = this.props.analysisResultDisplays.resultDisplays;
-        let resultDisplayOids = this.state.selectedRows;
-        const { commentOids, whereClauseOids, analysisResultOids, reviewCommentOids } = getArmResultDisplayOids(resultDisplays, analysisResults, resultDisplayOids);
-        let deleteObj = {
-            resultDisplayOids,
-            analysisResultOids,
-            commentOids,
-            whereClauseOids,
-            reviewCommentOids,
-        };
-        this.props.deleteResultDisplays(deleteObj);
-        this.setState({ selectedRows: [] });
+        this.selector.deleteSelected(resultDisplayOids => {
+            const { analysisResults, resultDisplays } = this.props.analysisResultDisplays;
+            const { commentOids, whereClauseOids, analysisResultOids, reviewCommentOids } = getArmResultDisplayOids(resultDisplays, analysisResults, resultDisplayOids);
+            this.props.deleteResultDisplays({
+                resultDisplayOids,
+                analysisResultOids,
+                commentOids,
+                whereClauseOids,
+                reviewCommentOids,
+            });
+        });
     }
 
     render () {

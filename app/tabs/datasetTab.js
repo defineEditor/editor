@@ -311,9 +311,9 @@ class ConnectedDatasetTable extends React.Component {
     }
 
     deleteRows = () => {
-        const deleteObj = getItemGroupsRelatedOids(this.props.mdv, this.state.selectedRows);
-        this.props.deleteItemGroups(deleteObj);
-        this.setState({ selectedRows: [] });
+        this.selector.deleteSelected(selectedRows => {
+            this.props.deleteItemGroups(getItemGroupsRelatedOids(this.props.mdv, selectedRows));
+        });
     }
 
     render () {

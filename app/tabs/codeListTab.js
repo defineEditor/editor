@@ -54,7 +54,7 @@ import { buildColumns, columnsFromProps } from 'tabs/shared/columns.js';
 import { oidSelection } from 'tabs/shared/selection.js';
 import { rowMenu } from 'tabs/shared/rowMenu.js';
 import { handleTableKeys } from 'tabs/shared/keys.js';
-import { shownPage } from 'tabs/shared/paging.js';
+import { codeListsPage, shownPage } from 'tabs/shared/paging.js';
 import { matchingRows } from 'tabs/shared/search.js';
 import { TableToolbar, ButtonRow, AddButton, DeleteButton, ActionFab, ColumnsButton, SearchField, searchStyles } from 'tabs/shared/toolbar.js';
 import TablePager from 'tabs/shared/pager.js';
@@ -246,7 +246,13 @@ class ConnectedCodeListTable extends React.Component {
     onKeyDown = (event) => {
         handleTableKeys(event, {
             paging: this.props.enableTablePagination
-                ? { pagination: this.props.tabSettings.pagination, groupOid: this.props.itemGroupOid, onChange: this.handleChangePage }
+                ? {
+                    pagination: this.props.tabSettings.pagination,
+                    groupOid: codeListsPage,
+                    rowCount: () => this.getData().length,
+                    rowsPerPage: this.props.rowsPerPage,
+                    onChange: this.handleChangePage,
+                }
                 : undefined,
             onAdd: this.props.reviewMode ? undefined : this.showAddCodeList,
             searchField: this.searchFieldRef,
@@ -351,8 +357,11 @@ class ConnectedCodeListTable extends React.Component {
     }
 
     deleteRows = () => {
-        let codeLists = this.props.codeLists;
-        let codeListOids = this.state.selectedRows;
+        this.selector.deleteSelected(this.deleteCodeLists);
+    }
+
+    deleteCodeLists = (codeListOids) => {
+        const codeLists = this.props.codeLists;
         let itemDefOids = [];
         let reviewCommentOids = { codeLists: {} };
         codeListOids.forEach(codeListOid => {
@@ -386,7 +395,6 @@ class ConnectedCodeListTable extends React.Component {
             // otherwise, delete the codelists straightaway
             this.props.deleteCodeLists(deleteObj);
         }
-        this.setState({ selectedRows: [] });
     }
 
     getData = () => this.memoRows([
@@ -469,7 +477,7 @@ class ConnectedCodeListTable extends React.Component {
     }
 
     handleChangePage = (page) => {
-        this.props.changeTablePageDetails({ groupOid: this.props.itemGroupOid, details: { page } });
+        this.props.changeTablePageDetails({ groupOid: codeListsPage, details: { page } });
     };
 
     handleChangeRowsPerPage = (rowsPerPage) => {
@@ -481,7 +489,7 @@ class ConnectedCodeListTable extends React.Component {
 
         const itemNum = codeLists.length;
         const rowsPerPage = this.props.rowsPerPage;
-        const page = shownPage(this.props.enableTablePagination, rowsPerPage, this.props.tabSettings.pagination, this.props.itemGroupOid);
+        const page = shownPage(this.props.enableTablePagination, rowsPerPage, this.props.tabSettings.pagination, codeListsPage, codeLists.length);
         const dataToShow = this.props.enableTablePagination ? pageRows(codeLists, page, rowsPerPage) : codeLists;
 
         return (

@@ -117,7 +117,6 @@ class ConnectedVariableTable extends React.Component {
                 stdColumns: this.props.stdColumns,
                 showRowSelect: this.props.showRowSelect,
                 dataTypes: this.props.dataTypes,
-                codeLists: this.props.mdv.codeLists,
                 openMenu: this.menu.open,
                 toggleVlmRow: this.toggleVlmRow,
             }),
@@ -181,12 +180,21 @@ class ConnectedVariableTable extends React.Component {
     onKeyDown = (event) => {
         handleTableKeys(event, {
             paging: this.props.enableTablePagination
-                ? { pagination: this.props.tabSettings.pagination, groupOid: this.props.itemGroupOid, onChange: this.handleChangePage }
+                ? {
+                    pagination: this.props.tabSettings.pagination,
+                    groupOid: this.props.itemGroupOid,
+                    rowCount: this.countVariables,
+                    rowsPerPage: this.props.rowsPerPage,
+                    onChange: this.handleChangePage,
+                }
                 : undefined,
             onAdd: this.props.reviewMode ? undefined : this.showAddVariable,
             searchField: this.searchFieldRef,
         });
     }
+
+    // Value levels are on the page of their variable
+    countVariables = () => this.getData().filter(item => (item.vlmLevel === 0)).length
 
     showAddVariable = () => {
         this.setState({ showAddVariable: true, insertPosition: null });
@@ -325,10 +333,10 @@ class ConnectedVariableTable extends React.Component {
         const mdv = this.props.mdv;
         const variables = this.getData();
         // Get the number of variable level items (excluding VLM)
-        const varNum = variables.filter(item => (item.vlmLevel === 0)).length;
+        const varNum = this.countVariables();
         // If pagination is enabled, show only some variables, do not apply pagination rules to VLM
         const rowsPerPage = this.props.rowsPerPage;
-        const page = shownPage(this.props.enableTablePagination, rowsPerPage, this.props.tabSettings.pagination, this.props.itemGroupOid);
+        const page = shownPage(this.props.enableTablePagination, rowsPerPage, this.props.tabSettings.pagination, this.props.itemGroupOid, varNum);
         // Value levels are on the page of their variable
         const dataToShow = this.props.enableTablePagination ? pageRows(variables, page, rowsPerPage, row => row.vlmLevel > 0) : variables;
 

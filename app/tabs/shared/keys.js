@@ -14,25 +14,21 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { currentPage } from './paging.js';
+import { currentPage, stepPage } from './paging.js';
 
 /**
  * Shortcuts of a table: Ctrl+[ and Ctrl+] change the page, Ctrl+N adds, Ctrl+F searches
  * @param {KeyboardEvent} event
- * @param {{ paging?: { pagination: object, groupOid?: string, onChange: (page: number) => void },
+ * @param {{ paging?: { pagination: object, groupOid?: string, rowCount: () => number, rowsPerPage: number | 'All',
+ *         onChange: (page: number) => void },
  *     onAdd?: () => void, searchField?: { current: any } }} actions those which the table has
  */
 export function handleTableKeys (event, { paging, onAdd, searchField }) {
-    if (paging !== undefined) {
+    if (paging !== undefined && event.ctrlKey && (event.keyCode === 219 || event.keyCode === 221)) {
         const page = currentPage(paging.pagination, paging.groupOid);
-        if (event.ctrlKey && (event.keyCode === 219)) {
-            if (page > 0) {
-                paging.onChange(page - 1);
-            }
-        } else if (event.ctrlKey && (event.keyCode === 221)) {
-            // Theoretically it should be checked that the limit is reached,
-            // but TablePagination will automatically reduce the page if the limit is reached
-            paging.onChange(page + 1);
+        const next = stepPage(page, event.keyCode === 219 ? -1 : 1, paging.rowCount(), paging.rowsPerPage);
+        if (next !== page) {
+            paging.onChange(next);
         }
     }
     if (onAdd !== undefined && event.ctrlKey && event.keyCode === 78) {

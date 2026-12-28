@@ -30,6 +30,7 @@ import VariableNameLabelWhereClauseFormatter from 'formatters/variableNameLabelW
 import menuButton from 'components/menus/menuButton.js';
 import { simpleSelectEditor } from 'tabs/shared/editors.js';
 import { buildColumns } from 'tabs/shared/columns.js';
+import { codeListEditorProps } from './rows.js';
 
 // Editors
 function itemDescriptionEditor (onUpdate, props) {
@@ -45,7 +46,7 @@ function variableLengthEditor (onUpdate, props) {
 }
 
 function variableCodeListFormatEditor (onUpdate, props) {
-    return (<VariableCodeListFormatEditor onUpdate={ onUpdate } {...props}/>);
+    return (<VariableCodeListFormatEditor onUpdate={ onUpdate } {...codeListEditorProps(props)}/>);
 }
 
 function keyOrderEditor (onUpdate, props) {
@@ -141,7 +142,7 @@ const menuFormatter = openMenu => (cell, row) => menuButton({
     handleMenuOpen: openMenu,
 });
 
-export const buildVariableColumns = ({ stdColumns, showRowSelect, dataTypes, codeLists, openMenu, toggleVlmRow }) => buildColumns(stdColumns, showRowSelect, {
+export const buildVariableColumns = ({ stdColumns, showRowSelect, dataTypes, openMenu, toggleVlmRow }) => buildColumns(stdColumns, showRowSelect, {
     oid: {
         dataFormat: menuFormatter(openMenu),
     },
@@ -169,7 +170,7 @@ export const buildVariableColumns = ({ stdColumns, showRowSelect, dataTypes, cod
     },
     codeListFormatAttrs: {
         dataFormat: variableCodeListFormatFormatter,
-        customEditor: { getElement: variableCodeListFormatEditor, customEditorParameters: { codeLists } },
+        customEditor: { getElement: variableCodeListFormatEditor },
     },
     description: {
         dataFormat: descriptionFormatter,

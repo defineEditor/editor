@@ -43,10 +43,11 @@ import { shownPage } from 'tabs/shared/paging.js';
 import { restoreGroupScroll } from 'tabs/shared/scroll.js';
 import { searchStyles } from 'tabs/shared/toolbar.js';
 import TablePager from 'tabs/shared/pager.js';
-import { applyCodedValueColumnRules, buildCodedValueColumns } from 'tabs/codedValues/columns.js';
+import { buildCodedValueColumns } from 'tabs/codedValues/columns.js';
+import { applyCodedValueColumnRules } from 'tabs/codedValues/columnRules.js';
 import { buildCodedValueRows } from 'tabs/codedValues/rows.js';
 import { codedValueUpdate, newExtendedValue } from 'tabs/codedValues/saveCell.js';
-import { isLinkedEnumeration, standardCodeList } from 'tabs/codedValues/standard.js';
+import { canAddCodedValue, isLinkedEnumeration, standardCodeList } from 'tabs/codedValues/standard.js';
 import CodedValueToolbar from 'tabs/codedValues/toolbar.js';
 import CodeListVariables from 'tabs/codedValues/codeListVariables.js';
 
@@ -191,9 +192,15 @@ class ConnectedCodedValueTable extends React.Component {
     onKeyDown = (event) => {
         handleTableKeys(event, {
             paging: this.props.enableTablePagination
-                ? { pagination: this.props.tabSettings.pagination, groupOid: this.props.itemGroupOid, onChange: this.handleChangePage }
+                ? {
+                    pagination: this.props.tabSettings.pagination,
+                    groupOid: this.props.codeListOid,
+                    rowCount: () => this.getData().codedValues.length,
+                    rowsPerPage: this.props.rowsPerPage,
+                    onChange: this.handleChangePage,
+                }
                 : undefined,
-            onAdd: this.props.reviewMode ? undefined : this.addNewCodedValue,
+            onAdd: canAddCodedValue(this.props.codeLists[this.props.codeListOid], this.props.reviewMode) ? this.addNewCodedValue : undefined,
             searchField: this.searchFieldRef,
         });
     }
@@ -291,12 +298,23 @@ class ConnectedCodedValueTable extends React.Component {
     }
 
     handleChangePage = (page) => {
-        this.props.changeTablePageDetails({ groupOid: this.props.itemGroupOid, details: { page } });
+        this.props.changeTablePageDetails({ groupOid: this.props.codeListOid, details: { page } });
     };
 
     handleChangeRowsPerPage = (rowsPerPage) => {
         this.props.updateMainUi({ rowsPerPage: { codedValuesTab: rowsPerPage } });
     };
+
+    // The rows are built again only when what they are made of changes
+    getData = () => {
+        const codeList = this.props.codeLists[this.props.codeListOid];
+        const stdCodeList = standardCodeList(codeList, this.props.stdCodeLists);
+        const { searchString, columns } = this.state;
+        return this.memoRows(
+            [codeList, stdCodeList, this.props.defineVersion, searchString, columns],
+            () => buildCodedValueRows({ codeList, stdCodeList, defineVersion: this.props.defineVersion, searchString, columns })
+        );
+    }
 
     render () {
         const { classes } = this.props;
@@ -311,15 +329,11 @@ class ConnectedCodedValueTable extends React.Component {
         if (stdCodeList !== undefined) {
             codeListExtensible = stdCodeList.codeListExtensible;
         }
-        const { searchString, columns } = this.state;
-        const { codeListTitle, codedValues } = this.memoRows(
-            [codeList, stdCodeList, this.props.defineVersion, searchString, columns],
-            () => buildCodedValueRows({ codeList, stdCodeList, defineVersion: this.props.defineVersion, searchString, columns })
-        );
+        const { codeListTitle, codedValues } = this.getData();
 
         const itemNum = codedValues.length;
         const rowsPerPage = this.props.rowsPerPage;
-        const page = shownPage(this.props.enableTablePagination, rowsPerPage, this.props.tabSettings.pagination, this.props.itemGroupOid);
+        const page = shownPage(this.props.enableTablePagination, rowsPerPage, this.props.tabSettings.pagination, this.props.codeListOid, codedValues.length);
         const dataToShow = this.props.enableTablePagination ? pageRows(codedValues, page, rowsPerPage) : codedValues;
 
         return (

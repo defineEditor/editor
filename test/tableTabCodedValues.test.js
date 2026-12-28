@@ -16,6 +16,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildCodedValueRows } from 'tabs/codedValues/rows.js';
 import { codedValueUpdate, newExtendedValue } from 'tabs/codedValues/saveCell.js';
+import { applyCodedValueColumnRules } from 'tabs/codedValues/columnRules.js';
+import { canAddCodedValue } from 'tabs/codedValues/standard.js';
 import { codeListUse } from 'tabs/codedValues/usedBy.js';
 import { loadSyntheticOdm } from './helpers/define.js';
 
@@ -47,6 +49,14 @@ describe('saving a coded value', () => {
 
     it('does nothing when the value is the same', () => {
         expect(save('old', 'Yes')).toBeUndefined();
+        expect(save(' old ', 'Yes')).toBeUndefined();
+    });
+
+    it('checks the trimmed value, which is saved', () => {
+        expect(save(' N ', 'Yes')?.error?.message).toBe('Value N already exists');
+        expect(save(' Y ', 'No')).toEqual({ update: { codedValue: 'Y', alias: { name: 'C49488' } } });
+        // Without the option the spaces are part of the value
+        expect(save(' N ', 'Yes', { stripWhitespaces: false })?.update).toEqual({ codedValue: ' N ', extendedValue: 'Yes' });
     });
 });
 
@@ -69,5 +79,23 @@ describe('rows and use of a codelist', () => {
         const list = { sources: { itemDefs: ['A', 'B', 'C'] } };
         expect(Object.keys(codeListUse(list, itemDefs, itemGroups, 2).shown)).toEqual(['DS.A', 'DS.B', 'DS.C']);
         expect(codeListUse(list, itemDefs, itemGroups, 1).more).toEqual({ 'DS.B': 'IG', 'DS.C': 'IG' });
+    });
+});
+
+describe('the Coded Values table', () => {
+    it('adds no value where the Add button is disabled', () => {
+        expect(canAddCodedValue({ codeListType: 'enumerated' }, false)).toBe(true);
+        expect(canAddCodedValue({ codeListType: 'enumerated' }, true)).toBe(false);
+        expect(canAddCodedValue({ codeListType: 'enumerated', linkedCodeListOid: 'CL' }, false)).toBe(false);
+    });
+
+    it('divides the width anew when columns are hidden', () => {
+        const columns = { value: {}, decode: {}, rank: { hidden: true }, ccode: {} };
+        const list = { codeListType: 'decoded', standardOid: 'S' };
+        applyCodedValueColumnRules(columns, list);
+        expect(columns.value).toEqual({ width: '39%' });
+        columns.decode = { ...columns.decode, hidden: true };
+        applyCodedValueColumnRules(columns, list);
+        expect(columns.value).toEqual({ width: '89%' });
     });
 });

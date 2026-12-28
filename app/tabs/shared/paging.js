@@ -14,6 +14,9 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+/** The key under which the page of the Codelists table is stored; other tables use the oid of their group */
+export const codeListsPage = 'codeLists';
+
 /** The page of a group of rows which is stored in the settings of the tab */
 export function currentPage (pagination, groupOid) {
     let page;
@@ -23,7 +26,18 @@ export function currentPage (pagination, groupOid) {
     return Number.isInteger(page) ? page : 0;
 }
 
-/** The page which is shown: the first one when the rows are not divided into pages */
-export function shownPage (enabled, rowsPerPage, pagination, groupOid) {
-    return enabled && rowsPerPage !== 'All' ? currentPage(pagination, groupOid) : 0;
+const lastPage = (rowCount, rowsPerPage) => (rowsPerPage === 'All' ? 0 : Math.max(Math.ceil(rowCount / rowsPerPage) - 1, 0));
+
+/**
+ * The page which is shown: the first one when the rows are not divided into pages, and the last one when rows were
+ * deleted or filtered and the stored page does not exist any more
+ */
+export function shownPage (enabled, rowsPerPage, pagination, groupOid, rowCount) {
+    return enabled ? Math.min(currentPage(pagination, groupOid), lastPage(rowCount, rowsPerPage)) : 0;
+}
+
+/** The page which Ctrl+[ (step -1) or Ctrl+] (step 1) leads to, within the pages which there are */
+export function stepPage (page, step, rowCount, rowsPerPage) {
+    const last = lastPage(rowCount, rowsPerPage);
+    return Math.min(Math.max(Math.min(page, last) + step, 0), last);
 }

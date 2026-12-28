@@ -40,6 +40,14 @@ export function oidSelection (component) {
             onSelect,
             onSelectAll,
         }),
+        /** Calls the function with the selected oids, if there are any, and clears the selection */
+        deleteSelected: remove => {
+            const { selectedRows } = component.state;
+            if (selectedRows.length > 0) {
+                remove(selectedRows);
+                component.setState({ selectedRows: [] });
+            }
+        },
         clean: () => {
             if (component.state.selectedRows.length > 0) {
                 component.setState({ selectedRows: [] });

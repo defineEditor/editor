@@ -18,32 +18,10 @@ import CodedValueEditor from 'editors/codedValueEditor.js';
 import menuButton from 'components/menus/menuButton.js';
 import { simpleInputEditor } from 'tabs/shared/editors.js';
 import { buildColumns } from 'tabs/shared/columns.js';
+import { applyCodedValueColumnRules } from './columnRules.js';
 
 function codedValueEditor (onUpdate, props) {
     return (<CodedValueEditor onUpdate={ onUpdate } {...props}/>);
-}
-
-/** Hides what is not applicable to the codelist and divides the width; changes the columns given */
-export function applyCodedValueColumnRules (columns, codeList) {
-    if (codeList.codeListType !== 'decoded') {
-        columns.decode.hidden = true;
-    }
-    if (codeList.standardOid === undefined) {
-        columns.ccode.hidden = true;
-    }
-    const widths = {
-        decode: columns.decode.hidden !== true ? 50 : 0,
-        rank: columns.rank.hidden !== true ? 10 : 0,
-        ccode: columns.ccode.hidden !== true ? 10 : 0,
-    };
-    if (columns.value.width === undefined) {
-        widths.value = 99 - widths.decode - widths.rank - widths.ccode;
-    }
-    Object.keys(columns).forEach(columnName => {
-        if (Object.keys(widths).includes(columnName)) {
-            columns[columnName].width = widths[columnName].toString() + '%';
-        }
-    });
 }
 
 /** openMenu gets the oid of the row */

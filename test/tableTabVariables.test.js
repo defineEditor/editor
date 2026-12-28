@@ -15,7 +15,7 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 import { deepFreeze, loadSyntheticOdm } from './helpers/define.js';
-import { buildVariableRows } from 'tabs/variables/rows.js';
+import { buildVariableRows, codeListEditorProps } from 'tabs/variables/rows.js';
 import { variableCellUpdate } from 'tabs/variables/saveCell.js';
 import { allVlmState, hasValueLevels, toggledVlmState } from 'tabs/variables/vlm.js';
 import { allVariablesSelected, selectedItems, withVariableSelected } from 'tabs/variables/selection.js';
@@ -101,5 +101,13 @@ describe('value levels and selection', () => {
         expect(changed.selectedVlmRows?.[level.itemGroupOid]).not.toContain(level.itemRefOid);
         expect(all.selectedVlmRows[level.itemGroupOid]).toContain(level.itemRefOid);
         expect(selectedItems(mdv, group.oid, allVariablesSelected(shown, false))).toBeUndefined();
+    });
+});
+
+describe('the editor of the codelist of a variable', () => {
+    it('gets the codelists which there are when it is opened', () => {
+        const added = { ...mdv, codeLists: { ...mdv.codeLists, NEW: { oid: 'NEW', name: 'New codelist' } } };
+        const [row] = rows({ mdv: added });
+        expect(codeListEditorProps({ row, codeLists: mdv.codeLists }).codeLists.NEW.name).toBe('New codelist');
     });
 });
