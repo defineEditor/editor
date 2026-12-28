@@ -263,6 +263,7 @@ class AddVariableFromDefineConnected extends React.Component {
     }
 
     Toolbar = props => {
+        // eslint-disable-next-line react-hooks/rules-of-hooks -- GeneralTable (a function component) calls this while rendering
         const classes = useToolbarStyles();
         let numSelected = this.state.selected.length;
 

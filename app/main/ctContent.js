@@ -1,3 +1,4 @@
+// @ts-check
 // Content of a stored Controlled Terminology package. No platform access: also runs in a worker.
 import Jszip from 'jszip';
 import xml2js from 'xml2js';

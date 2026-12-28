@@ -23,7 +23,6 @@ import IconButton from '@material-ui/core/IconButton';
 import FolderOpen from '@material-ui/icons/FolderOpen';
 import InputAdornment from '@material-ui/core/InputAdornment';
 import InternalHelp from 'components/utils/internalHelp.js';
-import MenuItem from '@material-ui/core/MenuItem';
 import FormGroup from '@material-ui/core/FormGroup';
 import FormControlLabel from '@material-ui/core/FormControlLabel';
 

@@ -1,3 +1,4 @@
+// @ts-check
 // The only module tree allowed to import @tauri-apps/*. App code imports from 'platform'.
 import { invoke } from '@tauri-apps/api/core';
 import { appInfo } from './appInfo.js';

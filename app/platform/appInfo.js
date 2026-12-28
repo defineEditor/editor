@@ -1,3 +1,4 @@
+// @ts-check
 // Replaces Electron's --vde* process arguments. Filled in by initPlatform() before the app modules load.
 export const appInfo = {
     type: 'main',

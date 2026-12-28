@@ -1,3 +1,4 @@
+// @ts-check
 // Node's path: path.posix on Linux/macOS, path.win32 on Windows
 import { appInfo } from './appInfo.js';
 import { posix, win32 } from './nodePath.js';

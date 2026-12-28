@@ -1,3 +1,4 @@
+// @ts-check
 // The former Electron main process: the same handlers and channel names, running in the webview.
 import {
     appInfo, ipcRenderer, report, flushStores, currentWindow, openReviewWindow, takeReviewData, showPreview,

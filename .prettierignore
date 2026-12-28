@@ -1,0 +1,5 @@
+app/static/
+dist-web/
+src-tauri/
+pnpm-lock.yaml
+.claude/

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const appDir = fileURLToPath(new URL('app', import.meta.url));
 
-// Same effect as webpack's resolve.modules: [app, node_modules]
+// The folders of app/ are importable by their names (and listed in tsconfig.json and knip.json)
 const appFolders = readdirSync(appDir, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && !['node_modules', 'dist'].includes(entry.name))
     .map(entry => entry.name);

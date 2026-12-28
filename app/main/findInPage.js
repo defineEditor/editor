@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -21,6 +22,7 @@ import { createFinder } from 'utils/find.js';
 class FindInPage {
     constructor () {
         this.container = null;
+        /** @type {any} */
         this.finder = null;
     }
 

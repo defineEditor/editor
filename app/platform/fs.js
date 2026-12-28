@@ -1,3 +1,4 @@
+// @ts-check
 // The small promise-based subset of Node's fs used by the app, over a replaceable backend
 // (plugin-fs in the application, Node's fs in the unit tests).
 let backend;
@@ -9,11 +10,11 @@ export const setFsBackend = (newBackend) => {
 // plugin-fs rejects with a message ending in "(os error N)"
 const windowsCodes = { 2: 'ENOENT', 3: 'ENOENT', 80: 'EEXIST', 183: 'EEXIST' };
 const toError = (error) => {
-    if (error instanceof Error && error.code !== undefined) {
+    if (error instanceof Error && 'code' in error && error.code !== undefined) {
         return error;
     }
     const message = String((error && error.message) || error);
-    const result = new Error(message);
+    const result = /** @type {Error & { code?: string }} */ (new Error(message));
     if (message.startsWith('forbidden path')) {
         result.code = 'EFORBIDDEN';
         return result;

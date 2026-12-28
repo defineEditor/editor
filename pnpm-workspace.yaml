@@ -1,9 +1,9 @@
+# Dependency install scripts that are deliberately not run
 ignoredBuiltDependencies:
-  - '@parcel/watcher'
   - core-js
-  - ejs
-  - electron
-  - electron-chromedriver
-  - highlight.js
-  - husky
-  - lzma-native
+  # would install the git hooks by itself: run "pnpm hooks:install" instead
+  - lefthook
+peerDependencyRules:
+  allowedVersions:
+    # run on ESLint 10 through @eslint/compat (eslint.config.mjs)
+    eslint-plugin-react>eslint: '10'

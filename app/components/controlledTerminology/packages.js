@@ -535,6 +535,7 @@ class ConnectedPackages extends React.Component {
     }
 
     CtToolbar = props => {
+        // eslint-disable-next-line react-hooks/rules-of-hooks -- GeneralTable (a function component) calls this while rendering
         const classes = useToolbarStyles();
         let numSelected = this.state.selected.filter(id => this.props.controlledTerminology.allIds.includes(id)).length;
 

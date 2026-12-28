@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "app/entry.js",
+    "app/main/ctWorker.js",
+    "app/constants/help.js",
+    "app/platform/requestShim.js",
+    "test/**/*.test.js"
+  ],
+  "project": ["app/**/*.js", "test/**/*.js", "*.mjs", "!app/static/**"],
+  "paths": {
+    "platform": ["./app/platform/index.js"],
+    "actions/*": ["./app/actions/*"],
+    "components/*": ["./app/components/*"],
+    "constants/*": ["./app/constants/*"],
+    "core/*": ["./app/core/*"],
+    "editors/*": ["./app/editors/*"],
+    "formatters/*": ["./app/formatters/*"],
+    "main/*": ["./app/main/*"],
+    "parsers/*": ["./app/parsers/*"],
+    "platform/*": ["./app/platform/*"],
+    "reducers/*": ["./app/reducers/*"],
+    "store/*": ["./app/store/*"],
+    "tabs/*": ["./app/tabs/*"],
+    "utils/*": ["./app/utils/*"]
+  },
+  "ignoreDependencies": ["bootstrap", "typeface-roboto"],
+  "rules": {
+    "exports": "warn",
+    "types": "warn",
+    "duplicates": "warn"
+  }
+}

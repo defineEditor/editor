@@ -1,3 +1,4 @@
+// @ts-check
 // Replaces files and folders of the data directory as a whole: the old ones are moved aside and
 // a journal is kept until all new ones are in place, so an interrupted replacement can be undone.
 import { fs } from './fs.js';

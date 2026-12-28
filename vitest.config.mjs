@@ -1,11 +1,7 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import { appAliases } from '../vite.shared.mjs';
-
-const root = fileURLToPath(new URL('..', import.meta.url));
+import { appAliases } from './vite.shared.mjs';
 
 export default defineConfig({
-    root,
     resolve: {
         alias: appAliases,
     },

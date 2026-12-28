@@ -1,3 +1,4 @@
+// @ts-check
 // The application's own commands (src-tauri/src/files.rs)
 import { invoke } from '@tauri-apps/api/core';
 
@@ -5,7 +6,7 @@ const call = async (command, args, options) => {
     try {
         return await invoke(command, args, options);
     } catch (error) {
-        const result = new Error(String(error));
+        const result = /** @type {Error & { code?: string }} */ (new Error(String(error)));
         if (result.message.startsWith('forbidden path')) {
             result.code = 'EFORBIDDEN';
         } else if (/os error [23]\)/.test(result.message)) {

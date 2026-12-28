@@ -1,3 +1,4 @@
+// @ts-check
 // Replaces electron-store: same file names and JSON shape. Files are read once by initStores()
 // before the Redux store is created, so get() stays synchronous; writes are atomic and serialised.
 import { fs } from './fs.js';

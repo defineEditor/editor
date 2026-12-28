@@ -1,3 +1,4 @@
+// @ts-check
 import { appInfo, path } from 'platform';
 import isSafeFileName from '../utils/safeFileName.js';
 

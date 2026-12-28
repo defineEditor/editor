@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -29,7 +30,7 @@ async function loadDefineObject (windowObj, defineId, id, pathToFile) {
 
     if (['import', 'search'].includes(id) && files.includes('odm.json')) {
         // Load only the ODM
-        let contents = await zip.file('odm.json').async('string');
+        let contents = await /** @type {import('jszip').JSZipObject} */ (zip.file('odm.json')).async('string');
         result.odm = JSON.parse(contents);
         if (id === 'import') {
             windowObj.webContents.send('loadDefineObjectForImport', result, id);
@@ -38,7 +39,7 @@ async function loadDefineObject (windowObj, defineId, id, pathToFile) {
         }
     } else if (id !== 'import') {
         await Promise.all(files.map(async (file) => {
-            let contents = await zip.file(file).async('string');
+            let contents = await /** @type {import('jszip').JSZipObject} */ (zip.file(file)).async('string');
             result[file.replace(/\.json$/, '')] = JSON.parse(contents);
         }));
         if (pathToFile !== undefined) {

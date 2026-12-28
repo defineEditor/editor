@@ -1,3 +1,4 @@
+// @ts-check
 // shell.openExternal and clipboard
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager';

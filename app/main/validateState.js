@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
  * This file is part of Visual Define-XML Editor. A program which allows to review  *
  * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -23,6 +24,7 @@ const validateState = async ({ directory, definesDir, ctDir, ctTargetDir = ctDir
         let state = JSON.parse(await fs.readFile(pathToState, 'utf8'));
 
         let ctPathUpdated = false;
+        /** @type {{ defines: string[], ct: string[] }} */
         let missingFiles = { defines: [], ct: [] };
 
         // Check for missing CT

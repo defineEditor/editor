@@ -1,3 +1,4 @@
+// @ts-check
 // Failures are logged and shown in the snackbar; those raised before the app is mounted are kept.
 import { createBus } from './bus.js';
 

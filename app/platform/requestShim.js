@@ -1,3 +1,4 @@
+// @ts-check
 // cla-wrapper uses the Node "request" package; CDISC Library access is not ported yet
 import { report } from './report.js';
 

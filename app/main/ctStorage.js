@@ -1,3 +1,4 @@
+// @ts-check
 /* global Worker */
 import { appInfo, fs, path } from 'platform';
 import { convertCtXml } from './ctContent.js';

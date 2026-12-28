@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
  * This file is part of Visual Define-XML Editor. A program which allows to review  *
  * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -59,7 +60,7 @@ const importStudyData = async (mainWindow, idObject, openDialogResult) => {
             await zip.loadAsync(data);
             let files = Object.keys(zip.files).filter(file => !zip.files[file].dir);
             await Promise.all(files.map(async (file) => {
-                let contents = await zip.file(file).async('string');
+                let contents = await /** @type {import('jszip').JSZipObject} */ (zip.file(file)).async('string');
                 studyData[file.replace(/\.json$/, '')] = JSON.parse(contents);
             }));
             if (!studyData.study || !studyData.defines || !Array.isArray(studyData.study.defineIds) ||

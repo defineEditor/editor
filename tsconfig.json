@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "jsx": "preserve",
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "useUnknownInCatchVariables": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "platform": ["./app/platform/index.js"],
+      "actions/*": ["./app/actions/*"],
+      "components/*": ["./app/components/*"],
+      "constants/*": ["./app/constants/*"],
+      "core/*": ["./app/core/*"],
+      "editors/*": ["./app/editors/*"],
+      "formatters/*": ["./app/formatters/*"],
+      "main/*": ["./app/main/*"],
+      "parsers/*": ["./app/parsers/*"],
+      "platform/*": ["./app/platform/*"],
+      "reducers/*": ["./app/reducers/*"],
+      "store/*": ["./app/store/*"],
+      "tabs/*": ["./app/tabs/*"],
+      "utils/*": ["./app/utils/*"]
+    }
+  },
+  "include": ["app/platform/**/*.js", "app/main/**/*.js"]
+}

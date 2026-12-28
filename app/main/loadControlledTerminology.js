@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -27,7 +28,7 @@ const loadControlledTerminology = async (mainWindow, ctToLoad) => {
             if (!Object.keys(zip.files).includes('ct.json')) {
                 throw new Error('Not a Controlled Terminology package');
             }
-            const stdCodeListOdm = JSON.parse(await zip.file('ct.json').async('string'));
+            const stdCodeListOdm = JSON.parse(await /** @type {import('jszip').JSZipObject} */ (zip.file('ct.json')).async('string'));
             if (ctToLoad[ctId].loadedForReview === true) {
                 stdCodeListOdm.loadedForReview = true;
             }

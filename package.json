@@ -3,108 +3,24 @@
   "productName": "Visual Define-XML Editor",
   "version": "1.1.16-current",
   "license": "AGPL-3.0-only",
-  "private": "true",
+  "private": true,
   "description": "Visual Define-XML Editor",
   "scripts": {
-    "build": "concurrently \"npm run build-main\" \"npm run build-renderer\"",
-    "build-main": "cross-env NODE_ENV=production NODE_OPTIONS=--openssl-legacy-provider node --trace-warnings -r babel-register ./node_modules/webpack/bin/webpack --config webpack.config.main.prod.js --colors",
-    "build-renderer": "cross-env NODE_ENV=production NODE_OPTIONS=--openssl-legacy-provider node --trace-warnings -r babel-register ./node_modules/webpack/bin/webpack --config webpack.config.renderer.prod.js --colors",
-    "dev": "electron ./app --no-sandbox --disable-gpu",
-    "lint": "cross-env NODE_ENV=development eslint --cache --format=node_modules/eslint-formatter-pretty .",
-    "lint-fix": "npm run --silent lint -- --fix; exit 0",
-    "lint-styles": "stylelint app/*.css app/components/*.css app/css/*.css --syntax scss",
-    "lint-styles-fix": "stylefmt -r app/*.css app/components/*.css app/css/*.css",
-    "moveReleaseFiles": "node --trace-warnings -r babel-register ./internals/scripts/MoveFiles.js",
-    "cleanReleaseFolder": "node --trace-warnings -r babel-register ./internals/scripts/CleanReleaseFolder.js",
-    "package": "npm run build && electron-builder --publish never",
-    "cleanSwp": "find . \\( -name '*.swp' -o -name '*.swo' \\) -delete",
-    "package-debug-win": "DEBUG_PROD=true npm run build && electron-builder --win --publish never",
-    "package-debug": "DEBUG_PROD=true npm run build && electron-builder --linux --publish never",
-    "package-linux": "npm run build && electron-builder --linux && npm run moveReleaseFiles",
-    "package-mac": "npm run build && electron-builder --mac && npm run moveReleaseFiles",
-    "package-win": "npm run build && electron-builder --win --x64 && npm run moveReleaseFiles",
-    "package-win32": "npm run build && electron-builder --win --ia32",
-    "package-all": "npm run cleanReleaseFolder && npm run package-linux && npm run package-win",
-    "postlint-fix": "prettier --ignore-path .eslintignore --single-quote --write '**/*.js'",
-    "prestart": "npm run build",
-    "start": "pnpm build && pnpm dev",
-    "test:unit": "vitest run --config test/vitest.config.mjs",
-    "dev:tauri": "tauri dev",
-    "build:tauri": "tauri build",
-    "rebuild": "pnpm rebuild && pnpm build"
-  },
-  "browserslist": "electron 1.6",
-  "build": {
-    "productName": "DefineEditor",
-    "appId": "org.nogi.DefineEditor",
-    "files": [
-      "dist/",
-      "static/",
-      "node_modules/",
-      "index.html",
-      "main.prod.js",
-      "main.prod.js.map",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "app/static/",
-        "to": "static",
-        "filter": [
-          "**/*",
-          "!**/devExtensions/**"
-        ]
-      }
-    ],
-    "dmg": {
-      "contents": [
-        {
-          "x": 130,
-          "y": 220
-        },
-        {
-          "x": 410,
-          "y": 220,
-          "type": "link",
-          "path": "/Applications"
-        }
-      ]
-    },
-    "nsis": {
-      "artifactName": "${productName}.Setup.${version}.${ext}"
-    },
-    "appImage": {
-      "artifactName": "${productName}.${version}.${ext}"
-    },
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ],
-      "publish": [
-        "github"
-      ]
-    },
-    "mac": {
-      "target": [
-        "pkg",
-        "mas"
-      ]
-    },
-    "linux": {
-      "target": [
-        "deb",
-        "AppImage"
-      ],
-      "category": "Development",
-      "publish": [
-        "github"
-      ]
-    },
-    "directories": {
-      "buildResources": "resources",
-      "output": "release"
-    }
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "dev:web": "vite",
+    "build:web": "vite build",
+    "lint": "eslint . --cache",
+    "lint:fix": "eslint . --cache --fix",
+    "lint:unused": "knip",
+    "format": "prettier --write",
+    "format:check": "prettier --check",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:rust": "cd src-tauri && cargo test --workspace --locked",
+    "check": "pnpm lint && pnpm lint:unused && pnpm typecheck && pnpm test",
+    "hooks:install": "lefthook install"
   },
   "repository": {
     "type": "git",
@@ -133,51 +49,24 @@
   ],
   "homepage": "http://defineeditor.com",
   "devDependencies": {
+    "@eslint/compat": "^2.1.1",
+    "@eslint/js": "^10.0.1",
     "@tauri-apps/cli": "~2.12.6",
-    "babel-core": "^6.26.3",
-    "babel-eslint": "^10.0.3",
-    "babel-loader": "^7.1.4",
-    "babel-plugin-add-module-exports": "^0.2.1",
-    "babel-plugin-dev-expression": "^0.2.1",
-    "babel-plugin-syntax-async-generators": "^6.13.0",
-    "babel-preset-env": "^1.7.0",
-    "babel-preset-react": "^6.24.1",
-    "babel-preset-react-optimize": "^1.0.1",
-    "babel-preset-stage-0": "^6.24.1",
-    "babel-register": "^6.26.0",
-    "chalk": "^2.4.1",
-    "concurrently": "^3.5.1",
-    "cross-env": "^5.2.0",
-    "css-loader": "^0.28.11",
-    "electron": "^28.3.0",
-    "electron-builder": "^22.0.0",
-    "eslint": "^6.8.0",
-    "eslint-config-standard": "^12.0.0",
-    "eslint-formatter-pretty": "^2.1.1",
-    "eslint-plugin-import": "^2.12.0",
-    "eslint-plugin-node": "^10.0.0",
-    "eslint-plugin-promise": "^4.0.1",
-    "eslint-plugin-react": "^7.8.2",
-    "eslint-plugin-react-hooks": "^2.3.0",
-    "eslint-plugin-standard": "^4.0.0",
-    "extract-text-webpack-plugin": "^4.0.0-beta.0",
-    "file-loader": "^1.1.11",
-    "prettier": "^1.12.1",
-    "sass": "^1.94.2",
-    "sass-loader": "^7.0.1",
-    "style-loader": "^0.21.0",
-    "stylefmt": "^6.0.0",
-    "stylelint": "^9.2.1",
-    "stylelint-config-standard": "^18.2.0",
-    "terser-webpack-plugin": "^2.3.5",
-    "url-loader": "^1.0.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^16.14.72",
+    "@types/react-dom": "^16.9.25",
+    "eslint": "^10.17.0",
+    "eslint-plugin-import-x": "^4.20.4",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "knip": "^6.59.0",
+    "lefthook": "^2.3.3",
+    "prettier": "~3.10.3",
+    "typescript": "~7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-node-polyfills": "^0.28.0",
-    "vitest": "^5.1.2",
-    "webpack": "^4.8.3",
-    "webpack-bundle-analyzer": "^3.3.2",
-    "webpack-cli": "^3.3.4",
-    "webpack-merge": "^4.1.2"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@material-ui/core": "^4.6.1",
@@ -188,20 +77,14 @@
     "@tauri-apps/plugin-dialog": "~2.8.4",
     "@tauri-apps/plugin-fs": "~2.7.1",
     "@tauri-apps/plugin-opener": "~2.7.3",
-    "babel-plugin-prismjs": "^1.0.2",
     "bootstrap": "^4.1.1",
     "cla-wrapper": "^0.2.6",
     "classnames": "^2.5.1",
     "clone": "^2.1.2",
     "csvtojson": "^2.0.8",
-    "dompurify": "^2.0.0",
+    "dompurify": "^2.5.9",
     "draft-js": "^0.11.5",
     "draft-js-export-html": "^1.3.3",
-    "electron-context-menu": "^3.0.0",
-    "electron-debug": "^2.0.0",
-    "electron-log": "^4.1.2",
-    "electron-store": "^8.0.0",
-    "electron-unhandled": "^1.1.0",
     "fast-deep-equal": "^1.1.0",
     "idb": "^4.0.5",
     "jszip": "^3.1.5",
@@ -210,14 +93,12 @@
     "react": "^16.5.2",
     "react-bootstrap-table": "DmitryMK/react-bootstrap-table",
     "react-dom": "^16.5.2",
-    "react-hot-loader": "^4.3.11",
     "react-icons": "^3.4.0",
     "react-markdown": "^4.0.6",
     "react-redux": "^7.0.0",
     "react-sortable-hoc": "^1.6.1",
     "redux": "^4.0.0",
     "redux-undo": "^1.0.0-beta9-9-7",
-    "source-map-support": "^0.5.6",
     "throttle-debounce": "^2.0.1",
     "typeface-roboto": "^0.0.54",
     "typeface-roboto-mono": "^0.0.54",
@@ -226,5 +107,9 @@
     "xmlbuilder": "^10.1.1",
     "xport-js": "^0.1.0"
   },
-  "packageManager": "pnpm@10.23.0+sha512.21c4e5698002ade97e4efe8b8b4a89a8de3c85a37919f957e7a0f30f38fbc5bbdd05980ffe29179b2fb6e6e691242e098d945d1601772cad0fef5fb6411e2a4b"
+  "packageManager": "pnpm@10.23.0+sha512.21c4e5698002ade97e4efe8b8b4a89a8de3c85a37919f957e7a0f30f38fbc5bbdd05980ffe29179b2fb6e6e691242e098d945d1601772cad0fef5fb6411e2a4b",
+  "engines": {
+    "node": "^22.13.0 || >=24",
+    "pnpm": ">=10"
+  }
 }

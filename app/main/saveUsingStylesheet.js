@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -25,6 +26,11 @@ export const noLinksMessage = 'PDF files created on Linux do not contain links.'
 // Writes the Define-XML as HTML or PDF (by the extension of savePath), using the stylesheet it refers
 // to if that exists beside the file, otherwise the bundled one. Returns where the file was written,
 // or undefined if the user cancelled.
+/**
+ * @param {string} savePath
+ * @param {any} odm
+ * @param {import('./grantedFiles.js').GrantOptions} [options]
+ */
 const saveUsingStylesheet = async (savePath, odm, { title, filters } = {}) => {
     const xml = createDefine(odm, { version: odm.study.metaDataVersion.defineVersion });
     let filePath = savePath;

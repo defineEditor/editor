@@ -24,7 +24,6 @@ import saveState from 'utils/saveState.js';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import loadDefineObject from 'utils/loadDefineObject.js';
 import loadControlledTerminology from 'utils/loadControlledTerminology.js';
-import 'css/index.css';
 import 'css/app.global.css';
 import 'typeface-roboto-mono/index.css';
 

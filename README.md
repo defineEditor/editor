@@ -12,52 +12,84 @@ A compiled version of the application can be downloaded from the [site](http://d
 
 * [Github Issues](https://github.com/defineEditor/editor/issues)
 * [Telegram](https://t.me/defineeditor)
-* [support@defineeditor.com](support@defineeditor.com)
+* [support@defineeditor.com](mailto:support@defineeditor.com)
 
-# Building the application from source
+# Development
 
-### Prerequisites
+The application is a [Tauri 2](https://tauri.app/) desktop program: a React front end built with
+[Vite](https://vite.dev/), shown in the system's webview, and a small Rust back end.
 
-The following software is needed to compile the application:
+## Prerequisites
+
 * Git
-* Node.js (v10+)
-* Yarn
+* Node.js 22.13+ or 24+
+* pnpm 10 (`corepack enable` uses the version given in `package.json`)
+* Rust, installed with [rustup](https://rustup.rs/); the version is set in `src-tauri/rust-toolchain.toml`
+* A C compiler (libxml2 and libxslt are built from the sources in `src-tauri/xslt`)
+* The [Tauri system dependencies](https://tauri.app/start/prerequisites/): on Linux, WebKitGTK 4.1 and its
+  companions; on Windows, the Microsoft C++ Build Tools and the WebView2 runtime
 
-### Installing
+## Getting started
 
-Clone the repository:
-```
+```sh
 git clone https://github.com/defineEditor/editor.git
-```
-Install all required dependencies:
-```
-yarn install
-```
-
-Compile the application using one of the following methods:
-```
-yarn package-win
-yarn package-linux
-yarn package-mac
-```
-or compile all of them using
-```
-yarn package-all
-```
-The compiled files will be stored in releases/Release-x.x.x
-
-## Running in development mode
-
-To run the application in a development mode use the following command:
-```
-yarn dev
+cd editor
+pnpm install
+pnpm hooks:install   # optional: lint the staged files before each commit
+pnpm dev             # starts Vite and the application, with reloading
 ```
 
-To enable [react](https://chrome.google.com/webstore/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi?hl=en) or [redux](https://chrome.google.com/webstore/detail/redux-devtools/lmhkpmbekcpmknklioeibfkpmmfibljd?hl=en) devtools, download and unpack corresponding extensions to the following folders
+## Checks
+
+| Command | What it does |
+|---|---|
+| `pnpm check` | lint, unused code and dependencies, type check and unit tests |
+| `pnpm lint`, `pnpm lint:fix` | ESLint |
+| `pnpm lint:unused` | [Knip](https://knip.dev/): unused files and dependencies |
+| `pnpm typecheck` | TypeScript over the JavaScript files marked `// @ts-check` |
+| `pnpm test`, `pnpm test:watch` | Vitest unit tests (`test/`) |
+| `pnpm test:rust` | Rust tests; run `pnpm build:web` once before |
+| `pnpm format <files>`, `pnpm format:check <files>` | Prettier |
+
+Older files have not been reformatted with Prettier yet: format the files you add, and keep unrelated
+reformatting out of your changes. Files in `app/platform` and `app/main` carry `// @ts-check`; add it to new
+files there.
+
+## Building
+
+```sh
+pnpm build
 ```
-/app/static/devExtensions/react
-/app/static/devExtensions/redux
+
+The program is written to `src-tauri/target/release/define-editor`. Installers are not produced yet
+(`bundle.active` is off in `src-tauri/tauri.conf.json`).
+
+### Windows, cross-built on Linux
+
+With the MinGW-w64 compiler installed (`mingw-w64-gcc` or your distribution's equivalent):
+
+```sh
+rustup target add x86_64-pc-windows-gnu   # run in src-tauri
+pnpm build --target x86_64-pc-windows-gnu
 ```
+
+`define-editor.exe` is written to `src-tauri/target/x86_64-pc-windows-gnu/release/`. Keep
+`WebView2Loader.dll`, which is next to it, in the same folder as the program.
+
+## Architecture
+
+| Path | Content |
+|---|---|
+| `app/` | The front end: React components, Redux store, Define-XML parsers and writers |
+| `app/entry.js` | Start-up: prepares the platform layer, then loads the application |
+| `app/main/` | Handlers for file, study, backup, export and terminology operations |
+| `app/platform/` | Access to the desktop (files, dialogs, windows); the only code which imports `@tauri-apps/*` |
+| `app/static/` | Sample study, stylesheet, templates and the PDF.js viewer |
+| `src-tauri/` | The Rust back end: commands, preview, export and the XSLT engine (`xslt/`) |
+| `test/` | Unit tests; the platform layer runs on Node there |
+
+The folders of `app/` are imported by name (`utils/...`, `components/...`, `platform`). A new folder has to be
+added to `tsconfig.json` and `knip.json` as well.
 
 ## Authors
 

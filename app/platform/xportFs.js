@@ -1,3 +1,4 @@
+// @ts-check
 // What xport-js imports as Node's "fs" (see vite.config.mjs)
 export { createReadStream } from './fs.js';
 
