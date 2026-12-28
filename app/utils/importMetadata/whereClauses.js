@@ -17,6 +17,7 @@
 
 import { WhereClause } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
+import clone from 'utils/clone.js';
 import { convertWhereClauseLineToRangeChecks, validateWhereClauseLine } from 'utils/parseWhereClause.js';
 import { addSource } from 'utils/importMetadata/changes.js';
 import { isChanged } from 'utils/importMetadata/common.js';
@@ -38,6 +39,8 @@ import { isChanged } from 'utils/importMetadata/common.js';
 const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourceType, mdv, changes, errors }) => {
     const { newWhereClauses, updatedWhereClauses, removedSources } = changes;
     const newOid = () => getOid('WhereClause', Object.keys({ ...mdv.whereClauses, ...newWhereClauses }));
+    // A copy, as sources are added to it, with what earlier rows of this import changed
+    const present = () => clone(updatedWhereClauses[/** @type {string} */ (whereClauseOid)] || mdv.whereClauses[/** @type {string} */ (whereClauseOid)]);
     if (text) {
         if (!validateWhereClauseLine(text, mdv, itemGroupOid)) {
             errors.push({
@@ -59,7 +62,7 @@ const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourc
             }
             newWhereClauses[oid] = { ...whereClause };
         } else {
-            whereClause = { ...new WhereClause({ ...mdv.whereClauses[whereClauseOid], rangeChecks }) };
+            whereClause = { ...new WhereClause({ ...present(), rangeChecks }) };
             if (sourceType === 'valueLists') {
                 if (whereClause.sources[sourceType] && !whereClause.sources[sourceType].includes(sourceOid)) {
                     whereClause.sources[sourceType].push(sourceOid);
@@ -81,7 +84,7 @@ const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourc
             whereClause = { ...new WhereClause({ oid }) };
             newWhereClauses[oid] = whereClause;
         } else {
-            whereClause = { ...new WhereClause({ ...mdv.whereClauses[whereClauseOid], rangeChecks: [] }) };
+            whereClause = { ...new WhereClause({ ...present(), rangeChecks: [] }) };
             if (mdv.whereClauses[whereClauseOid].rangeChecks.length > 0) {
                 updatedWhereClauses[whereClauseOid] = whereClause;
             }
@@ -93,5 +96,17 @@ const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourc
     }
     return undefined;
 };
+
+/**
+ * The Define with a dataset which this import creates, for where clauses on its variables.
+ * @param {any} mdv
+ * @param {any} itemGroup
+ * @param {{ newItemDefs: Record<string, any>, newItemRefs: Record<string, any> } | undefined} records its variables
+ */
+export const withNewDataset = (mdv, itemGroup, records) => ({
+    ...mdv,
+    itemGroups: { ...mdv.itemGroups, [itemGroup.oid]: { ...itemGroup, itemRefs: records?.newItemRefs || {} } },
+    itemDefs: { ...mdv.itemDefs, ...records?.newItemDefs },
+});
 
 export default parseWhereClause;

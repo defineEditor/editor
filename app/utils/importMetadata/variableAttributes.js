@@ -65,6 +65,7 @@ const updateItemCodeList = (itemDef, item, mdv, newCodeLists, changes, errors) =
     const { removedSources, addedSources } = changes;
     if (item.codeList === '') {
         // Remove the codelist
+        removedSources.codeLists[itemDef.codeListOid] = removedSources.codeLists[itemDef.codeListOid] || [];
         removedSources.codeLists[itemDef.codeListOid].push(itemDef.oid);
         itemDef.codeListOid = undefined;
         return;

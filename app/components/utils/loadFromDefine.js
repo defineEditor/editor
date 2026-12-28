@@ -29,6 +29,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 import getItemsFromFilter from 'utils/getItemsFromFilter.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import getCodeListData from 'utils/getCodeListData.js';
+import { rowsToCsv } from 'utils/importMetadata/layout.js';
 import { getDescription, getWhereClauseAsText } from 'utils/defineStructureUtils.js';
 import { openSnackbar } from 'actions/index.js';
 
@@ -52,14 +53,6 @@ const getStyles = makeStyles()(theme => ({
         maxWidth: 500,
     },
 }));
-
-const escapeValue = (value) => {
-    if (typeof value === 'string' && (value.includes(',') || value.includes('\n'))) {
-        return '"' + value.replace(/"/g, '""') + '"';
-    } else {
-        return value;
-    }
-};
 
 const types = ['dataset', 'variable', 'codeList', 'codedValue', 'resultDisplay', 'analysisResult'];
 const typeLabels = ['datasets', 'variables', 'codelists', 'coded values', 'result displays', 'analysis results'];
@@ -186,14 +179,7 @@ const LoadFromDefine = (props) => {
                         });
                         rawValues.push(finalItem);
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    dsData = attrs.join('\n');
-                }
+                dsData = rowsToCsv(rawValues);
             }
             // Variables
             if (selectedItems['variable'].length > 0) {
@@ -308,14 +294,7 @@ const LoadFromDefine = (props) => {
                             rawValues.push(finalItem);
                         });
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    varData = attrs.join('\n');
-                }
+                varData = rowsToCsv(rawValues);
             }
             // Codelist
             if (selectedItems['codeList'].length > 0) {
@@ -350,14 +329,7 @@ const LoadFromDefine = (props) => {
                         });
                         rawValues.push(finalItem);
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    codeListData = attrs.join('\n');
-                }
+                codeListData = rowsToCsv(rawValues);
             }
             // Coded Values
             if (selectedItems['codedValue'].length > 0) {
@@ -387,14 +359,7 @@ const LoadFromDefine = (props) => {
                             });
                         }
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    codedValueData = attrs.join('\n');
-                }
+                codedValueData = rowsToCsv(rawValues);
             }
             // Result Displays
             if (selectedItems['resultDisplay'].length > 0) {
@@ -432,14 +397,7 @@ const LoadFromDefine = (props) => {
                         }
                         rawValues.push(item);
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    resultDisplayData = attrs.join('\n');
-                }
+                resultDisplayData = rowsToCsv(rawValues);
             }
             // Analysis Results
             if (selectedItems['analysisResult'].length > 0) {
@@ -566,14 +524,7 @@ const LoadFromDefine = (props) => {
                         }
                         rawValues.push(item);
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    analysisResultData = attrs.join('\n');
-                }
+                analysisResultData = rowsToCsv(rawValues);
             }
             props.onFinish(varData, dsData, codeListData, codedValueData, resultDisplayData, analysisResultData);
             handleClose();

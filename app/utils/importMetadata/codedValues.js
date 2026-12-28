@@ -134,7 +134,8 @@ const convertCodedValues = (codedValueData, { mdv, codeListResult, ...options })
     Object.keys(codeListOids).forEach(clName => {
         const clOid = codeListOids[clName];
         const rows = codedValueData.filter(codedValue => codedValue.codeList === clName);
-        const cl = updateCodeList(allCodeLists[clOid], rows, codedValueData, options);
+        // With the changes of the codelist rows of this import
+        const cl = updateCodeList(result.updatedCodeLists?.[clOid] || allCodeLists[clOid], rows, codedValueData, options);
         if (result.newCodeLists && Object.keys(result.newCodeLists).includes(clOid)) {
             result.newCodeLists[clOid] = cl;
         } else {

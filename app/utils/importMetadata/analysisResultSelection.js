@@ -19,7 +19,7 @@ import { AnalysisDataset } from 'core/armStructure.js';
 import clone from 'utils/clone.js';
 import getOidByName from 'utils/getOidByName.js';
 import { addSource } from 'utils/importMetadata/changes.js';
-import parseWhereClause from 'utils/importMetadata/whereClauses.js';
+import parseWhereClause, { withNewDataset } from 'utils/importMetadata/whereClauses.js';
 
 /** @typedef {import('utils/importMetadata/changes.js').ImportError} ImportError */
 
@@ -105,7 +105,7 @@ export const updateVariables = (analysisResult, row, itemDefs, varResult, errors
             return;
         }
         // Variables are expected to be space separated, remove repeating spaces
-        const dsVariables = variables[index].trim().replace(/\s+/, ' ').split(' ');
+        const dsVariables = variables[index].trim().replace(/\s+/g, ' ').split(' ');
         const allItemDefs = varResult[oid] !== undefined
             ? { ...itemDefs, ...varResult[oid].newItemDefs, ...varResult[oid].updatedItemDefs }
             : { ...itemDefs };
@@ -120,7 +120,7 @@ export const updateVariables = (analysisResult, row, itemDefs, varResult, errors
         const analysisVariableOids = [];
         dsVariables.forEach((/** @type {string} */ varName) => {
             if (Object.keys(dsNameOids).includes(varName.toUpperCase())) {
-                analysisVariableOids.push(dsNameOids[varName]);
+                analysisVariableOids.push(dsNameOids[varName.toUpperCase()]);
             } else {
                 errors.push({
                     id: 'analysisResult',
@@ -159,7 +159,7 @@ export const updateParameter = (analysisResult, row, mdv, errors) => {
     const dsName = parameter.replace(/^(\w+)\.\w+$/, '$1');
     const varName = parameter.replace(/^(\w+)\.(\w+)$/, '$2');
     const itemGroupOid = getOidByName(mdv, 'itemGroups', dsName);
-    const itemOid = getOidByName(mdv, 'ItemRefs', varName, itemGroupOid);
+    const itemOid = itemGroupOid === undefined ? undefined : getOidByName(mdv, 'ItemRefs', varName, itemGroupOid);
     if (itemOid === undefined) {
         errors.push({
             id: 'analysisResult',
@@ -174,11 +174,11 @@ export const updateParameter = (analysisResult, row, mdv, errors) => {
  * Selection criteria, one line per dataset.
  * @param {any} analysisResult changed in place
  * @param {any} row
- * @param {any} mdv
- * @param {import('utils/importMetadata/changes.js').Changes} changes
+ * @param {{ mdv: any, changes: import('utils/importMetadata/changes.js').Changes, allItemGroups: Record<string, any>,
+ *     varResult: Record<string, any> }} context
  * @param {ImportError[]} errors
  */
-export const updateCriteria = (analysisResult, row, mdv, changes, errors) => {
+export const updateCriteria = (analysisResult, row, { mdv, changes, allItemGroups, varResult }, errors) => {
     if (row.criteria === '') {
         analysisResult.analysisDatasetOrder.forEach((/** @type {string} */ oid) => {
             const whereClauseOid = analysisResult.analysisDatasets[oid].whereClauseOid;
@@ -203,7 +203,8 @@ export const updateCriteria = (analysisResult, row, mdv, changes, errors) => {
                 itemGroupOid: oid,
                 sourceOid: analysisResult.oid,
                 sourceType: 'analysisResults',
-                mdv,
+                // The variables of a dataset which this import creates are not in the Define yet
+                mdv: mdv.itemGroups[oid] ? mdv : withNewDataset(mdv, allItemGroups[oid], varResult[oid]),
                 changes,
                 errors,
             });

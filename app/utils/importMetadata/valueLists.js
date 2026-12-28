@@ -36,7 +36,7 @@ export const getParentItemDef = (item, allItemDefs, itemGroupOid, errors) => {
     if (parentItemDef === undefined) {
         errors.push({
             id: 'additional',
-            message: `VLM variable **${item.name}** is referencing non-existent variable ${parentName}. It must exist in the dataset or be defined earlier in the import.`
+            message: `VLM variable **${item.variable}** is referencing non-existent variable ${parentName}. It must exist in the dataset or be defined earlier in the import.`
         });
         return {};
     }

@@ -23,6 +23,7 @@ import StepLabel from '@mui/material/StepLabel';
 import LoadFromXptStep1 from 'components/utils/loadFromXptStep1.js';
 import LoadFromXptStep2 from 'components/utils/loadFromXptStep2.js';
 import LoadFromXptStep3 from 'components/utils/loadFromXptStep3.js';
+import { rowsToCsv } from 'utils/importMetadata/layout.js';
 
 const getStyles = makeStyles()(theme => ({
     dialog: {
@@ -49,14 +50,6 @@ const getStyles = makeStyles()(theme => ({
 }));
 
 const steps = ['Select Source', 'Configure Load Options', 'Finish'];
-
-const escapeValue = (value) => {
-    if (typeof value === 'string' && value.includes(',')) {
-        return '"' + value.replace(/"/g, '""') + '"';
-    } else {
-        return value;
-    }
-};
 
 const LoadFromXpt = (props) => {
     const [activeStep, setActiveStep] = useState(1);
@@ -105,46 +98,29 @@ const LoadFromXpt = (props) => {
         if (varAttrNames.length === 2) {
             varData = '';
         } else {
-            let varAttrs = [varAttrNames.join(',')];
+            let varRows = [];
             Object.values(newData).forEach(ds => {
                 Object.values(ds).forEach(item => {
-                    let lineAttrs = [];
-                    varAttrNames.forEach((attr, index) => {
-                        if (item[attr]) {
-                            lineAttrs.push(item[attr]);
-                        } else {
-                            lineAttrs.push('');
-                        }
+                    let row = {};
+                    varAttrNames.forEach(attr => {
+                        row[attr] = item[attr] || '';
                     });
                     // Check if any attribute has changed, first two - dataset and variable names
-                    if (lineAttrs.filter(value => value !== '').length > 2) {
-                        // Escape values with delimiters
-                        varAttrs.push(lineAttrs
-                            .map(value => escapeValue(value))
-                            .join(','));
+                    if (Object.values(row).filter(value => value !== '').length > 2) {
+                        varRows.push(row);
                     }
                 });
             });
-            varData = varAttrs.join('\n');
+            varData = rowsToCsv(varRows, varAttrNames);
         }
         // Dataset data
-        let datasetData = '';
-        if (newDatasets.length > 0) {
-            let dsAttrs = ['dataset,label,purpose,fileName,fileTitle'];
-            Object.values(newDatasets).forEach(ds => {
-                dsAttrs.push(escapeValue(ds.name) + ',' + escapeValue(ds.label) + ',' + ds.purpose + ',' + escapeValue(ds.fileName) + ',' + escapeValue(ds.fileName));
-            });
-            datasetData = dsAttrs.join('\n');
-        }
+        const datasetData = rowsToCsv(Object.values(newDatasets).map(ds => (
+            { dataset: ds.name, label: ds.label, purpose: ds.purpose, fileName: ds.fileName, fileTitle: ds.fileName }
+        )));
         // Coded Value data
-        let codedValueData = '';
-        if (newCodedValues.length > 0) {
-            let cvAttrs = ['codeList,codedValue'];
-            Object.values(newCodedValues).forEach(item => {
-                cvAttrs.push(escapeValue(item.codeList) + ',' + escapeValue(item.value));
-            });
-            codedValueData = cvAttrs.join('\n');
-        }
+        const codedValueData = rowsToCsv(Object.values(newCodedValues).map(item => (
+            { codeList: item.codeList, codedValue: item.value }
+        )));
         props.onFinish(varData, datasetData, codedValueData);
     };
 

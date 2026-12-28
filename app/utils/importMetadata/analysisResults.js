@@ -81,7 +81,7 @@ const applyRow = (/** @type {any} */ analysisResult, /** @type {any} */ row,
     updateDatasets(analysisResult, row, allItemGroups, errors);
     updateVariables(analysisResult, row, mdv.itemDefs, varResult, errors);
     updateParameter(analysisResult, row, mdv, errors);
-    updateCriteria(analysisResult, row, mdv, changes, errors);
+    updateCriteria(analysisResult, row, { mdv, changes, allItemGroups, varResult }, errors);
     updateProgrammingCode(analysisResult, row, mdv, errors);
     updateDatasetsComment(analysisResult, row, mdv, changes);
 };

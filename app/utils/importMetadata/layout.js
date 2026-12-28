@@ -27,15 +27,25 @@ const isEmpty = (/** @type {any} */ data) => !data || (typeof data === 'object' 
 
 /**
  * @param {Record<string, any>[]} rows
- * @param {string} delimiter
- * @returns {string} a header with the columns of all rows, then the rows
+ * @param {boolean} [definedOnly] leave out the columns without any value
+ * @returns {string[]} the columns of all rows in the order of their first appearance
  */
-export const toCsv = (rows, delimiter) => {
+const columnsOf = (rows, definedOnly) => {
     /** @type {Set<string>} */
     const columns = new Set();
     rows.forEach(row => {
-        Object.keys(row).filter(name => row[name] !== undefined).forEach(name => columns.add(name));
+        Object.keys(row).filter(name => !definedOnly || row[name] !== undefined).forEach(name => columns.add(name));
     });
+    return [...columns];
+};
+
+/**
+ * @param {Record<string, any>[]} rows
+ * @param {string} delimiter
+ * @param {string[]} [names] columns, by default those with a value in some row
+ * @returns {string} a header with the columns, then the rows
+ */
+export const toCsv = (rows, delimiter, names = columnsOf(rows, true)) => {
     const toCell = (/** @type {unknown} */ value) => {
         const text = value === undefined || value === null ? '' : String(value);
         return text.includes(delimiter) || /["\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
@@ -45,9 +55,17 @@ export const toCsv = (rows, delimiter) => {
         // Blank lines are skipped when reading
         return line === '' && values.length === 1 ? '""' : line;
     };
-    const names = [...columns];
     return [toLine(names), ...rows.map(row => toLine(names.map(name => row[name])))].join('\n');
 };
+
+/**
+ * CSV of the rows which the dialogs load from XPT files and from the Define. A column stays also
+ * if it is blank in every row.
+ * @param {Record<string, any>[]} rows
+ * @param {string[]} [columns] by default the columns of all rows
+ * @returns {string} blank if there are no rows
+ */
+export const rowsToCsv = (rows, columns = columnsOf(rows)) => (rows.length > 0 ? toCsv(rows, ',', columns) : '');
 
 /**
  * @param {any} data

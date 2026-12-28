@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanPastedText, convertLayout, convertTabs, toCsv } from 'utils/importMetadata/layout.js';
+import { cleanPastedText, convertLayout, convertTabs, rowsToCsv, toCsv } from 'utils/importMetadata/layout.js';
 import { parseCsv } from 'utils/csv.js';
 
 const options = { trimValues: false };
@@ -53,6 +53,23 @@ describe('convertLayout', () => {
         const { data, failed } = convertTabs(['a\n1', 'a\n"b', ''], 'csv', 'table', options);
         expect(data).toEqual([[{ a: '1' }], false, []]);
         expect(failed).toEqual([1]);
+    });
+});
+
+describe('rowsToCsv', () => {
+    it('has the columns of all rows, also the blank ones', () => {
+        const text = rowsToCsv([{ dataset: 'ADSL', label: undefined }, { dataset: 'ADLB', label: undefined, pages: '1' }]);
+        expect(text).toBe('dataset,label,pages\nADSL,,\nADLB,,1');
+    });
+
+    it('quotes commas, quotes and line breaks', () => {
+        const row = { codeList: 'A, B', codedValue: '"x"', code: 'a\r\nb' };
+        expect(parseCsv(rowsToCsv([row]))).toEqual([row]);
+    });
+
+    it('keeps the given columns and is blank without rows', () => {
+        expect(rowsToCsv([{ b: '2', a: '1' }], ['a', 'b'])).toBe('a,b\n1,2');
+        expect(rowsToCsv([], ['a'])).toBe('');
     });
 });
 

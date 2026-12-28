@@ -93,6 +93,10 @@ const convertExistingDatasetVariables = (rows, itemGroupOid, context, records, e
                 }
             });
             itemDef = new ItemDef({ ...clone(mdv.itemDefs[itemDefOid]), ...item });
+            // A value level row above may have linked a new value list to this variable
+            if (!isVlm && updatedItemDefs[itemDefOid]?.valueListOid !== undefined) {
+                itemDef.valueListOid = updatedItemDefs[itemDefOid].valueListOid;
+            }
         } else {
             // New variable
             isNewItem = true;
