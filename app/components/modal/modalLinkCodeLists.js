@@ -143,12 +143,13 @@ class ConnectedModalLinkCodeLists extends React.Component {
             .reduce((object, key) => {
                 // iterate on enumeratedCodelists properties
                 // stop on finding a match/delete the respective enumeratedCodelists property to avoid comparing to already linked codelist
-                Object.keys(enumeratedCodeLists).some((element, index) => {
-                    // the rule is disabled to assign object property when some triggers
-                    // eslint-disable-next-line no-return-assign
-                    return compareCodeListItems(decodedCodeLists[key], enumeratedCodeLists[element], compareOptions)
-                        ? ((object[key] = element, delete enumeratedCodeLists[element]), true) : false;
-                });
+                const match = Object.keys(enumeratedCodeLists).find(element => (
+                    compareCodeListItems(decodedCodeLists[key], enumeratedCodeLists[element], compareOptions)
+                ));
+                if (match !== undefined) {
+                    object[key] = match;
+                    delete enumeratedCodeLists[match];
+                }
                 return object;
             }, {});
         this.props.closeModal({ type: this.props.type });

@@ -75,12 +75,7 @@ const claMatch = async (request) => {
         await zip.loadAsync(zippedData);
         if (Object.keys(zip.files).includes('response.json')) {
             let result = await zip.file('response.json').async('string');
-            let headers = {};
-            if (!id.startsWith('nci')) {
-                headers = { 'content-type': 'application/json' };
-            } else {
-                headers = { 'content-type': '' };
-            }
+            const headers = { 'content-type': id.startsWith('nci') ? '' : 'application/json' };
             return { statusCode: 200, body: result, headers };
         }
     }

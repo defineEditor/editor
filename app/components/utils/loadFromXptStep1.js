@@ -89,7 +89,6 @@ const LoadFromXptStep1 = (props) => {
         return function cleanup () {
             ipcRenderer.removeListener('xptMetadata', handleMetadata);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (

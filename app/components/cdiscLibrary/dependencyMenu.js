@@ -54,10 +54,9 @@ const DependencyMenu = (props) => {
 
     let options = {};
     let optionsNum = 0;
-    let productLoaded = true;
+    const productLoaded = dependencies !== null;
 
     if (dependencies !== null) {
-        productLoaded = true;
         Object.keys(dependencies)
             .filter(type => {
                 // Remove links with no info and link to adam-2-1 which does not exist
@@ -78,8 +77,6 @@ const DependencyMenu = (props) => {
                 });
                 optionsNum += options[type].length;
             });
-    } else {
-        productLoaded = false;
     }
 
     const handleMenuItemClick = (event, option) => {

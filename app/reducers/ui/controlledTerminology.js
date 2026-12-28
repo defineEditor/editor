@@ -48,34 +48,22 @@ const changeCtSettings = (state, action) => {
 };
 
 const changeCtCdiscLibrary = (state, action) => {
-    let newState = state;
-    if (action.updateObj === undefined) {
-        newState = {
-            ...state,
-            useCdiscLibrary: !state.useCdiscLibrary,
-        };
-    } else {
-        newState = {
-            ...state,
-            useCdiscLibrary: action.updateObj.status,
-        };
-    }
-
-    return newState;
+    return {
+        ...state,
+        useCdiscLibrary: action.updateObj === undefined ? !state.useCdiscLibrary : action.updateObj.status,
+    };
 };
 
 const handleDeleteControlledTerminology = (state, action) => {
-    if (state.currentView !== 'packages') {
-        let newState = state;
-        if (action.deleteObj.ctIds.includes(state.codeLists.packageId)) {
-            newState.currentView = 'packages';
-            newState.codeLists.packageId = undefined;
-            newState.codedValues.codeListId = undefined;
-        }
-        return newState;
-    } else {
-        return state;
+    if (state.currentView !== 'packages' && action.deleteObj.ctIds.includes(state.codeLists.packageId)) {
+        return {
+            ...state,
+            currentView: 'packages',
+            codeLists: { ...state.codeLists, packageId: undefined },
+            codedValues: { ...state.codedValues, codeListId: undefined },
+        };
     }
+    return state;
 };
 
 const tabs = (state = initialState, action) => {

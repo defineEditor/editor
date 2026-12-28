@@ -64,8 +64,6 @@ class ConnectedLinkedCodeListEditor extends React.Component {
         let selectedCodeListOid = option.value;
         if (selectedCodeListOid === this.props.row.linkedCodeListOid) {
             // when Esc is pressed, do nothing and exit editor
-            // rule disabled to show what happens if the value is not changed
-            // eslint-disable-next-line no-useless-return
             return;
         } else if (selectedCodeListOid === '') {
             // if empty row is selected, unlink the codelist if linked

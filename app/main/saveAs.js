@@ -33,7 +33,7 @@ const saveFile = async (data, originalData, options, filePath) => {
     if (filePath.endsWith('nogz')) {
         return writeGrantedFile(filePath, await createNogz(originalData), { title, filters });
     } else if (filePath.endsWith('xml')) {
-        const defineXml = createDefine(data.odm, data.odm.study.metaDataVersion.defineVersion);
+        const defineXml = createDefine(data.odm, { version: data.odm.study.metaDataVersion.defineVersion });
         const written = await writeGrantedFile(filePath, defineXml, { title, filters });
         const stylesheetLocation = data.odm && data.odm.stylesheetLocation;
         if (written !== undefined && options.addStylesheet === true && stylesheetLocation) {

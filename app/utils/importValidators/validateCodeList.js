@@ -24,8 +24,7 @@ const validateCodeList = (codeList) => {
         validateList(codeList.dataType, 'dataType', ['text', 'integer', 'float'], false, errors);
     }
     if (codeList.formatName) {
-        let issues = [];
-        issues = checkForSpecialChars(codeList.formatName, new RegExp(/[^$A-Z_0-9]/, 'gi'), 'Invalid character');
+        const issues = checkForSpecialChars(codeList.formatName, new RegExp(/[^$A-Z_0-9]/, 'gi'), 'Invalid character');
         // Check format name length is less than 32 chars
         if (codeList.formatName.length > 32) {
             let issueText = `Value length is ${codeList.formatName.length}, which exceeds 32 characters.`;

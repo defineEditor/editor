@@ -78,7 +78,6 @@ class ConnectedArmProgrammingCodeView extends React.Component {
             docObj = { documents: programmingCode.documents };
             if (context !== '') {
                 // Check for special characters
-                // eslint-disable-next-line no-control-regex
                 let issues = checkForSpecialChars(context, new RegExp(/[^\u0020-\u007f]/, 'g'));
                 if (issues.length > 0) {
                     issueContext = true;

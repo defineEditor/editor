@@ -22,7 +22,7 @@ async function deleteDefineObject (defineId) {
     try {
         await fs.unlink(file);
     } catch (err) {
-        throw new Error('Could not remove file ' + file + '.');
+        throw new Error('Could not remove file ' + file + '.', { cause: err });
     }
 }
 

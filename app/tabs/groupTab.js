@@ -87,7 +87,7 @@ class ConnectedGroupTab extends React.Component {
 
     selectGroup = (groupOid) => () => {
         if (this.props.groupOid !== groupOid) {
-            let scrollPosition = {};
+            let scrollPosition;
             if (this.props.groupOid === undefined) {
                 scrollPosition = { [this.props.groupOrder[0]]: window.scrollY };
             } else {

@@ -257,7 +257,6 @@ class ConnectedAnalysisResultEditor extends React.Component {
         // Where Clauses;
         let newWhereClauses = this.state.whereClauses;
         let whereClauseData = {};
-        let totalWcChanged = 0;
         let originalWhereClauses = {};
         Object.values(originalAnalysisResult.analysisDatasets).forEach(analysisDataset => {
             if (analysisDataset.whereClauseOid !== undefined && this.props.mdv.whereClauses.hasOwnProperty(analysisDataset.whereClauseOid)) {
@@ -326,7 +325,7 @@ class ConnectedAnalysisResultEditor extends React.Component {
             }
         });
         // Total number of where clauses changed
-        totalWcChanged = Object.keys(whereClauseData.removed).length + Object.keys(whereClauseData.added).length + Object.keys(whereClauseData.changed).length;
+        const totalWcChanged = Object.keys(whereClauseData.removed).length + Object.keys(whereClauseData.added).length + Object.keys(whereClauseData.changed).length;
 
         if (originalAnalysisResult.analysisDatasetsCommentOid !== undefined &&
             this.props.mdv.comments.hasOwnProperty(originalAnalysisResult.analysisDatasetsCommentOid)) {

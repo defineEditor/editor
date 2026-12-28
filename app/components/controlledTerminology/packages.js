@@ -222,7 +222,7 @@ class ConnectedPackages extends React.Component {
         }
 
         let externalCts = Object.values(cts).map(ct => {
-            let terminologyType = '';
+            let terminologyType;
             if (ct.label.toLowerCase().includes('glossary')) {
                 terminologyType = 'Glossary';
             } else {

@@ -144,8 +144,6 @@ const LoadFromXpt = (props) => {
                 cvAttrs.push(escapeValue(item.codeList) + ',' + escapeValue(item.value));
             });
             codedValueData = cvAttrs.join('\n');
-        } else {
-            codedValueData = '';
         }
         props.onFinish(varData, datasetData, codedValueData);
     };

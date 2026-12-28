@@ -26,6 +26,7 @@ const findBrowser = () => {
 function standIn (files) {
     const store = new Map(Object.entries(files).map(([name, data]) => [name, Uint8Array.from(atob(data), c => c.charCodeAt(0))]));
     let callbacks = 0;
+    window.readStoredFile = name => (store.has(name) ? new TextDecoder().decode(store.get(name)) : undefined);
     window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => {} };
     window.__TAURI_INTERNALS__ = {
         metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } },
@@ -43,6 +44,7 @@ function standIn (files) {
                 case 'plugin:fs|read_text_file':
                     if (!store.has(file)) throw new Error('No such file (os error 2)');
                     return store.get(file).slice().buffer;
+                case 'write_user_file':
                 case 'plugin:fs|write_file':
                 case 'plugin:fs|write_text_file':
                     store.set(file, new Uint8Array(args));
@@ -53,6 +55,10 @@ function standIn (files) {
                     return null;
                 case 'plugin:fs|read_dir':
                     return [];
+                // The file which the test wants to be chosen
+                case 'plugin:dialog|open':
+                case 'plugin:dialog|save':
+                    return window.chosenFile ?? null;
                 case 'plugin:event|listen':
                     return ++callbacks;
                 default:
