@@ -21,6 +21,15 @@ pub fn is_web(href: &str) -> bool {
         .any(|scheme| lower.starts_with(scheme))
 }
 
+/// Opens a link of the application in the browser or mail program
+#[tauri::command]
+pub async fn open_link(url: String) -> Result<(), String> {
+    if !is_web(&url) {
+        return Err("Only web and e-mail links can be opened".into());
+    }
+    open::that_detached(url).map_err(|e| e.to_string())
+}
+
 fn unescape(value: &str) -> String {
     let mut result = String::with_capacity(value.len());
     let mut rest = value;

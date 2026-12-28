@@ -277,7 +277,7 @@ pub async fn write_stylesheet(
 #[tauri::command]
 pub async fn open_document(app: AppHandle, path: String) -> Result<(), String> {
     let file = document(&app.fs_scope(), Path::new(&path))?;
-    tauri_plugin_opener::open_path(file, None::<&str>).map_err(|e| e.to_string())
+    open::that_detached(file).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

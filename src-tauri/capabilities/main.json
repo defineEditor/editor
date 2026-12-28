@@ -29,10 +29,7 @@
     "dialog:allow-open",
     "dialog:allow-save",
     "dialog:allow-message",
-    {
-      "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "http://*" }, { "url": "https://*" }, { "url": "mailto:*" }]
-    },
+    "allow-open-link",
     "fs:allow-read-file",
     "fs:allow-read-text-file",
     "fs:allow-write-file",

@@ -186,7 +186,7 @@ pub fn message(app: &AppHandle, label: &str, title: &str, text: &str) {
 
 fn follow(app: &AppHandle, label: &str, base: Option<&Path>, href: &str) {
     if links::is_web(href) {
-        if let Err(error) = tauri_plugin_opener::open_url(href, None::<&str>) {
+        if let Err(error) = open::that_detached(href) {
             message(app, label, "Link not opened", &error.to_string());
         }
         return;

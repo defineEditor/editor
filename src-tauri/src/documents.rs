@@ -132,7 +132,7 @@ pub fn navigation(target: &Url) -> bool {
     }
     if links::is_web(target.as_str()) {
         let address = target.to_string();
-        std::thread::spawn(move || tauri_plugin_opener::open_url(address, None::<&str>));
+        std::thread::spawn(move || open::that_detached(address));
     }
     false
 }
@@ -148,7 +148,7 @@ pub fn closed(app: &AppHandle, label: &str) {
 pub fn open(app: &AppHandle, path: &Path, fragment: &str) -> Result<(), String> {
     let file = files::document(&app.fs_scope(), path)?;
     if !is_pdf(&file) {
-        return tauri_plugin_opener::open_path(file, None::<&str>).map_err(|e| e.to_string());
+        return open::that_detached(file).map_err(|e| e.to_string());
     }
     let label = preview::next_label("doc");
     let documents = app.state::<Documents>();

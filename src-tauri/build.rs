@@ -6,6 +6,7 @@ fn main() {
             "write_user_file",
             "write_stylesheet",
             "open_document",
+            "open_link",
             "show_preview",
             "export_document",
             "show_document",

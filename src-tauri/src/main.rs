@@ -13,6 +13,7 @@ mod macos;
 mod old_data;
 mod pdf;
 mod preview;
+mod scope;
 
 use std::{ffi::OsString, path::PathBuf};
 
@@ -82,13 +83,7 @@ fn main() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        // Keeps what the user has chosen in dialogs accessible after a restart (must follow fs)
-        .plugin(tauri_plugin_persisted_scope::init())
-        .plugin(
-            tauri_plugin_opener::Builder::new()
-                .open_js_links_on_click(false)
-                .build(),
-        )
+        .plugin(scope::init())
         .plugin(
             tauri::plugin::Builder::<tauri::Wry, ()>::new("navigation-guard")
                 .on_navigation(may_load)
@@ -157,6 +152,7 @@ fn main() {
             files::write_user_file,
             files::write_stylesheet,
             files::open_document,
+            links::open_link,
             preview::show_preview,
             export::export_document,
             documents::show_document,

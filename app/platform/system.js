@@ -1,6 +1,6 @@
 // @ts-check
 // shell.openExternal and clipboard
-import { openUrl } from '@tauri-apps/plugin-opener';
+import { invoke } from '@tauri-apps/api/core';
 import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { report } from './report.js';
 
@@ -12,7 +12,7 @@ export const shell = {
             if (!allowedProtocols.includes(new URL(url).protocol)) {
                 throw new Error('Only web and e-mail links can be opened');
             }
-            await openUrl(url);
+            await invoke('open_link', { url });
         } catch (error) {
             report(`Could not open ${url}: ${error.message || error}`, error);
         }

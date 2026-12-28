@@ -11,10 +11,7 @@
     "core:window:allow-set-theme",
     "core:window:allow-destroy",
     "clipboard-manager:allow-write-text",
-    {
-      "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "http://*" }, { "url": "https://*" }, { "url": "mailto:*" }]
-    },
+    "allow-open-link",
     "fs:allow-read-file",
     "fs:allow-read-text-file",
     "fs:allow-mkdir",
