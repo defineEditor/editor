@@ -14,7 +14,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import clone from 'utils/clone.js';
-import { ipcRenderer, appInfo } from 'platform';
+import { bus, appInfo } from 'platform';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -167,8 +167,8 @@ const ModalSearchStudies = (props) => {
         }
         let defineId = searchStack.current.shift();
         setProgressValue((totalDefines.current - Object.keys(searchStack.current).length) / totalDefines.current * 100);
-        ipcRenderer.once('loadDefineObjectForSearch', handleSearch);
-        ipcRenderer.send('loadDefineObject', defineId, 'search');
+        bus.once('loadDefineObjectForSearch', handleSearch);
+        bus.send('loadDefineObject', defineId, 'search');
     };
 
     const onClose = (event, selectedItem) => {

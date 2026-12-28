@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import deepEqual from 'utils/equal.js';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -78,13 +78,13 @@ class GeneralOrderEditor extends React.Component {
 
     componentDidMount () {
         if (this.props.xptOrder) {
-            ipcRenderer.on('xptMetadata', this.sortAsInXpt);
+            bus.on('xptMetadata', this.sortAsInXpt);
         }
     }
 
     componentWillUnmount () {
         if (this.props.xptOrder) {
-            ipcRenderer.removeListener('xptMetadata', this.sortAsInXpt);
+            bus.removeListener('xptMetadata', this.sortAsInXpt);
         }
     }
 
@@ -159,7 +159,7 @@ class GeneralOrderEditor extends React.Component {
     }
 
     sortAsInXptInit = () => {
-        ipcRenderer.send('loadXptMetadata');
+        bus.send('loadXptMetadata');
     }
 
     sortAsInXpt = (event, data) => {

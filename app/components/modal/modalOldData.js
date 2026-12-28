@@ -8,7 +8,7 @@ import DialogActions from '@mui/material/DialogActions';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import saveState from 'utils/saveState.js';
 import { hasUserStudies } from 'utils/offerOldData.js';
 import { closeModal, updateMainUi } from 'actions/index.js';
@@ -36,9 +36,9 @@ const ModalOldData = ({ type, summary, atStart }) => {
         const failed = () => {
             setBusy(false);
         };
-        ipcRenderer.on('importOldDataFailed', failed);
+        bus.on('importOldDataFailed', failed);
         return () => {
-            ipcRenderer.removeListener('importOldDataFailed', failed);
+            bus.removeListener('importOldDataFailed', failed);
         };
     }, []);
 
@@ -48,7 +48,7 @@ const ModalOldData = ({ type, summary, atStart }) => {
 
     const onCopy = () => {
         setBusy(true);
-        ipcRenderer.send('importOldData');
+        bus.send('importOldData');
     };
 
     const onNever = () => {
@@ -59,7 +59,7 @@ const ModalOldData = ({ type, summary, atStart }) => {
 
     const onBackup = () => {
         saveState('noWrite');
-        ipcRenderer.send('makeBackup', { ...state.settings.backup, backupControlledTerminology: true });
+        bus.send('makeBackup', { ...state.settings.backup, backupControlledTerminology: true });
     };
 
     const onKeyDown = event => {

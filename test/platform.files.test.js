@@ -5,7 +5,7 @@ import Jszip from 'jszip';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appInfo } from 'platform/appInfo.js';
 import { setFsBackend } from 'platform/fs.js';
-import { ipcRenderer } from 'platform/report.js';
+import { bus } from 'platform/report.js';
 import { initStores, Store } from 'platform/store.js';
 import { recoverDataFiles } from 'platform/restore.js';
 import { dialog } from 'platform/dialog.js';
@@ -37,11 +37,11 @@ vi.mock('platform/native.js', () => ({
     copyOldData: vi.fn(),
 }));
 
-const next = channel => new Promise(resolve => ipcRenderer.once(channel, (event, ...args) => resolve(args)));
+const next = channel => new Promise(resolve => bus.once(channel, (event, ...args) => resolve(args)));
 const settled = () => new Promise(resolve => setTimeout(resolve, 30));
 const send = async (channel, reply, ...args) => {
     const result = next(reply);
-    ipcRenderer.send(channel, ...args);
+    bus.send(channel, ...args);
     return result;
 };
 const encode = text => new TextEncoder().encode(text);
@@ -68,7 +68,7 @@ beforeAll(async () => {
     odm = await loadSyntheticOdm();
     appInfo.dataDir = '/data';
     appInfo.version = '9.9.9-test';
-    ipcRenderer.on('snackbar', (event, data) => snackbars.push(data));
+    bus.on('snackbar', (event, data) => snackbars.push(data));
     await registerHandlers();
 });
 
@@ -215,7 +215,7 @@ describe('review comments', () => {
     it('fills the template and adds the extension', async () => {
         template();
         saveTo('/user/comments');
-        ipcRenderer.send('exportReviewComments', exportData());
+        bus.send('exportReviewComments', exportData());
         await vi.waitFor(() => expect(memory.files.has('/user/comments.xlsx')).toBe(true), { timeout: 10000 });
         const workbook = await unzip(memory.files.get('/user/comments.xlsx'));
         expect(workbook['xl/worksheets/sheet2.xml']).toContain('>ST</t>');
@@ -225,12 +225,12 @@ describe('review comments', () => {
 
     it('writes nothing when cancelled and reports a failure', async () => {
         template();
-        ipcRenderer.send('exportReviewComments', exportData());
+        bus.send('exportReviewComments', exportData());
         await settled();
         expect(memory.files.size).toBe(0);
         memory.failures.userWrite = 'disk full';
         saveTo('/user/comments.xlsx');
-        ipcRenderer.send('exportReviewComments', exportData());
+        bus.send('exportReviewComments', exportData());
         await vi.waitFor(() => expect(snackbars.map(s => s.message).join()).toContain('disk full'), { timeout: 10000 });
         vi.unstubAllGlobals();
     });
@@ -245,7 +245,7 @@ describe('study export and import', () => {
     it('exports and imports a study, renaming used IDs', async () => {
         await addDefine();
         saveTo('/user/study.stgz');
-        ipcRenderer.send('exportStudy', exportObject());
+        bus.send('exportStudy', exportObject());
         await vi.waitFor(() => expect(memory.files.has('/user/study.stgz')).toBe(true));
 
         open('/user/study.stgz');
@@ -260,7 +260,7 @@ describe('study export and import', () => {
 
     it('does not export an incomplete study', async () => {
         saveTo('/user/study.stgz');
-        ipcRenderer.send('exportStudy', exportObject());
+        bus.send('exportStudy', exportObject());
         await vi.waitFor(() => expect(dialog.showMessageBox).toHaveBeenCalled());
         await settled();
         expect(dialog.showSaveDialog).not.toHaveBeenCalled();
@@ -300,7 +300,7 @@ describe('deleting files', () => {
         memory.files.set('/data/controlledTerminology/a.zip', encode('a'));
         memory.files.set('/data/state.json', encode('{}'));
         memory.files.set('/user/b.zip', encode('b'));
-        ipcRenderer.send('deleteFiles', ['/data/controlledTerminology/a.zip', '/data/controlledTerminology/../state.json', '/user/b.zip']);
+        bus.send('deleteFiles', ['/data/controlledTerminology/a.zip', '/data/controlledTerminology/../state.json', '/user/b.zip']);
         await vi.waitFor(() => expect(snackbars).toHaveLength(1));
         expect([...memory.files.keys()].sort()).toEqual(['/data/state.json', '/user/b.zip']);
     });
@@ -326,7 +326,7 @@ describe('backups', () => {
     const load = async (content) => {
         memory.files.set('/user/backup.zip', content);
         open('/user/backup.zip');
-        ipcRenderer.send('loadBackup', settings);
+        bus.send('loadBackup', settings);
         await vi.waitFor(() => expect(restartApp.mock.calls.length + snackbars.length).toBeGreaterThan(0));
     };
 
@@ -334,7 +334,7 @@ describe('backups', () => {
         current();
         memory.files.set('/data/defines/D9.nogz.abc.tmp', encode('leftover'));
         saveTo('/user/full');
-        ipcRenderer.send('makeBackup', settings);
+        bus.send('makeBackup', settings);
         await vi.waitFor(() => expect(snackbars[0]).toMatchObject({ type: 'success' }));
         const backup = memory.files.get('/user/full.zip');
         expect(Object.keys(await unzip(backup)).sort()).toEqual(['controlledTerminology/old.zip', 'state.json', 'studies/D9.nogz']);
@@ -352,12 +352,12 @@ describe('backups', () => {
 
     it('does not report a failed or cancelled backup as made', async () => {
         current();
-        ipcRenderer.send('makeBackup', settings);
+        bus.send('makeBackup', settings);
         await settled();
         expect(snackbars).toEqual([]);
         memory.failures.userWrite = 'disk full';
         saveTo('/user/full.zip');
-        ipcRenderer.send('makeBackup', settings);
+        bus.send('makeBackup', settings);
         await vi.waitFor(() => expect(snackbars).toHaveLength(1));
         expect(snackbars[0]).toMatchObject({ type: 'error', message: expect.stringContaining('disk full') });
     });
@@ -457,7 +457,7 @@ describe('backups', () => {
             return [...new Set(['defines', ...Object.keys(files).map(name => name.split('/')[0])])];
         });
         const run = async () => {
-            ipcRenderer.send('importOldData');
+            bus.send('importOldData');
             await vi.waitFor(() => expect(restartApp.mock.calls.length + dialog.showMessageBox.mock.calls.length).toBeGreaterThan(0));
             await settled();
         };
@@ -511,7 +511,7 @@ describe('backups', () => {
 
     it('does nothing when the user does not confirm', async () => {
         dialog.showMessageBox.mockResolvedValue({ response: 1 });
-        ipcRenderer.send('loadBackup', settings);
+        bus.send('loadBackup', settings);
         await settled();
         expect(dialog.showOpenDialog).not.toHaveBeenCalled();
     });
@@ -535,24 +535,24 @@ describe('backups', () => {
         memory.files.set('/backup/backup.0.zip', encode('previous'));
         memory.failures.userWrite = 'disk full';
         const finished = vi.fn();
-        ipcRenderer.once('backupFinished', finished);
-        ipcRenderer.send('autoBackup', settings);
+        bus.once('backupFinished', finished);
+        bus.send('autoBackup', settings);
         await vi.waitFor(() => expect(snackbars).toHaveLength(1));
         expect(finished).not.toHaveBeenCalled();
         expect(memory.text('/backup/backup.0.zip')).toBe('previous');
-        ipcRenderer.removeListener('backupFinished', finished);
+        bus.removeListener('backupFinished', finished);
     });
 
     it('asks for a backup folder without access', async () => {
         current();
         memory.access.forbidden = file => file.startsWith('/backup');
         const finished = vi.fn();
-        ipcRenderer.once('backupFinished', finished);
-        ipcRenderer.send('autoBackup', settings);
+        bus.once('backupFinished', finished);
+        bus.send('autoBackup', settings);
         await vi.waitFor(() => expect(snackbars).toHaveLength(1));
         expect(dialog.showOpenDialog).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: '/backup' }));
         expect(finished).not.toHaveBeenCalled();
-        ipcRenderer.removeListener('backupFinished', finished);
+        bus.removeListener('backupFinished', finished);
     });
 });
 
@@ -572,13 +572,13 @@ describe('controlled terminology', () => {
         const channels = ['scanCtFolderStarted', 'scanCtFolderFinishedFile', 'scanCtFolderError', 'ctFolderError', 'controlledTerminologyData'];
         const listeners = channels.map(channel => {
             const listener = (event, ...args) => events.push([channel, ...args]);
-            ipcRenderer.on(channel, listener);
+            bus.on(channel, listener);
             return [channel, listener];
         });
         return {
             done: () => vi.waitFor(() => expect(events.map(e => e[0])).toContain('controlledTerminologyData')),
             events,
-            stop: () => listeners.forEach(([channel, listener]) => ipcRenderer.removeListener(channel, listener)),
+            stop: () => listeners.forEach(([channel, listener]) => bus.removeListener(channel, listener)),
         };
     };
 
@@ -589,7 +589,7 @@ describe('controlled terminology', () => {
         memory.files.set('/ct/sub/broken.xml', encode('<ODM>'));
         memory.files.set('/ct/readme.txt', encode('no'));
         const ct = collect();
-        ipcRenderer.send('scanControlledTerminologyFolder', '/ct');
+        bus.send('scanControlledTerminologyFolder', '/ct');
         await ct.done();
         ct.stop();
         expect(ct.events[0]).toEqual(['scanCtFolderStarted', 4]);
@@ -624,12 +624,12 @@ describe('controlled terminology', () => {
 
     it('adds chosen files and sends nothing on cancel', async () => {
         const ct = collect();
-        ipcRenderer.send('addControlledTerminology');
+        bus.send('addControlledTerminology');
         await settled();
         expect(ct.events).toEqual([]);
         memory.files.set('/ct/a.xml', encode(ctXml('CDISC_CT.SYN.A')));
         open('/ct/a.xml');
-        ipcRenderer.send('addControlledTerminology');
+        bus.send('addControlledTerminology');
         await ct.done();
         ct.stop();
         expect(ct.events.map(e => e[0])).toEqual(['scanCtFolderStarted', 'scanCtFolderFinishedFile', 'controlledTerminologyData']);
@@ -640,7 +640,7 @@ describe('controlled terminology', () => {
         memory.failures.writeFile = 'disk full';
         const ct = collect();
         open('/ct/a.xml');
-        ipcRenderer.send('addControlledTerminology');
+        bus.send('addControlledTerminology');
         await ct.done();
         ct.stop();
         expect(ct.events).toContainEqual(['scanCtFolderError', expect.stringContaining('disk full')]);
@@ -650,11 +650,11 @@ describe('controlled terminology', () => {
     it('asks for a folder without access and ends the scan if cancelled or unreadable', async () => {
         memory.access.forbidden = file => file.startsWith('/ct');
         const ct = collect();
-        ipcRenderer.send('scanControlledTerminologyFolder', '/ct');
+        bus.send('scanControlledTerminologyFolder', '/ct');
         await settled();
         expect(dialog.showOpenDialog).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: '/ct', recursive: true }));
         expect(ct.events).toEqual([]);
-        ipcRenderer.send('scanControlledTerminologyFolder', '/nowhere');
+        bus.send('scanControlledTerminologyFolder', '/nowhere');
         await vi.waitFor(() => expect(ct.events.map(e => e[0])).toEqual(['ctFolderError']));
         ct.stop();
     });
@@ -741,7 +741,7 @@ describe('XPT metadata', () => {
 
 describe('opening linked files', () => {
     const openLink = async (link, location = '/user/define') => {
-        ipcRenderer.send('openFileInExternalApp', location, link);
+        bus.send('openFileInExternalApp', location, link);
         await settled();
     };
 
@@ -773,7 +773,7 @@ describe('opening linked files', () => {
 
 describe('previews and linked PDF documents', () => {
     const emit = async (channel, ...args) => {
-        ipcRenderer.send(channel, ...args);
+        bus.send(channel, ...args);
         await settled();
     };
 

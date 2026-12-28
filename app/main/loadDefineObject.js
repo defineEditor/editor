@@ -33,9 +33,9 @@ async function loadDefineObject (windowObj, defineId, id, pathToFile) {
         let contents = await /** @type {import('jszip').JSZipObject} */ (zip.file('odm.json')).async('string');
         result.odm = JSON.parse(contents);
         if (id === 'import') {
-            windowObj.webContents.send('loadDefineObjectForImport', result, id);
+            windowObj.send('loadDefineObjectForImport', result, id);
         } else {
-            windowObj.webContents.send('loadDefineObjectForSearch', result, id);
+            windowObj.send('loadDefineObjectForSearch', result, id);
         }
     } else if (id !== 'import') {
         await Promise.all(files.map(async (file) => {
@@ -43,9 +43,9 @@ async function loadDefineObject (windowObj, defineId, id, pathToFile) {
             result[file.replace(/\.json$/, '')] = JSON.parse(contents);
         }));
         if (pathToFile !== undefined) {
-            windowObj.webContents.send('define', result, pathToFile);
+            windowObj.send('define', result, pathToFile);
         } else {
-            windowObj.webContents.send('loadDefineObjectToRender', result, id);
+            windowObj.send('loadDefineObjectToRender', result, id);
         }
     }
 

@@ -34,7 +34,7 @@ const readContents = async (mainWindow, openDialogResult) => {
             }
         }));
 
-        mainWindow.webContents.send('xptMetadata', metadata);
+        mainWindow.send('xptMetadata', metadata);
     }
 };
 

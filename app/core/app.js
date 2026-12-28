@@ -14,7 +14,7 @@
 
 import { Component, Suspense } from 'react';
 import { connect } from 'react-redux';
-import { ipcRenderer, appInfo, report } from 'platform';
+import { bus, appInfo, report } from 'platform';
 import { forgetProducts } from 'library/cache.js';
 import AppTheme from 'core/theme.js';
 import ModalRoot from 'components/modal/modalRoot.js';
@@ -117,7 +117,7 @@ class ConnectedApp extends Component {
             this.props.changePage({
                 page: 'studies',
             });
-            ipcRenderer.once('reviewWindowData', (event, data) => {
+            bus.once('reviewWindowData', (event, data) => {
                 if (data.selectedItem !== undefined) {
                     this.props.updateSearchInfo({
                         matchedStudies: {},
@@ -132,10 +132,10 @@ class ConnectedApp extends Component {
                     origin: 'reviewInNewWindow',
                 });
             });
-            ipcRenderer.send('reviewWindowGetData');
+            bus.send('reviewWindowGetData');
         } else {
             // Comparing to other event listeners which are defined in index.js, this one needs to be here, so that CDISC Library object can be used
-            ipcRenderer.on('quit', this.handleQuitApplication);
+            bus.on('quit', this.handleQuitApplication);
             if (this.props.showInitialMessage) {
                 this.props.openModal({
                     type: 'INITIAL_MESSAGE',
@@ -143,10 +143,10 @@ class ConnectedApp extends Component {
                 });
             }
             if (!this.props.sampleStudyCopied) {
-                ipcRenderer.once('sampleStudyCopied', (event) => {
+                bus.once('sampleStudyCopied', (event) => {
                     this.props.updateMainUi({ sampleStudyCopied: true });
                 });
-                ipcRenderer.send('copySampleStudy');
+                bus.send('copySampleStudy');
             }
             offerOldData();
             this.startCdiscLibrary();
@@ -161,7 +161,7 @@ class ConnectedApp extends Component {
                 compareDate = new Date(compareDate.setDate(lastBackupDate.getDate() + this.props.backup.backupInterval));
                 // Perform backup once per time interval
                 if ((new Date() > compareDate)) {
-                    ipcRenderer.send('autoBackup', this.props.backup);
+                    bus.send('autoBackup', this.props.backup);
                 }
             }
         }
@@ -171,7 +171,7 @@ class ConnectedApp extends Component {
         window.removeEventListener('keydown', this.onKeyDown);
         window.removeEventListener('dragover', this.onDragOver);
         window.removeEventListener('drop', this.onDrop);
-        ipcRenderer.removeListener('quit', this.handleQuitApplication);
+        bus.removeListener('quit', this.handleQuitApplication);
     }
 
     componentDidUpdate (prevProps) {
@@ -241,7 +241,7 @@ class ConnectedApp extends Component {
 
     openWithStylesheet = (event) => {
         const updatedOdm = getUpdatedDefineBeforeSave(this.props.odm);
-        ipcRenderer.send('openWithStylesheet', updatedOdm.odm, this.props.pathToDefine);
+        bus.send('openWithStylesheet', updatedOdm.odm, this.props.pathToDefine);
     };
 
     onKeyDown = (event) => {
@@ -273,7 +273,7 @@ class ConnectedApp extends Component {
         if (file && (file.type === 'text/xml' || /\.xml$/i.test(file.name))) {
             // The webview does not reveal where the file is, so its content is read here
             file.arrayBuffer().then(
-                content => ipcRenderer.send('openDroppedFile', new Uint8Array(content)),
+                content => bus.send('openDroppedFile', new Uint8Array(content)),
                 error => report(`Could not read ${file.name}: ${error.message}`, error),
             );
         }
@@ -288,7 +288,7 @@ class ConnectedApp extends Component {
     }
 
     findInPage = () => {
-        ipcRenderer.send('openFindInPage');
+        bus.send('openFindInPage');
     }
 
     render () {

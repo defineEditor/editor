@@ -97,17 +97,17 @@ const importStudyData = async (mainWindow, idObject, openDialogResult) => {
             // Delete the data from the object as it is not needed anymore
             newDefineIds.forEach(defineId => { delete defines[defineId].data; });
             if (Object.keys(study).length > 0 && Object.keys(defines).length > 0) {
-                mainWindow.webContents.send('importedStudyData', { study, defines });
+                mainWindow.send('importedStudyData', { study, defines });
             } else {
-                mainWindow.webContents.send('importedStudyData', {}, 'Could not read study or define data.');
+                mainWindow.send('importedStudyData', {}, 'Could not read study or define data.');
             }
         } else {
             // User cancelled import
             // Send a response as there is an event listener waiting for result
-            mainWindow.webContents.send('importedStudyData');
+            mainWindow.send('importedStudyData');
         }
     } catch (error) {
-        mainWindow.webContents.send('importedStudyData', {}, error.message);
+        mainWindow.send('importedStudyData', {}, error.message);
     }
 };
 
@@ -120,7 +120,7 @@ const importStudy = async (mainWindow, idObject) => {
             properties: ['openFile'],
         });
     } catch (error) {
-        mainWindow.webContents.send('importedStudyData', {}, error.message);
+        mainWindow.send('importedStudyData', {}, error.message);
         return;
     }
     await importStudyData(mainWindow, idObject, result);

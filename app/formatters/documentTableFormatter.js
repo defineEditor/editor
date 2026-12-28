@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
-import { path, ipcRenderer } from 'platform';
+import { path, bus } from 'platform';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -52,7 +52,7 @@ const CustomTableCell = withStyles(TableCell, theme => ({
 class DocumentTableFormatter extends React.Component {
     openPdf = (event) => {
         event.preventDefault();
-        ipcRenderer.send('openDocument', path.dirname(this.props.pathToDefine), event.target.attributes[0].value, { pdfViewer: this.props.pdfViewer });
+        bus.send('openDocument', path.dirname(this.props.pathToDefine), event.target.attributes[0].value, { pdfViewer: this.props.pdfViewer });
     }
 
     getDocuments = () => {

@@ -19,13 +19,13 @@ import loadDefineObject from './loadDefineObject.js';
 
 function sendToRender (mainWindow, pathToDefineXml) {
     return function (data) {
-        mainWindow.webContents.send('define', data, pathToDefineXml);
+        mainWindow.send('define', data, pathToDefineXml);
     };
 }
 
 function sendErrorToRender (mainWindow) {
     return function (errorObject) {
-        mainWindow.webContents.send('defineReadError', errorObject.message);
+        mainWindow.send('defineReadError', errorObject.message);
     };
 }
 

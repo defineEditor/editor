@@ -76,7 +76,7 @@ function parseDocumentCollection (documentsRaw) {
  */
 function parseTranslatedText (item) {
     /** @type {Partial<T.TranslatedText>} */
-    let args = {};
+    let args;
     const text = item.translatedText[0];
     if (typeof text === 'string') {
         args = {

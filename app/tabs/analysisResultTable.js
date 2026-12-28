@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import { path, ipcRenderer } from 'platform';
+import { path, bus } from 'platform';
 import store from 'store/index.js';
 import Grid from '@mui/material/Grid';
 import Tooltip from '@mui/material/Tooltip';
@@ -73,7 +73,7 @@ const openPdf = (event) => {
     const state = store.getState();
     const pathToDefine = state.present.defines.byId[state.present.odm.defineId].pathToFile || '';
     const pdfViewer = state.present.settings.general.pdfViewer;
-    ipcRenderer.send('openDocument', path.dirname(pathToDefine), event.target.attributes[0].value, { pdfViewer });
+    bus.send('openDocument', path.dirname(pathToDefine), event.target.attributes[0].value, { pdfViewer });
 };
 
 class ConnectedAnalysisResultTable extends React.Component {

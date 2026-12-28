@@ -14,7 +14,7 @@
 
 import { connect } from 'react-redux';
 import React from 'react';
-import { ipcRenderer, shortcutLabel } from 'platform';
+import { bus, shortcutLabel } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import DOMPurify from 'dompurify';
 import Grid from '@mui/material/Grid';
@@ -251,7 +251,7 @@ class ConnectedReviewCommentTab extends React.Component {
         let data = this.getReviewCommentData(reviewComments, 'allComments', true, mdv, undefined, true, this.props.removeHtmlTagsInCommentsExport);
         let panelStats = this.getPanelStats(data);
         exportData['allComments'] = { data, panelStats };
-        ipcRenderer.send('exportReviewComments', exportData);
+        bus.send('exportReviewComments', exportData);
     }
 
     getReviewCommentData = (reviewComments, panelId, showResolved, mdv, searchString, extendedFormat, removeHtmlTagsInCommentsExport) => {

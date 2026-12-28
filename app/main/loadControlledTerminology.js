@@ -38,7 +38,7 @@ const loadControlledTerminology = async (mainWindow, ctToLoad) => {
         }
     }
 
-    mainWindow.webContents.send('loadControlledTerminologyToRender', stdCodeLists);
+    mainWindow.send('loadControlledTerminologyToRender', stdCodeLists);
 };
 
 export default loadControlledTerminology;

@@ -19,7 +19,7 @@ const sendToRender = (mainWindow, title, options, openDialogResult) => {
     const { filePaths, canceled } = openDialogResult;
     if (!canceled && filePaths !== undefined && filePaths.length > 0) {
         let id = options && options.id;
-        mainWindow.webContents.send('selectedFile', filePaths[0], title, id);
+        mainWindow.send('selectedFile', filePaths[0], title, id);
     }
 };
 

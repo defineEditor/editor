@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { path, ipcRenderer } from 'platform';
+import { path, bus } from 'platform';
 import store from 'store/index.js';
 import { withStyles } from 'tss-react/mui';
 
@@ -27,7 +27,7 @@ const openPdf = (event) => {
     const state = store.getState();
     const pathToDefine = state.present.defines.byId[state.present.odm.defineId].pathToFile || '';
     const pdfViewer = state.present.settings.general.pdfViewer;
-    ipcRenderer.send('openDocument', path.dirname(pathToDefine), event.target.attributes[0].value, { pdfViewer });
+    bus.send('openDocument', path.dirname(pathToDefine), event.target.attributes[0].value, { pdfViewer });
 };
 
 class DocumentFormatter extends React.Component {

@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
@@ -75,12 +75,12 @@ class ConnectedEditor extends React.Component {
     componentDidMount () {
         // If the currently loaded define is different, load the specified define
         if (this.props.changePageOrigin === 'searchStudies') {
-            ipcRenderer.send('loadDefineObject', this.props.currentDefineId, 'searchStudies');
+            bus.send('loadDefineObject', this.props.currentDefineId, 'searchStudies');
         } else if (this.props.changePageOrigin === 'reviewInNewWindow') {
-            ipcRenderer.send('loadDefineObject', this.props.currentDefineId, this.props.changePageOrigin);
+            bus.send('loadDefineObject', this.props.currentDefineId, this.props.changePageOrigin);
         } else if (this.props.currentDefineId !== this.props.loadedDefineId && this.props.currentDefineId) {
             // If the currently loaded define is different, load the correct one
-            ipcRenderer.send('loadDefineObject', this.props.currentDefineId, 'initialLoad');
+            bus.send('loadDefineObject', this.props.currentDefineId, 'initialLoad');
         }
     }
 

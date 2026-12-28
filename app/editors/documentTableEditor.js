@@ -14,7 +14,7 @@
 
 import React from 'react';
 import clone from 'utils/clone.js';
-import { path, ipcRenderer } from 'platform';
+import { path, bus } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import classNames from 'utils/classNames.js';
 import Typography from '@mui/material/Typography';
@@ -107,11 +107,11 @@ class DocumentTableEditor extends React.Component {
 
     componentDidMount () {
         this.rootRef.current.focus();
-        ipcRenderer.on('selectedFile', this.setPathToFile);
+        bus.on('selectedFile', this.setPathToFile);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('selectedFile', this.setPathToFile);
+        bus.removeListener('selectedFile', this.setPathToFile);
     }
 
     setPathToFile = (event, pathToFile, title, id) => {
@@ -166,7 +166,7 @@ class DocumentTableEditor extends React.Component {
         if (this.state.leafs[id].href && this.props.pathToDefine) {
             initialFolder = join(dirname(this.props.pathToDefine), this.state.leafs[id].href);
         }
-        ipcRenderer.send('selectFile', 'Select Path to Document',
+        bus.send('selectFile', 'Select Path to Document',
             { initialFolder, type: 'openFile', id }
         );
     };

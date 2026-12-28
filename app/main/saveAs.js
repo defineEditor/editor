@@ -64,10 +64,10 @@ const saveAs = async (mainWindow, data, originalData, options) => {
             savedPath = (await saveFile(data, originalData, options, filePath)) || savedPath;
         }
     } finally {
-        mainWindow.webContents.send('fileSavedAs', savedPath);
+        mainWindow.send('fileSavedAs', savedPath);
         // There is one snackbar: this follows, and repeats, the message about the saved file
         if (lacksLinks(savedPath)) {
-            mainWindow.webContents.send('snackbar', { type: 'info', message: `File saved to ${savedPath}. ${noLinksMessage}` });
+            mainWindow.send('snackbar', { type: 'info', message: `File saved to ${savedPath}. ${noLinksMessage}` });
         }
     }
 };

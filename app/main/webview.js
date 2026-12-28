@@ -1,7 +1,7 @@
 // @ts-check
-// The former Electron main process: the same handlers and channel names, running in the webview.
+// The handlers of files, windows and exports: the interface calls them through the bus
 import {
-    appInfo, ipcRenderer, report, flushStores, currentWindow, openReviewWindow, takeReviewData, showPreview,
+    appInfo, bus, report, flushStores, currentWindow, openReviewWindow, takeReviewData, showPreview,
 } from 'platform';
 import loadDefineObject from './loadDefineObject.js';
 import writeDefineObject from './writeDefineObject.js';
@@ -28,9 +28,9 @@ import openWithStylesheet from './openWithStylesheet.js';
 import FindInPage from './findInPage.js';
 import importOldData from './importOldData.js';
 
-// Stands in for the BrowserWindow the handlers were written for
+// The window which the handlers answer to
 const mainWindow = {
-    webContents: { send: (channel, ...args) => ipcRenderer.send(channel, ...args) },
+    send: (channel, ...args) => bus.send(channel, ...args),
     setTitle: title => currentWindow.setTitle(title),
 };
 
@@ -43,7 +43,7 @@ const queued = (task) => {
 };
 
 const handle = (channel, handler) => {
-    ipcRenderer.on(channel, async (event, ...args) => {
+    bus.on(channel, async (event, ...args) => {
         try {
             await handler(...args);
         } catch (error) {
@@ -53,7 +53,7 @@ const handle = (channel, handler) => {
 };
 
 const quit = () => {
-    ipcRenderer.send('quit');
+    bus.send('quit');
 };
 
 export async function registerHandlers () {
@@ -72,7 +72,7 @@ export async function registerHandlers () {
         handle('reviewWindowGetData', () => {
             const data = takeReviewData();
             if (data !== undefined) {
-                ipcRenderer.send('reviewWindowData', data);
+                bus.send('reviewWindowData', data);
             }
         });
         return;
@@ -88,7 +88,7 @@ export async function registerHandlers () {
             await queued(() => writeDefineObject(mainWindow, defineObject, backupFlag));
         } catch (error) {
             // Nobody may treat this or a later write as the confirmation of the failed one
-            ipcRenderer.removeAllListeners('writeDefineObjectFinished');
+            bus.removeAllListeners('writeDefineObjectFinished');
             throw error;
         }
     });
@@ -125,7 +125,7 @@ export async function registerHandlers () {
     });
     await currentWindow.onCloseRequested(() => {
         // Without the app's listener (it failed to start) the window just closes
-        if (ipcRenderer.listenerCount('quit') === 0) {
+        if (bus.listenerCount('quit') === 0) {
             return true;
         }
         quit();

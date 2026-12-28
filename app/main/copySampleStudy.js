@@ -31,7 +31,7 @@ async function copySampleStudy (mainWindow) {
         throw new Error('Failed reading the sample study');
     }
     await fs.writeFile(destinationFile, new Uint8Array(await response.arrayBuffer()));
-    mainWindow.webContents.send('sampleStudyCopied');
+    mainWindow.send('sampleStudyCopied');
 }
 
 export default copySampleStudy;

@@ -12,7 +12,7 @@ import { recoverDataFiles } from './restore.js';
 import { report } from './report.js';
 
 export { appInfo, os } from './appInfo.js';
-export { ipcRenderer, report, flushReports } from './report.js';
+export { bus, report, flushReports } from './report.js';
 export { fs } from './fs.js';
 export { path } from './path.js';
 export { Store, flushStores, freezeStores } from './store.js';

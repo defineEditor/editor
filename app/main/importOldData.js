@@ -55,7 +55,7 @@ const importOldData = async mainWindow => {
         if (unfreeze !== undefined) {
             unfreeze();
         }
-        mainWindow.webContents.send('importOldDataFailed');
+        mainWindow.send('importOldDataFailed');
         await dialog.showMessageBox({
             type: 'error',
             title: 'The data was not copied',

@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { path, ipcRenderer } from 'platform';
+import { path, bus } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
@@ -47,11 +47,11 @@ class OtherAttributesEditor extends React.Component {
     }
 
     componentDidMount () {
-        ipcRenderer.on('selectedFile', this.setPathToFile);
+        bus.on('selectedFile', this.setPathToFile);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('selectedFile', this.setPathToFile);
+        bus.removeListener('selectedFile', this.setPathToFile);
     }
 
     setPathToFile = (event, pathToFolder, title) => {
@@ -67,7 +67,7 @@ class OtherAttributesEditor extends React.Component {
 
     selectPathToFile = () => {
         let initialFolder = path.dirname(this.props.otherAttrs.pathToFile);
-        ipcRenderer.send('selectFile', 'Select Path To Define-XML file', { initialFolder, type: 'openDirectory' });
+        bus.send('selectFile', 'Select Path To Define-XML file', { initialFolder, type: 'openDirectory' });
     };
 
     handleChange = (name) => (event) => {

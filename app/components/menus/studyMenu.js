@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -75,14 +75,14 @@ class ConnectedStudyMenu extends React.Component {
             // Remove Path to File as it is user-specific
             exportObject.defines[defineId].pathToFile = undefined;
         });
-        ipcRenderer.send('exportStudy', exportObject);
+        bus.send('exportStudy', exportObject);
         this.props.onClose();
     }
 
     import = () => {
-        ipcRenderer.once('importedStudyData', this.importData);
+        bus.once('importedStudyData', this.importData);
         // Send the list of existing DefineIds and the id of the study
-        ipcRenderer.send('importStudy', { studyId: this.props.study.id, defineIds: Object.keys(this.props.defines) });
+        bus.send('importStudy', { studyId: this.props.study.id, defineIds: Object.keys(this.props.defines) });
         this.props.onClose();
     }
 

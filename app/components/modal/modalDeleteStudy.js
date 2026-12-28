@@ -21,7 +21,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogActions from '@mui/material/DialogActions';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import Button from '@mui/material/Button';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import {
     deleteStudy,
     closeModal,
@@ -55,7 +55,7 @@ class ConnectedModalDeleteStudy extends React.Component {
             defineIds: this.props.defineIds,
         });
         this.props.defineIds.forEach(defineId => {
-            ipcRenderer.send('deleteDefineObject', defineId);
+            bus.send('deleteDefineObject', defineId);
         });
     }
 

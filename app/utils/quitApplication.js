@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import store from 'store/index.js';
 import saveState from 'utils/saveState.js';
 import {
@@ -26,7 +26,7 @@ function quitApplication (event, data) {
     if (state.ui.main.isCurrentDefineSaved === true) {
         saveState('noWrite');
         store.dispatch(appQuit());
-        ipcRenderer.send('quitConfirmed');
+        bus.send('quitConfirmed');
     } else {
         // Open a modal
         store.dispatch(

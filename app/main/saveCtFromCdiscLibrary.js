@@ -23,7 +23,7 @@ const saveCtFromCdiscLibrary = async (mainWindow, controlledTerminology) => {
         await fs.mkdir(ctFolder(), { recursive: true });
     } catch (error) {
         let msg = 'Failed creating a folder for Controlled Terminology storage: ' + ctFolder() + '. Error: ' + error;
-        mainWindow.webContents.send('ctFolderError', msg);
+        mainWindow.send('ctFolderError', msg);
         return;
     }
 
@@ -44,10 +44,10 @@ const saveCtFromCdiscLibrary = async (mainWindow, controlledTerminology) => {
         stdCodeLists[stdCodeListOdm.fileOid] = ctEntry(describeCodeLists(stdCodeListOdm), pathToCt, terminologyType);
     } catch (error) {
         let msg = 'Could not parse CDISC Controlled Terminology. Error: ' + error;
-        mainWindow.webContents.send('saveCtFromCdiscLibraryError', msg);
+        mainWindow.send('saveCtFromCdiscLibraryError', msg);
     }
 
-    mainWindow.webContents.send('controlledTerminologyData', stdCodeLists);
+    mainWindow.send('controlledTerminologyData', stdCodeLists);
 };
 
 export default saveCtFromCdiscLibrary;

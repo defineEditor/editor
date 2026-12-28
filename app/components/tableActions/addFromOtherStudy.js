@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
@@ -74,11 +74,11 @@ class addFromOtherStudyConnected extends React.Component {
     }
 
     componentDidMount () {
-        ipcRenderer.on('loadDefineObjectForImport', this.loadOdm);
+        bus.on('loadDefineObjectForImport', this.loadOdm);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('loadDefineObjectForImport', this.loadOdm);
+        bus.removeListener('loadDefineObjectForImport', this.loadOdm);
     }
 
     loadOdm = (event, data, id) => {
@@ -109,7 +109,7 @@ class addFromOtherStudyConnected extends React.Component {
             if (newDefineId === this.state.defineId) {
                 return;
             }
-            this.setState({ defineId: newDefineId, sourceOdm: {} }, () => { ipcRenderer.send('loadDefineObject', newDefineId, 'import'); });
+            this.setState({ defineId: newDefineId, sourceOdm: {} }, () => { bus.send('loadDefineObject', newDefineId, 'import'); });
         }
     };
 

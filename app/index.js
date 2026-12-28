@@ -14,7 +14,7 @@
 
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import store from 'store/index.js';
 import App from 'core/app.js';
 import backup from 'utils/backup.js';
@@ -28,12 +28,12 @@ import '@fontsource-variable/jetbrains-mono';
 import 'css/app.global.css';
 
 // Stardard events
-ipcRenderer.on('sendDefineObjectToMain', sendDefineObject);
-ipcRenderer.on('loadDefineObjectToRender', loadDefineObject);
-ipcRenderer.on('loadControlledTerminologyToRender', loadControlledTerminology);
-ipcRenderer.on('saveState', saveState);
-ipcRenderer.on('backupFinished', backup);
-ipcRenderer.on('snackbar', snackbar);
+bus.on('sendDefineObjectToMain', sendDefineObject);
+bus.on('loadDefineObjectToRender', loadDefineObject);
+bus.on('loadControlledTerminologyToRender', loadControlledTerminology);
+bus.on('saveState', saveState);
+bus.on('backupFinished', backup);
+bus.on('snackbar', snackbar);
 
 createRoot(document.getElementById('root')).render(
     <Provider store={store}>

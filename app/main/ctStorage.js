@@ -66,10 +66,10 @@ export const importCtFiles = async (mainWindow, files, errorMessage) => {
             try {
                 const { description, content } = await converter.convert(await fs.readFile(file, 'utf8'), ctInfo());
                 const pathToCt = await storeCt(description.id, content);
-                mainWindow.webContents.send('scanCtFolderFinishedFile', description.id);
+                mainWindow.send('scanCtFolderFinishedFile', description.id);
                 stdCodeLists[description.id] = ctEntry(description, pathToCt);
             } catch (error) {
-                mainWindow.webContents.send('scanCtFolderError', errorMessage(file, error));
+                mainWindow.send('scanCtFolderError', errorMessage(file, error));
             }
         }
     } finally {

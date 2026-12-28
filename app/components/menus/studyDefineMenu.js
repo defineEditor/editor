@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import { useDispatch } from 'react-redux';
 import IconButton from '@mui/material/IconButton';
 import Menu from 'components/utils/menu.js';
@@ -61,7 +61,7 @@ const StudyDefineMenu = (props) => {
     };
 
     const handleReview = () => {
-        ipcRenderer.send('openDefineInNewWindow', {
+        bus.send('openDefineInNewWindow', {
             defineId: props.defineId,
             studyId: props.studyId,
             origin: 'studies',

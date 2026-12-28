@@ -13,14 +13,14 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { path, ipcRenderer } from 'platform';
+import { path, bus } from 'platform';
 import store from 'store/index.js';
 
 const openFile = (event) => {
     event.preventDefault();
     let state = store.getState();
     let pathToDefine = state.present.defines.byId[state.present.odm.defineId].pathToFile || '';
-    ipcRenderer.send('openFileInExternalApp', path.dirname(pathToDefine), event.target.attributes[0].value);
+    bus.send('openFileInExternalApp', path.dirname(pathToDefine), event.target.attributes[0].value);
 };
 
 class LeafFormatter extends React.Component {

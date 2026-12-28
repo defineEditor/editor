@@ -1,7 +1,7 @@
 // @ts-check
 /* global structuredClone */
-// In-webview replacement for Electron IPC: same channel names, listener signature (event, ...args),
-// asynchronous ordered delivery, and arguments copied with structured clone so no side shares objects.
+// Messages between the interface and the handlers in app/main: listeners get (event, ...args), delivery is
+// asynchronous and in order, and the arguments are copied with structured clone so no side shares objects.
 /** @param {(error: any, channel: string) => void} [onError] */
 export function createBus (onError = error => console.error(error)) {
     const channels = new Map();
@@ -39,7 +39,7 @@ export function createBus (onError = error => console.error(error)) {
             return (channels.get(channel) || []).length;
         },
         send (channel, ...args) {
-            // Throws here, at the caller, for values which cannot be cloned (as Electron does)
+            // Throws here, at the caller, for values which cannot be cloned
             const copy = structuredClone(args);
             setTimeout(() => {
                 const entries = channels.get(channel) || [];

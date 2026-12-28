@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
@@ -104,7 +104,7 @@ class AddDefineFormStep2 extends React.Component {
             if (newDefineId === this.state.defineId) {
                 return;
             }
-            this.setState({ defineId: newDefineId, sourceOdm: {} }, () => { ipcRenderer.send('loadDefineObject', newDefineId, 'import'); });
+            this.setState({ defineId: newDefineId, sourceOdm: {} }, () => { bus.send('loadDefineObject', newDefineId, 'import'); });
         } else if (
             name === 'defineVersion' &&
             !this.props.standardNames[event.target.value].includes(this.state.standard)
@@ -130,8 +130,8 @@ class AddDefineFormStep2 extends React.Component {
             });
             this.props.onNext({ defineData });
         } else if (this.props.defineCreationMethod === 'copy') {
-            ipcRenderer.once('loadDefineObjectForImport', this.loadDefineData);
-            ipcRenderer.send('loadDefineObject', this.state.defineId, 'import');
+            bus.once('loadDefineObjectForImport', this.loadDefineData);
+            bus.send('loadDefineObject', this.state.defineId, 'import');
         }
     };
 

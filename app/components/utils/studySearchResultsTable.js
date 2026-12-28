@@ -15,7 +15,7 @@
 import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
 import Fab from '@mui/material/Fab';
@@ -209,7 +209,7 @@ const StudySearchResultsTable = (props) => {
             filter,
         };
         if (external === true) {
-            ipcRenderer.send('openDefineInNewWindow', {
+            bus.send('openDefineInNewWindow', {
                 defineId,
                 studyId,
                 selectedItem,

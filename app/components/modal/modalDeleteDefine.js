@@ -21,7 +21,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogActions from '@mui/material/DialogActions';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import Button from '@mui/material/Button';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import {
     deleteDefine,
     closeModal,
@@ -55,7 +55,7 @@ class ConnectedModalDeleteStudy extends React.Component {
             studyId: this.props.studyId,
         });
         // Delete associated file from the storage
-        ipcRenderer.send('deleteDefineObject', this.props.defineId);
+        bus.send('deleteDefineObject', this.props.defineId);
     }
 
     onCancel = () => {

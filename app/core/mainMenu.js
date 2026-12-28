@@ -15,7 +15,7 @@
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
@@ -136,7 +136,7 @@ class ConnectedMainMenu extends React.Component {
     }
 
     print = () => {
-        ipcRenderer.send('printCurrentView');
+        bus.send('printCurrentView');
     }
 
     save = (noToggle) => {
@@ -330,7 +330,7 @@ class ConnectedMainMenu extends React.Component {
                                     </ListItemButton>
                                 )]
                             )}
-                            <ListItemButton key='quit' onClick={() => { this.props.toggleMainMenu(); ipcRenderer.send('appQuit'); }}>
+                            <ListItemButton key='quit' onClick={() => { this.props.toggleMainMenu(); bus.send('appQuit'); }}>
                                 <ListItemIcon>
                                     <Close/>
                                 </ListItemIcon>

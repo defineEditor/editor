@@ -82,7 +82,7 @@ function convertAttrsToLCC (obj) {
  */
 
 function parseTranslatedText (item) {
-    let args = {};
+    let args;
     if (typeof item['translatedText'][0] === 'string') {
         args = {
             lang: undefined,

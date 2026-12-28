@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
-import { ipcRenderer, path } from 'platform';
+import { bus, path } from 'platform';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -54,13 +54,13 @@ class AddDefineFormStep1 extends React.Component {
     }
 
     componentDidMount () {
-        ipcRenderer.on('define', this.loadDefine);
-        ipcRenderer.on('defineReadError', this.updateError);
+        bus.on('define', this.loadDefine);
+        bus.on('defineReadError', this.updateError);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('define', this.loadDefine);
-        ipcRenderer.removeListener('defineReadError', this.updateError);
+        bus.removeListener('define', this.loadDefine);
+        bus.removeListener('defineReadError', this.updateError);
     }
 
     updateError = (event, errorText) => {
@@ -107,7 +107,7 @@ class AddDefineFormStep1 extends React.Component {
     openDefineXml = () => {
         // Reset errors
         this.setState({ parsingErrors: [], defineData: null });
-        ipcRenderer.send('openDefineXml', this.props.pathToLastFile);
+        bus.send('openDefineXml', this.props.pathToLastFile);
     }
 
     render () {

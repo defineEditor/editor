@@ -104,7 +104,7 @@ export const autoBackup = async (mainWindow, backupOptions) => {
         if (written !== backupFolder) {
             report('The backup was written to ' + written + '. Set this folder in the settings to use it from now on.');
         }
-        mainWindow.webContents.send('backupFinished');
+        mainWindow.send('backupFinished');
     }
 };
 
@@ -124,11 +124,11 @@ export const makeBackup = async (mainWindow, backupOptions) => {
             }
             const written = await writeGrantedFile(filePath, await createBackup(backupOptions), { title: 'Make Backup' });
             if (written !== undefined) {
-                mainWindow.webContents.send('snackbar', { type: 'success', message: 'Backup created' });
+                mainWindow.send('snackbar', { type: 'success', message: 'Backup created' });
             }
         }
     } catch (error) {
-        mainWindow.webContents.send('snackbar', { type: 'error', message: 'Failed: ' + error.message });
+        mainWindow.send('snackbar', { type: 'error', message: 'Failed: ' + error.message });
     }
 };
 
@@ -237,6 +237,6 @@ export const loadBackup = async (mainWindow) => {
         if (unfreeze !== undefined) {
             unfreeze();
         }
-        mainWindow.webContents.send('snackbar', { type: 'error', message: error.message });
+        mainWindow.send('snackbar', { type: 'error', message: error.message });
     }
 };

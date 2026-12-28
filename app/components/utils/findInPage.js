@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import { useState, useEffect, useSyncExternalStore } from 'react';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import { makeStyles } from 'tss-react/mui';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
@@ -71,37 +71,37 @@ const FindInPage = (props) => {
 
     const onKeyDown = (event, searchText) => {
         if (event.keyCode === 27) {
-            ipcRenderer.send('closeFindInPage');
+            bus.send('closeFindInPage');
         } else if (event.keyCode === 13) {
             // Coming from onKeyDown event
             if (text === '') {
                 if (result.matches > 0) {
-                    ipcRenderer.send('findInPageClear');
+                    bus.send('findInPageClear');
                 }
                 setResult({});
             } else {
                 if (result === undefined || result.matches === undefined) {
-                    ipcRenderer.send('findInPageNext', { text, options: { ...options } });
+                    bus.send('findInPageNext', { text, options: { ...options } });
                 } else {
-                    ipcRenderer.send('findInPageNext', { text, options: { ...options, findNext: true } });
+                    bus.send('findInPageNext', { text, options: { ...options, findNext: true } });
                 }
             }
         } else if (typeof searchText === 'string') {
             // Coming from onHandleChange event
             if (searchText.length < 2) {
                 if (result.matches > 0) {
-                    ipcRenderer.send('findInPageClear');
+                    bus.send('findInPageClear');
                     setResult({});
                 }
             } else {
-                ipcRenderer.send('findInPageNext', { text: searchText, options: { ...options } });
+                bus.send('findInPageNext', { text: searchText, options: { ...options } });
             }
         }
     };
 
     const goTo = (forward) => () => {
         if (text !== '') {
-            ipcRenderer.send('findInPageNext', { text, options: { ...options, forward } });
+            bus.send('findInPageNext', { text, options: { ...options, forward } });
         }
     };
 
@@ -110,7 +110,7 @@ const FindInPage = (props) => {
         setOptions(newOptions);
         // Search again, if something is being searched for
         if (text !== '' && result.matches !== undefined) {
-            ipcRenderer.send('findInPageNext', { text, options: newOptions });
+            bus.send('findInPageNext', { text, options: newOptions });
         }
     };
 
@@ -119,15 +119,15 @@ const FindInPage = (props) => {
             setResult(result);
         };
 
-        ipcRenderer.on('foundInPage', onFoundInPage);
+        bus.on('foundInPage', onFoundInPage);
 
         return function cleanup () {
-            ipcRenderer.removeListener('foundInPage', onFoundInPage);
+            bus.removeListener('foundInPage', onFoundInPage);
         };
     });
 
     const close = () => {
-        ipcRenderer.send('closeFindInPage');
+        bus.send('closeFindInPage');
     };
 
     const handleChange = (event) => {

@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { ipcRenderer, appInfo } from 'platform';
+import { bus, appInfo } from 'platform';
 import store from 'store/index.js';
 import { ActionCreators } from 'store/undoable.js';
 import recreateDefine from 'utils/recreateDefine.js';
@@ -68,7 +68,7 @@ const loadDefineObject = (event, data, id) => {
         }
         // Emit event to the main process to read the CTs
         if (Object.keys(ctToLoad).length > 0) {
-            ipcRenderer.send('loadControlledTerminology', ctToLoad);
+            bus.send('loadControlledTerminology', ctToLoad);
         }
         // Remove CT from stdCodeLists which are not required by this ODM
         let ctIdsToRemove = currentStdCodeListIds.filter(ctId => (!ctIds.includes(ctId)));

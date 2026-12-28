@@ -53,7 +53,7 @@ async function writeDefineObject (mainWindow, defineObject, backupFlag) {
     const data = await createNogz(defineObject);
     await fs.mkdir(path.dirname(outputFile), { recursive: true });
     await fs.writeFile(outputFile, data);
-    mainWindow.webContents.send('writeDefineObjectFinished', defineObject.defineId);
+    mainWindow.send('writeDefineObjectFinished', defineObject.defineId);
 }
 
 export default writeDefineObject;

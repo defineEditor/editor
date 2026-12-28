@@ -15,7 +15,7 @@
 import React from 'react';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import { forgetNciList, forgetProducts } from 'library/cache.js';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
@@ -179,24 +179,24 @@ class ConnectedPackages extends React.Component {
     static contextType = CdiscLibraryContext;
 
     componentDidMount () {
-        ipcRenderer.on('controlledTerminologyData', this.loadPackage);
-        ipcRenderer.on('scanCtFolderFinishedFile', this.updateCount);
-        ipcRenderer.on('scanCtFolderStarted', this.initiateScanning);
-        ipcRenderer.on('scanCtFolderError', this.showError);
-        ipcRenderer.on('ctFolderError', this.showError);
-        ipcRenderer.on('saveCtFromCdiscLibraryError', this.showSaveError);
+        bus.on('controlledTerminologyData', this.loadPackage);
+        bus.on('scanCtFolderFinishedFile', this.updateCount);
+        bus.on('scanCtFolderStarted', this.initiateScanning);
+        bus.on('scanCtFolderError', this.showError);
+        bus.on('ctFolderError', this.showError);
+        bus.on('saveCtFromCdiscLibraryError', this.showSaveError);
         if (this.context) {
             this.getCtFromCdiscLibrary();
         }
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('controlledTerminologyData', this.loadPackage);
-        ipcRenderer.removeListener('scanCtFolderFinishedFile', this.updateCount);
-        ipcRenderer.removeListener('scanCtFolderStarted', this.initiateScanning);
-        ipcRenderer.removeListener('scanCtFolderError', this.showError);
-        ipcRenderer.removeListener('ctFolderError', this.showError);
-        ipcRenderer.removeListener('saveCtFromCdiscLibraryError', this.showSaveError);
+        bus.removeListener('controlledTerminologyData', this.loadPackage);
+        bus.removeListener('scanCtFolderFinishedFile', this.updateCount);
+        bus.removeListener('scanCtFolderStarted', this.initiateScanning);
+        bus.removeListener('scanCtFolderError', this.showError);
+        bus.removeListener('ctFolderError', this.showError);
+        bus.removeListener('saveCtFromCdiscLibraryError', this.showSaveError);
     }
 
     getCtFromCdiscLibrary = async () => {
@@ -280,11 +280,11 @@ class ConnectedPackages extends React.Component {
     }
 
     scanControlledTerminologyFolder = () => {
-        ipcRenderer.send('scanControlledTerminologyFolder', this.props.controlledTerminologyLocation);
+        bus.send('scanControlledTerminologyFolder', this.props.controlledTerminologyLocation);
     }
 
     addControlledTerminology = () => {
-        ipcRenderer.send('addControlledTerminology');
+        bus.send('addControlledTerminology');
     }
 
     toggleDefault = (ctId) => (event) => {
@@ -373,7 +373,7 @@ class ConnectedPackages extends React.Component {
                 filesToDelete.push(this.props.controlledTerminology.byId[id].pathToFile);
             }
         });
-        ipcRenderer.send('deleteFiles', filesToDelete);
+        bus.send('deleteFiles', filesToDelete);
         this.props.deleteControlledTerminology({ ctOids });
         this.handleSelectChange([]);
     };
@@ -403,7 +403,7 @@ class ConnectedPackages extends React.Component {
             }
             // IPCRender requires serialized objects
             let ctSerialized = JSON.parse(JSON.stringify(ct));
-            ipcRenderer.send('saveCtFromCdiscLibrary', ctSerialized);
+            bus.send('saveCtFromCdiscLibrary', ctSerialized);
         } catch (error) {
             this.setCtLoading(false, id);
             showLibraryError('Could not download the Controlled Terminology package', cl.coreObject);
@@ -431,7 +431,7 @@ class ConnectedPackages extends React.Component {
             loadedForReview = true;
         }
 
-        ipcRenderer.send('loadControlledTerminology', { [id]: { ...this.props.controlledTerminology.byId[id], loadedForReview } });
+        bus.send('loadControlledTerminology', { [id]: { ...this.props.controlledTerminology.byId[id], loadedForReview } });
         this.props.changeCtView({ view: 'codeLists', packageId: id });
     };
 

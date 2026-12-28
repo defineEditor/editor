@@ -43,17 +43,17 @@ const scanControlledTerminologyFolder = async (mainWindow, controlledTerminology
         if (files === undefined) {
             return;
         }
-        mainWindow.webContents.send('scanCtFolderStarted', files.length);
+        mainWindow.send('scanCtFolderStarted', files.length);
         started = true;
         result = await importCtFiles(mainWindow, files, (file, error) => 'Could not parse file ' + path.basename(file) + '. ' + (error.message || error));
     } catch (error) {
         const msg = 'Could not read the controlled terminology folder: ' + controlledTerminologyLocation + '. Error: ' + error.message;
-        mainWindow.webContents.send('ctFolderError', msg);
+        mainWindow.send('ctFolderError', msg);
         if (!started) {
             return;
         }
     }
-    mainWindow.webContents.send('controlledTerminologyData', result);
+    mainWindow.send('controlledTerminologyData', result);
 };
 
 export default scanControlledTerminologyFolder;

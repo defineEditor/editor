@@ -16,7 +16,7 @@ import { connect } from 'react-redux';
 import React from 'react';
 import deepEqual from 'utils/equal.js';
 import Grid from '@mui/material/Grid';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import GlobalVariablesFormatter from 'formatters/globalVariablesFormatter.js';
 import MetaDataVersionFormatter from 'formatters/metaDataVersionFormatter.js';
 import ControlledTerminologyFormatter from 'formatters/controlledTerminologyFormatter.js';
@@ -266,7 +266,7 @@ class ConnectedStandardTable extends React.Component {
                     });
                     // Emit event to the main process to read the CTs
                     if (Object.keys(ctToLoad).length > 0) {
-                        ipcRenderer.send('loadControlledTerminology', ctToLoad);
+                        bus.send('loadControlledTerminology', ctToLoad);
                     }
                     // Remove CT from stdCodeLists which are not required by this ODM
                     let ctIdsToRemove = currentStdCodeListIds.filter(ctId => (!ctIds.includes(ctId)));

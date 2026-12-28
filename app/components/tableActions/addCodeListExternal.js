@@ -15,7 +15,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import Grid from '@mui/material/Grid';
 import clone from 'utils/clone.js';
 import TextField from '@mui/material/TextField';
@@ -144,11 +144,11 @@ class ConnectedAddCodeListFromCT extends React.Component {
     }
 
     componentDidMount () {
-        ipcRenderer.on('loadDefineObjectForImport', this.loadOdm);
+        bus.on('loadDefineObjectForImport', this.loadOdm);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('loadDefineObjectForImport', this.loadOdm);
+        bus.removeListener('loadDefineObjectForImport', this.loadOdm);
     }
 
     loadOdm= (event, data, id) => {
@@ -198,7 +198,7 @@ class ConnectedAddCodeListFromCT extends React.Component {
                 sourceOdm: {},
                 codeListOid: null,
                 codeListList: {},
-            }, () => { ipcRenderer.send('loadDefineObject', newDefineId, 'import'); });
+            }, () => { bus.send('loadDefineObject', newDefineId, 'import'); });
         } else if (name === 'codeList') {
             this.setState({ codeListOid: option.value });
         }

@@ -14,7 +14,7 @@
 
 import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
@@ -69,7 +69,7 @@ const ModalDefineTools = (props) => {
 
     const openWithStylesheet = (event) => {
         const updatedOdm = getUpdatedDefineBeforeSave(odm);
-        ipcRenderer.send('openWithStylesheet', updatedOdm.odm, pathToDefine);
+        bus.send('openWithStylesheet', updatedOdm.odm, pathToDefine);
         onClose();
     };
 

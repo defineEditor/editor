@@ -15,7 +15,7 @@
 
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import { createFinder } from 'utils/find.js';
 
 // The find bar of the window the app runs in
@@ -55,7 +55,7 @@ class FindInPage {
 
     findInPageNext ({ text, options }) {
         if (this.finder !== null && this.container !== null) {
-            ipcRenderer.send('foundInPage', this.finder.find(text, options));
+            bus.send('foundInPage', this.finder.find(text, options));
         }
     }
 

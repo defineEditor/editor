@@ -15,7 +15,7 @@
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
@@ -65,7 +65,7 @@ class ConnectedModalQuitApplication extends React.Component {
         saveState(undefined, () => {
             this.props.appQuit();
             saveState('noWrite');
-            ipcRenderer.send('quitConfirmed');
+            bus.send('quitConfirmed');
         });
     }
 
@@ -73,7 +73,7 @@ class ConnectedModalQuitApplication extends React.Component {
         this.props.appQuit();
         this.props.closeModal({ type: this.props.type });
         saveState('noWrite');
-        ipcRenderer.send('quitConfirmed');
+        bus.send('quitConfirmed');
     }
 
     onCancel = () => {

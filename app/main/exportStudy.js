@@ -74,7 +74,7 @@ const exportStudy = async (mainWindow, exportObject) => {
         defaultPath: 'study.stgz',
     });
     if (await saveStudyToFile(exportObject, result)) {
-        mainWindow.webContents.send('snackbar', { type: 'success', message: 'The study was exported' });
+        mainWindow.send('snackbar', { type: 'success', message: 'The study was exported' });
     }
 };
 

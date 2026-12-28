@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import { ipcRenderer, appInfo } from 'platform';
+import { bus, appInfo } from 'platform';
 import clone from 'utils/clone.js';
 import SettingTabs from 'components/settings/tabs.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
@@ -64,7 +64,7 @@ class ConnectedSettings extends React.Component {
     static contextType = CdiscLibraryContext;
 
     componentDidMount () {
-        ipcRenderer.on('selectedFile', this.setFolder);
+        bus.on('selectedFile', this.setFolder);
         window.addEventListener('keydown', this.onKeyDown);
         this.fillApiKey();
     }
@@ -85,7 +85,7 @@ class ConnectedSettings extends React.Component {
     };
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('selectedFile', this.setFolder);
+        bus.removeListener('selectedFile', this.setFolder);
         window.removeEventListener('keydown', this.onKeyDown);
         // If settings are not saved, open a confirmation window
         let diff = this.getSettingsDiff();
@@ -107,11 +107,11 @@ class ConnectedSettings extends React.Component {
 
     selectLocation = (type) => {
         if (type === 'ct') {
-            ipcRenderer.send('selectFile', 'Select Controlled Terminology Folder',
+            bus.send('selectFile', 'Select Controlled Terminology Folder',
                 { initialFolder: this.props.settings.general.controlledTerminologyLocation, type: 'openDirectory', recursive: true }
             );
         } else if (type === 'backup') {
-            ipcRenderer.send('selectFile', 'Select Backup Folder',
+            bus.send('selectFile', 'Select Backup Folder',
                 { initialFolder: this.props.settings.backup.backupFolder, type: 'openDirectory' }
             );
         }
@@ -120,11 +120,11 @@ class ConnectedSettings extends React.Component {
     makeBackup = () => {
         // Save state without writing any current Define-XML changes
         saveState('noWrite');
-        ipcRenderer.send('makeBackup', this.state.settings.backup);
+        bus.send('makeBackup', this.state.settings.backup);
     };
 
     loadBackup = () => {
-        ipcRenderer.send('loadBackup', this.state.settings.backup);
+        bus.send('loadBackup', this.state.settings.backup);
     };
 
     handleChange = (category, name) => (event, checked) => {

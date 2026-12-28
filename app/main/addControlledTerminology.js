@@ -23,13 +23,13 @@ const addControlledTerminology = async (mainWindow) => {
         properties: ['openFile', 'multiSelections']
     });
     if (!canceled && filePaths !== undefined && filePaths.length > 0) {
-        mainWindow.webContents.send('scanCtFolderStarted', filePaths.length);
+        mainWindow.send('scanCtFolderStarted', filePaths.length);
         let stdCodeLists = {};
         try {
             stdCodeLists = await importCtFiles(mainWindow, filePaths, (file, error) => 'Could not parse CT file. Error: ' + error);
         } finally {
             // Also ends the progress indication
-            mainWindow.webContents.send('controlledTerminologyData', stdCodeLists);
+            mainWindow.send('controlledTerminologyData', stdCodeLists);
         }
     }
 };

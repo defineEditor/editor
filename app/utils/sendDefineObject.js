@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { ipcRenderer, path } from 'platform';
+import { bus, path } from 'platform';
 import store from 'store/index.js';
 import { getUpdatedDefineBeforeSave } from 'utils/getUpdatedDefineBeforeSave.js';
 import {
@@ -32,7 +32,7 @@ function sendDefineObject (event, data) {
             !state.defines.byId[odm.defineId].pathToFile
         ) {
             // If define does not have pathToFile, use the save file as location of the Define-XML
-            ipcRenderer.once('fileSavedAs', (event, savePath) => {
+            bus.once('fileSavedAs', (event, savePath) => {
                 if (savePath !== '_cancelled_' && !/\.(html|pdf)$/i.test(savePath)) {
                     store.dispatch(updateDefine({ defineId: odm.defineId, properties: { pathToFile: savePath } }));
                     store.dispatch(updateMainUi({ pathToLastFile: path.dirname(savePath) }));
@@ -43,7 +43,7 @@ function sendDefineObject (event, data) {
             });
         } else {
             // Otherwise update only the last path
-            ipcRenderer.once('fileSavedAs', (event, savePath) => {
+            bus.once('fileSavedAs', (event, savePath) => {
                 if (savePath !== '_cancelled_') {
                     store.dispatch(updateMainUi({ pathToLastFile: path.dirname(savePath) }));
                     store.dispatch(openSnackbar({ type: 'success', message: `File saved to ${savePath}` }));
@@ -60,7 +60,7 @@ function sendDefineObject (event, data) {
         };
 
         // 2 versions are send, the updated and the original, the reason for that is the first one used for XML, the other one for NOGZ
-        ipcRenderer.send('saveAs', { odm: odm, ...defineInfo }, { odm: originalOdm, ...defineInfo }, { pathToLastFile, addStylesheet });
+        bus.send('saveAs', { odm: odm, ...defineInfo }, { odm: originalOdm, ...defineInfo }, { pathToLastFile, addStylesheet });
     } catch (error) {
         store.dispatch(openSnackbar({ type: 'error', message: `Failed to save the file. ${error.name} ${error.message}` }));
     }

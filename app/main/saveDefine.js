@@ -67,10 +67,10 @@ const saveDefine = async (mainWindow, data, options) => {
         }
     } finally {
         // Blank Define ID will identify that the file was not saved
-        mainWindow.webContents.send('defineSaved', saved ? data.defineId : undefined);
+        mainWindow.send('defineSaved', saved ? data.defineId : undefined);
         // There is one snackbar: this follows, and repeats, the message of a successful save
         if (withoutLinks) {
-            mainWindow.webContents.send('snackbar', { type: 'info', message: `File and state were saved. ${noLinksMessage}` });
+            mainWindow.send('snackbar', { type: 'info', message: `File and state were saved. ${noLinksMessage}` });
         }
     }
 };

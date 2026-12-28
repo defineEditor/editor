@@ -14,7 +14,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { makeStyles } from 'tss-react/mui';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
 import GeneralTable from 'components/utils/generalTable.js';
@@ -81,13 +81,13 @@ const LoadFromXptStep1 = (props) => {
     };
 
     const handleSelect = () => {
-        ipcRenderer.send('loadXptMetadata', { multiSelections: true });
+        bus.send('loadXptMetadata', { multiSelections: true });
     };
 
     useEffect(() => {
-        ipcRenderer.on('xptMetadata', handleMetadata);
+        bus.on('xptMetadata', handleMetadata);
         return function cleanup () {
-            ipcRenderer.removeListener('xptMetadata', handleMetadata);
+            bus.removeListener('xptMetadata', handleMetadata);
         };
     }, []);
 

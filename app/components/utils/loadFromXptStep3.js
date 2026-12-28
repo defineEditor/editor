@@ -15,7 +15,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { makeStyles, withStyles } from 'tss-react/mui';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Divider from '@mui/material/Divider';
@@ -150,9 +150,9 @@ const LoadFromXptStep3 = (props) => {
             setProcessedRecords(numRecords);
         };
 
-        ipcRenderer.on('derivedXptMetadataFinishedDataset', handleParsedDataset);
+        bus.on('derivedXptMetadataFinishedDataset', handleParsedDataset);
         return function cleanup () {
-            ipcRenderer.removeListener('derivedXptMetadataFinishedDataset', handleParsedDataset);
+            bus.removeListener('derivedXptMetadataFinishedDataset', handleParsedDataset);
         };
     }, []);
 
@@ -363,15 +363,15 @@ const LoadFromXptStep3 = (props) => {
                 setTargetDatasets(datasetsToAnalyse);
                 setRemainingDatasets(datasetsToAnalyse);
                 setShowLoadBar(true);
-                ipcRenderer.on('derivedXptMetadata', handleDerivedXptMetadata(updatedData));
-                ipcRenderer.send('deriveXptMetadata', {
+                bus.on('derivedXptMetadata', handleDerivedXptMetadata(updatedData));
+                bus.send('deriveXptMetadata', {
                     options: props.options,
                     numericVariables,
                     codeListVariables,
                     filePaths,
                 });
                 return function cleanup () {
-                    ipcRenderer.removeAllListeners('derivedXptMetadata');
+                    bus.removeAllListeners('derivedXptMetadata');
                 };
             } else {
                 setAllDataLoaded(true);

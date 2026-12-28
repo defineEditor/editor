@@ -75,7 +75,7 @@ const derive = async (mainWindow, data) => {
                 });
             }
         }
-        mainWindow.webContents.send('derivedXptMetadataFinishedDataset', dsName, numRecords);
+        mainWindow.send('derivedXptMetadataFinishedDataset', dsName, numRecords);
     }
 
     // Calculate the length based on the maximum integer and fractional parts;
@@ -95,7 +95,7 @@ const deriveXptMetadata = async (mainWindow, data) => {
     try {
         result = await derive(mainWindow, data);
     } finally {
-        mainWindow.webContents.send('derivedXptMetadata', result);
+        mainWindow.send('derivedXptMetadata', result);
     }
 };
 

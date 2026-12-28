@@ -21,7 +21,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
-import { ipcRenderer } from 'platform';
+import { bus } from 'platform';
 import getOid from 'utils/getOid.js';
 import AddDefineFormStep1 from 'core/addDefineFormStep1.js';
 import AddDefineFormStep2 from 'core/addDefineFormStep2.js';
@@ -132,7 +132,7 @@ class ConnectedAddDefineForm extends React.Component {
             })
         };
         this.props.addDefine({ define, studyId: this.props.study.id });
-        ipcRenderer.once('writeDefineObjectFinished', () => {
+        bus.once('writeDefineObjectFinished', () => {
             this.setState({
                 activeStep: 1,
                 defineCreationMethod: 'new',
@@ -141,7 +141,7 @@ class ConnectedAddDefineForm extends React.Component {
             });
             this.props.toggleAddDefineForm({});
         });
-        ipcRenderer.send('writeDefineObject', { odm: defineData, defineId });
+        bus.send('writeDefineObject', { odm: defineData, defineId });
     };
 
     handleNext = data => {
