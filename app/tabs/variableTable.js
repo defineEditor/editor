@@ -16,7 +16,10 @@ import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
-import { BootstrapTable, ButtonGroup } from 'react-bootstrap-table';
+import DataTable from 'components/table/dataTable.js';
+import compareRows from 'components/table/variableRows.js';
+import { pageRows } from 'components/table/paging.js';
+import memoLast from 'utils/memoLast.js';
 import deepEqual from 'fast-deep-equal';
 import clone from 'clone';
 import TextField from '@mui/material/TextField';
@@ -32,7 +35,6 @@ import ArchiveIcon from '@mui/icons-material/Archive';
 import OpenDrawer from '@mui/icons-material/VerticalSplit';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import TablePagination from '@mui/material/TablePagination';
-import renderColumns from 'utils/renderColumns.js';
 import getItemRefsRelatedOids from 'utils/getItemRefsRelatedOids.js';
 import getColumnHiddenStatus from 'utils/getColumnHiddenStatus.js';
 import ItemMenu from 'components/menus/itemMenu.js';
@@ -89,7 +91,6 @@ const styles = theme => ({
         paddingTop: '9px',
         paddingBottom: '9px',
     },
-    tableHeader: {},
 });
 
 // Redux functions
@@ -205,9 +206,8 @@ function variableNameLabelWhereClauseFormatter (cell, row) {
     const hasVlm = (row.valueList !== undefined);
     if (hasVlm) {
         let itemVlmState = 'collaps';
-        let vlmState = this.props.tabSettings.vlmState[this.props.itemGroupOid];
-        if (vlmState !== undefined && vlmState.hasOwnProperty(row.oid)) {
-            itemVlmState = vlmState[row.oid];
+        if (row.vlmState !== undefined) {
+            itemVlmState = row.vlmState;
         }
         return (
             <VariableNameLabelWhereClauseFormatter
@@ -247,6 +247,7 @@ class ConnectedVariableTable extends React.Component {
         }
 
         this.searchFieldRef = React.createRef();
+        this.memoRows = memoLast();
 
         const editorFormatters = {
             oid: {
@@ -387,7 +388,14 @@ class ConnectedVariableTable extends React.Component {
         }
     }
 
-    getData = () => {
+    // The rows are built again only when what they are made of changes
+    getData = () => this.memoRows([
+        this.props.mdv, this.props.itemGroupOid, this.props.defineVersion, this.props.reviewComments, this.props.filter,
+        this.props.showVlmWithParent, this.props.tabSettings.vlmState[this.props.itemGroupOid], this.state.searchString,
+        this.state.columns,
+    ], this.buildData)
+
+    buildData = () => {
         const mdv = this.props.mdv;
         const dataset = mdv.itemGroups[this.props.itemGroupOid];
 
@@ -575,7 +583,10 @@ class ConnectedVariableTable extends React.Component {
                 });
         }
         // During filtering it is possible that some of the elements will be undefined or empty
-        return variables.filter(el => (el !== undefined));
+        return variables.filter(el => (el !== undefined)).map(row => (
+            // Whether the value levels are shown, for the formatter of the name
+            row.valueList === undefined || vlmState === undefined ? row : { ...row, vlmState: vlmState[row.oid] }
+        ));
     }
 
     menuFormatter = (cell, row) => {
@@ -755,7 +766,7 @@ class ConnectedVariableTable extends React.Component {
         }
     }
 
-    createCustomButtonGroup = props => {
+    renderButtons = () => {
         const openComments = () => {
             this.props.openModal({
                 type: 'REVIEW_COMMENT',
@@ -773,7 +784,7 @@ class ConnectedVariableTable extends React.Component {
         let commentPresent = itemGroup.reviewCommentOids !== undefined && itemGroup.reviewCommentOids.length > 0;
 
         return (
-            <ButtonGroup className={this.props.classes.buttonGroup}>
+            <div role='group' className={`tableButtonGroup ${this.props.classes.buttonGroup}`}>
                 <Grid container spacing={1} sx={{ alignItems: 'center' }}>
                     <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
@@ -833,11 +844,11 @@ class ConnectedVariableTable extends React.Component {
                         </Tooltip>
                     </Grid>
                 </Grid>
-            </ButtonGroup>
+            </div>
         );
     }
 
-    createCustomToolBar = props => {
+    renderToolBar = () => {
         let vlmState = { global: 'collaps' };
         if (this.props.tabSettings.vlmState.hasOwnProperty(this.props.itemGroupOid)) {
             vlmState = this.props.tabSettings.vlmState[this.props.itemGroupOid];
@@ -864,62 +875,64 @@ class ConnectedVariableTable extends React.Component {
         };
 
         return (
-            <Grid container spacing={2} sx={{
-                justifyContent: 'space-between'
-            }}>
-                <Grid>
-                    { props.components.btnGroup }
-                </Grid>
-                <Grid style={{ paddingRight: '17px' }}>
-                    <Grid container spacing={2} sx={{
-                        justifyContent: 'flex-end'
-                    }}>
-                        <Grid>
-                            <TextField
-                                variant='outlined'
-                                label='Search'
-                                placeholder='Ctrl+F'
-                                inputRef={this.searchFieldRef}
-                                className={this.props.classes.searchField}
-                                defaultValue={this.state.searchString}
-                                onKeyDown={this.onSearchKeyDown}
-                                onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
-                                slotProps={{
-                                    htmlInput: { className: this.props.classes.searchInput, spellCheck: 'false' },
-                                    inputLabel: { shrink: true }
-                                }} />
-                        </Grid>
-                        { hasVlm &&
-                                <Grid>
-                                    <Button
-                                        variant="contained"
-                                        onClick={this.toggleVlmRows(vlmState.global === 'collaps' ? 'expand' : 'collaps')}>
-                                        {vlmState.global === 'collaps' ? 'Expand' : 'Collaps'} VLM
-                                        {vlmState.global === 'collaps' ? <ExpandMoreIcon style={{ marginLeft: '7px' }}/> : <ExpandLessIcon style={{ marginLeft: '7px' }}/>}
-                                    </Button>
-                                </Grid>
-                        }
-                        <Grid>
-                            <Button
-                                variant={this.props.filter.isEnabled ? 'outlined' : 'contained'}
-                                color={this.props.filter.isEnabled ? 'primary' : 'default'}
-                                onClick={onFilter}
-                            >
-                                Filter
-                                <FilterListIcon style={{ marginLeft: '7px' }}/>
-                            </Button>
-                        </Grid>
-                        <Grid>
-                            <Button
-                                variant="contained"
-                                onClick={ () => { this.setState({ showSelectColumn: true }); } }>
-                                Columns
-                                <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
-                            </Button>
+            <div className='tableToolbar'>
+                <Grid container spacing={2} sx={{
+                    justifyContent: 'space-between'
+                }}>
+                    <Grid>
+                        { this.renderButtons() }
+                    </Grid>
+                    <Grid style={{ paddingRight: '17px' }}>
+                        <Grid container spacing={2} sx={{
+                            justifyContent: 'flex-end'
+                        }}>
+                            <Grid>
+                                <TextField
+                                    variant='outlined'
+                                    label='Search'
+                                    placeholder='Ctrl+F'
+                                    inputRef={this.searchFieldRef}
+                                    className={this.props.classes.searchField}
+                                    defaultValue={this.state.searchString}
+                                    onKeyDown={this.onSearchKeyDown}
+                                    onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
+                                    slotProps={{
+                                        htmlInput: { className: this.props.classes.searchInput, spellCheck: 'false' },
+                                        inputLabel: { shrink: true }
+                                    }} />
+                            </Grid>
+                            { hasVlm &&
+                                    <Grid>
+                                        <Button
+                                            variant="contained"
+                                            onClick={this.toggleVlmRows(vlmState.global === 'collaps' ? 'expand' : 'collaps')}>
+                                            {vlmState.global === 'collaps' ? 'Expand' : 'Collaps'} VLM
+                                            {vlmState.global === 'collaps' ? <ExpandMoreIcon style={{ marginLeft: '7px' }}/> : <ExpandLessIcon style={{ marginLeft: '7px' }}/>}
+                                        </Button>
+                                    </Grid>
+                            }
+                            <Grid>
+                                <Button
+                                    variant={this.props.filter.isEnabled ? 'outlined' : 'contained'}
+                                    color={this.props.filter.isEnabled ? 'primary' : 'default'}
+                                    onClick={onFilter}
+                                >
+                                    Filter
+                                    <FilterListIcon style={{ marginLeft: '7px' }}/>
+                                </Button>
+                            </Grid>
+                            <Grid>
+                                <Button
+                                    variant="contained"
+                                    onClick={ () => { this.setState({ showSelectColumn: true }); } }>
+                                    Columns
+                                    <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
+                                </Button>
+                            </Grid>
                         </Grid>
                     </Grid>
                 </Grid>
-            </Grid>
+            </div>
         );
     }
 
@@ -931,7 +944,7 @@ class ConnectedVariableTable extends React.Component {
         }
     }
 
-    highLightRows = (row, rowIndex) => {
+    highLightRows = (row) => {
         let highlightClass = 'variableRow';
         if (row.vlmLevel > 0) {
             highlightClass = 'vlmRow';
@@ -943,6 +956,14 @@ class ConnectedVariableTable extends React.Component {
     }
 
     // Row Selection functions
+    selection = () => ({
+        isSelected: row => (row.vlmLevel === 0
+            ? this.state.selectedRows.includes(row.itemRefOid)
+            : (this.state.selectedVlmRows[row.itemGroupOid] || []).includes(row.itemRefOid)),
+        onSelect: this.onRowSelected,
+        onSelectAll: this.onAllRowSelected,
+    })
+
     onRowSelected = (row, isSelected, event) => {
         if (row.vlmLevel === 0) {
             let selectedRows = this.state.selectedRows;
@@ -1027,7 +1048,6 @@ class ConnectedVariableTable extends React.Component {
         // If pagination is enabled, show only some variables, do not apply pagination rules to VLM
         let page = 0;
         const rowsPerPage = this.props.rowsPerPage;
-        let dataToShow;
         if (this.props.enableTablePagination && rowsPerPage !== 'All') {
             if (this.props.tabSettings.pagination.hasOwnProperty(this.props.itemGroupOid)) {
                 page = this.props.tabSettings.pagination[this.props.itemGroupOid].page;
@@ -1035,44 +1055,9 @@ class ConnectedVariableTable extends React.Component {
             if (!Number.isInteger(page)) {
                 page = 0;
             }
-            let currentVarNumber = -1;
-            dataToShow = variables.filter(item => {
-                // currentVarNumber === -1 check is added in case a filter is applied and VLM is the first record
-                if (item.vlmLevel === 0 || currentVarNumber === -1) {
-                    currentVarNumber += 1;
-                }
-                if (page * rowsPerPage <= currentVarNumber && currentVarNumber < page * rowsPerPage + rowsPerPage) {
-                    return true;
-                }
-            });
-        } else {
-            dataToShow = variables;
         }
-
-        // Editor settings
-        const cellEditProp = {
-            mode: 'dbclick',
-            blurToSave: true,
-            beforeSaveCell: this.onBeforeSaveCell
-        };
-
-        let selectRowProp;
-        if (this.props.showRowSelect) {
-            selectRowProp = {
-                mode: 'checkbox',
-                clickToSelect: true,
-                onSelect: this.onRowSelected,
-                onSelectAll: this.onAllRowSelected,
-                columnWidth: '48px',
-            };
-        } else {
-            selectRowProp = undefined;
-        }
-
-        const options = {
-            toolBar: this.createCustomToolBar,
-            btnGroup: this.createCustomButtonGroup,
-        };
+        // Value levels are on the page of their variable
+        const dataToShow = this.props.enableTablePagination ? pageRows(variables, page, rowsPerPage, row => row.vlmLevel > 0) : variables;
 
         let selectedItems;
         // Prepate selected records for the Update Form
@@ -1105,22 +1090,18 @@ class ConnectedVariableTable extends React.Component {
                         <OpenDrawer/>
                     </Fab>
                 </h3>
-                <BootstrapTable
+                { this.renderToolBar() }
+                <DataTable
+                    columns={this.state.columns}
                     data={dataToShow}
-                    options={options}
-                    search
-                    striped
-                    hover
-                    remote={ true }
-                    keyBoardNav={this.props.showRowSelect ? false : { enterToEdit: true }}
-                    version='4'
-                    cellEdit={this.props.reviewMode || this.props.showRowSelect ? undefined : cellEditProp}
-                    tableHeaderClass={this.props.classes.tableHeader}
-                    selectRow={selectRowProp}
-                    trClassName={this.highLightRows}
-                >
-                    {renderColumns(this.state.columns)}
-                </BootstrapTable>
+                    editable={!this.props.reviewMode && !this.props.showRowSelect}
+                    onBeforeSaveCell={this.onBeforeSaveCell}
+                    keyboardNav={!this.props.showRowSelect}
+                    selection={this.props.showRowSelect ? this.selection() : undefined}
+                    rowClassName={this.highLightRows}
+                    compare={compareRows}
+                    resetKey={this.props.itemGroupOid}
+                />
                 { this.props.enableTablePagination &&
                         <TablePagination
                             component="div"

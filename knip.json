@@ -24,7 +24,6 @@
     "tabs/*": ["./app/tabs/*"],
     "utils/*": ["./app/utils/*"]
   },
-  "ignoreDependencies": ["bootstrap"],
   "rules": {
     "exports": "warn",
     "types": "warn",

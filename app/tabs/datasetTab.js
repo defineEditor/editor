@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
-import { BootstrapTable, ButtonGroup } from 'react-bootstrap-table';
+import DataTable from 'components/table/dataTable.js';
 import clone from 'clone';
 import deepEqual from 'fast-deep-equal';
 import Grid from '@mui/material/Grid';
@@ -38,7 +38,6 @@ import DatasetFlagsFormatter from 'formatters/datasetFlagsFormatter.js';
 import DescriptionFormatter from 'formatters/descriptionFormatter.js';
 import LeafFormatter from 'formatters/leafFormatter.js';
 import setScrollPosition from 'utils/setScrollPosition.js';
-import renderColumns from 'utils/renderColumns.js';
 import getColumnHiddenStatus from 'utils/getColumnHiddenStatus.js';
 import ToggleRowSelect from 'utils/toggleRowSelect.js';
 import SelectColumns from 'components/utils/selectColumns.js';
@@ -55,7 +54,6 @@ import {
 
 
 const styles = theme => ({
-    tableHeader: {},
     buttonGroup: {
         marginLeft: theme.spacing(2),
     },
@@ -322,7 +320,7 @@ class ConnectedDatasetTable extends React.Component {
         }
     }
 
-    createCustomButtonGroup = props => {
+    renderButtons = () => {
         const openImportMetadata = () => {
             this.props.openModal({
                 type: 'IMPORT_METADATA',
@@ -331,7 +329,7 @@ class ConnectedDatasetTable extends React.Component {
         };
 
         return (
-            <ButtonGroup className={this.props.classes.buttonGroup}>
+            <div role='group' className={`tableButtonGroup ${this.props.classes.buttonGroup}`}>
                 <Grid container spacing={2}>
                     <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
@@ -371,33 +369,35 @@ class ConnectedDatasetTable extends React.Component {
                         </Tooltip>
                     </Grid>
                 </Grid>
-            </ButtonGroup>
+            </div>
         );
     }
 
-    createCustomToolBar = props => {
+    renderToolBar = () => {
         return (
-            <Grid container spacing={2} sx={{
-                justifyContent: 'space-between'
-            }}>
-                <Grid>
-                    { props.components.btnGroup }
-                </Grid>
-                <Grid style={{ paddingRight: '17px' }}>
-                    <Grid container spacing={2} sx={{
-                        justifyContent: 'flex-end'
-                    }}>
-                        <Grid>
-                            <Button
-                                variant="contained"
-                                onClick={ () => { this.setState({ showSelectColumn: true }); } }>
-                                Columns
-                                <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
-                            </Button>
+            <div className='tableToolbar'>
+                <Grid container spacing={2} sx={{
+                    justifyContent: 'space-between'
+                }}>
+                    <Grid>
+                        { this.renderButtons() }
+                    </Grid>
+                    <Grid style={{ paddingRight: '17px' }}>
+                        <Grid container spacing={2} sx={{
+                            justifyContent: 'flex-end'
+                        }}>
+                            <Grid>
+                                <Button
+                                    variant="contained"
+                                    onClick={ () => { this.setState({ showSelectColumn: true }); } }>
+                                    Columns
+                                    <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
+                                </Button>
+                            </Grid>
                         </Grid>
                     </Grid>
                 </Grid>
-            </Grid>
+            </div>
         );
     }
 
@@ -408,6 +408,12 @@ class ConnectedDatasetTable extends React.Component {
     }
 
     // Row Selection functions
+    selection = () => ({
+        isSelected: row => this.state.selectedRows.includes(row.oid),
+        onSelect: this.onRowSelected,
+        onSelectAll: this.onAllRowSelected,
+    })
+
     onRowSelected = (row, isSelected, event) => {
         let selectedRows = this.state.selectedRows;
         if (isSelected === true) {
@@ -493,52 +499,17 @@ class ConnectedDatasetTable extends React.Component {
             datasets[index] = currentDs;
         });
 
-        // Editor settings
-        const cellEditProp = {
-            mode: 'dbclick',
-            blurToSave: true,
-            beforeSaveCell: this.onBeforeSaveCell
-        };
-
-        let selectRowProp;
-        if (this.props.showRowSelect) {
-            selectRowProp = {
-                mode: 'checkbox',
-                clickToSelect: true,
-                onSelect: this.onRowSelected,
-                onSelectAll: this.onAllRowSelected,
-                columnWidth: '48px',
-            };
-        } else {
-            selectRowProp = undefined;
-        }
-
-        const options = {
-            toolBar: this.createCustomToolBar,
-            btnGroup: this.createCustomButtonGroup
-        };
-
-        const { classes } = this.props;
-
         return (
             <React.Fragment>
-                <BootstrapTable
+                { this.renderToolBar() }
+                <DataTable
+                    columns={this.state.columns}
                     data={datasets}
-                    options={options}
-                    search
-                    deleteRow
-                    insertRow
-                    striped
-                    hover
-                    remote={ true }
-                    version='4'
-                    cellEdit={this.props.reviewMode || this.props.showRowSelect ? undefined : cellEditProp}
-                    keyBoardNav={this.props.showRowSelect ? false : { enterToEdit: true }}
-                    tableHeaderClass={classes.tableHeader}
-                    selectRow={selectRowProp}
-                >
-                    {renderColumns(this.state.columns)}
-                </BootstrapTable>
+                    editable={!this.props.reviewMode && !this.props.showRowSelect}
+                    onBeforeSaveCell={this.onBeforeSaveCell}
+                    keyboardNav={!this.props.showRowSelect}
+                    selection={this.props.showRowSelect ? this.selection() : undefined}
+                />
                 { this.state.anchorEl !== null &&
                         <ItemGroupMenu
                             onClose={this.handleMenuClose}

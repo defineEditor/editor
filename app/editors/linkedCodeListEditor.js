@@ -60,7 +60,7 @@ class ConnectedLinkedCodeListEditor extends React.Component {
     }
 
     handleChange = (event, option) => {
-        // tell bootstrap table to exit editing cell
+        // tell the table to exit editing the cell
         this.props.onUpdate(this.props.defaultValue);
         let selectedCodeListOid = option.value;
         if (selectedCodeListOid === this.props.row.linkedCodeListOid) {

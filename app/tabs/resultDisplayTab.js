@@ -16,10 +16,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
-import { BootstrapTable, ButtonGroup } from 'react-bootstrap-table';
+import DataTable from 'components/table/dataTable.js';
 import deepEqual from 'fast-deep-equal';
 import clone from 'clone';
-import renderColumns from 'utils/renderColumns.js';
 import Tooltip from '@mui/material/Tooltip';
 import Fab from '@mui/material/Fab';
 import Grid from '@mui/material/Grid';
@@ -197,7 +196,7 @@ class ConnectedResultDisplayTable extends React.Component {
         }
     }
 
-    createCustomButtonGroup = props => {
+    renderButtons = () => {
         const openImportMetadata = () => {
             this.props.openModal({
                 type: 'IMPORT_METADATA',
@@ -206,7 +205,7 @@ class ConnectedResultDisplayTable extends React.Component {
         };
 
         return (
-            <ButtonGroup className={this.props.classes.buttonGroup}>
+            <div role='group' className={`tableButtonGroup ${this.props.classes.buttonGroup}`}>
                 <Grid container spacing={2}>
                     <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
@@ -246,33 +245,35 @@ class ConnectedResultDisplayTable extends React.Component {
                         </Tooltip>
                     </Grid>
                 </Grid>
-            </ButtonGroup>
+            </div>
         );
     }
 
-    createCustomToolBar = props => {
+    renderToolBar = () => {
         return (
-            <Grid container spacing={2} sx={{
-                justifyContent: 'space-between'
-            }}>
-                <Grid>
-                    { props.components.btnGroup }
-                </Grid>
-                <Grid style={{ paddingRight: '17px' }}>
-                    <Grid container spacing={2} sx={{
-                        justifyContent: 'flex-end'
-                    }}>
-                        <Grid>
-                            <Button
-                                variant="contained"
-                                onClick={ () => { this.setState({ showSelectColumn: true }); } }>
-                                Columns
-                                <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
-                            </Button>
+            <div className='tableToolbar'>
+                <Grid container spacing={2} sx={{
+                    justifyContent: 'space-between'
+                }}>
+                    <Grid>
+                        { this.renderButtons() }
+                    </Grid>
+                    <Grid style={{ paddingRight: '17px' }}>
+                        <Grid container spacing={2} sx={{
+                            justifyContent: 'flex-end'
+                        }}>
+                            <Grid>
+                                <Button
+                                    variant="contained"
+                                    onClick={ () => { this.setState({ showSelectColumn: true }); } }>
+                                    Columns
+                                    <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
+                                </Button>
+                            </Grid>
                         </Grid>
                     </Grid>
                 </Grid>
-            </Grid>
+            </div>
         );
     }
 
@@ -293,6 +294,12 @@ class ConnectedResultDisplayTable extends React.Component {
     }
 
     // Row Selection functions
+    selection = () => ({
+        isSelected: row => this.state.selectedRows.includes(row.oid),
+        onSelect: this.onRowSelected,
+        onSelectAll: this.onAllRowSelected,
+    })
+
     onRowSelected = (row, isSelected, event) => {
         let selectedRows = this.state.selectedRows;
         if (isSelected === true) {
@@ -343,47 +350,17 @@ class ConnectedResultDisplayTable extends React.Component {
             tableData[index] = row;
         });
 
-        // Editor settings
-        const cellEditProp = {
-            mode: 'dbclick',
-            blurToSave: true,
-            beforeSaveCell: this.onBeforeSaveCell
-        };
-
-        let selectRowProp;
-        if (this.props.showRowSelect) {
-            selectRowProp = {
-                mode: 'checkbox',
-                clickToSelect: true,
-                onSelect: this.onRowSelected,
-                onSelectAll: this.onAllRowSelected,
-                columnWidth: '48px',
-            };
-        } else {
-            selectRowProp = undefined;
-        }
-
-        const options = {
-            toolBar: this.createCustomToolBar,
-            btnGroup: this.createCustomButtonGroup
-        };
-
         return (
             <React.Fragment>
-                <BootstrapTable
+                { this.renderToolBar() }
+                <DataTable
+                    columns={this.state.columns}
                     data={tableData}
-                    options={options}
-                    search
-                    striped
-                    hover
-                    remote={ true }
-                    version='4'
-                    cellEdit={this.props.reviewMode || this.props.showRowSelect ? undefined : cellEditProp}
-                    keyBoardNav={this.props.showRowSelect ? false : { enterToEdit: true }}
-                    selectRow={selectRowProp}
-                >
-                    {renderColumns(this.state.columns)}
-                </BootstrapTable>
+                    editable={!this.props.reviewMode && !this.props.showRowSelect}
+                    onBeforeSaveCell={this.onBeforeSaveCell}
+                    keyboardNav={!this.props.showRowSelect}
+                    selection={this.props.showRowSelect ? this.selection() : undefined}
+                />
                 { this.state.anchorEl !== null &&
                         <ResultDisplayMenu
                             onClose={this.handleMenuClose}

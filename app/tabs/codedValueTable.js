@@ -13,7 +13,9 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { BootstrapTable, ButtonGroup } from 'react-bootstrap-table';
+import DataTable from 'components/table/dataTable.js';
+import { pageRows } from 'components/table/paging.js';
+import memoLast from 'utils/memoLast.js';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 import clone from 'clone';
@@ -40,7 +42,6 @@ import CodedValueOrderEditor from 'components/orderEditors/codedValueOrderEditor
 import ToggleRowSelect from 'utils/toggleRowSelect.js';
 import { TranslatedText } from 'core/defineStructure.js';
 import SelectColumns from 'components/utils/selectColumns.js';
-import renderColumns from 'utils/renderColumns.js';
 import CodedValueMenu from 'components/menus/codedValueMenu.js';
 import getCodeListData from 'utils/getCodeListData.js';
 import getCodedValuesAsArray from 'utils/getCodedValuesAsArray.js';
@@ -90,7 +91,6 @@ const styles = theme => ({
         paddingTop: '9px',
         paddingBottom: '9px',
     },
-    tableHeader: {},
 });
 
 // Redux functions
@@ -166,12 +166,17 @@ const setColumnWidth = (columns) => {
     });
 };
 
+// The codelists of a row are used by the editors only, and the edited row is always rendered
+const same = () => true;
+const compareRows = { codeList: same, stdCodeList: same };
+
 class ConnectedCodedValueTable extends React.Component {
     constructor (props) {
         super(props);
         const codeList = this.props.codeLists[this.props.codeListOid];
 
         this.searchFieldRef = React.createRef();
+        this.memoRows = memoLast();
         let columns = clone(this.props.stdColumns);
         // Variables menu is not shown when selection is triggered
         if (columns.hasOwnProperty('oid')) {
@@ -446,7 +451,7 @@ class ConnectedCodedValueTable extends React.Component {
         }
     }
 
-    createCustomButtonGroup = props => {
+    renderButtons = () => {
         let codeList = this.props.codeLists[this.props.codeListOid];
         let enumAndHasLinked = (codeList.codeListType === 'enumerated' && codeList.linkedCodeListOid !== undefined);
 
@@ -471,7 +476,7 @@ class ConnectedCodedValueTable extends React.Component {
         let commentPresent = codeList.reviewCommentOids !== undefined && codeList.reviewCommentOids.length > 0;
 
         return (
-            <ButtonGroup className={this.props.classes.buttonGroup}>
+            <div role='group' className={`tableButtonGroup ${this.props.classes.buttonGroup}`}>
                 <Grid container spacing={2}>
                     <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
@@ -532,48 +537,50 @@ class ConnectedCodedValueTable extends React.Component {
                         </Tooltip>
                     </Grid>
                 </Grid>
-            </ButtonGroup>
+            </div>
         );
     }
 
-    createCustomToolBar = props => {
+    renderToolBar = () => {
         return (
-            <Grid container spacing={2} sx={{
-                justifyContent: 'space-between'
-            }}>
-                <Grid>
-                    { props.components.btnGroup }
-                </Grid>
-                <Grid style={{ paddingRight: '17px' }}>
-                    <Grid container spacing={2} sx={{
-                        justifyContent: 'flex-end'
-                    }}>
-                        <Grid>
-                            <TextField
-                                variant='outlined'
-                                label='Search'
-                                placeholder='Ctrl+F'
-                                inputRef={this.searchFieldRef}
-                                className={this.props.classes.searchField}
-                                defaultValue={this.state.searchString}
-                                onKeyDown={this.onSearchKeyDown}
-                                onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
-                                slotProps={{
-                                    htmlInput: { className: this.props.classes.searchInput, spellCheck: 'false' },
-                                    inputLabel: { shrink: true }
-                                }} />
-                        </Grid>
-                        <Grid>
-                            <Button
-                                variant="contained"
-                                onClick={ () => { this.setState({ showSelectColumn: true }); } }>
-                                Columns
-                                <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
-                            </Button>
+            <div className='tableToolbar'>
+                <Grid container spacing={2} sx={{
+                    justifyContent: 'space-between'
+                }}>
+                    <Grid>
+                        { this.renderButtons() }
+                    </Grid>
+                    <Grid style={{ paddingRight: '17px' }}>
+                        <Grid container spacing={2} sx={{
+                            justifyContent: 'flex-end'
+                        }}>
+                            <Grid>
+                                <TextField
+                                    variant='outlined'
+                                    label='Search'
+                                    placeholder='Ctrl+F'
+                                    inputRef={this.searchFieldRef}
+                                    className={this.props.classes.searchField}
+                                    defaultValue={this.state.searchString}
+                                    onKeyDown={this.onSearchKeyDown}
+                                    onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
+                                    slotProps={{
+                                        htmlInput: { className: this.props.classes.searchInput, spellCheck: 'false' },
+                                        inputLabel: { shrink: true }
+                                    }} />
+                            </Grid>
+                            <Grid>
+                                <Button
+                                    variant="contained"
+                                    onClick={ () => { this.setState({ showSelectColumn: true }); } }>
+                                    Columns
+                                    <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
+                                </Button>
+                            </Grid>
                         </Grid>
                     </Grid>
                 </Grid>
-            </Grid>
+            </div>
         );
     }
 
@@ -585,6 +592,12 @@ class ConnectedCodedValueTable extends React.Component {
     }
 
     // Row Selection functions
+    selection = () => ({
+        isSelected: row => this.state.selectedRows.includes(row.oid),
+        onSelect: this.onRowSelected,
+        onSelectAll: this.onAllRowSelected,
+    })
+
     onRowSelected = (row, isSelected, event) => {
         let selectedRows = this.state.selectedRows;
         if (isSelected === true) {
@@ -722,6 +735,39 @@ class ConnectedCodedValueTable extends React.Component {
         this.props.updateMainUi({ rowsPerPage: { codedValuesTab: event.target.value } });
     };
 
+    getData = (codeList, stdCodeList) => {
+        // Handle Search
+        let filteredOids = new Set();
+        const searchString = this.state.searchString;
+        if (searchString) {
+            // If search string contains capital cases, use case-sensitive search
+            const caseSensitiveSearch = /[A-Z]/.test(searchString);
+            let data = getCodedValuesAsText({
+                codeList,
+                defineVersion: this.props.defineVersion,
+                columns: this.state.columns,
+            });
+            // Go through each text item and search for the corresponding text, exlude OID items
+            data = data.filter(row => (Object.keys(row)
+                .filter(item => (!item.toUpperCase().includes('OID')))
+                .some(item => {
+                    if (caseSensitiveSearch) {
+                        return typeof row[item] === 'string' && row[item].includes(searchString);
+                    } else {
+                        return typeof row[item] === 'string' && row[item].toLowerCase().includes(searchString);
+                    }
+                })
+            ));
+            filteredOids = new Set(data.map(row => (row.oid)));
+        }
+        // Get codeList data
+        const { codeListTable, codeListTitle } = getCodeListData(codeList, this.props.defineVersion);
+        const codedValues = codeListTable
+            .filter(item => (!searchString || filteredOids.has(item.oid)))
+            .map(item => ({ ...item, codeList, stdCodeList }));
+        return { codeListTitle, codedValues };
+    }
+
     render () {
         const { classes } = this.props;
         // Extract data required for the variable table
@@ -748,45 +794,15 @@ class ConnectedCodedValueTable extends React.Component {
         if (stdCodeList !== undefined) {
             codeListExtensible = stdCodeList.codeListExtensible;
         }
-        // Handle Search
-        let filteredOids = [];
-        const searchString = this.state.searchString;
-        if (searchString) {
-            // If search string contains capital cases, use case-sensitive search
-            const caseSensitiveSearch = /[A-Z]/.test(searchString);
-            let data = getCodedValuesAsText({
-                codeList,
-                defineVersion: this.props.defineVersion,
-                columns: this.state.columns,
-            });
-            // Go through each text item and search for the corresponding text, exlude OID items
-            data = data.filter(row => (Object.keys(row)
-                .filter(item => (!item.toUpperCase().includes('OID')))
-                .some(item => {
-                    if (caseSensitiveSearch) {
-                        return typeof row[item] === 'string' && row[item].includes(searchString);
-                    } else {
-                        return typeof row[item] === 'string' && row[item].toLowerCase().includes(searchString);
-                    }
-                })
-            ));
-            filteredOids = data.map(row => (row.oid));
-        }
-        // Get codeList data
-        let { codeListTable, codeListTitle } = getCodeListData(codeList, this.props.defineVersion);
-        let codedValues = codeListTable
-            .filter(item => (!searchString || filteredOids.includes(item.oid)))
-            .map(item => (
-                { ...item,
-                    codeList: codeList,
-                    stdCodeList: stdCodeList,
-                }
-            ));
+        const { searchString, columns } = this.state;
+        const { codeListTitle, codedValues } = this.memoRows(
+            [codeList, stdCodeList, this.props.defineVersion, searchString, columns],
+            () => this.getData(codeList, stdCodeList)
+        );
 
         const itemNum = codedValues.length;
         let page = 0;
         const rowsPerPage = this.props.rowsPerPage;
-        let dataToShow;
         if (this.props.enableTablePagination && rowsPerPage !== 'All') {
             if (this.props.tabSettings.pagination.hasOwnProperty(this.props.itemGroupOid)) {
                 page = this.props.tabSettings.pagination[this.props.itemGroupOid].page;
@@ -794,43 +810,8 @@ class ConnectedCodedValueTable extends React.Component {
             if (!Number.isInteger(page)) {
                 page = 0;
             }
-            dataToShow = codedValues.filter((item, index) => {
-                if (page * rowsPerPage <= index && index < page * rowsPerPage + rowsPerPage) {
-                    return true;
-                }
-            });
-        } else {
-            dataToShow = codedValues;
         }
-
-        // Editor settings
-        let cellEditProp = {
-            mode: 'dbclick',
-            blurToSave: true,
-            beforeSaveCell: this.onBeforeSaveCell
-        };
-
-        if (nonEditable) {
-            cellEditProp.nonEditableRows = function () { return codeList.itemOrder; };
-        }
-
-        let selectRowProp;
-        if (this.props.showRowSelect) {
-            selectRowProp = {
-                mode: 'checkbox',
-                clickToSelect: true,
-                onSelect: this.onRowSelected,
-                onSelectAll: this.onAllRowSelected,
-                columnWidth: '48px',
-            };
-        } else {
-            selectRowProp = undefined;
-        }
-
-        const options = {
-            toolBar: this.createCustomToolBar,
-            btnGroup: this.createCustomButtonGroup
-        };
+        const dataToShow = this.props.enableTablePagination ? pageRows(codedValues, page, rowsPerPage) : codedValues;
 
         return (
             <React.Fragment>
@@ -867,22 +848,17 @@ class ConnectedCodedValueTable extends React.Component {
                         <br/>
                     </React.Fragment>
                 )}
-                <BootstrapTable
+                { this.renderToolBar() }
+                <DataTable
+                    columns={this.state.columns}
                     data={dataToShow}
-                    options={options}
-                    search
-                    deleteRow
-                    insertRow
-                    striped
-                    hover
-                    version='4'
-                    cellEdit={this.props.reviewMode || this.props.showRowSelect ? undefined : cellEditProp}
-                    keyBoardNav={this.props.showRowSelect ? false : { enterToEdit: true }}
-                    tableHeaderClass={this.props.classes.tableHeader}
-                    selectRow={selectRowProp}
-                >
-                    {renderColumns(this.state.columns)}
-                </BootstrapTable>
+                    editable={!nonEditable && !this.props.reviewMode && !this.props.showRowSelect}
+                    onBeforeSaveCell={this.onBeforeSaveCell}
+                    keyboardNav={!this.props.showRowSelect}
+                    selection={this.props.showRowSelect ? this.selection() : undefined}
+                    compare={compareRows}
+                    resetKey={this.props.codeListOid}
+                />
                 <CodedValueMenu
                     onClose={this.handleMenuClose}
                     codedValueMenuParams={this.state.codedValueMenuParams}

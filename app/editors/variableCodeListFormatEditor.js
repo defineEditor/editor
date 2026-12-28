@@ -108,12 +108,13 @@ class VariableCodeListFormatEditor extends React.Component {
     }
 
     save = () => {
-        if (this.state.displayFormat === '') {
-            // Display format should be either populated or undefined
-            this.props.onUpdate({ ...this.state, displayFormat: undefined });
-        } else {
-            this.props.onUpdate(this.state);
-        }
+        // Display format and codelist should be either populated or undefined
+        const { displayFormat, codeListOid } = this.state;
+        this.props.onUpdate({
+            ...this.state,
+            displayFormat: displayFormat || undefined,
+            codeListOid: codeListOid || undefined,
+        });
     }
 
     cancel = () => {

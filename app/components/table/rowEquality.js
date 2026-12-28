@@ -1,7 +1,7 @@
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
-* Copyright (C) 2018, 2019 Dmitry Kolosov                                          *
+* Copyright (C) 2026 Visual Define-XML Editor contributors                         *
 *                                                                                  *
 * Visual Define-XML Editor is free software: you can redistribute it and/or modify *
 * it under the terms of version 3 of the GNU Affero General Public License         *
@@ -12,25 +12,24 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import { TableHeaderColumn } from 'react-bootstrap-table';
+import deepEqual from 'fast-deep-equal';
 
-// Transform columns object to Bootstrap-react-table column headers;
-function renderColumns (columns) {
-    let result = [];
-    Object.keys(columns).forEach(id => {
-        let colProps = { dataField: id };
-        let text = null;
-        Object.keys(columns[id]).forEach((key) => {
-            if (key !== 'text') {
-                colProps[key] = columns[id][key];
-            } else {
-                text = columns[id].text;
-            }
-        });
-        result.push(<TableHeaderColumn key={text} {...colProps}>{text}</TableHeaderColumn>);
+// Whether a row would be shown in the same way. compare: functions for the properties for which
+// the whole value does not matter, (previousValue, nextValue, previousRow, nextRow) => boolean
+export function isSameRow (previous, next, compare = {}) {
+    if (previous === next) {
+        return true;
+    }
+    const keys = Object.keys(next);
+    if (keys.length !== Object.keys(previous).length) {
+        return false;
+    }
+    return keys.every(key => {
+        const a = previous[key];
+        const b = next[key];
+        if (a === b) {
+            return Object.prototype.hasOwnProperty.call(previous, key);
+        }
+        return compare[key] !== undefined ? compare[key](a, b, previous, next) : deepEqual(a, b);
     });
-    return result;
 }
-
-export default renderColumns;
