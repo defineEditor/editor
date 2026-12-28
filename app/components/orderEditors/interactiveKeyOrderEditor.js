@@ -17,7 +17,7 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import { updateKeyOrder } from 'actions/index.js';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';

@@ -22,7 +22,8 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import DeleteIcon from '@mui/icons-material/Delete';
 import LowPriority from '@mui/icons-material/LowPriority';
-import { FaFileExport, FaFileImport } from 'react-icons/fa';
+import FileDownload from '@mui/icons-material/FileDownload';
+import FileUpload from '@mui/icons-material/FileUpload';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import Divider from '@mui/material/Divider';
@@ -155,13 +156,13 @@ class ConnectedStudyMenu extends React.Component {
                     <Divider/>
                     <MenuItem key='Export' onClick={this.export} disabled={this.props.study.defineIds && this.props.study.defineIds.length === 0}>
                         <ListItemIcon>
-                            <FaFileExport />
+                            <FileUpload />
                         </ListItemIcon>
                         <ListItemText primary="Export" />
                     </MenuItem>
                     <MenuItem key='Import' onClick={this.import}>
                         <ListItemIcon>
-                            <FaFileImport />
+                            <FileDownload />
                         </ListItemIcon>
                         <ListItemText primary="Import" />
                     </MenuItem>

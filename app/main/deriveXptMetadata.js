@@ -13,7 +13,7 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import Xport from 'xport-js';
+import { readXptRecords } from 'utils/xpt.js';
 
 const getNumAttrs = (number, maxDecimals) => {
     if (Number.isInteger(number)) {
@@ -44,8 +44,7 @@ const derive = async (mainWindow, data) => {
         let currentCodeListVars = codeListVariables[dsName] || [];
         let keepVars = currentNumVars.concat(currentCodeListVars);
         const file = filePaths[dsName];
-        let xport = new Xport(file);
-        for await (let obs of xport.read({ rowFormat: 'object', keep: keepVars, skipHeader: true })) {
+        for await (const obs of readXptRecords(file, { keep: keepVars })) {
             numRecords += 1;
             if (deriveNumericType) {
                 currentNumVars.forEach(varName => {

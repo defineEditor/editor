@@ -17,7 +17,7 @@ import PropTypes from 'prop-types';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
-import { openDB } from 'idb';
+import { forgetNciList, forgetProducts } from 'library/cache.js';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
@@ -202,7 +202,7 @@ class ConnectedPackages extends React.Component {
 
     getCtFromCdiscLibrary = async () => {
         const cl = this.context.cdiscLibrary;
-        delete globalThis.libraryError;
+        delete cl.coreObject.lastError;
         let cts;
         try {
             // In case CDISC Library is not used, the data is obtained from NCI site
@@ -218,7 +218,7 @@ class ConnectedPackages extends React.Component {
             }
         } catch (error) {
             this.setState({ externalCts: [], reloadingCts: false });
-            showLibraryError('Could not load the list of Controlled Terminology packages');
+            showLibraryError('Could not load the list of Controlled Terminology packages', cl.coreObject);
             return;
         }
 
@@ -394,7 +394,7 @@ class ConnectedPackages extends React.Component {
         const cl = this.context.cdiscLibrary;
         // Change CT to loading
         this.setCtLoading(true, id);
-        delete globalThis.libraryError;
+        delete cl.coreObject.lastError;
         try {
             const ct = this.props.useCdiscLibraryForCt
                 ? await cl.getFullProduct(id)
@@ -407,7 +407,7 @@ class ConnectedPackages extends React.Component {
             ipcRenderer.send('saveCtFromCdiscLibrary', ctSerialized);
         } catch (error) {
             this.setCtLoading(false, id);
-            showLibraryError('Could not download the Controlled Terminology package');
+            showLibraryError('Could not download the Controlled Terminology package', cl.coreObject);
         }
         // As CT uses a lot of memory, manually delete it as it is not needed
         Object.values(cl.productClasses?.terminology?.productGroups?.packages?.products || {}).forEach(product => {
@@ -444,25 +444,12 @@ class ConnectedPackages extends React.Component {
         if (this.context) {
             // Remove cached objects
             this.setState({ externalCts: [], reloadingCts: true });
-            const db = await openDB('cdiscLibrary-store', 1, {
-                upgrade (db) {
-                    // Create a store of objects
-                    db.createObjectStore('cdiscLibrary', {});
-                },
-            });
-
             if (this.props.useCdiscLibraryForCt) {
                 // Remove products in case CT is loaded from CDISC Library
-                await db.delete('cdiscLibrary', 'products');
+                await forgetProducts();
             } else {
                 // Remove all cached endpoints for NCI site
-                let allKeys = await db.getAllKeys('cdiscLibrary');
-                for (let i = 0; i < allKeys.length; i++) {
-                    let key = allKeys[i];
-                    if (key.startsWith('nci/')) {
-                        await db.delete('cdiscLibrary', key);
-                    }
-                }
+                await forgetNciList();
             }
 
             // Reset the library contents

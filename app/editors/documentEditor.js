@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import PropTypes from 'prop-types';
 import IconButton from '@mui/material/IconButton';
 import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';

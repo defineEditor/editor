@@ -14,7 +14,7 @@
 
 import getOid from 'utils/getOid.js';
 import getOidByName from 'utils/getOidByName.js';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import { textToHtml } from 'utils/htmlText.js';
 import compareCodeLists from 'utils/compareCodeLists.js';
 import compareMethods from 'utils/compareMethods.js';

@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import DocumentEditor from 'editors/documentEditor.js';

@@ -18,7 +18,7 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
-import classNames from 'classnames';
+import classNames from 'utils/classNames.js';
 import {
     closestCenter,
     DndContext,

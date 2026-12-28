@@ -19,7 +19,7 @@ import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import CodedValueSelectorTable from 'components/utils/codedValueSelectorTable.js';
 import { addCodedValues } from 'actions/index.js';
 

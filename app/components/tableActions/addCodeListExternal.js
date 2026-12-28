@@ -18,7 +18,7 @@ import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
 import Grid from '@mui/material/Grid';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import TextField from '@mui/material/TextField';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
 import { addCodeList, selectGroup } from 'actions/index.js';

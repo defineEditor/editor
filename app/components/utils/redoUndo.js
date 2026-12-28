@@ -29,7 +29,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import Snackbar from '@mui/material/Snackbar';
 import SnackbarContent from '@mui/material/SnackbarContent';
 import { ActionCreators } from 'redux-undo';
-import { throttle } from 'throttle-debounce';
+import throttle from 'utils/throttle.js';
 import { actionLabels } from 'constants/action-types';
 
 const styles = theme => ({

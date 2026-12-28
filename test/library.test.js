@@ -1,40 +1,16 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CdiscLibrary } from 'cla-wrapper';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { libraryRequest } from '../app/platform/native.js';
-import request, { parseResponse } from '../app/platform/requestShim.js';
+import { CdiscLibrary } from 'library/cdiscLibrary.js';
+import { CoreObject, parseResponse } from 'library/coreObject.js';
+import { Product } from 'library/product.js';
 import { getNciCtList, getNciCtPackage, nciSiteUrl } from '../app/utils/nciCt.js';
-
-// The package "request" is not installed: the build replaces it (vite.config.mjs), but here Node loads
-// cla-wrapper. The library takes its answers from the cache in these tests, so it is never called.
-await vi.hoisted(async () => {
-    const { registerHooks } = await import('node:module');
-    registerHooks({
-        resolve: (name, context, next) =>
-            name === 'request' ? { url: 'stub:request', format: 'commonjs', shortCircuit: true } : next(name, context),
-        load: (url, context, next) =>
-            url === 'stub:request'
-                ? {
-                      format: 'commonjs',
-                      source: 'module.exports = () => { throw new Error("request was called"); };',
-                      shortCircuit: true,
-                  }
-                : next(url, context),
-    });
-});
+import { respond, encodeAnswer, server } from './fixtures/library/api.js';
+import { runScenario } from './fixtures/library/scenario.js';
 
 vi.mock('../app/platform/native.js', () => ({ libraryRequest: vi.fn() }));
 
-// What src-tauri/src/library.rs answers with
-const answer = (description, body) => {
-    const encoder = new TextEncoder();
-    const head = encoder.encode(JSON.stringify(description));
-    const tail = encoder.encode(body);
-    const result = new Uint8Array(4 + head.length + tail.length);
-    new DataView(result.buffer).setUint32(0, head.length, true);
-    result.set(head, 4);
-    result.set(tail, 4 + head.length);
-    return result.buffer;
-};
+const answer = (description, body) => encodeAnswer({ ...description, body });
 
 const description = (statusCode = 200) => ({
     statusCode,
@@ -43,17 +19,12 @@ const description = (statusCode = 200) => ({
     bytesWritten: 3,
 });
 
-const send = options =>
-    new Promise((resolve, reject) => {
-        request(options, (error, response) => (error ? reject(error) : resolve(response)));
-    });
-
-afterEach(() => {
-    delete globalThis.libraryError;
+beforeEach(() => {
+    vi.mocked(libraryRequest).mockReset();
 });
 
-describe('the replacement of the request package', () => {
-    it('gives a text or binary body and counts traffic', async () => {
+describe('requests of the library', () => {
+    it('gives the text and the traffic', async () => {
         const text = parseResponse(answer(description(), 'héllo'));
         expect(text).toEqual({
             statusCode: 200,
@@ -61,19 +32,53 @@ describe('the replacement of the request package', () => {
             body: 'héllo',
             connection: { bytesRead: 7, bytesWritten: 3 },
         });
-        const binary = parseResponse(answer(description(), 'abc'), null).body;
-        expect(Array.from(binary)).toEqual([97, 98, 99]);
     });
 
     it('keeps the reason of a failure for the message', async () => {
+        const coreObject = new CoreObject({ baseUrl: 'https://example.org' });
+        expect(coreObject.lastError).toBeUndefined();
+
         vi.mocked(libraryRequest).mockRejectedValueOnce(new Error('Could not connect to example.org'));
-        await expect(send({ url: 'https://example.org/' })).rejects.toThrow('Could not connect');
-        expect(globalThis.libraryError).toBe('Could not connect to example.org');
+        expect(await coreObject.apiRequest('/')).toEqual({});
+        expect(coreObject.lastError).toBe('Could not connect to example.org');
 
         vi.mocked(libraryRequest).mockResolvedValueOnce(answer(description(401), '{}'));
-        expect((await send({ url: 'https://example.org/', headers: { Accept: 'a' } })).statusCode).toBe(401);
-        expect(libraryRequest).toHaveBeenLastCalledWith('https://example.org/', { Accept: 'a' });
-        expect(globalThis.libraryError).toBe('The server answered with status 401');
+        expect((await coreObject.apiRequest('/', { returnRaw: true })).statusCode).toBe(401);
+        expect(libraryRequest).toHaveBeenLastCalledWith('https://example.org/', { Accept: 'application/json' });
+        expect(coreObject.lastError).toBe('The server answered with status 401');
+    });
+});
+
+describe('the same results as cla-wrapper', () => {
+    const expected = JSON.parse(readFileSync(new URL('fixtures/library/expected.json', import.meta.url), 'utf8'));
+    let results;
+
+    it('runs the scenario', async () => {
+        vi.mocked(libraryRequest).mockImplementation(async (url, headers) => encodeAnswer(respond(url, headers)));
+        results = await runScenario({
+            CdiscLibrary,
+            parseNci: (coreObject, xml) => {
+                const product = new Product({
+                    id: 'sdtmct-2023-12-15', datasetType: 'codelists', type: 'Terminology', model: 'SDTM', coreObject,
+                });
+                product.parseNciResponse(xml);
+                return product;
+            },
+            takeError: coreObject => {
+                const reason = coreObject.lastError;
+                delete coreObject.lastError;
+                return reason;
+            },
+        });
+        server.mode = 'ok';
+        expect(Object.keys(results)).toEqual(Object.keys(expected));
+    });
+
+    it.each(Object.keys(expected))('%s', name => {
+        const result = JSON.parse(JSON.stringify(results[name]));
+        expect(result).toEqual(expected[name]);
+        // Also the order of the properties and of the headers
+        expect(JSON.stringify(result)).toBe(JSON.stringify(expected[name]));
     });
 });
 
@@ -84,6 +89,37 @@ const xml = `<?xml version="1.0"?>
 <EnumeratedItem CodedValue="A" nciodm:ExtCodeID="C2"></EnumeratedItem>
 <nciodm:CDISCSubmissionValue>ACN</nciodm:CDISCSubmissionValue>
 </nciodm:CodeList></MetaDataVersion></Study></ODM>`;
+
+describe('values of the NCI files', () => {
+    const parse = body => {
+        const product = new Product({ id: 'sdtmct-2023-12-15', datasetType: 'codelists', type: 'Terminology' });
+        product.parseNciResponse(
+            `<ODM Originator="A &amp; B" SourceSystemVersion="1"><Study><GlobalVariables/><MetaDataVersion>${body}</MetaDataVersion></Study></ODM>`
+        );
+        return Object.values(product.codelists);
+    };
+
+    // cla-wrapper gave numbers and booleans here, and left the entities as they were written
+    it('are strings with decoded entities', () => {
+        const [codeList] = parse(
+            '<CodeList Name="001" ExtCodeID="C1"><EnumeratedItem CodedValue="007" ExtCodeID="C2">' +
+                '<CDISCSynonym>1.50</CDISCSynonym><CDISCDefinition>true</CDISCDefinition>' +
+                '<PreferredTerm>&lt;5 &amp; &#62;1</PreferredTerm></EnumeratedItem></CodeList>'
+        );
+        expect(codeList.name).toBe('001');
+        expect(codeList.terms).toEqual([
+            { conceptId: 'C2', submissionValue: '007', definition: 'true', preferredTerm: '<5 & >1', synonyms: ['1.50'] },
+        ]);
+    });
+
+    it('may have a codelist without terms', () => {
+        expect(parse('<CodeList Name="A" ExtCodeID="C1"/>')[0].terms).toEqual([]);
+    });
+
+    it('rejects a broken file', () => {
+        expect(() => parse('<CodeList>')).toThrow();
+    });
+});
 
 describe('Controlled Terminology on the NCI site', () => {
     const requested = [];
@@ -131,7 +167,6 @@ describe('Controlled Terminology on the NCI site', () => {
     });
 
     it('fails when the site cannot be reached', async () => {
-        vi.mocked(libraryRequest).mockRejectedValue(new Error('offline'));
         const coreObject = library([]);
         coreObject.cache = undefined;
         coreObject.apiRequest = async () => ({});

@@ -23,7 +23,7 @@ import ListItemText from '@mui/material/ListItemText';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { FaRegCopy as CopyIcon } from 'react-icons/fa';
+import CopyIcon from '@mui/icons-material/ContentCopy';
 import ArmDescriptionFormatter from 'formatters/armDescriptionFormatter.js';
 import ArmProgrammingCodeFormatter from 'formatters/armProgrammingCodeFormatter.js';
 import ArmAnalysisDatasetFormatter from 'formatters/armAnalysisDatasetFormatter.js';

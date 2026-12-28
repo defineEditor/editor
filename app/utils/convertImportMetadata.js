@@ -13,13 +13,13 @@
 ***********************************************************************************/
 
 import store from 'store/index.js';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import { ItemGroup, ItemDef, ItemRef, TranslatedText, EnumeratedItem, DatasetClass, ValueList,
     CodeListItem, Origin, Alias, Leaf, CodeList, Document, PdfPageRef, Comment, Method, WhereClause,
 } from 'core/defineStructure.js';
 import { ResultDisplay, AnalysisResult, AnalysisDataset, ProgrammingCode, Documentation } from 'core/armStructure.js';
 import getOid from 'utils/getOid.js';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 import compareMethods from 'utils/compareMethods.js';
 import compareComments from 'utils/compareComments.js';
 import compareCodeLists from 'utils/compareCodeLists.js';

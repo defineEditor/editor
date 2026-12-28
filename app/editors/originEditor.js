@@ -19,7 +19,7 @@ import { connect } from 'react-redux';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import Typography from '@mui/material/Typography';
 import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import DescriptionIcon from '@mui/icons-material/Description';

@@ -108,14 +108,14 @@ class ConnectedCdiscLibraryItems extends React.Component {
 
     getItems = async () => {
         this.setState({ failed: false });
-        delete globalThis.libraryError;
+        delete this.context.cdiscLibrary.coreObject.lastError;
         try {
             await this.loadItems();
         } catch (error) {
             // A partially loaded product must not stay in the library
             this.context.cdiscLibrary.reset();
             this.setState({ failed: true });
-            showLibraryError('Could not load the items from the CDISC Library');
+            showLibraryError('Could not load the items from the CDISC Library', this.context.cdiscLibrary.coreObject);
         }
     }
 
@@ -166,7 +166,7 @@ class ConnectedCdiscLibraryItems extends React.Component {
             itemGroup = product.dataClasses[this.props.items.itemGroupId];
             this.setState({ itemGroup, items: Object.values(itemGroup.getItems({ immediate: true })), product });
         }
-        if (itemGroup && Object.keys(itemGroup.getItems()).length === 0 && globalThis.libraryError) {
+        if (itemGroup && Object.keys(itemGroup.getItems()).length === 0 && cl.coreObject.lastError) {
             throw new Error('No items');
         }
     }

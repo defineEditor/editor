@@ -15,7 +15,7 @@
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 import Grid from '@mui/material/Grid';
 import DocumentTableFormatter from 'formatters/documentTableFormatter.js';
 import DocumentTableEditor from 'editors/documentTableEditor.js';

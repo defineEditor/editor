@@ -14,10 +14,10 @@
 import store from 'store/index.js';
 import { openSnackbar } from 'actions/index.js';
 import { nciSiteUrl } from 'utils/nciCt.js';
-import { CdiscLibrary } from 'cla-wrapper';
-import clone from 'clone';
+import { CdiscLibrary } from 'library/cdiscLibrary.js';
+import clone from 'utils/clone.js';
 import { encrypt, decrypt } from 'utils/encryptDecrypt.js';
-import { openDB } from 'idb';
+import { getCached, putCached } from 'library/cache.js';
 import Jszip from 'jszip';
 
 const getRequestId = async (request) => {
@@ -67,14 +67,8 @@ const claMatch = async (request) => {
     // Get an id
     let id = await getRequestId(request);
 
-    const db = await openDB('cdiscLibrary-store', 1, {
-        upgrade (db) {
-            db.createObjectStore('cdiscLibrary', {});
-        },
-    });
-
     // Search for the response in cache
-    let response = await db.get('cdiscLibrary', id);
+    const response = await getCached(id);
     if (response !== undefined) {
         let zippedData = response.data;
         let zip = new Jszip();
@@ -116,14 +110,8 @@ const claPut = async (request, response) => {
         }
     });
 
-    const db = await openDB('cdiscLibrary-store', 1, {
-        upgrade (db) {
-            db.createObjectStore('cdiscLibrary', {});
-        },
-    });
-
     // Add response to cache
-    await db.put('cdiscLibrary', { date: new Date(), data: zippedData }, id);
+    await putCached(id, { date: new Date(), data: zippedData });
 };
 
 const initCdiscLibrary = (settings) => {
@@ -143,7 +131,6 @@ const initCdiscLibrary = (settings) => {
         baseUrl: claSettings.baseUrl,
         cache: { match: claMatch, put: claPut },
         // Controlled Terminology from the NCI site is handled by utils/nciCt.js
-        useNciSiteForCt: false,
         nciSiteUrl,
     };
     if (info) {
@@ -189,10 +176,10 @@ const updateCdiscLibrarySettings = (settingsDiff, originalSettings, cdiscLibrary
     return diff;
 };
 
-// Shows why loading failed: cla-wrapper swallows errors, the request shim keeps the last one
-const showLibraryError = (message) => {
-    const reason = globalThis.libraryError;
-    delete globalThis.libraryError;
+// Shows why loading failed: the library does not throw, its core object keeps the last reason
+const showLibraryError = (message, coreObject) => {
+    const reason = coreObject?.lastError;
+    delete coreObject?.lastError;
     store.dispatch(openSnackbar({
         type: 'error',
         message: reason ? `${message}. ${reason}` : message,

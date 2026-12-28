@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer, appInfo } from 'platform';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import SettingTabs from 'components/settings/tabs.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import { initCdiscLibrary, updateCdiscLibrarySettings, showLibraryError } from 'utils/cdiscLibraryUtils.js';
@@ -335,10 +335,9 @@ class ConnectedSettings extends React.Component {
         claSettings.password = encrypt(claSettings.password);
         claSettings.apiKey = encrypt(claSettings.apiKey);
         let newCl = initCdiscLibrary(claSettings);
-        delete globalThis.libraryError;
         let check = await newCl.checkConnection();
         if (!check || check.statusCode === -1) {
-            showLibraryError('Failed to connect to CDISC Library');
+            showLibraryError('Failed to connect to CDISC Library', newCl.coreObject);
         } else if (check.statusCode !== 200) {
             this.props.openSnackbar({
                 type: 'error',

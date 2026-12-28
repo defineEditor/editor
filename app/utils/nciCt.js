@@ -1,6 +1,5 @@
-// Controlled Terminology on the NCI site. cla-wrapper can list the packages only from the directory
-// pages which the site had before, so its JSON folder listing is used here.
-import { Product } from 'cla-wrapper';
+// Controlled Terminology on the NCI site, listed with its JSON folder listing
+import { Product } from 'library/product.js';
 
 export const nciSiteUrl = 'https://evs.nci.nih.gov/ftp1';
 
@@ -56,6 +55,6 @@ export const getNciCtPackage = async (coreObject, listed) => {
         throw new Error('The package could not be downloaded');
     }
     const product = new Product({ ...listed });
-    product.parseResponse(xml, true);
+    product.parseNciResponse(xml);
     return product;
 };

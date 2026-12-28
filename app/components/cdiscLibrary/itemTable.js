@@ -24,6 +24,7 @@ import CdiscLibraryDataTypeButton from 'components/utils/cdiscLibraryDataTypeBut
 import CdiscLibraryCodeListButton from 'components/utils/cdiscLibraryCodeListButton.js';
 import CdiscLibraryVarAddOptions from 'components/utils/cdiscLibraryVarAddOptions.js';
 import { copyVariablesFromCdiscLibrary } from 'utils/copyUtils.js';
+import { DataStructure } from 'library/itemGroups.js';
 import handleSearchInTable from 'utils/handleSearchInTable.js';
 import { addVariables, openModal } from 'actions/index.js';
 
@@ -290,7 +291,7 @@ class ConnectedItemTable extends React.Component {
             layout = 4;
         } else if (itemGroup.type === 'SDTM Dataset') {
             layout = 1;
-        } else if (itemGroup.constructor && itemGroup.constructor.name === 'DataStructure') {
+        } else if (itemGroup instanceof DataStructure) {
             layout = 2;
         } else if (product.model === 'CDASH') {
             layout = 3;

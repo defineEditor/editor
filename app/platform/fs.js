@@ -61,20 +61,17 @@ export const fs = {
     rm: (directory) => call('remove', directory, { recursive: true }),
 };
 
-// Node's createReadStream as far as xport-js needs it: chunks of the file from "start", read on demand
-export async function * createReadStream (file, { start = 0, chunkSize = 512 * 1024 } = {}) {
+// Chunks of the file, read on demand
+export async function * createReadStream (file, { chunkSize = 512 * 1024 } = {}) {
     const handle = await call('open', file, { read: true });
     try {
-        if (start > 0) {
-            await handle.seek(start, 0);
-        }
         while (true) {
             const chunk = new Uint8Array(chunkSize);
             const length = await handle.read(chunk);
             if (!length) {
                 return;
             }
-            yield Buffer.from(chunk.buffer, 0, length);
+            yield chunk.subarray(0, length);
         }
     } finally {
         await handle.close();

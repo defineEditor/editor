@@ -42,7 +42,7 @@ import Close from '@mui/icons-material/Close';
 import Assignment from '@mui/icons-material/Assignment';
 import Edit from '@mui/icons-material/Edit';
 import Public from '@mui/icons-material/Public';
-import { FaTools } from 'react-icons/fa';
+import Handyman from '@mui/icons-material/Handyman';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import saveState from 'utils/saveState.js';
 import {
@@ -65,10 +65,6 @@ const styles = theme => ({
     },
     reviewModeSwitch: {
         margin: 'none',
-    },
-    faIcon: {
-        marginLeft: '3px',
-        fontSize: '18px',
     },
 });
 
@@ -301,7 +297,7 @@ class ConnectedMainMenu extends React.Component {
                                 ), (
                                     <ListItemButton key='tools' onClick={this.openTools}>
                                         <ListItemIcon>
-                                            <FaTools className={classes.faIcon}/>
+                                            <Handyman/>
                                         </ListItemIcon>
                                         <ListItemText primary='Tools'/>
                                     </ListItemButton>

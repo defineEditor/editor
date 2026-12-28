@@ -16,7 +16,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import classNames from 'classnames';
+import classNames from 'utils/classNames.js';
 import Grid from '@mui/material/Grid';
 import VariableNameLabelEditor from 'editors/variableNameLabelEditor.js';
 import WhereClauseEditor from 'editors/whereClauseEditor.js';

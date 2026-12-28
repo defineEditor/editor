@@ -16,7 +16,7 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer, appInfo, report } from 'platform';
-import { openDB } from 'idb';
+import { forgetProducts } from 'library/cache.js';
 import AppTheme from 'core/theme.js';
 import ModalRoot from 'components/modal/modalRoot.js';
 import SnackbarRoot from 'components/utils/snackbarRoot.js';
@@ -219,22 +219,7 @@ class ConnectedApp extends Component {
             let cl = this.state.cdiscLibraryKit.cdiscLibrary;
             let lastUpdated = await cl.getLastUpdated();
             if (typeof lastUpdated === 'object' && lastUpdated.overall && lastUpdated.overall > (cdiscLibraryVersion || '')) {
-                const db = await openDB('cdiscLibrary-store', 1, {
-                    upgrade (db) {
-                        // Create a store of objects
-                        db.createObjectStore('cdiscLibrary', {});
-                    },
-                });
-
-                await db.delete('cdiscLibrary', 'products');
-                // Delete all root keys as they can be also updated
-                let allKeys = await db.getAllKeys('cdiscLibrary');
-                for (let i = 0; i < allKeys.length; i++) {
-                    let key = allKeys[i];
-                    if (key.startsWith('r/')) {
-                        await db.delete('cdiscLibrary', key);
-                    }
-                }
+                await forgetProducts();
 
                 // Reset the library contents
                 cl.reset();

@@ -21,7 +21,7 @@ import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
 import getSelectionList from 'utils/getSelectionList.js';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 
 const styles = theme => ({
     selectStandard: {

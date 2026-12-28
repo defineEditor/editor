@@ -11,7 +11,7 @@
 * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License   *
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import filterSettings from 'constants/filterSettings.js';
 
 // function to check given data against given condition

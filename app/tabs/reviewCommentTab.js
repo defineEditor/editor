@@ -26,7 +26,10 @@ import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
 import Accordion from '@mui/material/Accordion';
-import { FaArrowCircleRight as GoToSourceIcon, FaCheck, FaTimes, FaFileDownload } from 'react-icons/fa';
+import GoToSourceIcon from '@mui/icons-material/ArrowCircleRight';
+import Check from '@mui/icons-material/Check';
+import Close from '@mui/icons-material/Close';
+import FileDownload from '@mui/icons-material/FileDownload';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -80,9 +83,6 @@ const styles = theme => ({
     },
     exportComments: {
         transform: 'translate(0, -5%)',
-    },
-    exportIcon: {
-        height: '20px',
     },
 });
 
@@ -470,7 +470,7 @@ class ConnectedReviewCommentTab extends React.Component {
                                         onClick={this.toggleResolve(row.id)}
                                         className={classes.icon}
                                         disabled={this.props.windowType === 'reviewWindow'}>
-                                        {row.resolved ? <FaTimes/> : <FaCheck/>}
+                                        {row.resolved ? <Close/> : <Check/>}
                                     </IconButton>
                                 </Tooltip>
                             </CustomTableCell>
@@ -521,7 +521,7 @@ class ConnectedReviewCommentTab extends React.Component {
                                         onClick={ this.exportReviewComments }
                                         className={this.props.classes.exportComments}
                                     >
-                                        <FaFileDownload className={this.props.classes.exportIcon}/>
+                                        <FileDownload/>
                                     </Fab>
                                 </Tooltip>
                             </Grid>

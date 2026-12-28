@@ -169,11 +169,11 @@ const ModalCodeListTable = (props) => {
 
         if (props.itemInfo) {
             // Need to load codelist from the CDISC Library
-            delete globalThis.libraryError;
+            delete cl.coreObject.lastError;
             setFailed(false);
             loadFromCdiscLibrary(props.itemInfo).catch(() => {
                 setFailed(true);
-                showLibraryError('Could not load the codelist from the CDISC Library');
+                showLibraryError('Could not load the codelist from the CDISC Library', cl.coreObject);
             });
         } else {
             let codeLists;

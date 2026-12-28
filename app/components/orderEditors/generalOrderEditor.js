@@ -16,19 +16,22 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import Tooltip from '@mui/material/Tooltip';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import LowPriority from '@mui/icons-material/LowPriority';
-import { FaSortAlphaUp, FaSortAlphaDown, FaBook, FaTable } from 'react-icons/fa';
+import ArrowDownward from '@mui/icons-material/ArrowDownward';
+import ArrowUpward from '@mui/icons-material/ArrowUpward';
+import MenuBook from '@mui/icons-material/MenuBook';
+import TableChart from '@mui/icons-material/TableChart';
 import Fab from '@mui/material/Fab';
 import IconButton from '@mui/material/IconButton';
 import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
 import SortableList from 'components/orderEditors/sortableList.js';
-import classNames from 'classnames';
+import classNames from 'utils/classNames.js';
 
 const styles = theme => ({
     dialog: {
@@ -280,7 +283,7 @@ class GeneralOrderEditor extends React.Component {
                                         <Grid>
                                             <Tooltip title='Sort per Define-XML Specification' placement='bottom' enterDelay={700}>
                                                 <Fab size='small' color='default' onClick={this.sortPerSpecification} className={classes.icon}>
-                                                    <FaBook />
+                                                    <MenuBook />
                                                 </Fab>
                                             </Tooltip>
                                         </Grid>
@@ -289,7 +292,7 @@ class GeneralOrderEditor extends React.Component {
                                         <Grid>
                                             <Tooltip title='Sort as in XPT' placement='bottom' enterDelay={700}>
                                                 <Fab size='small' color='default' onClick={this.sortAsInXptInit} className={classes.icon}>
-                                                    <FaTable />
+                                                    <TableChart />
                                                 </Fab>
                                             </Tooltip>
                                         </Grid>
@@ -297,7 +300,7 @@ class GeneralOrderEditor extends React.Component {
                                     <Grid>
                                         <Tooltip title={ this.state.sortAscending ? 'Sort Ascending' : 'Sort Descending' } placement='bottom' enterDelay={700}>
                                             <Fab size='small' color='default' onClick={this.sortAlphabetically} className={classes.icon}>
-                                                { this.state.sortAscending ? <FaSortAlphaDown /> : <FaSortAlphaUp /> }
+                                                { this.state.sortAscending ? <ArrowDownward /> : <ArrowUpward /> }
                                             </Fab>
                                         </Tooltip>
                                     </Grid>

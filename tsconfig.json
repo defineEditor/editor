@@ -28,6 +28,7 @@
       "reducers/*": ["./app/reducers/*"],
       "store/*": ["./app/store/*"],
       "tabs/*": ["./app/tabs/*"],
+      "library/*": ["./app/library/*"],
       "utils/*": ["./app/utils/*"]
     }
   },

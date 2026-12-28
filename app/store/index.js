@@ -17,8 +17,6 @@ import rootReducer from 'reducers/rootReducer';
 import loadState from 'utils/loadState.js';
 import undoable from 'redux-undo';
 import trackSaved from 'store/trackSaved.js';
-// import { throttle } from 'throttle-debounce';
-// import saveState from 'utils/saveState.js';
 
 const filterActions = (action, currentState, previousHistory) => {
     return (
@@ -40,11 +38,5 @@ const store = createStore(
     loadState(),
     globalThis.__REDUX_DEVTOOLS_EXTENSION__ && globalThis.__REDUX_DEVTOOLS_EXTENSION__({ actionSanitizer }),
 );
-
-// Save state every 5 minutes as a backup
-/* store.subscribe(
-    throttle(300000, () => { saveState('backup'); })
-);
-*/
 
 export default store;

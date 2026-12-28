@@ -33,7 +33,8 @@ import ListItemText from '@mui/material/ListItemText';
 import ForwardIcon from '@mui/icons-material/Forward';
 import ClearIcon from '@mui/icons-material/Clear';
 import FilterListIcon from '@mui/icons-material/FilterList';
-import { FaAngleDoubleDown, FaAngleDoubleUp } from 'react-icons/fa';
+import UnfoldLess from '@mui/icons-material/UnfoldLess';
+import UnfoldMore from '@mui/icons-material/UnfoldMore';
 import OpenInBrowserIcon from '@mui/icons-material/OpenInBrowser';
 import {
     changePage,
@@ -271,7 +272,7 @@ const StudySearchResultsTable = (props) => {
                             onClick={toggleExpand}
                             className={classes.expandFab}
                         >
-                            { isAllExpanded ? (<FaAngleDoubleUp/>) : (<FaAngleDoubleDown/>) }
+                            { isAllExpanded ? (<UnfoldLess/>) : (<UnfoldMore/>) }
                         </Fab>
                     </Tooltip>
                 </Grid>

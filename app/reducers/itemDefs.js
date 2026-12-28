@@ -35,7 +35,7 @@ import {
     ADD_IMPORTMETADATA,
     DEL_DUPLICATECOMMENTS,
 } from 'constants/action-types';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 import { ItemDef, TranslatedText, Origin } from 'core/defineStructure.js';
 import { deleteDuplicateComments } from 'utils/deleteDuplicateUtils.js';
 

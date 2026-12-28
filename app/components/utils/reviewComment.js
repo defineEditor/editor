@@ -14,7 +14,7 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import classNames from 'classnames';
+import classNames from 'utils/classNames.js';
 import { withStyles } from 'tss-react/mui';
 import Card from '@mui/material/Card';
 import CardActions from '@mui/material/CardActions';

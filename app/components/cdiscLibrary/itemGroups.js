@@ -145,7 +145,7 @@ class ConnectedItemGroups extends React.Component {
         if (this.loadingId === productId) return;
         this.loadingId = productId;
         let cl = this.context.cdiscLibrary;
-        delete globalThis.libraryError;
+        delete cl.coreObject.lastError;
         try {
             let product = await cl.getFullProduct(productId);
             await this.updateState(product);
@@ -153,7 +153,7 @@ class ConnectedItemGroups extends React.Component {
             // A partially loaded product must not stay in the library
             cl.reset();
             this.setState({ failed: true });
-            showLibraryError('Could not load the product from the CDISC Library');
+            showLibraryError('Could not load the product from the CDISC Library', cl.coreObject);
         }
         this.loadingId = undefined;
     }

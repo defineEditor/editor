@@ -26,7 +26,7 @@ import DialogContent from '@mui/material/DialogContent';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import { selectColumns } from 'actions/index.js';
 
 const styles = theme => ({
