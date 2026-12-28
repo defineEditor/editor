@@ -27,7 +27,7 @@ import Loading from 'components/utils/loading.js';
 import SearchInTable from 'components/utils/searchInTable.js';
 import GeneralTable from 'components/utils/generalTable.js';
 import { getGeneralTableDataFromCodeList } from 'utils/codeListUtils.js';
-import { dummyRequest } from 'utils/cdiscLibraryUtils.js';
+import { showLibraryError } from 'utils/cdiscLibraryUtils.js';
 import { getDecode } from 'utils/defineStructureUtils.js';
 import {
     closeModal,
@@ -150,6 +150,7 @@ const ModalCodeListTable = (props) => {
     const [tableData, setTableData] = useState({});
     const [currentData, setCurrentData] = useState();
     const [retry, setRetry] = useState(0);
+    const [failed, setFailed] = useState(false);
 
     let cl = useContext(CdiscLibraryContext).cdiscLibrary;
 
@@ -194,7 +195,12 @@ const ModalCodeListTable = (props) => {
 
         if (props.itemInfo) {
             // Need to load codelist from the CDISC Library
-            loadFromCdiscLibrary(props.itemInfo);
+            delete globalThis.libraryError;
+            setFailed(false);
+            loadFromCdiscLibrary(props.itemInfo).catch(() => {
+                setFailed(true);
+                showLibraryError('Could not load the codelist from the CDISC Library');
+            });
         } else {
             let codeLists;
             if (props.stdCodeListOid) {
@@ -212,24 +218,6 @@ const ModalCodeListTable = (props) => {
     useEffect(() => {
         setCurrentData(tableData.data);
     }, [tableData]);
-
-    // As bug workaround, send a dummy request in 2 seconds if the object did not load
-    useEffect(() => {
-        let timer;
-        if (process.platform === 'linux') {
-            timer = setTimeout(() => {
-                if (tableData.data === undefined) {
-                    dummyRequest(cl);
-                }
-            }, 2000);
-        }
-
-        return () => {
-            if (process.platform === 'linux') {
-                clearTimeout(timer);
-            }
-        };
-    }, [tableData, cl]);
 
     let { codeListTitle, codeListType, data, header } = tableData;
 
@@ -295,7 +283,7 @@ const ModalCodeListTable = (props) => {
                         rowsPerPageOptions={[100, 250, 500]}
                     />
                 ) : (
-                    props.itemInfo !== undefined && <Loading onRetry={() => { setRetry(retry + 1); }} />
+                    props.itemInfo !== undefined && <Loading onRetry={() => { setRetry(retry + 1); }} failed={failed} />
                 )}
             </DialogContent>
             <DialogActions>

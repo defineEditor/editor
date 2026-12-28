@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import convertImportMetadata, { removeBlankAttributes } from 'utils/convertImportMetadata.js';
+import convertImportMetadata, { handleBlankAttributes, removeBlankAttributes } from 'utils/convertImportMetadata.js';
 import { deepFreeze, loadSyntheticOdm } from './helpers/define.js';
 
 // The converter reads the current Define from the Redux store, which needs a browser window
@@ -101,5 +101,19 @@ describe('removeBlankAttributes', () => {
 
     it('leaves nested objects alone when not recursive', () => {
         expect(removeBlankAttributes({ a: '', b: { c: '' } })).toStrictEqual({ b: { c: '' } });
+    });
+});
+
+describe('handleBlankAttributes', () => {
+    const source = () => ({ label: '', nothing: null, list: ['', { domain: '' }], nested: { comment: '' } });
+
+    it('keeps arrays and null when blank values are removed', () => {
+        expect(handleBlankAttributes(source(), true, true)).toEqual({ nothing: null, list: ['', {}], nested: {} });
+    });
+
+    it('keeps arrays and null when blank values reset attributes', () => {
+        const result = handleBlankAttributes(source(), false, true);
+        expect(result).toStrictEqual({ label: '', nothing: null, list: ['', { domain: undefined }], nested: { comment: undefined } });
+        expect(Array.isArray(result.list)).toBe(true);
     });
 });

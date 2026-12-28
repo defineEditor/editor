@@ -24,6 +24,15 @@ const xportFs = {
     },
 };
 
+// The webpack bundle of csvtojson looks for the global object with eval, which the content security
+// policy blocks (and reports) when it is loaded
+const noEval = {
+    name: 'no-eval',
+    transform (code, id) {
+        return /csvtojson[\\/]browser[\\/]browser\.js$/.test(id) ? code.replace('new Function("return this")()', 'globalThis') : null;
+    },
+};
+
 // The PDF.js viewer is served as it is (src-tauri/src/documents.rs takes it from the app's assets)
 const pdfViewer = () => {
     const copy = () => cpSync(`${appDir}/static/pdfjs`, `${appDir}/../dist-web/pdfjs`, { recursive: true });
@@ -38,6 +47,7 @@ export default defineConfig({
     plugins: [
         appSources,
         xportFs,
+        noEval,
         pdfViewer(),
         // xml2js/sax and csvtojson expect Node's events, stream, string_decoder, timers, Buffer and util;
         // react-markdown's vfile imports path (app code uses platform/path instead)

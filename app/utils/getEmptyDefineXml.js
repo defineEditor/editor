@@ -38,13 +38,8 @@ function getEmptyDefineXml ({ standard, defineVersion, study, settings, controll
         stylesheetLocation: settings.stylesheetLocation,
     };
 
-    if (
-        settings.hasOwnProperty('schemaLocation') &&
-    settings.schemaLocation !== undefined
-    ) {
-        defaultOdmAttrs.schemaLocation =
-      settings.schemaLocation['schemaLocation' + defineVersion.replace('.', '')];
-    }
+    // settings.schemaLocation200 for version 2.0.0
+    defaultOdmAttrs.schemaLocation = settings['schemaLocation' + defineVersion.replace(/\./g, '')] || undefined;
     if (
         settings.hasOwnProperty('sourceSystem') && settings.sourceSystem !== ''
     ) {

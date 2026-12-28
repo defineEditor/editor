@@ -41,7 +41,8 @@ import GeneralTable from 'components/utils/generalTable.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import ControlledTerminologyBreadcrumbs from 'components/controlledTerminology/breadcrumbs.js';
-import { dummyRequest } from 'utils/cdiscLibraryUtils.js';
+import { showLibraryError } from 'utils/cdiscLibraryUtils.js';
+import { getNciCtList, getNciCtPackage } from 'utils/nciCt.js';
 import {
     updateControlledTerminology,
     addControlledTerminology,
@@ -104,7 +105,8 @@ const mapStateToProps = state => {
     return {
         controlledTerminologyLocation: state.present.settings.general.controlledTerminologyLocation,
         controlledTerminology: state.present.controlledTerminology,
-        useCdiscLibraryForCt: state.present.settings.cdiscLibrary.useCdiscLibraryForCt,
+        useCdiscLibraryForCt: state.present.settings.cdiscLibrary.enableCdiscLibrary === true &&
+            state.present.settings.cdiscLibrary.useCdiscLibraryForCt === true,
         ctUiSettings: state.present.ui.controlledTerminology.packages,
         currentView: state.present.ui.controlledTerminology.currentView,
         stdCodeLists: state.present.stdCodeLists,
@@ -160,7 +162,7 @@ const useToolbarStyles = makeStyles(theme => ({
     },
 }));
 
-const ctTypes = ['All', 'SDTM', 'ADaM', 'SEND', 'CDASH', 'COA', 'QS-FT', 'Protocol', 'Def-XML', 'Glossary'];
+const ctTypes = ['All', 'SDTM', 'ADaM', 'SEND', 'CDASH', 'COA', 'QRS', 'QS', 'QS-FT', 'Protocol', 'Def-XML', 'Glossary'];
 
 class ConnectedPackages extends React.Component {
     constructor (props) {
@@ -184,6 +186,7 @@ class ConnectedPackages extends React.Component {
         ipcRenderer.on('scanCtFolderStarted', this.initiateScanning);
         ipcRenderer.on('scanCtFolderError', this.showError);
         ipcRenderer.on('ctFolderError', this.showError);
+        ipcRenderer.on('saveCtFromCdiscLibraryError', this.showSaveError);
         if (this.context) {
             this.getCtFromCdiscLibrary();
         }
@@ -195,22 +198,30 @@ class ConnectedPackages extends React.Component {
         ipcRenderer.removeListener('scanCtFolderStarted', this.initiateScanning);
         ipcRenderer.removeListener('scanCtFolderError', this.showError);
         ipcRenderer.removeListener('ctFolderError', this.showError);
+        ipcRenderer.removeListener('saveCtFromCdiscLibraryError', this.showSaveError);
     }
 
     getCtFromCdiscLibrary = async () => {
-        // As a temporary bugfix, send a dummy request if the object did not load
-        setTimeout(() => {
-            if (this.state.externalCts.length === 0) {
-                dummyRequest();
+        const cl = this.context.cdiscLibrary;
+        delete globalThis.libraryError;
+        let cts;
+        try {
+            // In case CDISC Library is not used, the data is obtained from NCI site
+            if (!this.props.useCdiscLibraryForCt) {
+                this.nciCts = await getNciCtList(cl.coreObject);
+                cts = this.nciCts;
+            } else {
+                const productClasses = await cl.getProductClasses();
+                cts = productClasses.terminology?.productGroups?.packages?.products;
             }
-        }, 1000);
-
-        // In case CDISC Library is not used, the data is obtained from NCI site
-        if (!this.props.useCdiscLibraryForCt) {
-            await this.context.cdiscLibrary.getCtFromNciSite();
+            if (!cts) {
+                throw new Error('No packages');
+            }
+        } catch (error) {
+            this.setState({ externalCts: [], reloadingCts: false });
+            showLibraryError('Could not load the list of Controlled Terminology packages');
+            return;
         }
-        let productClasses = await this.context.cdiscLibrary.getProductClasses();
-        let cts = productClasses.terminology.productGroups.packages.products;
 
         let externalCts = Object.values(cts).map(ct => {
             let terminologyType = '';
@@ -371,29 +382,38 @@ class ConnectedPackages extends React.Component {
         this.handleSelectChange([]);
     };
 
+    setCtLoading = (loading, id) => {
+        this.setState(({ externalCts }) => ({
+            externalCts: externalCts.map(ct => (id === undefined || ct.id === id ? { ...ct, loading } : ct)),
+        }));
+    };
+
+    showSaveError = (event, msg) => {
+        this.setCtLoading(false);
+        this.showError(event, msg);
+    };
+
     loadCtFromCdiscLibrary = async (id) => {
-        // As a temporary bugfix, send a dummy request if the object did not load
-        const ctNum = this.state.externalCts.length;
-        setTimeout(() => {
-            if (this.state.externalCts.length === ctNum) {
-                dummyRequest();
-            }
-        }, 2000);
+        const cl = this.context.cdiscLibrary;
         // Change CT to loading
-        const newExternalCts = this.state.externalCts.map(ct => {
-            if (ct.id === id) {
-                return { ...ct, loading: true };
-            } else {
-                return ct;
+        this.setCtLoading(true, id);
+        delete globalThis.libraryError;
+        try {
+            const ct = this.props.useCdiscLibraryForCt
+                ? await cl.getFullProduct(id)
+                : await getNciCtPackage(cl.coreObject, this.nciCts[id]);
+            if (!ct || Object.keys(ct.codelists || {}).length === 0) {
+                throw new Error('No codelists');
             }
-        });
-        this.setState({ externalCts: newExternalCts });
-        let ct = await this.context.cdiscLibrary.getFullProduct(id);
-        // IPCRender requires serialized objects
-        let ctSerialized = JSON.parse(JSON.stringify(ct));
-        ipcRenderer.send('saveCtFromCdiscLibrary', ctSerialized);
+            // IPCRender requires serialized objects
+            let ctSerialized = JSON.parse(JSON.stringify(ct));
+            ipcRenderer.send('saveCtFromCdiscLibrary', ctSerialized);
+        } catch (error) {
+            this.setCtLoading(false, id);
+            showLibraryError('Could not download the Controlled Terminology package');
+        }
         // As CT uses a lot of memory, manually delete it as it is not needed
-        Object.values(this.context.cdiscLibrary.productClasses.terminology.productGroups.packages.products).forEach(product => {
+        Object.values(cl.productClasses?.terminology?.productGroups?.packages?.products || {}).forEach(product => {
             if (product.fullyLoaded) {
                 product.fullyLoaded = false;
                 product.codelists = undefined;
@@ -426,7 +446,7 @@ class ConnectedPackages extends React.Component {
     reloadCtList = async () => {
         if (this.context) {
             // Remove cached objects
-            this.setState({ externalCts: {}, reloadingCts: true });
+            this.setState({ externalCts: [], reloadingCts: true });
             const db = await openDB('cdiscLibrary-store', 1, {
                 upgrade (db) {
                     // Create a store of objects

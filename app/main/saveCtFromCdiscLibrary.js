@@ -38,7 +38,7 @@ const saveCtFromCdiscLibrary = async (mainWindow, controlledTerminology) => {
             terminologyType = 'Protocol';
         } else if (terminologyType.toLowerCase() === 'define-xml') {
             terminologyType = 'Def-XML';
-        } else if (terminologyType.toLowerCase() === 'glosarry') {
+        } else if (/glossary|glosarry/i.test(controlledTerminology.label)) {
             terminologyType = 'Glossary';
         }
         stdCodeLists[stdCodeListOdm.fileOid] = ctEntry(describeCodeLists(stdCodeListOdm), pathToCt, terminologyType);

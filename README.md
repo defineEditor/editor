@@ -27,7 +27,7 @@ The application is a [Tauri 2](https://tauri.app/) desktop program: a React fron
 * Rust, installed with [rustup](https://rustup.rs/); the version is set in `src-tauri/rust-toolchain.toml`
 * A C compiler (libxml2 and libxslt are built from the sources in `src-tauri/xslt`)
 * The [Tauri system dependencies](https://tauri.app/start/prerequisites/): on Linux, WebKitGTK 4.1 and its
-  companions; on Windows, the Microsoft C++ Build Tools and the WebView2 runtime
+  companions and the OpenSSL development files; on Windows, the Microsoft C++ Build Tools and the WebView2 runtime
 
 ## Getting started
 
@@ -85,8 +85,11 @@ pnpm build --target x86_64-pc-windows-gnu
 | `app/main/` | Handlers for file, study, backup, export and terminology operations |
 | `app/platform/` | Access to the desktop (files, dialogs, windows); the only code which imports `@tauri-apps/*` |
 | `app/static/` | Sample study, stylesheet, templates and the PDF.js viewer |
-| `src-tauri/` | The Rust back end: commands, preview, export and the XSLT engine (`xslt/`) |
+| `src-tauri/` | The Rust back end: commands, preview, export, network requests and the XSLT engine (`xslt/`) |
 | `test/` | Unit tests; the platform layer runs on Node there |
+
+The webview makes no network requests. Those to the CDISC Library and the NCI site are made by
+`src-tauri/src/library.rs` (https only; a server which is not built in has to be allowed by the user).
 
 The folders of `app/` are imported by name (`utils/...`, `components/...`, `platform`). A new folder has to be
 added to `tsconfig.json` and `knip.json` as well.

@@ -19,7 +19,7 @@ import { ipcRenderer, appInfo } from 'platform';
 import clone from 'clone';
 import SettingTabs from 'components/settings/tabs.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
-import { initCdiscLibrary, updateCdiscLibrarySettings, dummyRequest } from 'utils/cdiscLibraryUtils.js';
+import { initCdiscLibrary, updateCdiscLibrarySettings, showLibraryError } from 'utils/cdiscLibraryUtils.js';
 import saveState from 'utils/saveState.js';
 import { updateSettings, openModal, openSnackbar } from 'actions/index.js';
 import { encrypt, decrypt } from 'utils/encryptDecrypt.js';
@@ -317,22 +317,14 @@ class ConnectedSettings extends React.Component {
         claSettings.password = encrypt(claSettings.password);
         claSettings.apiKey = encrypt(claSettings.apiKey);
         let newCl = initCdiscLibrary(claSettings);
-        // As bug workaround, send a dummy request in 1 seconds if the object did not load
-        if (process.platform === 'linux') {
-            setTimeout(() => {
-                dummyRequest(newCl.cdiscLibrary);
-            }, 1000);
-        }
+        delete globalThis.libraryError;
         let check = await newCl.checkConnection();
         if (!check || check.statusCode === -1) {
-            this.props.openSnackbar({
-                type: 'error',
-                message: 'Failed to connected to CDISC Library.',
-            });
+            showLibraryError('Failed to connect to CDISC Library');
         } else if (check.statusCode !== 200) {
             this.props.openSnackbar({
                 type: 'error',
-                message: `Failed to connected to CDISC Library. Status code ${check.statusCode}: ${check.description}`,
+                message: `Failed to connect to CDISC Library. Status code ${check.statusCode}: ${check.description}`,
             });
         } else {
             this.props.openSnackbar({

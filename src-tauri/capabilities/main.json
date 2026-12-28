@@ -11,6 +11,7 @@
     "allow-show-preview",
     "allow-export-document",
     "allow-show-document",
+    "allow-library-request",
     "allow-restart-app",
     "core:resources:allow-close",
     "core:event:allow-listen",

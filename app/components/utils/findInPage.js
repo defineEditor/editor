@@ -102,7 +102,12 @@ const FindInPage = (props) => {
     };
 
     const handleOption = (option) => (event) => {
-        setOptions({ ...options, [option]: !options[option] });
+        const newOptions = { ...options, [option]: !options[option] };
+        setOptions(newOptions);
+        // Search again, if something is being searched for
+        if (text !== '' && result.matches !== undefined) {
+            ipcRenderer.send('findInPageNext', { text, options: newOptions });
+        }
     };
 
     useEffect(() => {

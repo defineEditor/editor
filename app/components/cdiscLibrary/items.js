@@ -23,6 +23,7 @@ import CdiscLibraryBreadcrumbs from 'components/cdiscLibrary/breadcrumbs.js';
 import CdiscLibraryItemTable from 'components/cdiscLibrary/itemTable.js';
 import Typography from '@material-ui/core/Typography';
 import Loading from 'components/utils/loading.js';
+import { showLibraryError } from 'utils/cdiscLibraryUtils.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import {
     changeCdiscLibraryView,
@@ -86,6 +87,7 @@ class ConnectedCdiscLibraryItems extends React.Component {
             searchString: '',
             currentVariableSet: '',
             variableSets: {},
+            failed: false,
             header: [],
         };
     }
@@ -105,6 +107,19 @@ class ConnectedCdiscLibraryItems extends React.Component {
     }
 
     getItems = async () => {
+        this.setState({ failed: false });
+        delete globalThis.libraryError;
+        try {
+            await this.loadItems();
+        } catch (error) {
+            // A partially loaded product must not stay in the library
+            this.context.cdiscLibrary.reset();
+            this.setState({ failed: true });
+            showLibraryError('Could not load the items from the CDISC Library');
+        }
+    }
+
+    loadItems = async () => {
         let cl = this.context.cdiscLibrary;
         let itemGroup = null;
         if (this.props.items && this.props.items.type === 'itemGroup') {
@@ -150,6 +165,9 @@ class ConnectedCdiscLibraryItems extends React.Component {
             let product = await cl.getFullProduct(this.props.productId);
             itemGroup = product.dataClasses[this.props.items.itemGroupId];
             this.setState({ itemGroup, items: Object.values(itemGroup.getItems({ immediate: true })), product });
+        }
+        if (itemGroup && Object.keys(itemGroup.getItems()).length === 0 && globalThis.libraryError) {
+            throw new Error('No items');
         }
     }
 
@@ -242,7 +260,7 @@ class ConnectedCdiscLibraryItems extends React.Component {
                 </Grid>
                 { this.state.items.length === 0 && (
                     <Grid item>
-                        <Loading onRetry={this.getItems} />
+                        <Loading onRetry={this.getItems} failed={this.state.failed} />
                     </Grid>
                 )}
                 { this.state.items.length !== 0 && (

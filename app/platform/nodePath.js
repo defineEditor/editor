@@ -21,7 +21,6 @@
 
 // Vendored from Node.js v24.11.0 lib/path.js (MIT licence above). Only this header and the export
 // at the end differ: primordials, internal/util and the validators are replaced by plain functions.
-/* eslint-disable */
 
 const uncurry = fn => (self, ...args) => fn.apply(self, args);
 const ArrayPrototypeIncludes = uncurry(Array.prototype.includes);
@@ -55,7 +54,6 @@ const fail = (name, type) => {
 };
 const validateString = (value, name) => typeof value === 'string' || fail(name, 'string');
 const validateObject = (value, name) => (value !== null && typeof value === 'object' && !Array.isArray(value)) || fail(name, 'object');
-const getLazy = () => () => { throw new Error('path.matchesGlob is not available'); };
 
 // Both flavours are used on either host, so the host is set by platform/path.js
 let isWindows = false;
@@ -1215,10 +1213,6 @@ const win32 = {
     return ret;
   },
 
-  matchesGlob(path, pattern) {
-    return lazyMatchGlobPattern()(path, pattern, true);
-  },
-
   sep: '\\',
   delimiter: ';',
   win32: null,
@@ -1695,10 +1689,6 @@ const posix = {
       ret.dir = '/';
 
     return ret;
-  },
-
-  matchesGlob(path, pattern) {
-    return lazyMatchGlobPattern()(path, pattern, false);
   },
 
   sep: '/',

@@ -23,6 +23,7 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import Button from '@material-ui/core/Button';
+import getDefineStats from 'utils/getDefineStats.js';
 import saveState from 'utils/saveState.js';
 import {
     appQuit,
@@ -80,7 +81,7 @@ class ConnectedModalQuitApplication extends React.Component {
         // Nothing is marked as saved until the file has been written: a failed save keeps the app open
         ipcRenderer.once('writeDefineObjectFinished', () => {
             this.props.appQuit();
-            this.props.appSave({ defineId, lastSaveHistoryIndex: 0 });
+            this.props.appSave({ defineId, stats: getDefineStats(odm), lastSaveHistoryIndex: 0 });
             saveState('noWrite');
             ipcRenderer.send('quitConfirmed');
         });
@@ -136,7 +137,7 @@ class ConnectedModalQuitApplication extends React.Component {
                 </DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
-                        You have unsaved changed in your current Define-XML document
+                        You have unsaved changes in your current Define-XML document
                         (
                         {studyName !== undefined && 'Study: ' + studyName + ', '}
                         {defineName !== undefined && 'Define: ' + defineName}

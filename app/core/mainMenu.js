@@ -222,7 +222,7 @@ class ConnectedMainMenu extends React.Component {
                                 <ListItemIcon>
                                     <Public/>
                                 </ListItemIcon>
-                                <ListItemText primary={<span><u>C</u>ontrolled Teminology</span>}/>
+                                <ListItemText primary={<span><u>C</u>ontrolled Terminology</span>}/>
                             </ListItem>
                             <ListItem button key='cdiscLibrary' onClick={this.openCdiscLibrary} disabled={!this.props.enableCdiscLibrary}>
                                 <ListItemIcon>

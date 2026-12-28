@@ -164,19 +164,25 @@ class ConnectedAnalysisResultTable extends React.Component {
             if (doc.pdfPageRefs.length === 0) {
                 resultDisplayTitle = (<a href={leafs[doc.leafId].href} key={doc.leafId} onClick={openPdf}>{linkText}</a>);
             } else {
-                let pdfPageRef = doc.pdfPageRefs[0];
-                let firstLink;
-                if (pdfPageRef.pageRefs !== undefined) {
-                    // Keep the first link only
-                    firstLink = pdfPageRef.pageRefs.split(' ')[0];
-                } else if (pdfPageRef.firstPage !== undefined) {
-                    firstLink = pdfPageRef.firstPage;
-                }
-                if (pdfPageRef.type === 'NamedDestination') {
-                    resultDisplayTitle = (<a href={leafs[doc.leafId].href + '#' + firstLink} key={firstLink} onClick={openPdf}>{linkText}</a>);
-                } else if (pdfPageRef.type === 'PhysicalRef') {
-                    resultDisplayTitle = (<a href={leafs[doc.leafId].href + '#page=' + firstLink} key={firstLink} onClick={openPdf}>{linkText}</a>);
-                }
+                // The name links to the first reference, further references are listed after it
+                resultDisplayTitle = doc.pdfPageRefs.map((pdfPageRef, index) => {
+                    let firstLink, text;
+                    if (pdfPageRef.pageRefs !== undefined) {
+                        // Keep the first link only
+                        firstLink = pdfPageRef.pageRefs.split(' ')[0];
+                        text = pdfPageRef.pageRefs;
+                    } else if (pdfPageRef.firstPage !== undefined) {
+                        firstLink = pdfPageRef.firstPage;
+                        text = [pdfPageRef.firstPage, pdfPageRef.lastPage].filter(page => page !== undefined).join('-');
+                    }
+                    let fragment = firstLink === undefined ? '' : (pdfPageRef.type === 'NamedDestination' ? '#' : '#page=') + firstLink;
+                    return (
+                        <React.Fragment key={index}>
+                            {index > 0 && ', '}
+                            <a href={leafs[doc.leafId].href + fragment} onClick={openPdf}>{index === 0 ? linkText : text}</a>
+                        </React.Fragment>
+                    );
+                });
             }
         } else {
             resultDisplayTitle = resultDisplay.name + ' ' + getDescription(resultDisplay);

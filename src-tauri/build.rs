@@ -9,6 +9,7 @@ fn main() {
             "show_preview",
             "export_document",
             "show_document",
+            "library_request",
             "restart_app",
         ]),
     ))

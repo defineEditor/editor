@@ -207,6 +207,7 @@ const General = (props) => {
                         label="Schema Location (v2.0)"
                         value={props.state.settings.define.schemaLocation200}
                         onChange={props.handleChange('define', 'schemaLocation200')}
+                        helperText="Pairs of a namespace and the location of its schema, separated by spaces"
                         className={classes.textField}
                     />
                 </Grid>

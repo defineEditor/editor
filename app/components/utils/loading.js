@@ -32,18 +32,20 @@ const styles = theme => ({
 
 class Loading extends React.Component {
     render () {
-        const { classes, onRetry } = this.props;
+        const { classes, onRetry, failed } = this.props;
         return (
             <div className={classes.root}>
                 <Grid container spacing={3} direction='column' alignItems='center'>
                     <Grid item>
                         <Typography variant="h6" color='textSecondary' display='inline'>
-                            Loading
+                            {failed ? 'Not loaded' : 'Loading'}
                         </Typography>
                     </Grid>
-                    <Grid item>
-                        <CircularProgress className={classes.progress} />
-                    </Grid>
+                    { !failed && (
+                        <Grid item>
+                            <CircularProgress className={classes.progress} />
+                        </Grid>
+                    )}
                     <Grid item>
                         <Button
                             color='default'
@@ -64,6 +66,7 @@ class Loading extends React.Component {
 Loading.propTypes = {
     classes: PropTypes.object.isRequired,
     onRetry: PropTypes.func.isRequired,
+    failed: PropTypes.bool,
 };
 
 export default withStyles(styles)(Loading);

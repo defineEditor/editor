@@ -32,9 +32,14 @@ import validateCodeListItem from 'utils/importValidators/validateCodeListItem.js
 import { getDescription, setDescription } from 'utils/defineStructureUtils.js';
 import { convertWhereClauseLineToRangeChecks, validateWhereClauseLine } from 'utils/parseWhereClause.js';
 
-const handleBlankAttributes = (obj, ignoreBlanks, recursive) => {
+export const handleBlankAttributes = (obj, ignoreBlanks, recursive) => {
     if (ignoreBlanks === true) {
         return removeBlankAttributes(obj, recursive);
+    } else if (Array.isArray(obj)) {
+        // As removeBlankAttributes: elements are kept, only objects inside of them are processed
+        return obj.map(item => (
+            recursive === true && item !== null && typeof item === 'object' ? handleBlankAttributes(item, ignoreBlanks, recursive) : item
+        ));
     } else {
         let result = { ...obj };
         Object.keys(result).forEach(attr => {
@@ -87,7 +92,7 @@ const handleBlankAttributes = (obj, ignoreBlanks, recursive) => {
                 }
             } else if (result[attr] === undefined) {
                 delete result[attr];
-            } else if (recursive === true && typeof result[attr] === 'object') {
+            } else if (recursive === true && result[attr] !== null && typeof result[attr] === 'object') {
                 result[attr] = handleBlankAttributes(result[attr], ignoreBlanks, recursive);
             }
         });

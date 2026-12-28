@@ -25,7 +25,7 @@ import Typography from '@material-ui/core/Typography';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import CdiscLibraryBreadcrumbs from 'components/cdiscLibrary/breadcrumbs.js';
 import Loading from 'components/utils/loading.js';
-import { dummyRequest, getProductTitle } from 'utils/cdiscLibraryUtils.js';
+import { showLibraryError, getProductTitle } from 'utils/cdiscLibraryUtils.js';
 import { openDB } from 'idb';
 import {
     changeCdiscLibraryView,
@@ -75,6 +75,7 @@ class ConnectedProducts extends React.Component {
 
         this.state = {
             classes: {},
+            failed: false,
         };
     }
 
@@ -85,15 +86,14 @@ class ConnectedProducts extends React.Component {
     }
 
     getItems = async () => {
-        // As bug workaround, send a dummy request in 1 seconds if the object did not load
-        if (process.platform === 'linux') {
-            setTimeout(() => {
-                if (Object.keys(this.state.classes).length === 0) {
-                    dummyRequest(this.context.cdiscLibrary);
-                }
-            }, 1000);
-        }
+        this.setState({ failed: false });
+        delete globalThis.libraryError;
         let productClasses = await this.context.cdiscLibrary.getProductClasses();
+        if (Object.keys(productClasses).length === 0) {
+            this.setState({ failed: true });
+            showLibraryError('Could not load the CDISC Library');
+            return;
+        }
         let panelIds = Object.keys(productClasses);
         let classes = {};
         panelIds.filter(classId => (classId !== 'terminology')).forEach(classId => {
@@ -245,7 +245,7 @@ class ConnectedProducts extends React.Component {
                     />
                 </Grid>
                 <Grid item xs={12}>
-                    { Object.keys(this.state.classes).length === 0 && <Loading onRetry={this.getItems} /> }
+                    { Object.keys(this.state.classes).length === 0 && <Loading onRetry={this.getItems} failed={this.state.failed} /> }
                     { this.getClasses(this.state.classes, classes) }
                 </Grid>
             </Grid>

@@ -33,7 +33,7 @@ import saveState from 'utils/saveState.js';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import changeAppTitle from 'utils/changeAppTitle.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
-import { initCdiscLibrary, dummyRequest } from 'utils/cdiscLibraryUtils.js';
+import { initCdiscLibrary } from 'utils/cdiscLibraryUtils.js';
 import { getUpdatedDefineBeforeSave } from 'utils/getUpdatedDefineBeforeSave.js';
 import quitApplication from 'utils/quitApplication.js';
 import {
@@ -242,12 +242,6 @@ class ConnectedApp extends Component {
         // Check only once a day
         if ((new Date() > compareDate) && this.state.cdiscLibraryKit) {
             let cl = this.state.cdiscLibraryKit.cdiscLibrary;
-            // As bug workaround, send a dummy request in 1 seconds if the object did not load
-            if (process.platform === 'linux') {
-                setTimeout(() => {
-                    dummyRequest(cl);
-                }, 1000);
-            }
             let lastUpdated = await cl.getLastUpdated();
             if (typeof lastUpdated === 'object' && lastUpdated.overall && lastUpdated.overall > (cdiscLibraryVersion || '')) {
                 const db = await openDB('cdiscLibrary-store', 1, {

@@ -18,11 +18,11 @@ import { importCtFiles } from './ctStorage.js';
 import { withGrantedFolder } from './grantedFiles.js';
 
 // All XML files in the folder and its subfolders
-const listXmlFiles = async (pathToDir) => {
+export const listXmlFiles = async (pathToDir) => {
     const result = [];
     for (const entry of await fs.readdir(pathToDir)) {
         const file = path.join(pathToDir, entry.name);
-        if (/\.xml$/.test(entry.name) && !entry.isDirectory) {
+        if (/\.xml$/i.test(entry.name) && !entry.isDirectory) {
             result.push(file);
         } else if (entry.isDirectory && !entry.name.startsWith('.')) {
             result.push(...await listXmlFiles(file));

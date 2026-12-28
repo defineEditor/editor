@@ -5,6 +5,7 @@ mod documents;
 mod dropped;
 mod export;
 mod files;
+mod library;
 mod links;
 mod pdf;
 mod preview;
@@ -12,6 +13,7 @@ mod preview;
 use std::{ffi::OsString, path::PathBuf};
 
 use tauri::{Manager, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -98,6 +100,7 @@ fn main() {
         )
         .manage(preview::Pages::default())
         .manage(documents::Documents::default())
+        .manage(library::Library::default())
         .register_uri_scheme_protocol(preview::SCHEME, |context, request| {
             preview::protocol(
                 context.app_handle(),
@@ -120,11 +123,22 @@ fn main() {
         })
         .setup(|app| {
             // With an XML file only its preview is shown
+            let mut failure = None;
             if let Some(path) = xml_argument(std::env::args_os()) {
-                preview::open_argument(app.handle(), path)?;
-            } else {
-                let config = app.config().app.windows.first().ok_or("no window")?.clone();
-                WebviewWindowBuilder::from_config(app.handle(), &config)?.build()?;
+                match preview::open_argument(app.handle(), path) {
+                    Ok(()) => return Ok(()),
+                    Err(error) => failure = Some(error),
+                }
+            }
+            let config = app.config().app.windows.first().ok_or("no window")?.clone();
+            let window = WebviewWindowBuilder::from_config(app.handle(), &config)?.build()?;
+            if let Some(error) = failure {
+                app.dialog()
+                    .message(error)
+                    .title("The file cannot be opened")
+                    .kind(MessageDialogKind::Error)
+                    .parent(&window)
+                    .show(|_| {});
             }
             Ok(())
         })
@@ -136,6 +150,7 @@ fn main() {
             preview::show_preview,
             export::export_document,
             documents::show_document,
+            library::library_request,
             files::restart_app
         ])
         .run(tauri::generate_context!())

@@ -231,7 +231,8 @@ const cdiscLibrary = {
 };
 
 const define = {
-    schemaLocation200: 'http://www.cdisc.org/ns/def/v2.0/define2-0-0.xsd',
+    // Pairs of a namespace and the location of its schema
+    schemaLocation200: 'http://www.cdisc.org/ns/odm/v1.3 define2-0-0.xsd',
     schemaLocation210: 'http://www.cdisc.org/ns/def/v2.1/define2-1-0.xsd',
     sourceSystem: appName,
     sourceSystemVersion: appVersion,

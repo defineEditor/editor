@@ -99,6 +99,11 @@ function loadState () {
     // The PDFium viewer of earlier versions is not available anymore
     state.settings.general = { ...state.settings.general, pdfViewer: 'PDF.js' };
 
+    // Earlier versions had a default which is not a pair of namespace and location (it was not used)
+    if (state.settings.define.schemaLocation200 === 'http://www.cdisc.org/ns/def/v2.0/define2-0-0.xsd') {
+        state.settings.define = { ...state.settings.define, schemaLocation200: initialSettings.define.schemaLocation200 };
+    }
+
     // Current Define-XML document is loaded when editor page is chosen
     state.odm = {};
 

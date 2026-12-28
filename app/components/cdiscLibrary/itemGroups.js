@@ -27,6 +27,7 @@ import ListItemIcon from '@material-ui/core/ListItemIcon';
 import ErrorOutlineIcon from '@material-ui/icons/ErrorOutline';
 import Checkbox from '@material-ui/core/Checkbox';
 import Loading from 'components/utils/loading.js';
+import { showLibraryError } from 'utils/cdiscLibraryUtils.js';
 import getOid from 'utils/getOid.js';
 import { ItemGroup, Leaf, DatasetClass, TranslatedText } from 'core/defineStructure.js';
 import {
@@ -109,6 +110,7 @@ class ConnectedItemGroups extends React.Component {
             itemGroups: [],
             productId: props.productId,
             product: null,
+            failed: false,
             type: null,
             searchString: '',
             selectedItemGroups: [],
@@ -120,7 +122,7 @@ class ConnectedItemGroups extends React.Component {
     }
 
     componentDidUpdate () {
-        if (this.state.product === null) {
+        if (this.state.product === null && !this.state.failed) {
             this.getItemGroups();
         }
     }
@@ -129,6 +131,7 @@ class ConnectedItemGroups extends React.Component {
         if (prevState.productId !== nextProps.productId) {
             return ({
                 product: null,
+                failed: false,
                 itemGroups: [],
                 productId: nextProps.productId,
             });
@@ -138,16 +141,25 @@ class ConnectedItemGroups extends React.Component {
     }
 
     getItemGroups = async () => {
+        const { productId } = this.props;
+        if (this.loadingId === productId) return;
+        this.loadingId = productId;
         let cl = this.context.cdiscLibrary;
-        // As a temporary bugfix, send a dummy request in 2 seconds if the object did not load
-        setTimeout(() => {
-            if (this.state.product === null) {
-                this.dummyRequest();
-            }
-        }, 2000);
-        let product = await cl.getFullProduct(this.props.productId);
+        delete globalThis.libraryError;
+        try {
+            let product = await cl.getFullProduct(productId);
+            await this.updateState(product);
+        } catch (error) {
+            // A partially loaded product must not stay in the library
+            cl.reset();
+            this.setState({ failed: true });
+            showLibraryError('Could not load the product from the CDISC Library');
+        }
+        this.loadingId = undefined;
+    }
 
-        this.updateState(product);
+    retry = () => {
+        this.setState({ failed: false });
     }
 
     static contextType = CdiscLibraryContext;
@@ -207,6 +219,9 @@ class ConnectedItemGroups extends React.Component {
             this.setState({ itemGroups, product, type: 'subgroups' });
         } else {
             let itemGroupsRaw = await product.getItemGroups({ type: 'short' });
+            if (Object.keys(itemGroupsRaw).length === 0) {
+                throw new Error('No datasets');
+            }
             let itemGroups = Object.values(itemGroupsRaw).sort((ig1, ig2) => (ig1.name > ig2.name ? 1 : -1));
             itemGroups = itemGroups.map(itemGroup => {
                 let datasetClassName = this.props.mountPoint === 'datasets' ? this.getDataClassName(itemGroup.name) : '';
@@ -247,16 +262,6 @@ class ConnectedItemGroups extends React.Component {
                     return className;
                 }
             }
-        }
-    }
-
-    dummyRequest = async () => {
-        // There is a glitch, which causes the response not to come back in some cases
-        // It is currently fixed by sending a dummy request in 1 seconds if the main response did not come back
-        try {
-            await this.context.cdiscLibrary.coreObject.apiRequest('/dummyEndpoint', { noCache: true });
-        } catch (error) {
-            // It is expected to fail, so do nothing
         }
     }
 
@@ -594,7 +599,7 @@ Verify that the correct values are used.
                     />
                 </Grid>
                 <Grid item>
-                    { this.state.product === null && <Loading onRetry={this.getItemGroups} /> }
+                    { this.state.product === null && <Loading onRetry={this.retry} failed={this.state.failed} /> }
                     { this.props.gridView ? this.showGrid() : this.showList()}
                 </Grid>
             </Grid>

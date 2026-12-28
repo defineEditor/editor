@@ -107,7 +107,7 @@ const appSave = (state, action) => {
             ...state.byId,
             [action.updateObj.defineId]: {
                 ...state.byId[action.updateObj.defineId],
-                stats: action.updateObj.stats,
+                stats: action.updateObj.stats || state.byId[action.updateObj.defineId].stats,
                 lastChanged: new Date().toISOString(),
             }
         };

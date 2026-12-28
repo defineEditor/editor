@@ -43,3 +43,5 @@ export const exportDocument = (file, xml, stylesheetLocation = '') => call(
 );
 // PDF files are shown in the application, at a page (page=N) or named destination
 export const showDocument = (file, fragment = '') => call('show_document', { path: file, fragment });
+// An https GET made by the application (CDISC Library, NCI site): see requestShim.js for the answer
+export const libraryRequest = (url, headers) => call('library_request', { url, headers });
