@@ -29,5 +29,28 @@
       "dangerousDisableAssetCspModification": ["style-src"]
     }
   },
-  "bundle": { "active": false, "icon": ["icons/icon.png", "icons/icon.ico"] }
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "nsis"],
+    "category": "DeveloperTool",
+    "shortDescription": "Editor of CDISC Define-XML files",
+    "longDescription": "Visual Define-XML Editor allows to review and edit XML files created using the CDISC Define-XML standard.",
+    "homepage": "http://defineeditor.com",
+    "license": "AGPL-3.0-only",
+    "licenseFile": "../LICENSE.txt",
+    "icon": [
+      "../resources/icons/32x32.png",
+      "../resources/icons/128x128.png",
+      "../resources/icons/256x256.png",
+      "../resources/icons/512x512.png",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": { "depends": ["libssl3", "libdbus-1-3"] }
+    },
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" }
+    }
+  }
 }

@@ -61,8 +61,17 @@ files there.
 pnpm build
 ```
 
-The program is written to `src-tauri/target/release/define-editor`. Installers are not produced yet
-(`bundle.active` is off in `src-tauri/tauri.conf.json`).
+The program is written to `src-tauri/target/release/define-editor` and the packages to
+`src-tauri/target/release/bundle`: a Debian package and an AppImage on Linux, an NSIS installer on Windows. Use
+`pnpm build --no-bundle` for the program only, or `--bundles deb` for one kind of package. On distributions with a
+recent toolchain, such as Arch, the AppImage needs `NO_STRIP=1`. A package runs only on systems with the same or
+newer system libraries than the one it was built on.
+
+### Releases
+
+`.github/workflows/release.yml` builds the packages on Ubuntu 22.04 and Windows, together with a portable Windows
+version (one `.exe`, no installation). Start it by hand to get them as workflow artifacts, or push a tag such as
+`v1.2.0` to also get a draft release with checksums. The packages are not signed.
 
 ### Windows, cross-built on Linux
 
@@ -70,7 +79,7 @@ With the MinGW-w64 compiler installed (`mingw-w64-gcc` or your distribution's eq
 
 ```sh
 rustup target add x86_64-pc-windows-gnu   # run in src-tauri
-pnpm build --target x86_64-pc-windows-gnu
+pnpm build --no-bundle --target x86_64-pc-windows-gnu
 ```
 
 `define-editor.exe` is written to `src-tauri/target/x86_64-pc-windows-gnu/release/`. Keep

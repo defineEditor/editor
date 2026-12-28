@@ -58,4 +58,4 @@ jobs:
         working-directory: src-tauri
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: pnpm test:rust
-      - run: pnpm build
+      - run: pnpm build --no-bundle

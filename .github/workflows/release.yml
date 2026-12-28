@@ -1,0 +1,89 @@
+name: Release
+
+# Builds the installers. A pushed version tag also makes a draft release with
+# them, which is published by hand.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the oldest supported Ubuntu: the packages need its glibc or a newer one
+          - os: ubuntu-22.04
+            bundles: deb,appimage
+          - os: windows-2025
+            bundles: nsis
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Tauri system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # no caches here: a release is built from scratch
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install the Rust toolchain
+        working-directory: src-tauri
+        run: rustup toolchain install
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build --bundles ${{ matrix.bundles }}
+
+      - name: Collect the packages
+        shell: bash
+        run: |
+          mkdir packages
+          version=$(node -p "require('./package.json').version")
+          cd src-tauri/target/release
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp bundle/nsis/*-setup.exe "$GITHUB_WORKSPACE/packages/define-editor_${version}_x64-setup.exe"
+            7z a "$GITHUB_WORKSPACE/packages/define-editor_${version}_x64-portable.zip" ./define-editor.exe
+          else
+            cp bundle/deb/*.deb "$GITHUB_WORKSPACE/packages/define-editor_${version}_amd64.deb"
+            cp bundle/appimage/*.AppImage "$GITHUB_WORKSPACE/packages/define-editor_${version}_amd64.AppImage"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ runner.os }}
+          path: packages/
+          if-no-files-found: error
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Create the draft release
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum -- * > SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "$TAG" -- *
