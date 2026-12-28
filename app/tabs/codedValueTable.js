@@ -59,7 +59,6 @@ import {
     openSnackbar,
 } from 'actions/index.js';
 
-import { indigo, grey } from '@mui/material/colors';
 
 const styles = theme => ({
     buttonGroup: {
@@ -91,11 +90,7 @@ const styles = theme => ({
         paddingTop: '9px',
         paddingBottom: '9px',
     },
-    tableHeader: {
-        backgroundColor: indigo[500],
-        color: grey[200],
-        fontSize: '16px',
-    },
+    tableHeader: {},
 });
 
 // Redux functions
@@ -839,7 +834,7 @@ class ConnectedCodedValueTable extends React.Component {
 
         return (
             <React.Fragment>
-                <h3 style={{ marginTop: '20px', marginBottom: '10px', color: grey[600] }}>
+                <h3 style={{ marginTop: '20px', marginBottom: '10px', color: 'var(--mui-palette-text-secondary)' }}>
                     {codeListTitle}
                     <Fab
                         size='small'

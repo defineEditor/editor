@@ -14,7 +14,6 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { lighten } from '@mui/material/styles';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect, useSelector, useDispatch } from 'react-redux';
 import { clipboard } from 'platform';
@@ -73,8 +72,8 @@ const useToolbarStyles = makeStyles()(theme => ({
     highlight: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
-        color: theme.palette.text.primary,
-        backgroundColor: lighten(theme.palette.primary.light, 0.85),
+        color: theme.vars.palette.text.primary,
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     title: {
         marginRight: theme.spacing(2),

@@ -42,10 +42,10 @@ const styles = theme => ({
     root: {
         top: 'calc(100vh - 65px)',
         position: 'fixed',
-        border: '2px solid #CCCCCC',
+        border: '1px solid var(--mui-palette-divider)',
         width: 'calc(100% - 20px)',
         height: '56px',
-        backgroundImage: 'radial-gradient(#FFFFFF,#DDDDDD)',
+        backgroundColor: 'var(--mui-palette-background-paper)',
         borderRadius: '25px',
         marginLeft: '10px',
         marginRight: '10px',
@@ -60,7 +60,7 @@ const styles = theme => ({
     },
     details: {
         marginBottom: theme.spacing(8),
-        backgroundColor: '#2196f3',
+        backgroundColor: 'var(--mui-palette-app-selectedBg)',
     },
     message: {
         display: 'flex',

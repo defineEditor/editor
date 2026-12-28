@@ -21,7 +21,7 @@ import { openModal } from 'actions/index.js';
 
 const getStyles = makeStyles()(theme => ({
     link: {
-        color: '#007BFF',
+        color: 'var(--mui-palette-primary-main)',
     },
 }));
 

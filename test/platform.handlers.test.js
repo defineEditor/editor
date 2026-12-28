@@ -18,7 +18,6 @@ vi.mock('platform/window.js', () => ({
 }));
 
 const next = channel => new Promise(resolve => ipcRenderer.once(channel, (event, ...args) => resolve(args)));
-const settled = () => new Promise(resolve => setTimeout(resolve, 20));
 
 describe('handlers running in the webview', () => {
     let memory, odm, snackbars, shouldClose;
@@ -93,9 +92,8 @@ describe('handlers running in the webview', () => {
         memory.failures.writeTextFile = 'disk full';
         new Store({ name: 'state' }).set({ a: 1 });
         ipcRenderer.send('quitConfirmed');
-        await settled();
+        await vi.waitFor(() => expect(snackbars.map(snackbar => snackbar.message).join()).toContain('quitConfirmed failed'));
         expect(currentWindow.destroy).not.toHaveBeenCalled();
-        expect(snackbars.map(snackbar => snackbar.message).join()).toContain('quitConfirmed failed');
     });
 
     it('has a handler for every channel the app sends to', () => {

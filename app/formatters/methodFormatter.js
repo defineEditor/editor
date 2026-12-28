@@ -23,7 +23,7 @@ import { getDescription } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
     methodName: {
-        color: 'grey',
+        color: 'var(--mui-palette-text-secondary)',
         marginBottom: theme.spacing(1),
     },
     methodText: {

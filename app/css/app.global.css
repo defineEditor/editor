@@ -2,29 +2,6 @@
 @import 'bootstrap/dist/css/bootstrap.css';
 @import 'react-bootstrap-table/dist/react-bootstrap-table-all.min.css';
 
-@import 'typeface-roboto/index.css';
-@import 'typeface-roboto-mono/index.css';
-
-.specialHighlight {
-    color: #AAAAAA !important;
-}
-
-.vlmRow:nth-of-type(odd){
-    background-color: #E3F2FD !important;
-}
-
-.vlmRow:nth-of-type(odd):hover {
-    background-color: #BBDEFB !important;
-}
-
-.vlmRow:nth-of-type(even){
-    background-color: #E1F5FE !important;
-}
-
-.vlmRow:nth-of-type(even):hover {
-    background-color: #B3E5FC !important;
-}
-
 .react-bs-container-body {
   width: 100%;
   overflow: visible;
@@ -42,4 +19,100 @@ div.htmlContent p {
 
 div.htmlContent {
     white-space: normal;
+}
+
+/* The colours are those of the theme (core/theme.js) */
+table {
+    font-variant-numeric: tabular-nums;
+}
+
+code, pre, kbd, samp {
+    font-family: 'JetBrains Mono Variable', monospace;
+}
+
+[data-dark] pre[class*="language-"],
+[data-dark] :not(pre) > code[class*="language-"],
+[data-dark] code[class*="language-"] {
+    background: var(--mui-palette-app-headerBg);
+    color: var(--mui-palette-text-primary);
+    text-shadow: none;
+}
+
+a {
+    color: var(--mui-palette-primary-main);
+}
+
+a:hover {
+    color: var(--mui-palette-primary-light);
+}
+
+hr {
+    border-top-color: var(--mui-palette-divider);
+}
+
+/* react-bootstrap-table with bootstrap */
+.react-bs-table-container .table {
+    color: var(--mui-palette-text-primary);
+    background-color: var(--mui-palette-background-paper);
+}
+
+.react-bs-table.react-bs-table-bordered,
+.react-bs-table .table-bordered,
+.react-bs-table .table-bordered > thead > tr > th,
+.react-bs-table .table-bordered > tbody > tr > td {
+    border-color: var(--mui-palette-divider);
+}
+
+.react-bs-table .table thead > tr > th {
+    background-color: var(--mui-palette-app-headerBg);
+    color: var(--mui-palette-text-primary);
+    border-bottom-width: 1px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    vertical-align: middle;
+}
+
+.react-bs-table .table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: transparent;
+}
+
+.react-bs-table .table-hover > tbody > tr:hover {
+    background-color: var(--mui-palette-app-hoverBg);
+    color: var(--mui-palette-text-primary);
+}
+
+.react-bs-table .table > tbody > tr.table-active,
+.react-bs-table .table > tbody > tr.table-active > td {
+    background-color: var(--mui-palette-app-selectedBg);
+}
+
+.react-bs-table .table-bordered > tbody > tr > td.default-focus-cell,
+.react-bs-table .table > tbody > tr > td:focus {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: -2px;
+}
+
+.react-bs-table .table > tbody > tr.specialHighlight > td {
+    color: var(--mui-palette-text-secondary);
+}
+
+.react-bs-table .table > tbody > tr.vlmRow {
+    background-color: var(--mui-palette-app-vlmBg);
+}
+
+.react-bs-table .table > tbody > tr.vlmRow:hover {
+    background-color: var(--mui-palette-app-vlmHoverBg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+body {
+    text-rendering: geometricPrecision;
 }

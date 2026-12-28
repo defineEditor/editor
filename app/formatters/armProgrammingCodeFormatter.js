@@ -20,10 +20,10 @@ import DocumentFormatter from 'formatters/documentFormatter.js';
 const styles = theme => ({
     context: {
         fontSize: '11px',
-        color: '#000000',
+        color: 'var(--mui-palette-text-primary)',
     },
     code: {
-        fontFamily: 'Courier',
+        fontFamily: "'JetBrains Mono Variable', monospace",
         fontWeight: 500,
         whiteSpace: 'pre-wrap',
     },

@@ -34,9 +34,6 @@ const styles = theme => ({
         overflowX: 'auto',
         overflowY: 'auto',
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         display: 'flex',
     },
     appBar: {

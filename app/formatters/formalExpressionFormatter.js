@@ -19,10 +19,10 @@ import { withStyles } from 'tss-react/mui';
 const styles = theme => ({
     context: {
         fontSize: '11px',
-        color: '#000000',
+        color: 'var(--mui-palette-text-primary)',
     },
     value: {
-        fontFamily: 'Courier'
+        fontFamily: "'JetBrains Mono Variable', monospace"
     },
 });
 

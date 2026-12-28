@@ -23,8 +23,12 @@ import IconButton from '@mui/material/IconButton';
 import FolderOpen from '@mui/icons-material/FolderOpen';
 import InputAdornment from '@mui/material/InputAdornment';
 import InternalHelp from 'components/utils/internalHelp.js';
+import FormControl from '@mui/material/FormControl';
 import FormGroup from '@mui/material/FormGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import FormLabel from '@mui/material/FormLabel';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
 import OldDataButton from 'components/settings/oldDataButton.js';
 
 const useStyles = makeStyles()((theme) => ({
@@ -111,6 +115,21 @@ const General = (props) => {
                             }
                         }}
                     />
+                </Grid>
+                <Grid size={12}>
+                    <FormControl component='fieldset' margin='dense' sx={{ mx: 1 }}>
+                        <FormLabel component='legend'>Appearance</FormLabel>
+                        <RadioGroup
+                            row
+                            name='appearance'
+                            value={props.state.settings.general.appearance}
+                            onChange={props.handleChange('general', 'appearance')}
+                        >
+                            <FormControlLabel value='system' control={<Radio/>} label='System'/>
+                            <FormControlLabel value='light' control={<Radio/>} label='Light'/>
+                            <FormControlLabel value='dark' control={<Radio/>} label='Dark'/>
+                        </RadioGroup>
+                    </FormControl>
                 </Grid>
                 <Grid>
                     <FormGroup>

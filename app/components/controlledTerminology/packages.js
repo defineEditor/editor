@@ -14,7 +14,6 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { lighten } from '@mui/material/styles';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
@@ -89,17 +88,17 @@ const styles = theme => ({
     },
 });
 
-const UpdatedLinearProgress = withStyles(LinearProgress, {
+const UpdatedLinearProgress = withStyles(LinearProgress, theme => ({
     root: {
         height: 40,
-        backgroundColor: lighten('#3f51b5', 0.5),
+        backgroundColor: theme.vars.palette.app.selectedBg,
         borderRadius: 30,
     },
     bar: {
         borderRadius: 30,
-        backgroundColor: '#3f51b5',
+        backgroundColor: theme.vars.palette.primary.main,
     },
-});
+}));
 
 const mapStateToProps = state => {
     return {
@@ -134,8 +133,8 @@ const useToolbarStyles = makeStyles()(theme => ({
     highlight: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
-        color: theme.palette.text.primary,
-        backgroundColor: lighten(theme.palette.primary.light, 0.85),
+        color: theme.vars.palette.text.primary,
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     type: {
         width: 140,

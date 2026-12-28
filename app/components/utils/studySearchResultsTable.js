@@ -55,7 +55,7 @@ const getStyles = makeStyles()(theme => ({
     },
     secondaryHeading: {
         fontSize: theme.typography.pxToRem(15),
-        color: theme.palette.text.secondary,
+        color: theme.vars.palette.text.secondary,
     },
     study: {
         backgroundColor: '#e0e0e0',

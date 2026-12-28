@@ -37,17 +37,12 @@ const styles = theme => ({
     dialog: {
         paddingBottom: theme.spacing(1),
         position: 'absolute',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         top: '10%',
-        transform: 'translate(0%, calc(-10%+0.5px))',
         overflowX: 'none',
         maxHeight: '90%',
         overflowY: 'auto',
     },
     editButton: {
-        transform: 'translate(0%, -6%)',
     },
     list: {
         backgroundColor: '#F9F9F9',

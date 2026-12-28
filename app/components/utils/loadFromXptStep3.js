@@ -15,7 +15,6 @@
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
-import { lighten } from '@mui/material/styles';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
 import List from '@mui/material/List';
@@ -49,17 +48,17 @@ const getItemType = (variable) => {
     }
 };
 
-const UpdatedLinearProgress = withStyles(LinearProgress, {
+const UpdatedLinearProgress = withStyles(LinearProgress, theme => ({
     root: {
         height: 10,
-        backgroundColor: lighten('#3f51b5', 0.5),
+        backgroundColor: theme.vars.palette.app.selectedBg,
         borderRadius: 30,
     },
     bar: {
         borderRadius: 30,
-        backgroundColor: '#3f51b5',
+        backgroundColor: theme.vars.palette.primary.main,
     },
-});
+}));
 
 const getCurrentData = (mdv, dsNames) => {
     let currentData = {};

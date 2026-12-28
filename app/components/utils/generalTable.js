@@ -54,10 +54,9 @@ import Paper from '@mui/material/Paper';
 
 const StyledTableCell = withStyles(TableCell, theme => ({
     head: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#EEEEEE',
-        fontSize: 16,
-        fontWeight: 'bold',
+        backgroundColor: theme.vars.palette.app.headerBg,
+        color: theme.vars.palette.text.primary,
+        fontWeight: theme.typography.fontWeightMedium,
     },
 }));
 
@@ -156,8 +155,8 @@ const useToolbarStyles = makeStyles()(theme => ({
         paddingRight: theme.spacing(1),
     },
     highlight: {
-        color: theme.palette.text.primary,
-        backgroundColor: theme.palette.secondary.dark,
+        color: theme.vars.palette.text.primary,
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     title: {
         flex: '1 1 100%',
@@ -214,7 +213,7 @@ const useStyles = makeStyles()(theme => ({
         overflow: 'auto',
     },
     sortHeader: {
-        color: '#FFFFFF',
+        color: 'inherit',
     },
     visuallyHidden: {
         border: 0,

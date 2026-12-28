@@ -27,7 +27,7 @@ const styles = theme => ({
     },
     helperTextNote: {
         whiteSpace: 'pre-wrap',
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
 });
 

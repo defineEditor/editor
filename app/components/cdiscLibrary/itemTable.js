@@ -14,7 +14,6 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { lighten } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Button from '@mui/material/Button';
@@ -36,8 +35,8 @@ const getStyles = makeStyles()(theme => ({
     highlight: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
-        color: theme.palette.text.primary,
-        backgroundColor: lighten(theme.palette.primary.light, 0.85),
+        color: theme.vars.palette.text.primary,
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     toolbarButton: {
         marginRight: theme.spacing(2),

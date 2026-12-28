@@ -30,6 +30,7 @@ import ControlledTerminologyEditor from 'editors/controlledTerminologyEditor.js'
 import OdmAttributesEditor from 'editors/odmAttributesEditor.js';
 import OtherAttributesEditor from 'editors/otherAttributesEditor.js';
 import StandardEditor from 'editors/standardEditor.js';
+import DefineOverview from 'components/utils/defineOverview.js';
 import setScrollPosition from 'utils/setScrollPosition.js';
 import getModelFromStandard from 'utils/getModelFromStandard.js';
 import getArmResultDisplayOids from 'utils/getArmResultDisplayOids.js';
@@ -379,6 +380,9 @@ class ConnectedStandardTable extends React.Component {
             <Grid container spacing={1} sx={{
                 alignItems: 'stretch'
             }}>
+                <Grid size={12}>
+                    <DefineOverview/>
+                </Grid>
                 <Grid style={{ display: 'flex' }} size={6}>
                     { this.state.globalVariablesEdit === true ? (
                         <GlobalVariablesEditor

@@ -24,7 +24,7 @@
     "tabs/*": ["./app/tabs/*"],
     "utils/*": ["./app/utils/*"]
   },
-  "ignoreDependencies": ["bootstrap", "typeface-roboto"],
+  "ignoreDependencies": ["bootstrap"],
   "rules": {
     "exports": "warn",
     "types": "warn",

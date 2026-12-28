@@ -54,9 +54,6 @@ const styles = theme => ({
         overflowY: 'auto',
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
     },
     // Rows of fields, which are containers themselves, and the lines between them: only the lines are spaced
     rows: {
@@ -838,7 +835,7 @@ class ConnectedItemFilter extends React.Component {
                                 )}
                                 <Grid>
                                     <Button
-                                        color='secondary'
+                                        color='default'
                                         size='small'
                                         onClick={this.cancel}
                                         variant='contained'

@@ -61,14 +61,14 @@ const styles = theme => ({
     },
     multipleSourcesLine: {
         whiteSpace: 'pre-wrap',
-        color: 'grey',
+        color: 'var(--mui-palette-text-secondary)',
     },
     titleLine: {
         height: '40px',
     },
     helperText: {
         whiteSpace: 'pre-wrap',
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
 });
 
@@ -442,7 +442,7 @@ class ConnectedMethodEditor extends React.Component {
                     <Grid size={12}>
                         <br/>
                         <Button color='primary' onClick={this.save} variant='contained' className={classes.button}>Save</Button>
-                        <Button color='secondary' onClick={this.cancel} variant='contained' className={classes.button}>Cancel</Button>
+                        <Button color='default' onClick={this.cancel} variant='contained' className={classes.button}>Cancel</Button>
                     </Grid>
                 }
             </Grid>

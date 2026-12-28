@@ -24,7 +24,7 @@ import Grid from '@mui/material/Grid';
 const styles = theme => ({
     title: {
         fontSize: '16px',
-        color: '#007BFF',
+        color: 'var(--mui-palette-primary-main)',
         cursor: 'pointer',
     },
     textValues: {
@@ -34,7 +34,7 @@ const styles = theme => ({
         padding: '0 0 4px 0',
     },
     caption: {
-        color: '#000000',
+        color: 'var(--mui-palette-text-primary)',
     },
     shifted: {
         marginLeft: theme.spacing(3),

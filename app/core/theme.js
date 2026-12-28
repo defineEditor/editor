@@ -12,51 +12,104 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-// The look of the application. It reproduces that of Material-UI 4, on which it was designed:
-// values which differ from the current MUI defaults are set here rather than in the components.
-import React, { useState } from 'react';
+// The look of the application: a calm, dense tool for reviewing metadata. Colours are CSS variables
+// (--mui-palette-*) with a light and a dark scheme; styles must take them from theme.vars.
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import { TssCacheProvider } from 'tss-react';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { grey } from '@mui/material/colors';
+import { createTheme, ThemeProvider, useColorScheme } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import useMediaQuery from '@mui/material/useMediaQuery';
 
-const text = 'rgba(0, 0, 0, 0.87)';
-const secondaryText = 'rgba(0, 0, 0, 0.54)';
-const hover = 'rgba(0, 0, 0, 0.04)';
-const selected = 'rgba(0, 0, 0, 0.08)';
-const selectedHover = 'rgba(0, 0, 0, 0.12)';
+const v = name => `var(--mui-palette-${name})`;
+const tint = (name, opacity) => `rgba(${v(`${name}-mainChannel`)} / ${opacity})`;
 
-const palette = {
-    primary: {
-        light: '#757ce8',
-        main: '#3f50b5',
-        dark: '#002884',
-        contrastText: '#fff',
+const light = {
+    primary: { light: '#6472d6', main: '#3b4cca', dark: '#2d3aa0', contrastText: '#ffffff' },
+    // Secondary is used for destructive actions
+    secondary: { light: '#d0453d', main: '#b3261e', dark: '#8c1d18', contrastText: '#ffffff' },
+    error: { light: '#d0453d', main: '#b3261e', dark: '#8c1d18', contrastText: '#ffffff' },
+    warning: { light: '#b06f0a', main: '#8a5300', dark: '#6b4000', contrastText: '#ffffff' },
+    info: { light: '#2f7fc7', main: '#1c64a8', dark: '#154d82', contrastText: '#ffffff' },
+    success: { light: '#2e8a48', main: '#1e6b34', dark: '#165027', contrastText: '#ffffff' },
+    text: { primary: '#1b1f27', secondary: '#5b6472', disabled: '#9aa1ad' },
+    background: { default: '#f7f8fa', paper: '#ffffff' },
+    divider: '#e2e5ea',
+    app: {
+        headerBg: '#f1f3f6',
+        hoverBg: '#f3f5f9',
+        selectedBg: '#e9ebfa',
+        vlmBg: '#f5f6fd',
+        vlmHoverBg: '#eceefb',
+        controlBorder: '#c9ced6',
+        tooltipBg: '#2b303a',
     },
-    secondary: {
-        light: '#ff7961',
-        main: '#f44336',
-        dark: '#ba000d',
-        contrastText: '#000',
-    },
-    error: { light: '#e57373', main: '#f44336', dark: '#d32f2f', contrastText: '#fff' },
-    warning: { light: '#ffb74d', main: '#ff9800', dark: '#f57c00', contrastText: text },
-    info: { light: '#64b5f6', main: '#2196f3', dark: '#1976d2', contrastText: '#fff' },
-    success: { light: '#81c784', main: '#4caf50', dark: '#388e3c', contrastText: text },
-    text: { secondary: secondaryText },
-    background: { default: '#fafafa' },
-    action: { disabled: 'rgba(0, 0, 0, 0.26)' },
 };
 
-// Selected entries of lists and menus are grey, not tinted with the primary colour
+const dark = {
+    primary: { light: '#b0b9ff', main: '#8e9bff', dark: '#6b78e0', contrastText: '#12151b' },
+    secondary: { light: '#ffb8b2', main: '#ff9a92', dark: '#e0746c', contrastText: '#12151b' },
+    error: { light: '#ffb8b2', main: '#ff9a92', dark: '#e0746c', contrastText: '#12151b' },
+    warning: { light: '#f7ca85', main: '#f0b35a', dark: '#cf9440', contrastText: '#12151b' },
+    info: { light: '#a3cef5', main: '#7cb8f0', dark: '#5a98d2', contrastText: '#12151b' },
+    success: { light: '#a3dab2', main: '#7fcb93', dark: '#5fac74', contrastText: '#12151b' },
+    text: { primary: '#e6e9ef', secondary: '#9aa4b2', disabled: '#636c7a' },
+    background: { default: '#12151b', paper: '#1a1e26' },
+    divider: '#2c323d',
+    app: {
+        headerBg: '#222731',
+        hoverBg: '#232936',
+        selectedBg: '#2a2f4d',
+        vlmBg: '#1d2130',
+        vlmHoverBg: '#262b3f',
+        controlBorder: '#3d4553',
+        tooltipBg: '#39404d',
+    },
+};
+
+const fontFamily = "'Inter Variable', system-ui, sans-serif";
+const easeOut = 'cubic-bezier(0, 0, 0.2, 1)';
+
+const hairline = `1px solid ${v('divider')}`;
+const floating = {
+    border: hairline,
+    boxShadow: '0 8px 28px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.12)',
+};
+const focusRing = { outline: `2px solid ${v('primary-main')}`, outlineOffset: -2 };
+
 const selectedEntry = {
-    '&.Mui-selected, &.Mui-selected.Mui-focusVisible': { backgroundColor: selected },
-    '&.Mui-selected:hover': { backgroundColor: selectedHover },
+    '&.Mui-selected, &.Mui-selected.Mui-focusVisible': { backgroundColor: v('app-selectedBg') },
+    '&.Mui-selected:hover': { backgroundColor: v('app-selectedBg') },
+};
+
+// Buttons without a colour are quiet: outlined, on the surface
+const quietButton = {
+    color: v('text-primary'),
+    backgroundColor: v('background-paper'),
+    border: `1px solid ${v('app-controlBorder')}`,
+    '&:hover': { backgroundColor: v('app-hoverBg'), borderColor: v('app-controlBorder') },
+    '&.Mui-disabled': { color: v('text-disabled'), backgroundColor: 'transparent', borderColor: v('divider') },
+};
+
+// Destructive actions are red, but not filled
+const destructiveButton = {
+    color: v('error-main'),
+    backgroundColor: 'transparent',
+    border: `1px solid ${tint('error', 0.45)}`,
+    '&:hover': { backgroundColor: tint('error', 0.08), borderColor: v('error-main') },
+    '&.Mui-disabled': { color: v('text-disabled'), backgroundColor: 'transparent', borderColor: v('divider') },
 };
 
 const components = {
+    MuiButtonBase: {
+        defaultProps: { disableRipple: true },
+        styleOverrides: {
+            // The focus ring replaces the ripple as the sign of keyboard focus
+            root: { '&.Mui-focusVisible': focusRing },
+        },
+    },
     MuiInput: {
         defaultProps: { inputProps: { spellCheck: 'false' } },
     },
@@ -72,6 +125,11 @@ const components = {
             root: { maxWidth: 'none' },
         },
     },
+    MuiOutlinedInput: {
+        styleOverrides: {
+            notchedOutline: { borderColor: v('app-controlBorder') },
+        },
+    },
     MuiSelect: {
         defaultProps: {
             variant: 'standard',
@@ -83,42 +141,46 @@ const components = {
         },
     },
     MuiButton: {
-        // "default" is the grey button
-        defaultProps: { color: 'default' },
+        defaultProps: { color: 'default', disableElevation: true },
         styleOverrides: {
             root: {
-                variants: [{
-                    props: { color: 'default' },
-                    style: {
-                        '--variant-textColor': text,
-                        '--variant-outlinedColor': text,
-                        '--variant-outlinedBorder': 'rgba(0, 0, 0, 0.23)',
-                        '--variant-containedColor': text,
-                        '--variant-containedBg': grey[300],
-                        '@media (hover: hover)': {
-                            '&:hover': {
-                                '--variant-containedBg': grey.A100,
-                                '--variant-textBg': hover,
-                                '--variant-outlinedBg': hover,
-                            },
-                        },
-                    },
-                }],
+                minHeight: 34,
+                fontWeight: 500,
+                textTransform: 'none',
+                whiteSpace: 'nowrap',
+                variants: [
+                    { props: { color: 'default', variant: 'text' }, style: { color: v('text-primary'), '&:hover': { backgroundColor: v('app-hoverBg') } } },
+                    { props: { color: 'default', variant: 'outlined' }, style: quietButton },
+                    { props: { color: 'default', variant: 'contained' }, style: quietButton },
+                    // As high as the outlined buttons beside it
+                    { props: { color: 'primary', variant: 'contained' }, style: { border: '1px solid transparent' } },
+                    { props: { color: 'secondary', variant: 'outlined' }, style: destructiveButton },
+                    { props: { color: 'secondary', variant: 'contained' }, style: destructiveButton },
+                ],
             },
         },
     },
     MuiButtonGroup: {
-        defaultProps: { color: 'default' },
+        defaultProps: { color: 'default', disableElevation: true },
+    },
+    MuiFab: {
         styleOverrides: {
             root: {
-                variants: [{
-                    props: { color: 'default', variant: 'contained' },
-                    style: {
-                        '& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton': {
-                            borderRight: `1px solid ${grey[400]}`,
+                boxShadow: 'none',
+                '&:active': { boxShadow: 'none' },
+                '&.MuiFab-sizeSmall': { width: 34, height: 34, minHeight: 34, borderRadius: 8 },
+                variants: [
+                    { props: { color: 'default' }, style: quietButton },
+                    {
+                        props: { color: 'primary' },
+                        style: {
+                            color: v('primary-main'),
+                            backgroundColor: v('app-selectedBg'),
+                            border: `1px solid ${tint('primary', 0.5)}`,
+                            '&:hover': { backgroundColor: v('app-selectedBg') },
                         },
                     },
-                }],
+                ],
             },
         },
     },
@@ -126,27 +188,20 @@ const components = {
         styleOverrides: {
             root: {
                 variants: [
-                    { props: { size: 'medium' }, style: { padding: 12 } },
+                    { props: { size: 'medium' }, style: { padding: 10 } },
                     { props: { size: 'small' }, style: { padding: 3 } },
                 ],
             },
         },
     },
     MuiCheckbox: {
-        defaultProps: { color: 'secondary' },
+        defaultProps: { color: 'primary' },
     },
     MuiRadio: {
-        defaultProps: { color: 'secondary' },
+        defaultProps: { color: 'primary' },
     },
     MuiSwitch: {
-        defaultProps: { color: 'secondary' },
-        styleOverrides: {
-            switchBase: {
-                // Disabled switches are grey, whether checked or not
-                '&.Mui-disabled, &.Mui-disabled.Mui-checked': { color: grey[400] },
-                '&.Mui-disabled + .MuiSwitch-track': { backgroundColor: '#000', opacity: 0.12 },
-            },
-        },
+        defaultProps: { color: 'primary' },
     },
     MuiSlider: {
         // The thin slider
@@ -154,16 +209,6 @@ const components = {
     },
     MuiLink: {
         defaultProps: { underline: 'hover' },
-    },
-    MuiChip: {
-        styleOverrides: {
-            root: {
-                variants: [{
-                    props: { color: 'default', variant: 'filled' },
-                    style: { backgroundColor: grey[300] },
-                }],
-            },
-        },
     },
     MuiGrid: {
         styleOverrides: {
@@ -175,19 +220,64 @@ const components = {
             },
         },
     },
+    MuiPaper: {
+        styleOverrides: {
+            root: {
+                backgroundImage: 'none',
+                variants: [{ props: { variant: 'elevation' }, style: { boxShadow: 'none', border: hairline } }],
+            },
+        },
+    },
+    MuiAppBar: {
+        styleOverrides: {
+            root: {
+                backgroundColor: v('background-paper'),
+                backgroundImage: 'none',
+                color: v('text-primary'),
+                boxShadow: 'none',
+                border: 'none',
+                borderBottom: hairline,
+            },
+        },
+    },
+    MuiDialog: {
+        styleOverrides: {
+            paper: { ...floating, borderRadius: 12, '&.MuiDialog-paperFullScreen': { borderRadius: 0 } },
+        },
+    },
+    MuiPopover: {
+        styleOverrides: { paper: floating },
+    },
+    MuiAutocomplete: {
+        styleOverrides: { paper: floating },
+    },
+    MuiDrawer: {
+        styleOverrides: {
+            paper: { border: 'none', borderRight: hairline },
+            modal: { '& .MuiDrawer-paper': { boxShadow: floating.boxShadow } },
+        },
+    },
+    MuiDialogTitle: {
+        styleOverrides: {
+            root: { fontSize: '1.0625rem', fontWeight: 600 },
+        },
+    },
     MuiTabs: {
-        defaultProps: { indicatorColor: 'secondary', textColor: 'inherit' },
+        defaultProps: { indicatorColor: 'primary', textColor: 'inherit' },
     },
     MuiTab: {
         styleOverrides: {
             root: ({ theme }) => ({
                 minWidth: 72,
                 padding: '6px 12px',
-                lineHeight: 1.75,
+                fontSize: '0.875rem',
+                fontWeight: 500,
+                textTransform: 'none',
                 [theme.breakpoints.up('sm')]: {
-                    minWidth: 160,
-                    padding: '6px 24px',
+                    minWidth: 96,
+                    padding: '6px 20px',
                 },
+                '&.Mui-selected': { fontWeight: 600 },
             }),
         },
     },
@@ -208,8 +298,9 @@ const components = {
     MuiTooltip: {
         styleOverrides: {
             tooltip: {
-                backgroundColor: 'rgba(97, 97, 97, 0.9)',
-                fontSize: '0.625rem',
+                backgroundColor: v('app-tooltipBg'),
+                color: '#ffffff',
+                fontSize: '0.75rem',
             },
         },
     },
@@ -220,7 +311,7 @@ const components = {
     },
     MuiListItemIcon: {
         styleOverrides: {
-            root: { minWidth: 56 },
+            root: { minWidth: 44 },
         },
     },
     MuiListSubheader: {
@@ -244,20 +335,25 @@ const components = {
         styleOverrides: {
             root: {
                 ...selectedEntry,
-                '& .MuiListItemIcon-root': { minWidth: 56 },
-                '& .MuiListItemText-root': { marginTop: 4, marginBottom: 4 },
+                '& .MuiListItemIcon-root': { minWidth: 44 },
+                '& .MuiListItemText-root': { marginTop: 2, marginBottom: 2 },
                 '& + .MuiDivider-root': { marginTop: 0, marginBottom: 0 },
             },
         },
     },
     MuiTableRow: {
         styleOverrides: {
-            root: { '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: '#eaebfb' } },
+            root: {
+                '&.MuiTableRow-hover:hover': { backgroundColor: v('app-hoverBg') },
+                '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: v('app-selectedBg') },
+            },
         },
     },
     MuiTableCell: {
         styleOverrides: {
             root: {
+                borderBottomColor: v('divider'),
+                fontVariantNumeric: 'tabular-nums',
                 variants: [{
                     props: { size: 'small', padding: 'normal' },
                     style: {
@@ -266,6 +362,8 @@ const components = {
                     },
                 }],
             },
+            head: { fontWeight: 500, color: v('text-primary') },
+            stickyHeader: { backgroundColor: v('app-headerBg') },
         },
     },
     MuiTablePagination: {
@@ -274,7 +372,7 @@ const components = {
             labelDisplayedRows: ({ from, to, count }) => `${from}-${to} of ${count !== -1 ? count : `more than ${to}`}`,
         },
         styleOverrides: {
-            toolbar: { minHeight: 52, paddingRight: 2 },
+            toolbar: { minHeight: 52, paddingRight: 2, fontVariantNumeric: 'tabular-nums' },
             selectLabel: ({ theme }) => ({ ...theme.typography.caption, margin: 0 }),
             displayedRows: ({ theme }) => ({ ...theme.typography.caption, margin: 0 }),
             input: { marginRight: 32, marginLeft: 8 },
@@ -284,9 +382,43 @@ const components = {
 };
 
 const baseThemeObj = {
-    palette,
+    cssVariables: { colorSchemeSelector: 'data' },
+    colorSchemes: {
+        light: { palette: light },
+        dark: { palette: dark },
+    },
     breakpoints: {
         values: { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920 },
+    },
+    shape: { borderRadius: 8 },
+    typography: {
+        fontFamily,
+        fontSize: 14,
+        fontWeightLight: 400,
+        fontWeightRegular: 400,
+        fontWeightMedium: 500,
+        fontWeightBold: 600,
+        h3: { fontSize: '2rem', fontWeight: 600 },
+        h4: { fontSize: '1.375rem', fontWeight: 600 },
+        h5: { fontSize: '1.125rem', fontWeight: 600 },
+        h6: { fontSize: '1rem', fontWeight: 600 },
+        body1: { fontSize: '0.875rem', lineHeight: 1.5, letterSpacing: 0 },
+        body2: { fontSize: '0.8125rem', lineHeight: 1.45, letterSpacing: 0 },
+        caption: { letterSpacing: 0 },
+        subtitle1: { letterSpacing: 0 },
+        button: { textTransform: 'none', fontWeight: 500 },
+    },
+    transitions: {
+        duration: {
+            shortest: 120,
+            shorter: 130,
+            short: 140,
+            standard: 150,
+            complex: 180,
+            enteringScreen: 180,
+            leavingScreen: 120,
+        },
+        easing: { easeInOut: easeOut, easeOut, easeIn: easeOut, sharp: easeOut },
     },
     components,
 };
@@ -299,15 +431,27 @@ const disabledAnimationThemeObj = {
     },
     components: {
         ...components,
-        MuiButtonBase: {
-            // The properties to apply
-            defaultProps: { disableRipple: true }, // No more ripple, on the whole application 💣!
+        MuiSkeleton: {
+            defaultProps: { animation: false },
         },
     },
 };
 
 const baseTheme = createTheme(baseThemeObj);
 const disabledAnimationTheme = createTheme(disabledAnimationThemeObj);
+
+// Applies the Appearance setting; "system" follows the preference of the operating system
+const ColorMode = ({ mode }) => {
+    const { setMode } = useColorScheme();
+    useEffect(() => {
+        setMode(mode);
+    }, [mode, setMode]);
+    return null;
+};
+
+ColorMode.propTypes = {
+    mode: PropTypes.oneOf(['system', 'light', 'dark']).isRequired,
+};
 
 // The styles are inserted after the style sheets, MUI's own ones before those of the components,
 // so that the latter take precedence
@@ -332,12 +476,22 @@ const getCaches = () => {
     return caches;
 };
 
-const AppTheme = ({ disableAnimations, children }) => {
+const AppTheme = ({ appearance = 'system', disableAnimations, children }) => {
     const [{ mui, tss }] = useState(getCaches);
+    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
     return (
         <CacheProvider value={mui}>
             <TssCacheProvider value={tss}>
-                <ThemeProvider theme={disableAnimations ? disabledAnimationTheme : baseTheme}>
+                <ThemeProvider
+                    theme={disableAnimations || reducedMotion ? disabledAnimationTheme : baseTheme}
+                    defaultMode={appearance}
+                    // The setting is stored with the other settings, not by MUI
+                    storageManager={null}
+                    disableTransitionOnChange
+                    noSsr
+                >
+                    <ColorMode mode={appearance}/>
+                    <CssBaseline enableColorScheme/>
                     {children}
                 </ThemeProvider>
             </TssCacheProvider>
@@ -346,6 +500,7 @@ const AppTheme = ({ disableAnimations, children }) => {
 };
 
 AppTheme.propTypes = {
+    appearance: PropTypes.oneOf(['system', 'light', 'dark']),
     disableAnimations: PropTypes.bool,
     children: PropTypes.node,
 };

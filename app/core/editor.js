@@ -17,7 +17,7 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
 import { withStyles } from 'tss-react/mui';
-import CircularProgress from '@mui/material/CircularProgress';
+import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import EditorTabs from 'tabs/editorTabs.js';
@@ -31,10 +31,7 @@ const styles = theme => ({
     root: {
         flexGrow: 1,
         marginTop: theme.spacing(3),
-        backgroundColor: theme.palette.background.paper
-    },
-    progress: {
-        margin: theme.spacing(2)
+        backgroundColor: theme.vars.palette.background.default
     },
     noDefineMessage: {
         position: 'absolute',
@@ -43,11 +40,10 @@ const styles = theme => ({
         transform: 'translate(0%, -47%)',
     },
     loading: {
-        position: 'absolute',
-        top: '47%',
-        left: '47%',
-        transform: 'translate(-47%, -47%)',
-        textAlign: 'center'
+        padding: theme.spacing(7, 3),
+    },
+    toolbarPlaceholder: {
+        margin: theme.spacing(2, 0),
     }
 });
 
@@ -104,15 +100,15 @@ class ConnectedEditor extends React.Component {
                     </Typography>
                 )}
                 {this.props.currentDefineId && !this.props.odmLoaded && (
-                    <div className={classes.loading}>
-                        <Typography variant="h5">
+                    <div className={classes.loading} role='status'>
+                        <Typography variant="h6">
                             Loading Define-XML.
                         </Typography>
                         <Typography variant="caption" gutterBottom color='textSecondary'>
                             Taking too long? Use Ctrl+M to open the menu.
                         </Typography>
-                        <br />
-                        <CircularProgress className={classes.progress} />
+                        <Skeleton variant='rounded' height={40} className={classes.toolbarPlaceholder}/>
+                        {[0, 1, 2, 3, 4, 5, 6, 7].map(row => <Skeleton key={row} height={44}/>)}
                     </div>
                 )}
                 {this.props.odmLoaded && (

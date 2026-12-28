@@ -41,9 +41,6 @@ const styles = theme => ({
         paddingRight: theme.spacing(2),
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
     },
     button: {
         margin: '0',

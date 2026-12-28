@@ -29,10 +29,10 @@ const styles = theme => ({
     mainPart: {
         padding: 16,
         marginTop: theme.spacing(3),
-        backgroundColor: '#F5F5F5',
+        backgroundColor: 'var(--mui-palette-app-hoverBg)',
     },
     table: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--mui-palette-background-paper)',
     },
     typeColumn: {
         width: '20%',
@@ -41,10 +41,9 @@ const styles = theme => ({
 
 const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#EEEEEE',
-        fontSize: 16,
-        fontWeight: 'bold',
+        backgroundColor: theme.vars.palette.app.headerBg,
+        color: theme.vars.palette.text.primary,
+        fontWeight: theme.typography.fontWeightMedium,
     },
     body: {
         fontSize: 14,

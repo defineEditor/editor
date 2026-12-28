@@ -85,7 +85,7 @@ const EditingControlIcons = (props) => {
                 </IconButton>
             )}
             <IconButton
-                color='secondary'
+                color='default'
                 onClick={props.onCancel}
                 className={classes.icon}>
                 <ClearIcon/>

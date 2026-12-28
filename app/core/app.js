@@ -68,6 +68,7 @@ const mapStateToProps = state => {
         pathToDefine: define && define.pathToFile,
         showInitialMessage: state.present.settings.popUp.onStartUp,
         disableAnimations: state.present.settings.general.disableAnimations,
+        appearance: state.present.settings.general.appearance,
         backup: state.present.settings.backup,
         lastBackupDate: state.present.ui.main.lastBackupDate,
         cdiscLibrarySettings: state.present.settings.cdiscLibrary,
@@ -296,14 +297,14 @@ class ConnectedApp extends Component {
     render () {
         if (this.props.bugModalOpened) {
             return (
-                <AppTheme disableAnimations={this.props.disableAnimations}>
+                <AppTheme appearance={this.props.appearance} disableAnimations={this.props.disableAnimations}>
                     <ModalRoot />
                 </AppTheme>
             );
         }
         return (
             <CdiscLibraryContext.Provider value={this.state.cdiscLibraryKit}>
-                <AppTheme disableAnimations={this.props.disableAnimations}>
+                <AppTheme appearance={this.props.appearance} disableAnimations={this.props.disableAnimations}>
                     { this.props.windowType !== 'reviewWindow' && (
                         <MainMenu
                             onToggleRedoUndo={this.toggleRedoUndo}
@@ -335,6 +336,7 @@ ConnectedApp.propTypes = {
     showInitialMessage: PropTypes.bool.isRequired,
     disableFindToggle: PropTypes.bool.isRequired,
     disableAnimations: PropTypes.bool.isRequired,
+    appearance: PropTypes.string.isRequired,
     cdiscLibrarySettings: PropTypes.object,
     backup: PropTypes.object,
     lastBackupDate: PropTypes.string,

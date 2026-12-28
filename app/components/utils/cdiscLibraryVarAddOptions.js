@@ -29,9 +29,6 @@ const getStyles = makeStyles()(theme => ({
     dialog: {
         paddingBottom: theme.spacing(1),
         position: 'absolute',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         top: '10%',
         transform: 'translate(0%, calc(-10%+0.5px))',
         overflowX: 'auto',

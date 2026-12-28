@@ -36,7 +36,7 @@ const styles = theme => ({
     },
     shortcut: {
         fontWeight: 'bold',
-        backgroundColor: theme.palette.grey['200'],
+        backgroundColor: theme.vars.palette.app.headerBg,
     },
     headerTitle: {
         marginLeft: theme.spacing(1),
@@ -47,7 +47,7 @@ const styles = theme => ({
         alignItems: 'center',
         justifyContent: 'flex-start',
         padding: '0 8px',
-        backgroundColor: theme.palette.primary.main,
+        borderBottom: `1px solid ${theme.vars.palette.divider}`,
     },
     reviewModeSwitch: {
         margin: 'none',

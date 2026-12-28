@@ -53,14 +53,9 @@ import {
     openModal,
 } from 'actions/index.js';
 
-import { indigo, grey } from '@mui/material/colors';
 
 const styles = theme => ({
-    tableHeader: {
-        backgroundColor: indigo[500],
-        color: grey[200],
-        fontSize: '16px',
-    },
+    tableHeader: {},
     buttonGroup: {
         marginLeft: theme.spacing(2),
     },

@@ -51,8 +51,9 @@ const styles = theme => ({
         paddingTop: 8
     },
     title: {
-        marginBottom: 16,
-        fontSize: 14,
+        marginBottom: 8,
+        fontSize: 15,
+        fontWeight: theme.typography.fontWeightBold,
         whiteSpace: 'nowrap',
         textOverflow: 'ellipsis',
         overflow: 'hidden',
@@ -73,31 +74,21 @@ const styles = theme => ({
     },
     currentDefineTitle: {
         marginRight: theme.spacing(1),
-        color: '#3F51B5',
-        fontWeight: 'bold',
+        color: theme.vars.palette.primary.main,
+        fontWeight: theme.typography.fontWeightBold,
     },
     card: {
-        borderRadius: '10px',
-        boxShadow: 'none',
-        border: '2px solid',
-        borderColor: theme.palette.grey['200'],
         margin: '1px',
         '&:hover': {
-            borderColor: '#9FA8DA',
+            borderColor: theme.vars.palette.app.controlBorder,
         },
     },
     currentCard: {
-        borderRadius: '10px',
-        boxShadow: 'none',
-        border: '2px solid',
-        borderColor: '#3F51B5',
         margin: '1px',
+        borderColor: theme.vars.palette.primary.main,
     },
     summary: {
-        whiteSpace: 'nowrap',
-        textOverflow: 'ellipsis',
-        overflow: 'hidden',
-        '&:hover': { overflow: 'visible' },
+        lineHeight: 1.4,
     },
     lastChanged: {
         whiteSpace: 'nowrap',
@@ -334,7 +325,7 @@ class ConnectedStudyTile extends React.Component {
                                         <SaveIcon />
                                     </IconButton>
                                     <IconButton
-                                        color="secondary"
+                                        color="default"
                                         onClick={this.onCancel}
                                         className={classes.icon}>
                                         <ClearIcon />

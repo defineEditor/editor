@@ -33,7 +33,6 @@ import {
     addAnalysisResult,
     openModal,
 } from 'actions/index.js';
-import { grey } from '@mui/material/colors';
 
 const styles = theme => ({
     buttonGroup: {
@@ -202,7 +201,7 @@ class ConnectedAnalysisResultTable extends React.Component {
                                 justifyContent: 'flex-start'
                             }}>
                             <Grid>
-                                <h3 style={{ marginTop: '20px', marginBottom: '10px', color: grey[600] }}>
+                                <h3 style={{ marginTop: '20px', marginBottom: '10px', color: 'var(--mui-palette-text-secondary)' }}>
                                     {resultDisplayTitle}
                                 </h3>
                             </Grid>

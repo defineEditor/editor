@@ -61,7 +61,6 @@ import {
     changeTablePageDetails,
 } from 'actions/index.js';
 
-import { indigo, grey } from '@mui/material/colors';
 
 const styles = theme => ({
     buttonGroup: {
@@ -77,11 +76,7 @@ const styles = theme => ({
         paddingTop: '9px',
         paddingBottom: '9px',
     },
-    tableHeader: {
-        backgroundColor: indigo[500],
-        color: grey[200],
-        fontSize: '16px',
-    },
+    tableHeader: {},
 });
 
 // Redux functions
@@ -177,7 +172,7 @@ function codeListStandardFormatter (cell, row) {
                         event.preventDefault();
                         openCodeList(row.stdCodeListOid, cell.standardOid);
                     }}
-                    style = {{ color: '#007BFF' }}
+                    style = {{ color: 'var(--mui-palette-primary-main)' }}
                     href='blank'
                 >
                     {cell.cdiscSubmissionValue}
@@ -375,13 +370,14 @@ class ConnectedCodeListTable extends React.Component {
 
         return (
             <ButtonGroup className={this.props.classes.buttonGroup}>
-                <Grid container spacing={2}>
+                <Grid container spacing={1} sx={{ alignItems: 'center' }}>
                     <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
                     </Grid>
                     <Grid>
                         <Button
                             variant='contained'
+                            color='primary'
                             disabled={this.props.reviewMode}
                             onClick={ () => { this.setState({ showAddCodeList: true, insertPosition: null }); } }>
                             Add

@@ -23,7 +23,6 @@ import Fab from '@mui/material/Fab';
 
 const styles = theme => ({
     editButton: {
-        transform: 'translate(0%, -6%)',
     },
 });
 

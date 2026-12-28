@@ -68,7 +68,7 @@ const styles = theme => ({
     },
     secondaryHeading: {
         fontSize: theme.typography.pxToRem(15),
-        color: theme.palette.text.secondary,
+        color: theme.vars.palette.text.secondary,
     },
     icon: {
         marginLeft: theme.spacing(1),
@@ -130,10 +130,9 @@ const panels = Object.keys(panelLabels);
 
 const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#EEEEEE',
-        fontSize: 16,
-        fontWeight: 'bold',
+        backgroundColor: theme.vars.palette.app.headerBg,
+        color: theme.vars.palette.text.primary,
+        fontWeight: theme.typography.fontWeightMedium,
     },
 }));
 

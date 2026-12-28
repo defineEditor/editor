@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import 'typeface-roboto-mono';
 import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
@@ -25,7 +24,7 @@ const styles = theme => ({
         marginBottom: theme.spacing(1)
     },
     value: {
-        fontFamily: 'Courier'
+        fontFamily: "'JetBrains Mono Variable', monospace"
     },
 });
 

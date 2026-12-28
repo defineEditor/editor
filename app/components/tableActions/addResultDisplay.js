@@ -42,9 +42,6 @@ const styles = theme => ({
         paddingRight: theme.spacing(2),
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
     },
     appBar: {
         transform: 'translate(0%, calc(-20%+0.5px))',

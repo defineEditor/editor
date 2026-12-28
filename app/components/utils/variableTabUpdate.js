@@ -53,9 +53,6 @@ const styles = theme => ({
         overflowY: 'auto',
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
     },
     textField: {
         whiteSpace: 'normal',
@@ -98,7 +95,7 @@ const styles = theme => ({
         minWidth: '400px',
     },
     filteredItemsCount: {
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
 });
 
@@ -565,7 +562,7 @@ class ConnectedVariableTabUpdate extends React.Component {
                                 </Grid>
                                 <Grid>
                                     <Button
-                                        color='secondary'
+                                        color='default'
                                         size='small'
                                         onClick={this.props.onClose}
                                         variant='contained'

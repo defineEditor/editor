@@ -37,8 +37,8 @@ const getStyles = makeStyles()(theme => ({
         borderRadius: '15px',
     },
     normal: {
-        backgroundImage: 'radial-gradient(#FFFFFF,#DDDDDD)',
-        border: '2px solid #CCCCCC',
+        backgroundColor: 'var(--mui-palette-background-paper)',
+        border: '1px solid var(--mui-palette-divider)',
     },
     noMatch: {
         backgroundColor: '#ff6347',
@@ -51,8 +51,8 @@ const getStyles = makeStyles()(theme => ({
     count: {
         width: 50,
         textAlign: 'center',
-        color: '#AAAAAA',
-        fontFamily: 'monospace',
+        color: 'var(--mui-palette-text-secondary)',
+        fontFamily: "'JetBrains Mono Variable', monospace",
         fontSize: 'large',
         marginLeft: theme.spacing(1),
         marginRight: theme.spacing(1),

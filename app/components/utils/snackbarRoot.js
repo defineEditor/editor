@@ -39,10 +39,12 @@ const styles = theme => ({
         backgroundColor: green[600],
     },
     error: {
-        backgroundColor: theme.palette.error.dark,
+        backgroundColor: theme.vars.palette.error.main,
+        color: theme.vars.palette.error.contrastText,
     },
     info: {
-        backgroundColor: theme.palette.primary.main,
+        backgroundColor: theme.vars.palette.primary.main,
+        color: theme.vars.palette.primary.contrastText,
     },
     warning: {
         backgroundColor: amber[700],

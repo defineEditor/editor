@@ -52,11 +52,11 @@ const styles = theme => ({
     },
     multipleSourcesLine: {
         whiteSpace: 'pre-wrap',
-        color: 'grey',
+        color: 'var(--mui-palette-text-secondary)',
     },
     helperText: {
         whiteSpace: 'pre-wrap',
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
     root: {
         outline: 'none',

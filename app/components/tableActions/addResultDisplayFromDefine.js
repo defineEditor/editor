@@ -395,10 +395,9 @@ class AddResultDisplayFromDefineConnected extends React.Component {
     getTableOfMissingVariables = () => {
         const CustomTableCell = withStyles(TableCell, theme => ({
             head: {
-                backgroundColor: theme.palette.primary.main,
-                color: '#EEEEEE',
-                fontSize: 16,
-                fontWeight: 'bold',
+                backgroundColor: theme.vars.palette.app.headerBg,
+                color: theme.vars.palette.text.primary,
+                fontWeight: theme.typography.fontWeightMedium,
             },
             body: {
                 fontSize: 14,

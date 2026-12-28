@@ -38,7 +38,7 @@ const styles = theme => ({
         margin: '0',
     },
     caption: {
-        color: '#000000',
+        color: 'var(--mui-palette-text-primary)',
     },
 });
 

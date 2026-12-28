@@ -17,7 +17,7 @@ import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
-import CircularProgress from '@mui/material/CircularProgress';
+import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 
 const styles = theme => ({
@@ -48,7 +48,7 @@ class Loading extends React.Component {
                     </Grid>
                     { !failed && (
                         <Grid>
-                            <CircularProgress className={classes.progress} />
+                            {[0, 1, 2, 3].map(row => <Skeleton key={row} width={360} height={28}/>)}
                         </Grid>
                     )}
                     <Grid>

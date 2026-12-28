@@ -40,7 +40,7 @@ const styles = theme => ({
     root: {
         flexGrow: 1,
         marginTop: theme.spacing(3),
-        backgroundColor: theme.palette.background.paper,
+        backgroundColor: theme.vars.palette.background.default,
     },
     menuToggle: {
         marginTop: '-23px',

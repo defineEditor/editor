@@ -53,7 +53,7 @@ class SaveCancel extends React.Component {
                                 </Button>
                             </Grid>
                             <Grid>
-                                <Button color='secondary' size='small' onClick={this.props.cancel} variant='contained' className={style}>
+                                <Button color='default' size='small' onClick={this.props.cancel} variant='contained' className={style}>
                                     { this.props.icon && <ClearIcon className={classes.icon}/>}
                                     Cancel
                                 </Button>
@@ -75,7 +75,7 @@ class SaveCancel extends React.Component {
                             </Grid>
                             <Grid size={6}>
                                 <IconButton
-                                    color='secondary'
+                                    color='default'
                                     onClick={this.props.cancel}
                                     className={style}>
                                     <ClearIcon/>

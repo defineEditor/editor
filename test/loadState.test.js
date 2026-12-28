@@ -36,6 +36,7 @@ describe('loadState', () => {
 
         expect(state.settings.general.userName).toBe('tester');
         expect(state.settings.general.disableAnimations).toBe(false);
+        expect(state.settings.general.appearance).toBe('system');
         // A saved update dialog must not be restored, its component no longer exists
         expect(state.ui.modal.type).toEqual([]);
     });

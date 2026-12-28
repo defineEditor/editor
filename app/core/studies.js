@@ -40,7 +40,7 @@ const getStyles = makeStyles()(theme => ({
         flexWrap: 'wrap',
         justifyContent: 'flex-start',
         alignItems: 'flex-start',
-        backgroundColor: theme.palette.grey[50],
+        backgroundColor: theme.vars.palette.background.default,
         minHeight: `calc(100vh - ${theme.spacing(7)})`,
         marginTop: theme.spacing(7)
     },

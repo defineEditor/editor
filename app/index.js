@@ -24,8 +24,9 @@ import saveState from 'utils/saveState.js';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import loadDefineObject from 'utils/loadDefineObject.js';
 import loadControlledTerminology from 'utils/loadControlledTerminology.js';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import 'css/app.global.css';
-import 'typeface-roboto-mono/index.css';
 
 // Stardard events
 ipcRenderer.on('sendDefineObjectToMain', sendDefineObject);

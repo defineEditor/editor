@@ -62,7 +62,6 @@ const styles = theme => ({
         alignItems: 'center',
         justifyContent: 'flex-end',
         padding: '0 8px',
-        backgroundColor: theme.palette.primary.main,
     },
     reviewModeSwitch: {
         margin: 'none',

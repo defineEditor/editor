@@ -65,7 +65,6 @@ import {
     changeTablePageDetails, updateMainUi, openModal,
 } from 'actions/index.js';
 
-import { grey, indigo } from '@mui/material/colors';
 
 const styles = theme => ({
     button: {
@@ -76,15 +75,12 @@ const styles = theme => ({
     },
     drawerButton: {
         marginLeft: theme.spacing(1),
-        transform: 'translate(0%, -6%)',
     },
-    fabIcon: {
-        transform: 'translate(0, -5%)',
-    },
+    fabIcon: {},
     tableTitle: {
         marginTop: theme.spacing(2),
         marginBottom: theme.spacing(2),
-        color: grey[600]
+        color: theme.vars.palette.text.secondary
     },
     searchField: {
         marginTop: '0',
@@ -93,11 +89,7 @@ const styles = theme => ({
         paddingTop: '9px',
         paddingBottom: '9px',
     },
-    tableHeader: {
-        backgroundColor: indigo[500],
-        color: grey[200],
-        fontSize: '16px',
-    },
+    tableHeader: {},
 });
 
 // Redux functions
@@ -782,13 +774,14 @@ class ConnectedVariableTable extends React.Component {
 
         return (
             <ButtonGroup className={this.props.classes.buttonGroup}>
-                <Grid container spacing={2}>
+                <Grid container spacing={1} sx={{ alignItems: 'center' }}>
                     <Grid>
                         <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
                     </Grid>
                     <Grid>
                         <Button
                             variant='contained'
+                            color='primary'
                             disabled={this.props.reviewMode}
                             onClick={ () => { this.setState({ showAddVariable: true, insertPosition: null }); } }>
                             Add
@@ -908,7 +901,7 @@ class ConnectedVariableTable extends React.Component {
                         }
                         <Grid>
                             <Button
-                                variant="contained"
+                                variant={this.props.filter.isEnabled ? 'outlined' : 'contained'}
                                 color={this.props.filter.isEnabled ? 'primary' : 'default'}
                                 onClick={onFilter}
                             >

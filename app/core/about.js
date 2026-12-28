@@ -32,7 +32,7 @@ const useAboutStyles = makeStyles()(theme => ({
         marginTop: '10%',
     },
     heroUnit: {
-        backgroundColor: theme.palette.background.paper,
+        backgroundColor: theme.vars.palette.background.default,
     },
     heroContent: {
         margin: '0 auto',
@@ -52,7 +52,7 @@ const useAboutStyles = makeStyles()(theme => ({
         padding: `${theme.spacing(8)} 0`,
     },
     highlights: {
-        backgroundColor: theme.palette.background.paper,
+        backgroundColor: theme.vars.palette.background.default,
     },
     card: {
         display: 'flex',

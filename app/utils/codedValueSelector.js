@@ -49,7 +49,7 @@ const getForcedClasses = makeStyles()(theme => ({
         marginBottom: '8px'
     },
     toolbar: {
-        backgroundColor: theme.palette.primary.main,
+        borderBottom: `1px solid ${theme.vars.palette.divider}`,
         width: '100%',
         minHeight: 70,
     },
@@ -64,16 +64,16 @@ const getForcedClasses = makeStyles()(theme => ({
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-        color: '#FFFFFF',
+        color: 'inherit',
     },
     searchLabel: {
-        color: '#FFFFFF',
+        color: 'inherit',
     },
     shrinkLabel: {
-        color: '#FFFFFF',
+        color: 'inherit',
     },
     focusedLabel: {
-        color: '#FFFFFF',
+        color: 'inherit',
     }
 }));
 
@@ -87,14 +87,10 @@ const getStyles = makeStyles()(theme => ({
         overflowX: 'auto',
         overflowY: 'auto',
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         display: 'flex',
     },
     title: {
-        backgroundColor: theme.palette.primary.main,
-        color: theme.palette.primary.contrastText,
+        borderBottom: `1px solid ${theme.vars.palette.divider}`,
         fontWeight: 'bold',
         fontSize: '1.25rem',
         lineHeight: '1.6',

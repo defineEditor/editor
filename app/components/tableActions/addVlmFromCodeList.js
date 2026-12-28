@@ -62,9 +62,6 @@ const styles = theme => ({
         overflowY: 'auto',
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
     },
     content: {
         display: 'flex',

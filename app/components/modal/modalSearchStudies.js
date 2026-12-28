@@ -16,7 +16,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import clone from 'clone';
 import { ipcRenderer, appInfo } from 'platform';
-import { lighten } from '@mui/material/styles';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -49,9 +48,6 @@ const getStyles = makeStyles()(theme => ({
         overflowX: 'auto',
         overflowY: 'auto',
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         display: 'flex',
     },
     content: {
@@ -107,17 +103,17 @@ const getFullStack = (studies, selectedItems) => {
     // return result.slice(1, 4);
 };
 
-const UpdatedLinearProgress = withStyles(LinearProgress, {
+const UpdatedLinearProgress = withStyles(LinearProgress, theme => ({
     root: {
         height: 25,
-        backgroundColor: lighten('#3f51b5', 0.5),
+        backgroundColor: theme.vars.palette.app.selectedBg,
         borderRadius: 5,
     },
     bar: {
         borderRadius: 5,
-        backgroundColor: '#3f51b5',
+        backgroundColor: theme.vars.palette.primary.main,
     },
-});
+}));
 
 const ModalSearchStudies = (props) => {
     const dispatch = useDispatch();

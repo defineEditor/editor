@@ -31,10 +31,10 @@ const styles = theme => ({
         backgroundColor: '#EEEEEE',
     },
     filteredGroup: {
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
     notFilteredGroup: {
-        color: theme.palette.grey[500],
+        color: theme.vars.palette.grey[500],
     },
     drawer: {
         zIndex: 9001,

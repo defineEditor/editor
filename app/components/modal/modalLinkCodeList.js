@@ -54,10 +54,9 @@ const mapDispatchToProps = dispatch => {
 
 const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#EEEEEE',
-        fontSize: 16,
-        fontWeight: 'bold',
+        backgroundColor: theme.vars.palette.app.headerBg,
+        color: theme.vars.palette.text.primary,
+        fontWeight: theme.typography.fontWeightMedium,
     },
     body: {
         fontSize: 14,
@@ -74,9 +73,6 @@ const styles = theme => ({
         overflowY: 'auto',
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
     },
     paper: {
         width: '100%',

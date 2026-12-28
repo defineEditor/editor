@@ -33,7 +33,7 @@ const getStyles = makeStyles()(theme => ({
     },
     iconDark: {
         transform: 'translate(0, -5%)',
-        backgroundColor: theme.palette.primary.light,
+        backgroundColor: theme.vars.palette.primary.light,
         marginLeft: theme.spacing(1),
     },
 }));

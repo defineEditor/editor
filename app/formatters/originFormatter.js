@@ -21,7 +21,7 @@ import { getDescription } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
     originName: {
-        color: '#000000'
+        color: 'var(--mui-palette-text-primary)'
     },
 });
 

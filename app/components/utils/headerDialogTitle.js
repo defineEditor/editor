@@ -17,11 +17,10 @@ import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import DialogTitle from '@mui/material/DialogTitle';
 
-// The coloured title bar of the dialogs
+// The title bar of the dialogs
 const useStyles = makeStyles()(theme => ({
     root: {
-        backgroundColor: theme.palette.primary.main,
-        color: theme.palette.primary.contrastText,
+        borderBottom: `1px solid ${theme.vars.palette.divider}`,
         fontWeight: theme.typography.fontWeightBold,
     },
     // Space below the bar

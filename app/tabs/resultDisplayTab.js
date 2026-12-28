@@ -45,7 +45,6 @@ import {
     openModal,
 } from 'actions/index.js';
 
-import { indigo, grey } from '@mui/material/colors';
 
 const styles = theme => ({
     buttonGroup: {
@@ -380,7 +379,6 @@ class ConnectedResultDisplayTable extends React.Component {
                     version='4'
                     cellEdit={this.props.reviewMode || this.props.showRowSelect ? undefined : cellEditProp}
                     keyBoardNav={this.props.showRowSelect ? false : { enterToEdit: true }}
-                    headerStyle={{ backgroundColor: indigo[500], color: grey[200], fontSize: '16px' }}
                     selectRow={selectRowProp}
                 >
                     {renderColumns(this.state.columns)}
