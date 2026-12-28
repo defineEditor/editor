@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 
 function compareComments (comment1, comment2) {
     // In Define 2.0/2.1 there are no special comment attributes, nontheless a dummy compare is performed in case there are

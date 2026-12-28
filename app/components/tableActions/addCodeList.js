@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import AppBar from '@mui/material/AppBar';
@@ -136,16 +135,6 @@ class AddCodeListConnected extends React.Component {
         );
     }
 }
-
-AddCodeListConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    model: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    ctExists: PropTypes.bool,
-    onClose: PropTypes.func.isRequired,
-    currentTab: PropTypes.number.isRequired,
-    addItemChangeTab: PropTypes.func.isRequired,
-};
 
 const AddCodeList = connect(mapStateToProps, mapDispatchToProps)(AddCodeListConnected);
 export default withStyles(AddCodeList, styles);

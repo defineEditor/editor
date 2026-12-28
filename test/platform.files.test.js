@@ -1,13 +1,10 @@
 /* global Response */
 // Handlers which read and write files, over the in-memory fs. All data here is synthetic.
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import Jszip from 'jszip';
-import xlsx from 'xlsx-populate';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appInfo } from 'platform/appInfo.js';
 import { setFsBackend } from 'platform/fs.js';
-import { createReadStream } from 'platform/xportFs.js';
 import { ipcRenderer } from 'platform/report.js';
 import { initStores, Store } from 'platform/store.js';
 import { recoverDataFiles } from 'platform/restore.js';
@@ -220,9 +217,9 @@ describe('review comments', () => {
         saveTo('/user/comments');
         ipcRenderer.send('exportReviewComments', exportData());
         await vi.waitFor(() => expect(memory.files.has('/user/comments.xlsx')).toBe(true), { timeout: 10000 });
-        const workbook = await xlsx.fromDataAsync(Buffer.from(memory.files.get('/user/comments.xlsx')));
-        expect(workbook.sheet('Standards').cell('A2').value()).toBe('ST');
-        expect(workbook.sheet('All Comments').cell('A2').value()).toBe('C1');
+        const workbook = await unzip(memory.files.get('/user/comments.xlsx'));
+        expect(workbook['xl/worksheets/sheet2.xml']).toContain('>ST</t>');
+        expect(workbook['xl/worksheets/sheet8.xml']).toContain('>C1</t>');
         vi.unstubAllGlobals();
     });
 
@@ -678,19 +675,12 @@ describe('controlled terminology', () => {
 });
 
 describe('XPT metadata', () => {
-    const fsModule = createRequire(import.meta.url)('fs');
     const xpt = () => buildXpt({
         name: 'DM',
         label: 'Demographics',
         variables: [{ name: 'SEX', label: 'Sex', type: 'char', length: 8 }, { name: 'AGE', label: 'Age', type: 'num', length: 8 }],
         rows: [['F', 30], ['M', 4.25], ['F', 101], ['', 1], ['M', 2]],
     });
-    let spy;
-    // xport-js reads through the shim, as in the application
-    beforeEach(() => {
-        spy = vi.spyOn(fsModule, 'createReadStream').mockImplementation(createReadStream);
-    });
-    afterAll(() => spy.mockRestore());
 
     it('loads the variables of a file', async () => {
         memory.files.set('/user/dm.xpt', xpt());

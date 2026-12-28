@@ -1,0 +1,5909 @@
+{
+ "check connection, ok": {
+  "value": {
+   "statusCode": 200,
+   "description": "OK"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 199,
+   "outgoing": 45
+  },
+  "stats": "0.2 kB",
+  "error": "$undefined"
+ },
+ "check connection, 401": {
+  "value": {
+   "statusCode": 401,
+   "description": "Authentication failed"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 118,
+   "outgoing": 45
+  },
+  "stats": "0.2 kB",
+  "error": "The server answered with status 401"
+ },
+ "check connection, 404": {
+  "value": {
+   "statusCode": 404,
+   "description": "Resource not found"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 118,
+   "outgoing": 45
+  },
+  "stats": "0.2 kB",
+  "error": "The server answered with status 404"
+ },
+ "check connection, offline": {
+  "value": {
+   "statusCode": -1,
+   "description": "Unknown"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "Could not connect to library.cdisc.org"
+ },
+ "check connection, badjson": {
+  "value": {
+   "statusCode": -1,
+   "description": "Check valid Basa URL is used"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 113,
+   "outgoing": 45
+  },
+  "stats": "0.2 kB",
+  "error": "$undefined"
+ },
+ "check connection, nooverall": {
+  "value": {
+   "statusCode": -1,
+   "description": "Could not connect"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 102,
+   "outgoing": 45
+  },
+  "stats": "0.1 kB",
+  "error": "$undefined"
+ },
+ "last updated": {
+  "value": {
+   "overall": "2024-03-01",
+   "data-analysis": "2024-01-01"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 199,
+   "outgoing": 45
+  },
+  "stats": "0.2 kB",
+  "error": "$undefined"
+ },
+ "last updated, offline": {
+  "value": {},
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "Could not connect to library.cdisc.org"
+ },
+ "last updated, 401": {
+  "value": {},
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/lastupdated",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 118,
+   "outgoing": 45
+  },
+  "stats": "0.2 kB",
+  "error": "The server answered with status 401"
+ },
+ "products, offline": {
+  "value": [
+   {},
+   "$undefined"
+  ],
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/products",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "Could not connect to library.cdisc.org"
+ },
+ "products, 401": {
+  "value": [
+   {},
+   "$undefined"
+  ],
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/products",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 118,
+   "outgoing": 42
+  },
+  "stats": "0.2 kB",
+  "error": "The server answered with status 401"
+ },
+ "full product, offline": {
+  "value": "$undefined",
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/products",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/products",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "Could not connect to library.cdisc.org"
+ },
+ "products": {
+  "value": {
+   "classes": {
+    "data-collection": {
+     "$class": "ProductClass",
+     "name": "data-collection",
+     "productGroups": {
+      "cdash": {
+       "$class": "ProductGroup",
+       "name": "cdash",
+       "products": {
+        "cdash-1-1": {
+         "$class": "Product",
+         "id": "cdash-1-1",
+         "name": "$undefined",
+         "label": "CDASH Model v1.1",
+         "type": "Foundational Model",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/cdash/1-1",
+         "dataStructures": "$undefined",
+         "dataClasses": {},
+         "codelists": "$undefined",
+         "version": "1.1",
+         "model": "CDASH",
+         "datasetType": "domains",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        }
+       }
+      },
+      "cdashig": {
+       "$class": "ProductGroup",
+       "name": "cdashig",
+       "products": {
+        "cdashig-2-0": {
+         "$class": "Product",
+         "id": "cdashig-2-0",
+         "name": "$undefined",
+         "label": "CDASHIG v2.0",
+         "type": "Implementation Guide",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/cdashig/2-0",
+         "dataStructures": "$undefined",
+         "dataClasses": {},
+         "codelists": "$undefined",
+         "version": "2.0",
+         "model": "CDASH",
+         "datasetType": "domains",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        }
+       }
+      }
+     }
+    },
+    "data-tabulation": {
+     "$class": "ProductClass",
+     "name": "data-tabulation",
+     "productGroups": {
+      "sdtm": {
+       "$class": "ProductGroup",
+       "name": "sdtm",
+       "products": {
+        "sdtm-1-7": {
+         "$class": "Product",
+         "id": "sdtm-1-7",
+         "name": "$undefined",
+         "label": "SDTM v1.7",
+         "type": "Foundational Model",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/sdtm/1-7",
+         "dataStructures": "$undefined",
+         "dataClasses": {},
+         "codelists": "$undefined",
+         "version": "1.7",
+         "model": "SDTM",
+         "datasetType": "datasets",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        }
+       }
+      },
+      "sdtmig": {
+       "$class": "ProductGroup",
+       "name": "sdtmig",
+       "products": {
+        "sdtmig-3-2": {
+         "$class": "Product",
+         "id": "sdtmig-3-2",
+         "name": "$undefined",
+         "label": "SDTMIG v3.2",
+         "type": "Implementation Guide",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/sdtmig/3-2",
+         "dataStructures": "$undefined",
+         "dataClasses": {},
+         "codelists": "$undefined",
+         "version": "3.2",
+         "model": "SDTM",
+         "datasetType": "datasets",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        },
+        "sdtmig-3-3": {
+         "$class": "Product",
+         "id": "sdtmig-3-3",
+         "name": "$undefined",
+         "label": "SDTMIG v3.3",
+         "type": "Implementation Guide",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/sdtmig/3-3",
+         "dataStructures": "$undefined",
+         "dataClasses": {},
+         "codelists": "$undefined",
+         "version": "3.3",
+         "model": "SDTM",
+         "datasetType": "datasets",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        }
+       }
+      },
+      "sendig": {
+       "$class": "ProductGroup",
+       "name": "sendig",
+       "products": {
+        "sendig-3-1": {
+         "$class": "Product",
+         "id": "sendig-3-1",
+         "name": "$undefined",
+         "label": "SENDIG v3.1",
+         "type": "Implementation Guide",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/sendig/3-1",
+         "dataStructures": "$undefined",
+         "dataClasses": {},
+         "codelists": "$undefined",
+         "version": "3.1",
+         "model": "SEND",
+         "datasetType": "datasets",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        }
+       }
+      }
+     }
+    },
+    "data-analysis": {
+     "$class": "ProductClass",
+     "name": "data-analysis",
+     "productGroups": {
+      "adam": {
+       "$class": "ProductGroup",
+       "name": "adam",
+       "products": {
+        "adamig-1-1": {
+         "$class": "Product",
+         "id": "adamig-1-1",
+         "name": "$undefined",
+         "label": "ADaMIG v1.1",
+         "type": "Implementation Guide",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/adam/adamig-1-1",
+         "dataStructures": {},
+         "dataClasses": "$undefined",
+         "codelists": "$undefined",
+         "version": "1.1",
+         "model": "ADaM",
+         "datasetType": "dataStructures",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        },
+        "adam-occds-1-0": {
+         "$class": "Product",
+         "id": "adam-occds-1-0",
+         "name": "$undefined",
+         "label": "ADaM OCCDS v1.0",
+         "type": "Implementation Guide",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/adam/adam-occds-1-0",
+         "dataStructures": {},
+         "dataClasses": "$undefined",
+         "codelists": "$undefined",
+         "version": "1.0",
+         "model": "ADaM",
+         "datasetType": "dataStructures",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        }
+       }
+      }
+     }
+    },
+    "terminology": {
+     "$class": "ProductClass",
+     "name": "terminology",
+     "productGroups": {
+      "packages": {
+       "$class": "ProductGroup",
+       "name": "packages",
+       "products": {
+        "sdtmct-2022-12-16": {
+         "$class": "Product",
+         "id": "sdtmct-2022-12-16",
+         "name": "$undefined",
+         "label": "SDTM CT Package 45 Effective 2022-12-16",
+         "type": "Terminology",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/ct/packages/sdtmct-2022-12-16",
+         "dataStructures": "$undefined",
+         "dataClasses": "$undefined",
+         "codelists": {},
+         "version": "2022-12-16",
+         "model": "SDTM",
+         "datasetType": "codelists",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        },
+        "sdtmct-2023-12-15": {
+         "$class": "Product",
+         "id": "sdtmct-2023-12-15",
+         "name": "$undefined",
+         "label": "SDTM CT Package 49 Effective 2023-12-15",
+         "type": "Terminology",
+         "description": "$undefined",
+         "source": "$undefined",
+         "effectiveDate": "$undefined",
+         "registrationStatus": "$undefined",
+         "href": "/mdr/ct/packages/sdtmct-2023-12-15",
+         "dataStructures": "$undefined",
+         "dataClasses": "$undefined",
+         "codelists": {},
+         "version": "2023-12-15",
+         "model": "SDTM",
+         "datasetType": "codelists",
+         "fullyLoaded": false,
+         "dependencies": "$undefined"
+        }
+       }
+      }
+     }
+    }
+   },
+   "groups": [
+    [
+     "cdash",
+     "cdashig"
+    ],
+    [
+     "sdtm",
+     "sdtmig",
+     "sendig"
+    ],
+    [
+     "adam"
+    ],
+    [
+     "packages"
+    ]
+   ],
+   "products": [
+    [
+     [
+      "cdash-1-1"
+     ],
+     [
+      "cdashig-2-0"
+     ]
+    ],
+    [
+     [
+      "sdtm-1-7"
+     ],
+     [
+      "sdtmig-3-2",
+      "sdtmig-3-3"
+     ],
+     [
+      "sendig-3-1"
+     ]
+    ],
+    [
+     [
+      "adamig-1-1",
+      "adam-occds-1-0"
+     ]
+    ],
+    [
+     [
+      "sdtmct-2022-12-16",
+      "sdtmct-2023-12-15"
+     ]
+    ]
+   ],
+   "again": true,
+   "afterReset": "$undefined"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/products",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 1402,
+   "outgoing": 42
+  },
+  "stats": "1.4 kB",
+  "error": "$undefined"
+ },
+ "products from the cache": {
+  "value": {
+   "data-collection": {
+    "$class": "ProductClass",
+    "name": "data-collection",
+    "productGroups": {
+     "cdash": {
+      "$class": "ProductGroup",
+      "name": "cdash",
+      "products": {
+       "cdash-1-1": {
+        "$class": "Product",
+        "id": "cdash-1-1",
+        "name": "$undefined",
+        "label": "CDASH Model v1.1",
+        "type": "Foundational Model",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/cdash/1-1",
+        "dataStructures": "$undefined",
+        "dataClasses": {},
+        "codelists": "$undefined",
+        "version": "1.1",
+        "model": "CDASH",
+        "datasetType": "domains",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       }
+      }
+     },
+     "cdashig": {
+      "$class": "ProductGroup",
+      "name": "cdashig",
+      "products": {
+       "cdashig-2-0": {
+        "$class": "Product",
+        "id": "cdashig-2-0",
+        "name": "$undefined",
+        "label": "CDASHIG v2.0",
+        "type": "Implementation Guide",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/cdashig/2-0",
+        "dataStructures": "$undefined",
+        "dataClasses": {},
+        "codelists": "$undefined",
+        "version": "2.0",
+        "model": "CDASH",
+        "datasetType": "domains",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       }
+      }
+     }
+    }
+   },
+   "data-tabulation": {
+    "$class": "ProductClass",
+    "name": "data-tabulation",
+    "productGroups": {
+     "sdtm": {
+      "$class": "ProductGroup",
+      "name": "sdtm",
+      "products": {
+       "sdtm-1-7": {
+        "$class": "Product",
+        "id": "sdtm-1-7",
+        "name": "$undefined",
+        "label": "SDTM v1.7",
+        "type": "Foundational Model",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/sdtm/1-7",
+        "dataStructures": "$undefined",
+        "dataClasses": {},
+        "codelists": "$undefined",
+        "version": "1.7",
+        "model": "SDTM",
+        "datasetType": "datasets",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       }
+      }
+     },
+     "sdtmig": {
+      "$class": "ProductGroup",
+      "name": "sdtmig",
+      "products": {
+       "sdtmig-3-2": {
+        "$class": "Product",
+        "id": "sdtmig-3-2",
+        "name": "$undefined",
+        "label": "SDTMIG v3.2",
+        "type": "Implementation Guide",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/sdtmig/3-2",
+        "dataStructures": "$undefined",
+        "dataClasses": {},
+        "codelists": "$undefined",
+        "version": "3.2",
+        "model": "SDTM",
+        "datasetType": "datasets",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       },
+       "sdtmig-3-3": {
+        "$class": "Product",
+        "id": "sdtmig-3-3",
+        "name": "$undefined",
+        "label": "SDTMIG v3.3",
+        "type": "Implementation Guide",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/sdtmig/3-3",
+        "dataStructures": "$undefined",
+        "dataClasses": {},
+        "codelists": "$undefined",
+        "version": "3.3",
+        "model": "SDTM",
+        "datasetType": "datasets",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       }
+      }
+     },
+     "sendig": {
+      "$class": "ProductGroup",
+      "name": "sendig",
+      "products": {
+       "sendig-3-1": {
+        "$class": "Product",
+        "id": "sendig-3-1",
+        "name": "$undefined",
+        "label": "SENDIG v3.1",
+        "type": "Implementation Guide",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/sendig/3-1",
+        "dataStructures": "$undefined",
+        "dataClasses": {},
+        "codelists": "$undefined",
+        "version": "3.1",
+        "model": "SEND",
+        "datasetType": "datasets",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       }
+      }
+     }
+    }
+   },
+   "data-analysis": {
+    "$class": "ProductClass",
+    "name": "data-analysis",
+    "productGroups": {
+     "adam": {
+      "$class": "ProductGroup",
+      "name": "adam",
+      "products": {
+       "adamig-1-1": {
+        "$class": "Product",
+        "id": "adamig-1-1",
+        "name": "$undefined",
+        "label": "ADaMIG v1.1",
+        "type": "Implementation Guide",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/adam/adamig-1-1",
+        "dataStructures": {},
+        "dataClasses": "$undefined",
+        "codelists": "$undefined",
+        "version": "1.1",
+        "model": "ADaM",
+        "datasetType": "dataStructures",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       },
+       "adam-occds-1-0": {
+        "$class": "Product",
+        "id": "adam-occds-1-0",
+        "name": "$undefined",
+        "label": "ADaM OCCDS v1.0",
+        "type": "Implementation Guide",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/adam/adam-occds-1-0",
+        "dataStructures": {},
+        "dataClasses": "$undefined",
+        "codelists": "$undefined",
+        "version": "1.0",
+        "model": "ADaM",
+        "datasetType": "dataStructures",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       }
+      }
+     }
+    }
+   },
+   "terminology": {
+    "$class": "ProductClass",
+    "name": "terminology",
+    "productGroups": {
+     "packages": {
+      "$class": "ProductGroup",
+      "name": "packages",
+      "products": {
+       "sdtmct-2022-12-16": {
+        "$class": "Product",
+        "id": "sdtmct-2022-12-16",
+        "name": "$undefined",
+        "label": "SDTM CT Package 45 Effective 2022-12-16",
+        "type": "Terminology",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/ct/packages/sdtmct-2022-12-16",
+        "dataStructures": "$undefined",
+        "dataClasses": "$undefined",
+        "codelists": {},
+        "version": "2022-12-16",
+        "model": "SDTM",
+        "datasetType": "codelists",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       },
+       "sdtmct-2023-12-15": {
+        "$class": "Product",
+        "id": "sdtmct-2023-12-15",
+        "name": "$undefined",
+        "label": "SDTM CT Package 49 Effective 2023-12-15",
+        "type": "Terminology",
+        "description": "$undefined",
+        "source": "$undefined",
+        "effectiveDate": "$undefined",
+        "registrationStatus": "$undefined",
+        "href": "/mdr/ct/packages/sdtmct-2023-12-15",
+        "dataStructures": "$undefined",
+        "dataClasses": "$undefined",
+        "codelists": {},
+        "version": "2023-12-15",
+        "model": "SDTM",
+        "datasetType": "codelists",
+        "fullyLoaded": false,
+        "dependencies": "$undefined"
+       }
+      }
+     }
+    }
+   }
+  },
+  "requests": [],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "$undefined"
+ },
+ "aliases": {
+  "value": [
+   [
+    "adamig-1-1",
+    {
+     "$class": "Product",
+     "id": "adamig-1-1",
+     "name": "$undefined",
+     "label": "ADaMIG v1.1",
+     "type": "Implementation Guide",
+     "description": "$undefined",
+     "source": "$undefined",
+     "effectiveDate": "$undefined",
+     "registrationStatus": "$undefined",
+     "href": "/mdr/adam/adamig-1-1",
+     "dataStructures": {},
+     "dataClasses": "$undefined",
+     "codelists": "$undefined",
+     "version": "1.1",
+     "model": "ADaM",
+     "datasetType": "dataStructures",
+     "fullyLoaded": false,
+     "dependencies": "$undefined"
+    }
+   ],
+   [
+    "ADaMIG-1.1",
+    {
+     "$class": "Product",
+     "id": "adamig-1-1",
+     "name": "$undefined",
+     "label": "ADaMIG v1.1",
+     "type": "Implementation Guide",
+     "description": "$undefined",
+     "source": "$undefined",
+     "effectiveDate": "$undefined",
+     "registrationStatus": "$undefined",
+     "href": "/mdr/adam/adamig-1-1",
+     "dataStructures": {},
+     "dataClasses": "$undefined",
+     "codelists": "$undefined",
+     "version": "1.1",
+     "model": "ADaM",
+     "datasetType": "dataStructures",
+     "fullyLoaded": false,
+     "dependencies": "$undefined"
+    }
+   ],
+   [
+    "sdtmig3-3",
+    {
+     "$class": "Product",
+     "id": "sdtmig-3-3",
+     "name": "$undefined",
+     "label": "SDTMIG v3.3",
+     "type": "Implementation Guide",
+     "description": "$undefined",
+     "source": "$undefined",
+     "effectiveDate": "$undefined",
+     "registrationStatus": "$undefined",
+     "href": "/mdr/sdtmig/3-3",
+     "dataStructures": "$undefined",
+     "dataClasses": {},
+     "codelists": "$undefined",
+     "version": "3.3",
+     "model": "SDTM",
+     "datasetType": "datasets",
+     "fullyLoaded": false,
+     "dependencies": "$undefined"
+    }
+   ],
+   [
+    "sdtm-1-7",
+    {
+     "$class": "Product",
+     "id": "sdtm-1-7",
+     "name": "$undefined",
+     "label": "SDTM v1.7",
+     "type": "Foundational Model",
+     "description": "$undefined",
+     "source": "$undefined",
+     "effectiveDate": "$undefined",
+     "registrationStatus": "$undefined",
+     "href": "/mdr/sdtm/1-7",
+     "dataStructures": "$undefined",
+     "dataClasses": {},
+     "codelists": "$undefined",
+     "version": "1.7",
+     "model": "SDTM",
+     "datasetType": "datasets",
+     "fullyLoaded": false,
+     "dependencies": "$undefined"
+    }
+   ],
+   [
+    "occds",
+    {
+     "$class": "Product",
+     "id": "adam-occds-1-0",
+     "name": "$undefined",
+     "label": "ADaM OCCDS v1.0",
+     "type": "Implementation Guide",
+     "description": "$undefined",
+     "source": "$undefined",
+     "effectiveDate": "$undefined",
+     "registrationStatus": "$undefined",
+     "href": "/mdr/adam/adam-occds-1-0",
+     "dataStructures": {},
+     "dataClasses": "$undefined",
+     "codelists": "$undefined",
+     "version": "1.0",
+     "model": "ADaM",
+     "datasetType": "dataStructures",
+     "fullyLoaded": false,
+     "dependencies": "$undefined"
+    }
+   ],
+   [
+    "adam-occds",
+    {
+     "$class": "Product",
+     "id": "adam-occds-1-0",
+     "name": "$undefined",
+     "label": "ADaM OCCDS v1.0",
+     "type": "Implementation Guide",
+     "description": "$undefined",
+     "source": "$undefined",
+     "effectiveDate": "$undefined",
+     "registrationStatus": "$undefined",
+     "href": "/mdr/adam/adam-occds-1-0",
+     "dataStructures": {},
+     "dataClasses": "$undefined",
+     "codelists": "$undefined",
+     "version": "1.0",
+     "model": "ADaM",
+     "datasetType": "dataStructures",
+     "fullyLoaded": false,
+     "dependencies": "$undefined"
+    }
+   ],
+   [
+    "sendig3-1",
+    {
+     "$class": "Product",
+     "id": "sendig-3-1",
+     "name": "$undefined",
+     "label": "SENDIG v3.1",
+     "type": "Implementation Guide",
+     "description": "$undefined",
+     "source": "$undefined",
+     "effectiveDate": "$undefined",
+     "registrationStatus": "$undefined",
+     "href": "/mdr/sendig/3-1",
+     "dataStructures": "$undefined",
+     "dataClasses": {},
+     "codelists": "$undefined",
+     "version": "3.1",
+     "model": "SEND",
+     "datasetType": "datasets",
+     "fullyLoaded": false,
+     "dependencies": "$undefined"
+    }
+   ],
+   [
+    "x-9",
+    "$undefined"
+   ]
+  ],
+  "requests": [],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "$undefined"
+ },
+ "product adamig-1-1": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "adamig-1-1",
+    "name": "ADaMIG v1.1",
+    "label": "ADaMIG v1.1",
+    "type": "Implementation Guide",
+    "description": "Analysis",
+    "source": "Prepared by nobody",
+    "effectiveDate": "2016-02-12",
+    "registrationStatus": "Final",
+    "href": "/mdr/adam/adamig-1-1",
+    "dataStructures": {
+     "ADSL": {
+      "$class": "DataStructure",
+      "id": "ADSL",
+      "name": "ADSL",
+      "label": "Subject-Level Analysis Dataset",
+      "description": "One record per subject",
+      "className": "SUBJECT LEVEL ANALYSIS DATASET",
+      "analysisVariableSets": {
+       "Identifier": {
+        "$class": "AnalysisVariableSet",
+        "itemType": "analysisVariables",
+        "name": "Identifier",
+        "id": "Identifier",
+        "label": "Identifier Variables",
+        "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/varsets/Identifier",
+        "type": "$undefined",
+        "analysisVariables": {
+         "ADSL.STUDYID": {
+          "$class": "Variable",
+          "id": "ADSL.STUDYID",
+          "ordinal": "1",
+          "name": "STUDYID",
+          "label": "Label of STUDYID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/STUDYID",
+          "description": "About STUDYID",
+          "core": "Req",
+          "role": "$undefined",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         },
+         "ADSL.USUBJID": {
+          "$class": "Variable",
+          "id": "ADSL.USUBJID",
+          "ordinal": "2",
+          "name": "USUBJID",
+          "label": "Label of USUBJID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/USUBJID",
+          "description": "About USUBJID",
+          "core": "Req",
+          "role": "$undefined",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         }
+        }
+       },
+       "Treatment": {
+        "$class": "AnalysisVariableSet",
+        "itemType": "analysisVariables",
+        "name": "Treatment",
+        "id": "Treatment",
+        "label": "Treatment Variables",
+        "href": "$undefined",
+        "type": "$undefined",
+        "analysisVariables": {
+         "ADSL.TRTxxP": {
+          "$class": "Variable",
+          "id": "ADSL.TRTxxP",
+          "ordinal": "1",
+          "name": "TRTxxP",
+          "label": "Label of TRTxxP",
+          "simpleDatatype": "Char",
+          "codelist": "C66731",
+          "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+          "type": "Variable",
+          "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTxxP",
+          "description": "About TRTxxP",
+          "core": "Req",
+          "role": "$undefined",
+          "roleDescription": "$undefined",
+          "valueList": [
+           "A",
+           "B"
+          ],
+          "describedValueDomain": "$undefined"
+         },
+         "ADSL.TRTSDT": {
+          "$class": "Variable",
+          "id": "ADSL.TRTSDT",
+          "ordinal": "1",
+          "name": "TRTSDT",
+          "label": "Label of TRTSDT",
+          "simpleDatatype": "Num",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTSDT",
+          "description": "About TRTSDT",
+          "core": "$undefined",
+          "role": "$undefined",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "ISO 8601"
+         }
+        }
+       }
+      },
+      "href": "/mdr/adam/adamig-1-1/datastructures/ADSL"
+     }
+    },
+    "dataClasses": "$undefined",
+    "codelists": "$undefined",
+    "version": "1.1",
+    "model": "ADaM",
+    "datasetType": "dataStructures",
+    "fullyLoaded": true,
+    "dependencies": {
+     "model": {
+      "href": "/mdr/adam/adam-2-1",
+      "type": "Foundational Model",
+      "id": "adam-2-1"
+     },
+     "priorVersion": {
+      "href": "/mdr/adam/adamig-1-0",
+      "type": "Implementation Guide",
+      "id": "adamig-1-0"
+     }
+    }
+   },
+   "inList": true,
+   "dependencies": {
+    "model": {
+     "href": "/mdr/adam/adam-2-1",
+     "type": "Foundational Model",
+     "id": "adam-2-1"
+    },
+    "priorVersion": {
+     "href": "/mdr/adam/adamig-1-0",
+     "type": "Implementation Guide",
+     "id": "adamig-1-0"
+    }
+   },
+   "itemGroups": {
+    "ADSL": {
+     "$class": "DataStructure",
+     "id": "ADSL",
+     "name": "ADSL",
+     "label": "Subject-Level Analysis Dataset",
+     "description": "One record per subject",
+     "className": "SUBJECT LEVEL ANALYSIS DATASET",
+     "analysisVariableSets": {
+      "Identifier": {
+       "$class": "AnalysisVariableSet",
+       "itemType": "analysisVariables",
+       "name": "Identifier",
+       "id": "Identifier",
+       "label": "Identifier Variables",
+       "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/varsets/Identifier",
+       "type": "$undefined",
+       "analysisVariables": {
+        "ADSL.STUDYID": {
+         "$class": "Variable",
+         "id": "ADSL.STUDYID",
+         "ordinal": "1",
+         "name": "STUDYID",
+         "label": "Label of STUDYID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/STUDYID",
+         "description": "About STUDYID",
+         "core": "Req",
+         "role": "$undefined",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        },
+        "ADSL.USUBJID": {
+         "$class": "Variable",
+         "id": "ADSL.USUBJID",
+         "ordinal": "2",
+         "name": "USUBJID",
+         "label": "Label of USUBJID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/USUBJID",
+         "description": "About USUBJID",
+         "core": "Req",
+         "role": "$undefined",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        }
+       }
+      },
+      "Treatment": {
+       "$class": "AnalysisVariableSet",
+       "itemType": "analysisVariables",
+       "name": "Treatment",
+       "id": "Treatment",
+       "label": "Treatment Variables",
+       "href": "$undefined",
+       "type": "$undefined",
+       "analysisVariables": {
+        "ADSL.TRTxxP": {
+         "$class": "Variable",
+         "id": "ADSL.TRTxxP",
+         "ordinal": "1",
+         "name": "TRTxxP",
+         "label": "Label of TRTxxP",
+         "simpleDatatype": "Char",
+         "codelist": "C66731",
+         "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+         "type": "Variable",
+         "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTxxP",
+         "description": "About TRTxxP",
+         "core": "Req",
+         "role": "$undefined",
+         "roleDescription": "$undefined",
+         "valueList": [
+          "A",
+          "B"
+         ],
+         "describedValueDomain": "$undefined"
+        },
+        "ADSL.TRTSDT": {
+         "$class": "Variable",
+         "id": "ADSL.TRTSDT",
+         "ordinal": "1",
+         "name": "TRTSDT",
+         "label": "Label of TRTSDT",
+         "simpleDatatype": "Num",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTSDT",
+         "description": "About TRTSDT",
+         "core": "$undefined",
+         "role": "$undefined",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "ISO 8601"
+        }
+       }
+      }
+     },
+     "href": "/mdr/adam/adamig-1-1/datastructures/ADSL"
+    }
+   }
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/adam/adamig-1-1",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 1963,
+   "outgoing": 49
+  },
+  "stats": "2.0 kB",
+  "error": "$undefined"
+ },
+ "product sdtmig-3-3": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "sdtmig-3-3",
+    "name": "SDTMIG v3.3",
+    "label": "SDTMIG v3.3",
+    "type": "Implementation Guide",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/sdtmig/3-3",
+    "dataStructures": "$undefined",
+    "dataClasses": {
+     "SpecialPurpose": {
+      "$class": "DataClass",
+      "id": "SpecialPurpose",
+      "ordinal": "1",
+      "name": "Special-Purpose",
+      "label": "Special-Purpose",
+      "description": "Special",
+      "datasets": {
+       "DM": {
+        "$class": "Dataset",
+        "itemType": "datasetVariables",
+        "name": "DM",
+        "id": "DM",
+        "label": "Dataset DM",
+        "href": "/mdr/sdtmig/3-3/datasets/DM",
+        "type": "SDTM Dataset",
+        "description": "About DM",
+        "dataStructure": "$undefined",
+        "datasetVariables": {
+         "DM.USUBJID": {
+          "$class": "Variable",
+          "id": "DM.USUBJID",
+          "ordinal": "1",
+          "name": "USUBJID",
+          "label": "Label of USUBJID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/DM/variables/USUBJID",
+          "description": "About USUBJID",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         },
+         "DM.SEX": {
+          "$class": "Variable",
+          "id": "DM.SEX",
+          "ordinal": "2",
+          "name": "SEX",
+          "label": "Label of SEX",
+          "simpleDatatype": "Char",
+          "codelist": "C66731",
+          "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/DM/variables/SEX",
+          "description": "About SEX",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         }
+        }
+       },
+       "TA": {
+        "$class": "Dataset",
+        "itemType": "datasetVariables",
+        "name": "TA",
+        "id": "TA",
+        "label": "Dataset TA",
+        "href": "/mdr/sdtmig/3-3/datasets/TA",
+        "type": "SDTM Dataset",
+        "description": "About TA",
+        "dataStructure": "$undefined",
+        "datasetVariables": {
+         "TA.STUDYID": {
+          "$class": "Variable",
+          "id": "TA.STUDYID",
+          "ordinal": "1",
+          "name": "STUDYID",
+          "label": "Label of STUDYID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/TA/variables/STUDYID",
+          "description": "About STUDYID",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         },
+         "TA.ARMCD": {
+          "$class": "Variable",
+          "id": "TA.ARMCD",
+          "ordinal": "2",
+          "name": "ARMCD",
+          "label": "Label of ARMCD",
+          "simpleDatatype": "Char",
+          "codelist": "C66731",
+          "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/TA/variables/ARMCD",
+          "description": "About ARMCD",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         }
+        }
+       }
+      },
+      "domains": "$undefined",
+      "classVariables": "$undefined",
+      "cdashModelFields": "$undefined",
+      "href": "/mdr/sdtmig/3-3/classes/SpecialPurpose"
+     },
+     "Events": {
+      "$class": "DataClass",
+      "id": "Events",
+      "ordinal": "2",
+      "name": "Events",
+      "label": "Events",
+      "description": "$undefined",
+      "datasets": {
+       "AE": {
+        "$class": "Dataset",
+        "itemType": "datasetVariables",
+        "name": "AE",
+        "id": "AE",
+        "label": "Dataset AE",
+        "href": "/mdr/sdtmig/3-3/datasets/AE",
+        "type": "SDTM Dataset",
+        "description": "About AE",
+        "dataStructure": "$undefined",
+        "datasetVariables": {
+         "AE.USUBJID": {
+          "$class": "Variable",
+          "id": "AE.USUBJID",
+          "ordinal": "1",
+          "name": "USUBJID",
+          "label": "Label of USUBJID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/AE/variables/USUBJID",
+          "description": "About USUBJID",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         },
+         "AE.AETERM": {
+          "$class": "Variable",
+          "id": "AE.AETERM",
+          "ordinal": "2",
+          "name": "AETERM",
+          "label": "Label of AETERM",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/AE/variables/AETERM",
+          "description": "About AETERM",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         }
+        }
+       }
+      },
+      "domains": "$undefined",
+      "classVariables": {
+       "--TERM": {
+        "$class": "Variable",
+        "id": "--TERM",
+        "ordinal": "1",
+        "name": "--TERM",
+        "label": "Label of --TERM",
+        "simpleDatatype": "Char",
+        "codelist": "$undefined",
+        "codelistHref": "$undefined",
+        "type": "Variable",
+        "href": "/mdr/sdtmig/3-3/classes/Events/variables/--TERM",
+        "description": "About --TERM",
+        "core": "$undefined",
+        "role": "$undefined",
+        "roleDescription": "$undefined",
+        "valueList": "$undefined",
+        "describedValueDomain": "$undefined"
+       }
+      },
+      "cdashModelFields": "$undefined",
+      "href": "/mdr/sdtmig/3-3/classes/Events"
+     }
+    },
+    "codelists": "$undefined",
+    "version": "3.3",
+    "model": "SDTM",
+    "datasetType": "datasets",
+    "fullyLoaded": true,
+    "dependencies": {
+     "model": {
+      "href": "/mdr/sdtm/1-7",
+      "id": "sdtm-1-7"
+     }
+    }
+   },
+   "inList": true,
+   "dependencies": {
+    "model": {
+     "href": "/mdr/sdtm/1-7",
+     "id": "sdtm-1-7"
+    }
+   },
+   "itemGroups": {
+    "DM": {
+     "$class": "Dataset",
+     "itemType": "datasetVariables",
+     "name": "DM",
+     "id": "DM",
+     "label": "Dataset DM",
+     "href": "/mdr/sdtmig/3-3/datasets/DM",
+     "type": "SDTM Dataset",
+     "description": "About DM",
+     "dataStructure": "$undefined",
+     "datasetVariables": {
+      "DM.USUBJID": {
+       "$class": "Variable",
+       "id": "DM.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Label of USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/DM/variables/USUBJID",
+       "description": "About USUBJID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "DM.SEX": {
+       "$class": "Variable",
+       "id": "DM.SEX",
+       "ordinal": "2",
+       "name": "SEX",
+       "label": "Label of SEX",
+       "simpleDatatype": "Char",
+       "codelist": "C66731",
+       "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/DM/variables/SEX",
+       "description": "About SEX",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     }
+    },
+    "TA": {
+     "$class": "Dataset",
+     "itemType": "datasetVariables",
+     "name": "TA",
+     "id": "TA",
+     "label": "Dataset TA",
+     "href": "/mdr/sdtmig/3-3/datasets/TA",
+     "type": "SDTM Dataset",
+     "description": "About TA",
+     "dataStructure": "$undefined",
+     "datasetVariables": {
+      "TA.STUDYID": {
+       "$class": "Variable",
+       "id": "TA.STUDYID",
+       "ordinal": "1",
+       "name": "STUDYID",
+       "label": "Label of STUDYID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/TA/variables/STUDYID",
+       "description": "About STUDYID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "TA.ARMCD": {
+       "$class": "Variable",
+       "id": "TA.ARMCD",
+       "ordinal": "2",
+       "name": "ARMCD",
+       "label": "Label of ARMCD",
+       "simpleDatatype": "Char",
+       "codelist": "C66731",
+       "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/TA/variables/ARMCD",
+       "description": "About ARMCD",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     }
+    },
+    "AE": {
+     "$class": "Dataset",
+     "itemType": "datasetVariables",
+     "name": "AE",
+     "id": "AE",
+     "label": "Dataset AE",
+     "href": "/mdr/sdtmig/3-3/datasets/AE",
+     "type": "SDTM Dataset",
+     "description": "About AE",
+     "dataStructure": "$undefined",
+     "datasetVariables": {
+      "AE.USUBJID": {
+       "$class": "Variable",
+       "id": "AE.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Label of USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/AE/variables/USUBJID",
+       "description": "About USUBJID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "AE.AETERM": {
+       "$class": "Variable",
+       "id": "AE.AETERM",
+       "ordinal": "2",
+       "name": "AETERM",
+       "label": "Label of AETERM",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/AE/variables/AETERM",
+       "description": "About AETERM",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     }
+    }
+   }
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 2825,
+   "outgoing": 44
+  },
+  "stats": "2.8 kB",
+  "error": "$undefined"
+ },
+ "product sdtm-1-7": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "sdtm-1-7",
+    "name": "SDTM v1.7",
+    "label": "SDTM v1.7",
+    "type": "Foundational Model",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/sdtm/1-7",
+    "dataStructures": "$undefined",
+    "dataClasses": {
+     "Events": {
+      "$class": "DataClass",
+      "id": "Events",
+      "ordinal": "1",
+      "name": "Events",
+      "label": "Events",
+      "description": "$undefined",
+      "datasets": "$undefined",
+      "domains": "$undefined",
+      "classVariables": {
+       "--TERM": {
+        "$class": "Variable",
+        "id": "--TERM",
+        "ordinal": "1",
+        "name": "--TERM",
+        "label": "Label of --TERM",
+        "simpleDatatype": "Char",
+        "codelist": "$undefined",
+        "codelistHref": "$undefined",
+        "type": "Variable",
+        "href": "/mdr/sdtm/1-7/classes/Events/variables/--TERM",
+        "description": "About --TERM",
+        "core": "$undefined",
+        "role": "$undefined",
+        "roleDescription": "The topic",
+        "valueList": "$undefined",
+        "describedValueDomain": "$undefined"
+       },
+       "--DTC": {
+        "$class": "Variable",
+        "id": "--DTC",
+        "ordinal": "1",
+        "name": "--DTC",
+        "label": "Label of --DTC",
+        "simpleDatatype": "Char",
+        "codelist": "$undefined",
+        "codelistHref": "$undefined",
+        "type": "Variable",
+        "href": "/mdr/sdtm/1-7/classes/Events/variables/--DTC",
+        "description": "About --DTC",
+        "core": "$undefined",
+        "role": "$undefined",
+        "roleDescription": "$undefined",
+        "valueList": "$undefined",
+        "describedValueDomain": "$undefined"
+       }
+      },
+      "cdashModelFields": "$undefined",
+      "href": "/mdr/sdtm/1-7/classes/Events"
+     }
+    },
+    "codelists": "$undefined",
+    "version": "1.7",
+    "model": "SDTM",
+    "datasetType": "datasets",
+    "fullyLoaded": true,
+    "dependencies": "$undefined"
+   },
+   "inList": true,
+   "dependencies": "$undefined",
+   "itemGroups": {}
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtm/1-7",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtm/1-7",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/sdtm/1-7",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 708,
+   "outgoing": 42
+  },
+  "stats": "0.7 kB",
+  "error": "$undefined"
+ },
+ "product cdashig-2-0": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "cdashig-2-0",
+    "name": "CDASHIG v2.0",
+    "label": "CDASHIG v2.0",
+    "type": "Implementation Guide",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/cdashig/2-0",
+    "dataStructures": "$undefined",
+    "dataClasses": {
+     "Findings": {
+      "$class": "DataClass",
+      "id": "Findings",
+      "ordinal": "1",
+      "name": "Findings",
+      "label": "Findings",
+      "description": "$undefined",
+      "datasets": "$undefined",
+      "domains": {
+       "VS": {
+        "$class": "Domain",
+        "itemType": "fields",
+        "name": "VS",
+        "id": "VS",
+        "label": "Domain VS",
+        "href": "/mdr/cdashig/2-0/domains/VS",
+        "type": "Domain",
+        "fields": {
+         "VS.USUBJID": {
+          "$class": "Field",
+          "id": "VS.USUBJID",
+          "ordinal": "1",
+          "name": "USUBJID",
+          "label": "Field USUBJID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Field",
+          "href": "/mdr/cdashig/2-0/domains/VS/fields/USUBJID",
+          "definition": "Definition",
+          "questionText": "Question?",
+          "prompt": "Prompt",
+          "completionInstructions": "Fill in",
+          "implementationNotes": "Note",
+          "mappingInstructions": "Map",
+          "sdtmigDatasetMappingTargetsHref": "$undefined"
+         }
+        },
+        "scenarios": {
+         "VS.Central": {
+          "$class": "Scenario",
+          "id": "VS.Central",
+          "domain": "VS",
+          "scenario": "Central processing",
+          "type": "Scenario",
+          "fields": {
+           "VSORRES": {
+            "$class": "Field",
+            "id": "VSORRES",
+            "ordinal": "1",
+            "name": "VSORRES",
+            "label": "Field VSORRES",
+            "simpleDatatype": "Char",
+            "codelist": "$undefined",
+            "codelistHref": "$undefined",
+            "type": "Field",
+            "href": "/mdr/cdashig/2-0/scenarios/VS.Central/fields/VSORRES",
+            "definition": "Definition",
+            "questionText": "Question?",
+            "prompt": "Prompt",
+            "completionInstructions": "Fill in",
+            "implementationNotes": "Note",
+            "mappingInstructions": "Map",
+            "sdtmigDatasetMappingTargetsHref": "$undefined"
+           },
+           "VSDAT": {
+            "$class": "Field",
+            "id": "VSDAT",
+            "ordinal": "1",
+            "name": "VSDAT",
+            "label": "Field VSDAT",
+            "simpleDatatype": "Char",
+            "codelist": "$undefined",
+            "codelistHref": "$undefined",
+            "type": "Field",
+            "href": "/mdr/cdashig/2-0/scenarios/VS.Central/fields/VSDAT",
+            "definition": "Definition",
+            "questionText": "Question?",
+            "prompt": "Prompt",
+            "completionInstructions": "Fill in",
+            "implementationNotes": "Note",
+            "mappingInstructions": "Map",
+            "sdtmigDatasetMappingTargetsHref": "$undefined"
+           }
+          },
+          "href": "/mdr/cdashig/2-0/scenarios/VS.Central"
+         },
+         "VS.Local": {
+          "$class": "Scenario",
+          "id": "VS.Local",
+          "domain": "VS",
+          "scenario": "Local processing",
+          "type": "Scenario",
+          "fields": {
+           "VSDAT": {
+            "$class": "Field",
+            "id": "VSDAT",
+            "ordinal": "1",
+            "name": "VSDAT",
+            "label": "Field VSDAT",
+            "simpleDatatype": "Char",
+            "codelist": "$undefined",
+            "codelistHref": "$undefined",
+            "type": "Field",
+            "href": "/mdr/cdashig/2-0/scenarios/VS.Local/fields/VSDAT",
+            "definition": "Definition",
+            "questionText": "Question?",
+            "prompt": "Prompt",
+            "completionInstructions": "Fill in",
+            "implementationNotes": "Note",
+            "mappingInstructions": "Map",
+            "sdtmigDatasetMappingTargetsHref": "$undefined"
+           }
+          },
+          "href": "/mdr/cdashig/2-0/scenarios/VS.Local"
+         },
+         "VS.Missing": {
+          "$class": "Scenario",
+          "id": "VS.Missing",
+          "domain": "$undefined",
+          "scenario": "$undefined",
+          "type": "$undefined",
+          "fields": {},
+          "href": "/mdr/cdashig/2-0/scenarios/VS.Missing"
+         }
+        }
+       },
+       "LB": {
+        "$class": "Domain",
+        "itemType": "fields",
+        "name": "LB",
+        "id": "LB",
+        "label": "Domain LB",
+        "href": "/mdr/cdashig/2-0/domains/LB",
+        "type": "Domain",
+        "fields": {
+         "LB.LBTEST": {
+          "$class": "Field",
+          "id": "LB.LBTEST",
+          "ordinal": "1",
+          "name": "LBTEST",
+          "label": "Field LBTEST",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Field",
+          "href": "/mdr/cdashig/2-0/domains/LB/fields/LBTEST",
+          "definition": "Definition",
+          "questionText": "Question?",
+          "prompt": "Prompt",
+          "completionInstructions": "Fill in",
+          "implementationNotes": "Note",
+          "mappingInstructions": "Map",
+          "sdtmigDatasetMappingTargetsHref": "$undefined"
+         }
+        },
+        "scenarios": "$undefined"
+       }
+      },
+      "classVariables": "$undefined",
+      "cdashModelFields": "$undefined",
+      "href": "/mdr/cdashig/2-0/classes/Findings"
+     }
+    },
+    "codelists": "$undefined",
+    "version": "2.0",
+    "model": "CDASH",
+    "datasetType": "domains",
+    "fullyLoaded": true,
+    "dependencies": "$undefined"
+   },
+   "inList": true,
+   "dependencies": "$undefined",
+   "itemGroups": {
+    "VS": {
+     "$class": "Domain",
+     "itemType": "fields",
+     "name": "VS",
+     "id": "VS",
+     "label": "Domain VS",
+     "href": "/mdr/cdashig/2-0/domains/VS",
+     "type": "Domain",
+     "fields": {
+      "VS.USUBJID": {
+       "$class": "Field",
+       "id": "VS.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Field USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Field",
+       "href": "/mdr/cdashig/2-0/domains/VS/fields/USUBJID",
+       "definition": "Definition",
+       "questionText": "Question?",
+       "prompt": "Prompt",
+       "completionInstructions": "Fill in",
+       "implementationNotes": "Note",
+       "mappingInstructions": "Map",
+       "sdtmigDatasetMappingTargetsHref": "$undefined"
+      }
+     },
+     "scenarios": {
+      "VS.Central": {
+       "$class": "Scenario",
+       "id": "VS.Central",
+       "domain": "VS",
+       "scenario": "Central processing",
+       "type": "Scenario",
+       "fields": {
+        "VSORRES": {
+         "$class": "Field",
+         "id": "VSORRES",
+         "ordinal": "1",
+         "name": "VSORRES",
+         "label": "Field VSORRES",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Field",
+         "href": "/mdr/cdashig/2-0/scenarios/VS.Central/fields/VSORRES",
+         "definition": "Definition",
+         "questionText": "Question?",
+         "prompt": "Prompt",
+         "completionInstructions": "Fill in",
+         "implementationNotes": "Note",
+         "mappingInstructions": "Map",
+         "sdtmigDatasetMappingTargetsHref": "$undefined"
+        },
+        "VSDAT": {
+         "$class": "Field",
+         "id": "VSDAT",
+         "ordinal": "1",
+         "name": "VSDAT",
+         "label": "Field VSDAT",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Field",
+         "href": "/mdr/cdashig/2-0/scenarios/VS.Central/fields/VSDAT",
+         "definition": "Definition",
+         "questionText": "Question?",
+         "prompt": "Prompt",
+         "completionInstructions": "Fill in",
+         "implementationNotes": "Note",
+         "mappingInstructions": "Map",
+         "sdtmigDatasetMappingTargetsHref": "$undefined"
+        }
+       },
+       "href": "/mdr/cdashig/2-0/scenarios/VS.Central"
+      },
+      "VS.Local": {
+       "$class": "Scenario",
+       "id": "VS.Local",
+       "domain": "VS",
+       "scenario": "Local processing",
+       "type": "Scenario",
+       "fields": {
+        "VSDAT": {
+         "$class": "Field",
+         "id": "VSDAT",
+         "ordinal": "1",
+         "name": "VSDAT",
+         "label": "Field VSDAT",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Field",
+         "href": "/mdr/cdashig/2-0/scenarios/VS.Local/fields/VSDAT",
+         "definition": "Definition",
+         "questionText": "Question?",
+         "prompt": "Prompt",
+         "completionInstructions": "Fill in",
+         "implementationNotes": "Note",
+         "mappingInstructions": "Map",
+         "sdtmigDatasetMappingTargetsHref": "$undefined"
+        }
+       },
+       "href": "/mdr/cdashig/2-0/scenarios/VS.Local"
+      },
+      "VS.Missing": {
+       "$class": "Scenario",
+       "id": "VS.Missing",
+       "domain": "$undefined",
+       "scenario": "$undefined",
+       "type": "$undefined",
+       "fields": {},
+       "href": "/mdr/cdashig/2-0/scenarios/VS.Missing"
+      }
+     }
+    },
+    "LB": {
+     "$class": "Domain",
+     "itemType": "fields",
+     "name": "LB",
+     "id": "LB",
+     "label": "Domain LB",
+     "href": "/mdr/cdashig/2-0/domains/LB",
+     "type": "Domain",
+     "fields": {
+      "LB.LBTEST": {
+       "$class": "Field",
+       "id": "LB.LBTEST",
+       "ordinal": "1",
+       "name": "LBTEST",
+       "label": "Field LBTEST",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Field",
+       "href": "/mdr/cdashig/2-0/domains/LB/fields/LBTEST",
+       "definition": "Definition",
+       "questionText": "Question?",
+       "prompt": "Prompt",
+       "completionInstructions": "Fill in",
+       "implementationNotes": "Note",
+       "mappingInstructions": "Map",
+       "sdtmigDatasetMappingTargetsHref": "$undefined"
+      }
+     },
+     "scenarios": "$undefined"
+    }
+   }
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/cdashig/2-0",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/cdashig/2-0",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/cdashig/2-0",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 2789,
+   "outgoing": 45
+  },
+  "stats": "2.8 kB",
+  "error": "$undefined"
+ },
+ "product cdash-1-1": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "cdash-1-1",
+    "name": "CDASH Model v1.1",
+    "label": "CDASH Model v1.1",
+    "type": "Foundational Model",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/cdash/1-1",
+    "dataStructures": "$undefined",
+    "dataClasses": {
+     "Events": {
+      "$class": "DataClass",
+      "id": "Events",
+      "ordinal": "1",
+      "name": "Events",
+      "label": "$undefined",
+      "description": "$undefined",
+      "datasets": "$undefined",
+      "domains": "$undefined",
+      "classVariables": "$undefined",
+      "cdashModelFields": {
+       "--TERM": {
+        "$class": "Field",
+        "id": "--TERM",
+        "ordinal": "1",
+        "name": "--TERM",
+        "label": "Field --TERM",
+        "simpleDatatype": "Char",
+        "codelist": "$undefined",
+        "codelistHref": "$undefined",
+        "type": "Field",
+        "href": "/mdr/cdash/1-1/classes/Events/fields/--TERM",
+        "definition": "Definition",
+        "questionText": "Question?",
+        "prompt": "Prompt",
+        "completionInstructions": "Fill in",
+        "implementationNotes": "Note",
+        "mappingInstructions": "Map",
+        "sdtmigDatasetMappingTargetsHref": "/mdr/sdtmig/3-3/datasets/AE/variables/AETERM"
+       }
+      },
+      "href": "/mdr/cdash/1-1/classes/Events"
+     }
+    },
+    "codelists": "$undefined",
+    "version": "$undefined",
+    "model": "CDASH",
+    "datasetType": "domains",
+    "fullyLoaded": true,
+    "dependencies": "$undefined"
+   },
+   "inList": true,
+   "dependencies": "$undefined",
+   "itemGroups": {}
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/cdash/1-1",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/cdash/1-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/cdash/1-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 667,
+   "outgoing": 43
+  },
+  "stats": "0.7 kB",
+  "error": "$undefined"
+ },
+ "product sdtmct-2023-12-15": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "sdtmct-2023-12-15",
+    "name": "SDTM CT 2023-12-15",
+    "label": "SDTM CT Package 49 Effective 2023-12-15",
+    "type": "Terminology",
+    "description": "Terminology",
+    "source": "NCI",
+    "effectiveDate": "2023-12-15",
+    "registrationStatus": "Final",
+    "href": "/mdr/ct/packages/sdtmct-2023-12-15",
+    "dataStructures": "$undefined",
+    "dataClasses": "$undefined",
+    "codelists": {
+     "C66731": {
+      "$class": "CodeList",
+      "conceptId": "C66731",
+      "name": "Sex",
+      "extensible": false,
+      "submissionValue": "SEX",
+      "definition": "Sex of a subject",
+      "preferredTerm": "CDISC SDTM Sex Terminology",
+      "synonyms": [
+       "Gender",
+       "Sex"
+      ],
+      "terms": [
+       {
+        "conceptId": "C16576",
+        "submissionValue": "F",
+        "definition": "Female",
+        "preferredTerm": "Female",
+        "synonyms": [
+         "Woman"
+        ]
+       },
+       {
+        "conceptId": "C20197",
+        "submissionValue": "M",
+        "definition": "Male",
+        "preferredTerm": "Male"
+       }
+      ],
+      "href": "/mdr/ct/packages/sdtmct-2023-12-15/codelists/C66731"
+     },
+     "C66742": {
+      "$class": "CodeList",
+      "name": "No Yes Response",
+      "extensible": true,
+      "submissionValue": "SEX",
+      "definition": "Sex of a subject",
+      "preferredTerm": "CDISC SDTM Sex Terminology",
+      "synonyms": [
+       "Gender",
+       "Sex"
+      ],
+      "terms": [],
+      "href": "/mdr/ct/packages/sdtmct-2023-12-15/codelists/C66742",
+      "conceptId": "C66742"
+     },
+     "C1": {
+      "$class": "CodeList",
+      "name": "Sex",
+      "extensible": "$undefined",
+      "submissionValue": "SEX",
+      "definition": "Sex of a subject",
+      "preferredTerm": "CDISC SDTM Sex Terminology",
+      "synonyms": [
+       "Gender",
+       "Sex"
+      ],
+      "terms": [
+       {
+        "conceptId": "C16576",
+        "submissionValue": "F",
+        "definition": "Female",
+        "preferredTerm": "Female",
+        "synonyms": [
+         "Woman"
+        ]
+       },
+       {
+        "conceptId": "C20197",
+        "submissionValue": "M",
+        "definition": "Male",
+        "preferredTerm": "Male"
+       }
+      ],
+      "href": "/mdr/ct/packages/sdtmct-2023-12-15/codelists/C1",
+      "conceptId": "C1"
+     }
+    },
+    "version": "2023-12-15",
+    "model": "SDTM",
+    "datasetType": "codelists",
+    "fullyLoaded": true,
+    "dependencies": {
+     "priorVersion": {
+      "href": "/mdr/ct/packages/sdtmct-2022-12-16",
+      "type": "Terminology",
+      "id": "sdtmct-2022-12-16"
+     }
+    }
+   },
+   "inList": true,
+   "dependencies": {
+    "priorVersion": {
+     "href": "/mdr/ct/packages/sdtmct-2022-12-16",
+     "type": "Terminology",
+     "id": "sdtmct-2022-12-16"
+    }
+   },
+   "itemGroups": "$undefined"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2023-12-15",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2023-12-15",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2023-12-15",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 1471,
+   "outgoing": 63
+  },
+  "stats": "1.5 kB",
+  "error": "$undefined"
+ },
+ "product sdtmct-2022-12-16": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "sdtmct-2022-12-16",
+    "name": "SDTM CT 2023-12-15",
+    "label": "SDTM CT Package 45 Effective 2022-12-16",
+    "type": "Terminology",
+    "description": "Terminology",
+    "source": "NCI",
+    "effectiveDate": "2023-12-15",
+    "registrationStatus": "Final",
+    "href": "/mdr/ct/packages/sdtmct-2022-12-16",
+    "dataStructures": "$undefined",
+    "dataClasses": "$undefined",
+    "codelists": {},
+    "version": "2022-12-16",
+    "model": "SDTM",
+    "datasetType": "codelists",
+    "fullyLoaded": true,
+    "dependencies": "$undefined"
+   },
+   "inList": true,
+   "dependencies": "$undefined",
+   "itemGroups": "$undefined"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2022-12-16",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2022-12-16",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2022-12-16",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 253,
+   "outgoing": 63
+  },
+  "stats": "0.3 kB",
+  "error": "$undefined"
+ },
+ "product sendig-3-1": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "sendig-3-1",
+    "name": "$undefined",
+    "label": "SENDIG v3.1",
+    "type": "Implementation Guide",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/sendig/3-1",
+    "dataStructures": "$undefined",
+    "dataClasses": {},
+    "codelists": "$undefined",
+    "version": "$undefined",
+    "model": "SEND",
+    "datasetType": "datasets",
+    "fullyLoaded": true,
+    "dependencies": "$undefined"
+   },
+   "inList": true,
+   "dependencies": "$undefined",
+   "itemGroups": {}
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/sendig/3-1",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sendig/3-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 118,
+   "outgoing": 44
+  },
+  "stats": "0.2 kB",
+  "error": "The server answered with status 404"
+ },
+ "product adam-occds-1-0": {
+  "value": {
+   "product": {
+    "$class": "Product",
+    "id": "adam-occds-1-0",
+    "name": "OCCDS",
+    "label": "ADaM OCCDS v1.0",
+    "type": "Implementation Guide",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/adam/adam-occds-1-0",
+    "dataStructures": {},
+    "dataClasses": "$undefined",
+    "codelists": "$undefined",
+    "version": "1.0",
+    "model": "ADaM",
+    "datasetType": "dataStructures",
+    "fullyLoaded": true,
+    "dependencies": "$undefined"
+   },
+   "inList": true,
+   "dependencies": "$undefined",
+   "itemGroups": {}
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/adam/adam-occds-1-0",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/adam/adam-occds-1-0",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/adam/adam-occds-1-0",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 152,
+   "outgoing": 53
+  },
+  "stats": "0.2 kB",
+  "error": "$undefined"
+ },
+ "short list of a loaded product": {
+  "value": {
+   "ADSL": {
+    "name": "ADSL",
+    "label": "Subject-Level Analysis Dataset"
+   }
+  },
+  "requests": [],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "$undefined"
+ },
+ "short list of sdtmig-3-3": {
+  "value": {
+   "DM": {
+    "name": "DM",
+    "label": "Demographics"
+   },
+   "AE": {
+    "name": "AE",
+    "label": "Adverse Events"
+   }
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 295,
+   "outgoing": 53
+  },
+  "stats": "0.3 kB",
+  "error": "$undefined"
+ },
+ "short list of adamig-1-1": {
+  "value": {
+   "ADSL": {
+    "name": "ADSL",
+    "label": "Subject-Level Analysis Dataset"
+   }
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/adam/adamig-1-1/datastructures",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1/datastructures",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1/datastructures",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 248,
+   "outgoing": 64
+  },
+  "stats": "0.3 kB",
+  "error": "$undefined"
+ },
+ "short list of sendig-3-1": {
+  "value": {
+   "threw": "TypeError"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/sendig/3-1/datasets",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sendig/3-1/datasets",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 118,
+   "outgoing": 53
+  },
+  "stats": "0.2 kB",
+  "error": "The server answered with status 404"
+ },
+ "single datasets": {
+  "value": {
+   "result": [
+    {
+     "$class": "Dataset",
+     "itemType": "datasetVariables",
+     "name": "DM",
+     "id": "DM",
+     "label": "Dataset DM",
+     "href": "/mdr/sdtmig/3-3/datasets/DM",
+     "type": "SDTM Dataset",
+     "description": "About DM",
+     "dataStructure": "$undefined",
+     "datasetVariables": {
+      "DM.USUBJID": {
+       "$class": "Variable",
+       "id": "DM.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Label of USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/DM/variables/USUBJID",
+       "description": "About USUBJID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "DM.SEX": {
+       "$class": "Variable",
+       "id": "DM.SEX",
+       "ordinal": "2",
+       "name": "SEX",
+       "label": "Label of SEX",
+       "simpleDatatype": "Char",
+       "codelist": "C66731",
+       "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/DM/variables/SEX",
+       "description": "About SEX",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     }
+    },
+    {
+     "$class": "Dataset",
+     "itemType": "datasetVariables",
+     "name": "CO",
+     "id": "CO",
+     "label": "Dataset CO",
+     "href": "/mdr/sdtmig/3-3/datasets/CO",
+     "type": "SDTM Dataset",
+     "description": "About CO",
+     "dataStructure": "$undefined",
+     "datasetVariables": {
+      "CO.COVAL": {
+       "$class": "Variable",
+       "id": "CO.COVAL",
+       "ordinal": "1",
+       "name": "COVAL",
+       "label": "Label of COVAL",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/CO/variables/COVAL",
+       "description": "About COVAL",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     }
+    },
+    {
+     "$class": "Dataset",
+     "itemType": "datasetVariables",
+     "name": "AE",
+     "id": "AE",
+     "label": "Dataset AE",
+     "href": "/mdr/sdtmig/3-3/datasets/AE",
+     "type": "SDTM Dataset",
+     "description": "About AE",
+     "dataStructure": "$undefined",
+     "datasetVariables": {
+      "AE.USUBJID": {
+       "$class": "Variable",
+       "id": "AE.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Label of USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/AE/variables/USUBJID",
+       "description": "About USUBJID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     }
+    },
+    {
+     "$class": "Dataset",
+     "itemType": "datasetVariables",
+     "name": "DM",
+     "id": "DM",
+     "label": "Dataset DM",
+     "href": "/mdr/sdtmig/3-3/datasets/DM",
+     "type": "SDTM Dataset",
+     "description": "About DM",
+     "dataStructure": "$undefined",
+     "datasetVariables": {
+      "DM.USUBJID": {
+       "$class": "Variable",
+       "id": "DM.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Label of USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/DM/variables/USUBJID",
+       "description": "About USUBJID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "DM.SEX": {
+       "$class": "Variable",
+       "id": "DM.SEX",
+       "ordinal": "2",
+       "name": "SEX",
+       "label": "Label of SEX",
+       "simpleDatatype": "Char",
+       "codelist": "C66731",
+       "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/DM/variables/SEX",
+       "description": "About SEX",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     }
+    },
+    null
+   ],
+   "product": {
+    "$class": "Product",
+    "id": "sdtmig-3-3",
+    "name": "$undefined",
+    "label": "SDTMIG v3.3",
+    "type": "Implementation Guide",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/sdtmig/3-3",
+    "dataStructures": "$undefined",
+    "dataClasses": {
+     "SpecialPurpose": {
+      "$class": "DataClass",
+      "id": "SpecialPurpose",
+      "ordinal": "$undefined",
+      "name": "SpecialPurpose",
+      "label": "$undefined",
+      "description": "$undefined",
+      "datasets": {
+       "DM": {
+        "$class": "Dataset",
+        "itemType": "datasetVariables",
+        "name": "DM",
+        "id": "DM",
+        "label": "Dataset DM",
+        "href": "/mdr/sdtmig/3-3/datasets/DM",
+        "type": "SDTM Dataset",
+        "description": "About DM",
+        "dataStructure": "$undefined",
+        "datasetVariables": {
+         "DM.USUBJID": {
+          "$class": "Variable",
+          "id": "DM.USUBJID",
+          "ordinal": "1",
+          "name": "USUBJID",
+          "label": "Label of USUBJID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/DM/variables/USUBJID",
+          "description": "About USUBJID",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         },
+         "DM.SEX": {
+          "$class": "Variable",
+          "id": "DM.SEX",
+          "ordinal": "2",
+          "name": "SEX",
+          "label": "Label of SEX",
+          "simpleDatatype": "Char",
+          "codelist": "C66731",
+          "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/DM/variables/SEX",
+          "description": "About SEX",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         }
+        }
+       },
+       "CO": {
+        "$class": "Dataset",
+        "itemType": "datasetVariables",
+        "name": "CO",
+        "id": "CO",
+        "label": "Dataset CO",
+        "href": "/mdr/sdtmig/3-3/datasets/CO",
+        "type": "SDTM Dataset",
+        "description": "About CO",
+        "dataStructure": "$undefined",
+        "datasetVariables": {
+         "CO.COVAL": {
+          "$class": "Variable",
+          "id": "CO.COVAL",
+          "ordinal": "1",
+          "name": "COVAL",
+          "label": "Label of COVAL",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/CO/variables/COVAL",
+          "description": "About COVAL",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         }
+        }
+       }
+      },
+      "domains": "$undefined",
+      "classVariables": "$undefined",
+      "cdashModelFields": "$undefined",
+      "href": "/mdr/sdtmig/3-3/classes/SpecialPurpose"
+     },
+     "Events": {
+      "$class": "DataClass",
+      "id": "Events",
+      "ordinal": "$undefined",
+      "name": "Events",
+      "label": "$undefined",
+      "description": "$undefined",
+      "datasets": {
+       "AE": {
+        "$class": "Dataset",
+        "itemType": "datasetVariables",
+        "name": "AE",
+        "id": "AE",
+        "label": "Dataset AE",
+        "href": "/mdr/sdtmig/3-3/datasets/AE",
+        "type": "SDTM Dataset",
+        "description": "About AE",
+        "dataStructure": "$undefined",
+        "datasetVariables": {
+         "AE.USUBJID": {
+          "$class": "Variable",
+          "id": "AE.USUBJID",
+          "ordinal": "1",
+          "name": "USUBJID",
+          "label": "Label of USUBJID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/sdtmig/3-3/datasets/AE/variables/USUBJID",
+          "description": "About USUBJID",
+          "core": "Exp",
+          "role": "Topic",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         }
+        }
+       }
+      },
+      "domains": "$undefined",
+      "classVariables": "$undefined",
+      "cdashModelFields": "$undefined",
+      "href": "/mdr/sdtmig/3-3/classes/Events"
+     }
+    },
+    "codelists": "$undefined",
+    "version": "3.3",
+    "model": "SDTM",
+    "datasetType": "datasets",
+    "fullyLoaded": false,
+    "dependencies": "$undefined"
+   }
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/DM",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/CO",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/AE",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/XX",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/DM",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/DM",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/CO",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/CO",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/AE",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/AE",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/XX",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 2248,
+   "outgoing": 224
+  },
+  "stats": "2.4 kB",
+  "error": "The server answered with status 404"
+ },
+ "single data structure": {
+  "value": {
+   "group": {
+    "$class": "DataStructure",
+    "id": "ADSL",
+    "name": "ADSL",
+    "label": "Subject-Level Analysis Dataset",
+    "description": "One record per subject",
+    "className": "SUBJECT LEVEL ANALYSIS DATASET",
+    "analysisVariableSets": {
+     "Identifier": {
+      "$class": "AnalysisVariableSet",
+      "itemType": "analysisVariables",
+      "name": "Identifier",
+      "id": "Identifier",
+      "label": "Identifier Variables",
+      "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/varsets/Identifier",
+      "type": "$undefined",
+      "analysisVariables": {
+       "ADSL.STUDYID": {
+        "$class": "Variable",
+        "id": "ADSL.STUDYID",
+        "ordinal": "1",
+        "name": "STUDYID",
+        "label": "Label of STUDYID",
+        "simpleDatatype": "Char",
+        "codelist": "$undefined",
+        "codelistHref": "$undefined",
+        "type": "Variable",
+        "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/STUDYID",
+        "description": "About STUDYID",
+        "core": "Req",
+        "role": "$undefined",
+        "roleDescription": "$undefined",
+        "valueList": "$undefined",
+        "describedValueDomain": "$undefined"
+       },
+       "ADSL.USUBJID": {
+        "$class": "Variable",
+        "id": "ADSL.USUBJID",
+        "ordinal": "2",
+        "name": "USUBJID",
+        "label": "Label of USUBJID",
+        "simpleDatatype": "Char",
+        "codelist": "$undefined",
+        "codelistHref": "$undefined",
+        "type": "Variable",
+        "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/USUBJID",
+        "description": "About USUBJID",
+        "core": "Req",
+        "role": "$undefined",
+        "roleDescription": "$undefined",
+        "valueList": "$undefined",
+        "describedValueDomain": "$undefined"
+       }
+      }
+     },
+     "Treatment": {
+      "$class": "AnalysisVariableSet",
+      "itemType": "analysisVariables",
+      "name": "Treatment",
+      "id": "Treatment",
+      "label": "Treatment Variables",
+      "href": "$undefined",
+      "type": "$undefined",
+      "analysisVariables": {
+       "ADSL.TRTxxP": {
+        "$class": "Variable",
+        "id": "ADSL.TRTxxP",
+        "ordinal": "1",
+        "name": "TRTxxP",
+        "label": "Label of TRTxxP",
+        "simpleDatatype": "Char",
+        "codelist": "C66731",
+        "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+        "type": "Variable",
+        "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTxxP",
+        "description": "About TRTxxP",
+        "core": "Req",
+        "role": "$undefined",
+        "roleDescription": "$undefined",
+        "valueList": [
+         "A",
+         "B"
+        ],
+        "describedValueDomain": "$undefined"
+       },
+       "ADSL.TRTSDT": {
+        "$class": "Variable",
+        "id": "ADSL.TRTSDT",
+        "ordinal": "1",
+        "name": "TRTSDT",
+        "label": "Label of TRTSDT",
+        "simpleDatatype": "Num",
+        "codelist": "$undefined",
+        "codelistHref": "$undefined",
+        "type": "Variable",
+        "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTSDT",
+        "description": "About TRTSDT",
+        "core": "$undefined",
+        "role": "$undefined",
+        "roleDescription": "$undefined",
+        "valueList": "$undefined",
+        "describedValueDomain": "ISO 8601"
+       }
+      }
+     }
+    },
+    "href": "/mdr/adam/adamig-1-1/datastructures/ADSL"
+   },
+   "product": {
+    "$class": "Product",
+    "id": "adamig-1-1",
+    "name": "$undefined",
+    "label": "ADaMIG v1.1",
+    "type": "Implementation Guide",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/adam/adamig-1-1",
+    "dataStructures": {
+     "ADSL": {
+      "$class": "DataStructure",
+      "id": "ADSL",
+      "name": "ADSL",
+      "label": "Subject-Level Analysis Dataset",
+      "description": "One record per subject",
+      "className": "SUBJECT LEVEL ANALYSIS DATASET",
+      "analysisVariableSets": {
+       "Identifier": {
+        "$class": "AnalysisVariableSet",
+        "itemType": "analysisVariables",
+        "name": "Identifier",
+        "id": "Identifier",
+        "label": "Identifier Variables",
+        "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/varsets/Identifier",
+        "type": "$undefined",
+        "analysisVariables": {
+         "ADSL.STUDYID": {
+          "$class": "Variable",
+          "id": "ADSL.STUDYID",
+          "ordinal": "1",
+          "name": "STUDYID",
+          "label": "Label of STUDYID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/STUDYID",
+          "description": "About STUDYID",
+          "core": "Req",
+          "role": "$undefined",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         },
+         "ADSL.USUBJID": {
+          "$class": "Variable",
+          "id": "ADSL.USUBJID",
+          "ordinal": "2",
+          "name": "USUBJID",
+          "label": "Label of USUBJID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/USUBJID",
+          "description": "About USUBJID",
+          "core": "Req",
+          "role": "$undefined",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "$undefined"
+         }
+        }
+       },
+       "Treatment": {
+        "$class": "AnalysisVariableSet",
+        "itemType": "analysisVariables",
+        "name": "Treatment",
+        "id": "Treatment",
+        "label": "Treatment Variables",
+        "href": "$undefined",
+        "type": "$undefined",
+        "analysisVariables": {
+         "ADSL.TRTxxP": {
+          "$class": "Variable",
+          "id": "ADSL.TRTxxP",
+          "ordinal": "1",
+          "name": "TRTxxP",
+          "label": "Label of TRTxxP",
+          "simpleDatatype": "Char",
+          "codelist": "C66731",
+          "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+          "type": "Variable",
+          "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTxxP",
+          "description": "About TRTxxP",
+          "core": "Req",
+          "role": "$undefined",
+          "roleDescription": "$undefined",
+          "valueList": [
+           "A",
+           "B"
+          ],
+          "describedValueDomain": "$undefined"
+         },
+         "ADSL.TRTSDT": {
+          "$class": "Variable",
+          "id": "ADSL.TRTSDT",
+          "ordinal": "1",
+          "name": "TRTSDT",
+          "label": "Label of TRTSDT",
+          "simpleDatatype": "Num",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Variable",
+          "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTSDT",
+          "description": "About TRTSDT",
+          "core": "$undefined",
+          "role": "$undefined",
+          "roleDescription": "$undefined",
+          "valueList": "$undefined",
+          "describedValueDomain": "ISO 8601"
+         }
+        }
+       }
+      },
+      "href": "/mdr/adam/adamig-1-1/datastructures/ADSL"
+     }
+    },
+    "dataClasses": "$undefined",
+    "codelists": "$undefined",
+    "version": "1.1",
+    "model": "ADaM",
+    "datasetType": "dataStructures",
+    "fullyLoaded": false,
+    "dependencies": "$undefined"
+   }
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/adam/adamig-1-1/datastructures/ADSL",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1/datastructures/ADSL",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1/datastructures/ADSL",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 1599,
+   "outgoing": 69
+  },
+  "stats": "1.6 kB",
+  "error": "$undefined"
+ },
+ "single domain": {
+  "value": {
+   "group": {
+    "$class": "Domain",
+    "itemType": "fields",
+    "name": "VS",
+    "id": "VS",
+    "label": "Domain VS",
+    "href": "/mdr/cdashig/2-0/domains/VS",
+    "type": "Domain",
+    "fields": {
+     "VS.USUBJID": {
+      "$class": "Field",
+      "id": "VS.USUBJID",
+      "ordinal": "1",
+      "name": "USUBJID",
+      "label": "Field USUBJID",
+      "simpleDatatype": "Char",
+      "codelist": "$undefined",
+      "codelistHref": "$undefined",
+      "type": "Field",
+      "href": "/mdr/cdashig/2-0/domains/VS/fields/USUBJID",
+      "definition": "Definition",
+      "questionText": "Question?",
+      "prompt": "Prompt",
+      "completionInstructions": "Fill in",
+      "implementationNotes": "Note",
+      "mappingInstructions": "Map",
+      "sdtmigDatasetMappingTargetsHref": "$undefined"
+     }
+    },
+    "scenarios": {
+     "VS.Central": {
+      "$class": "Scenario",
+      "id": "VS.Central",
+      "domain": "$undefined",
+      "scenario": "$undefined",
+      "type": "$undefined",
+      "fields": {},
+      "href": "/mdr/cdashig/2-0/scenarios/VS.Central"
+     },
+     "VS.Local": {
+      "$class": "Scenario",
+      "id": "VS.Local",
+      "domain": "$undefined",
+      "scenario": "$undefined",
+      "type": "$undefined",
+      "fields": {},
+      "href": "/mdr/cdashig/2-0/scenarios/VS.Local"
+     },
+     "VS.Missing": {
+      "$class": "Scenario",
+      "id": "VS.Missing",
+      "domain": "$undefined",
+      "scenario": "$undefined",
+      "type": "$undefined",
+      "fields": {},
+      "href": "/mdr/cdashig/2-0/scenarios/VS.Missing"
+     }
+    }
+   },
+   "product": {
+    "$class": "Product",
+    "id": "cdashig-2-0",
+    "name": "$undefined",
+    "label": "CDASHIG v2.0",
+    "type": "Implementation Guide",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/cdashig/2-0",
+    "dataStructures": "$undefined",
+    "dataClasses": {
+     "Findings": {
+      "$class": "DataClass",
+      "id": "Findings",
+      "ordinal": "$undefined",
+      "name": "Findings",
+      "label": "$undefined",
+      "description": "$undefined",
+      "datasets": "$undefined",
+      "domains": {
+       "VS": {
+        "$class": "Domain",
+        "itemType": "fields",
+        "name": "VS",
+        "id": "VS",
+        "label": "Domain VS",
+        "href": "/mdr/cdashig/2-0/domains/VS",
+        "type": "Domain",
+        "fields": {
+         "VS.USUBJID": {
+          "$class": "Field",
+          "id": "VS.USUBJID",
+          "ordinal": "1",
+          "name": "USUBJID",
+          "label": "Field USUBJID",
+          "simpleDatatype": "Char",
+          "codelist": "$undefined",
+          "codelistHref": "$undefined",
+          "type": "Field",
+          "href": "/mdr/cdashig/2-0/domains/VS/fields/USUBJID",
+          "definition": "Definition",
+          "questionText": "Question?",
+          "prompt": "Prompt",
+          "completionInstructions": "Fill in",
+          "implementationNotes": "Note",
+          "mappingInstructions": "Map",
+          "sdtmigDatasetMappingTargetsHref": "$undefined"
+         }
+        },
+        "scenarios": {
+         "VS.Central": {
+          "$class": "Scenario",
+          "id": "VS.Central",
+          "domain": "$undefined",
+          "scenario": "$undefined",
+          "type": "$undefined",
+          "fields": {},
+          "href": "/mdr/cdashig/2-0/scenarios/VS.Central"
+         },
+         "VS.Local": {
+          "$class": "Scenario",
+          "id": "VS.Local",
+          "domain": "$undefined",
+          "scenario": "$undefined",
+          "type": "$undefined",
+          "fields": {},
+          "href": "/mdr/cdashig/2-0/scenarios/VS.Local"
+         },
+         "VS.Missing": {
+          "$class": "Scenario",
+          "id": "VS.Missing",
+          "domain": "$undefined",
+          "scenario": "$undefined",
+          "type": "$undefined",
+          "fields": {},
+          "href": "/mdr/cdashig/2-0/scenarios/VS.Missing"
+         }
+        }
+       }
+      },
+      "classVariables": "$undefined",
+      "cdashModelFields": "$undefined",
+      "href": "/mdr/cdashig/2-0/classes/Findings"
+     }
+    },
+    "codelists": "$undefined",
+    "version": "2.0",
+    "model": "CDASH",
+    "datasetType": "domains",
+    "fullyLoaded": false,
+    "dependencies": "$undefined"
+   }
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/cdashig/2-0/domains/VS",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/cdashig/2-0/domains/VS",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/cdashig/2-0/domains/VS",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 766,
+   "outgoing": 56
+  },
+  "stats": "0.8 kB",
+  "error": "$undefined"
+ },
+ "single dataset, 401": {
+  "value": null,
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3/datasets/DM",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 118,
+   "outgoing": 56
+  },
+  "stats": "0.2 kB",
+  "error": "The server answered with status 401"
+ },
+ "ADaM items": {
+  "value": {
+   "sets": {
+    "Identifier": "Identifier Variables",
+    "Treatment": "Treatment Variables"
+   },
+   "items": {
+    "ADSL.STUDYID": {
+     "$class": "Variable",
+     "id": "ADSL.STUDYID",
+     "ordinal": "1",
+     "name": "STUDYID",
+     "label": "Label of STUDYID",
+     "simpleDatatype": "Char",
+     "codelist": "$undefined",
+     "codelistHref": "$undefined",
+     "type": "Variable",
+     "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/STUDYID",
+     "description": "About STUDYID",
+     "core": "Req",
+     "role": "$undefined",
+     "roleDescription": "$undefined",
+     "valueList": "$undefined",
+     "describedValueDomain": "$undefined"
+    },
+    "ADSL.USUBJID": {
+     "$class": "Variable",
+     "id": "ADSL.USUBJID",
+     "ordinal": "2",
+     "name": "USUBJID",
+     "label": "Label of USUBJID",
+     "simpleDatatype": "Char",
+     "codelist": "$undefined",
+     "codelistHref": "$undefined",
+     "type": "Variable",
+     "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/USUBJID",
+     "description": "About USUBJID",
+     "core": "Req",
+     "role": "$undefined",
+     "roleDescription": "$undefined",
+     "valueList": "$undefined",
+     "describedValueDomain": "$undefined"
+    },
+    "ADSL.TRTxxP": {
+     "$class": "Variable",
+     "id": "ADSL.TRTxxP",
+     "ordinal": "1",
+     "name": "TRTxxP",
+     "label": "Label of TRTxxP",
+     "simpleDatatype": "Char",
+     "codelist": "C66731",
+     "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+     "type": "Variable",
+     "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTxxP",
+     "description": "About TRTxxP",
+     "core": "Req",
+     "role": "$undefined",
+     "roleDescription": "$undefined",
+     "valueList": [
+      "A",
+      "B"
+     ],
+     "describedValueDomain": "$undefined"
+    },
+    "ADSL.TRTSDT": {
+     "$class": "Variable",
+     "id": "ADSL.TRTSDT",
+     "ordinal": "1",
+     "name": "TRTSDT",
+     "label": "Label of TRTSDT",
+     "simpleDatatype": "Num",
+     "codelist": "$undefined",
+     "codelistHref": "$undefined",
+     "type": "Variable",
+     "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTSDT",
+     "description": "About TRTSDT",
+     "core": "$undefined",
+     "role": "$undefined",
+     "roleDescription": "$undefined",
+     "valueList": "$undefined",
+     "describedValueDomain": "ISO 8601"
+    }
+   },
+   "bySet": [
+    {
+     "ADSL.STUDYID": {
+      "$class": "Variable",
+      "id": "ADSL.STUDYID",
+      "ordinal": "1",
+      "name": "STUDYID",
+      "label": "Label of STUDYID",
+      "simpleDatatype": "Char",
+      "codelist": "$undefined",
+      "codelistHref": "$undefined",
+      "type": "Variable",
+      "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/STUDYID",
+      "description": "About STUDYID",
+      "core": "Req",
+      "role": "$undefined",
+      "roleDescription": "$undefined",
+      "valueList": "$undefined",
+      "describedValueDomain": "$undefined"
+     },
+     "ADSL.USUBJID": {
+      "$class": "Variable",
+      "id": "ADSL.USUBJID",
+      "ordinal": "2",
+      "name": "USUBJID",
+      "label": "Label of USUBJID",
+      "simpleDatatype": "Char",
+      "codelist": "$undefined",
+      "codelistHref": "$undefined",
+      "type": "Variable",
+      "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/USUBJID",
+      "description": "About USUBJID",
+      "core": "Req",
+      "role": "$undefined",
+      "roleDescription": "$undefined",
+      "valueList": "$undefined",
+      "describedValueDomain": "$undefined"
+     }
+    },
+    {
+     "ADSL.TRTxxP": {
+      "$class": "Variable",
+      "id": "ADSL.TRTxxP",
+      "ordinal": "1",
+      "name": "TRTxxP",
+      "label": "Label of TRTxxP",
+      "simpleDatatype": "Char",
+      "codelist": "C66731",
+      "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+      "type": "Variable",
+      "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTxxP",
+      "description": "About TRTxxP",
+      "core": "Req",
+      "role": "$undefined",
+      "roleDescription": "$undefined",
+      "valueList": [
+       "A",
+       "B"
+      ],
+      "describedValueDomain": "$undefined"
+     },
+     "ADSL.TRTSDT": {
+      "$class": "Variable",
+      "id": "ADSL.TRTSDT",
+      "ordinal": "1",
+      "name": "TRTSDT",
+      "label": "Label of TRTSDT",
+      "simpleDatatype": "Num",
+      "codelist": "$undefined",
+      "codelistHref": "$undefined",
+      "type": "Variable",
+      "href": "/mdr/adam/adamig-1-1/datastructures/ADSL/variables/TRTSDT",
+      "description": "About TRTSDT",
+      "core": "$undefined",
+      "role": "$undefined",
+      "roleDescription": "$undefined",
+      "valueList": "$undefined",
+      "describedValueDomain": "ISO 8601"
+     }
+    }
+   ],
+   "missing": "$undefined"
+  },
+  "requests": [],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/adam/adamig-1-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "$undefined"
+ },
+ "classes and matching": {
+  "value": {
+   "sdtmig-3-3": [
+    {
+     "immediate": [],
+     "items": {
+      "DM.USUBJID": {
+       "$class": "Variable",
+       "id": "DM.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Label of USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/DM/variables/USUBJID",
+       "description": "About USUBJID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "DM.SEX": {
+       "$class": "Variable",
+       "id": "DM.SEX",
+       "ordinal": "2",
+       "name": "SEX",
+       "label": "Label of SEX",
+       "simpleDatatype": "Char",
+       "codelist": "C66731",
+       "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/DM/variables/SEX",
+       "description": "About SEX",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "TA.STUDYID": {
+       "$class": "Variable",
+       "id": "TA.STUDYID",
+       "ordinal": "1",
+       "name": "STUDYID",
+       "label": "Label of STUDYID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/TA/variables/STUDYID",
+       "description": "About STUDYID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "TA.ARMCD": {
+       "$class": "Variable",
+       "id": "TA.ARMCD",
+       "ordinal": "2",
+       "name": "ARMCD",
+       "label": "Label of ARMCD",
+       "simpleDatatype": "Char",
+       "codelist": "C66731",
+       "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/TA/variables/ARMCD",
+       "description": "About ARMCD",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     },
+     "groups": [
+      {
+       "name": "DM",
+       "items": {
+        "DM.USUBJID": {
+         "$class": "Variable",
+         "id": "DM.USUBJID",
+         "ordinal": "1",
+         "name": "USUBJID",
+         "label": "Label of USUBJID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/sdtmig/3-3/datasets/DM/variables/USUBJID",
+         "description": "About USUBJID",
+         "core": "Exp",
+         "role": "Topic",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        },
+        "DM.SEX": {
+         "$class": "Variable",
+         "id": "DM.SEX",
+         "ordinal": "2",
+         "name": "SEX",
+         "label": "Label of SEX",
+         "simpleDatatype": "Char",
+         "codelist": "C66731",
+         "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+         "type": "Variable",
+         "href": "/mdr/sdtmig/3-3/datasets/DM/variables/SEX",
+         "description": "About SEX",
+         "core": "Exp",
+         "role": "Topic",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        }
+       },
+       "usubjid": [
+        {
+         "$class": "Variable",
+         "id": "DM.USUBJID",
+         "ordinal": "1",
+         "name": "USUBJID",
+         "label": "Label of USUBJID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/sdtmig/3-3/datasets/DM/variables/USUBJID",
+         "description": "About USUBJID",
+         "core": "Exp",
+         "role": "Topic",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        }
+       ],
+       "dates": 0
+      },
+      {
+       "name": "TA",
+       "items": {
+        "TA.STUDYID": {
+         "$class": "Variable",
+         "id": "TA.STUDYID",
+         "ordinal": "1",
+         "name": "STUDYID",
+         "label": "Label of STUDYID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/sdtmig/3-3/datasets/TA/variables/STUDYID",
+         "description": "About STUDYID",
+         "core": "Exp",
+         "role": "Topic",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        },
+        "TA.ARMCD": {
+         "$class": "Variable",
+         "id": "TA.ARMCD",
+         "ordinal": "2",
+         "name": "ARMCD",
+         "label": "Label of ARMCD",
+         "simpleDatatype": "Char",
+         "codelist": "C66731",
+         "codelistHref": "/mdr/root/ct/sdtmct/codelists/C66731",
+         "type": "Variable",
+         "href": "/mdr/sdtmig/3-3/datasets/TA/variables/ARMCD",
+         "description": "About ARMCD",
+         "core": "Exp",
+         "role": "Topic",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        }
+       },
+       "usubjid": [],
+       "dates": 0
+      }
+     ]
+    },
+    {
+     "immediate": [
+      "--TERM"
+     ],
+     "items": {
+      "AE.USUBJID": {
+       "$class": "Variable",
+       "id": "AE.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Label of USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/AE/variables/USUBJID",
+       "description": "About USUBJID",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "AE.AETERM": {
+       "$class": "Variable",
+       "id": "AE.AETERM",
+       "ordinal": "2",
+       "name": "AETERM",
+       "label": "Label of AETERM",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/datasets/AE/variables/AETERM",
+       "description": "About AETERM",
+       "core": "Exp",
+       "role": "Topic",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "--TERM": {
+       "$class": "Variable",
+       "id": "--TERM",
+       "ordinal": "1",
+       "name": "--TERM",
+       "label": "Label of --TERM",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtmig/3-3/classes/Events/variables/--TERM",
+       "description": "About --TERM",
+       "core": "$undefined",
+       "role": "$undefined",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     },
+     "groups": [
+      {
+       "name": "AE",
+       "items": {
+        "AE.USUBJID": {
+         "$class": "Variable",
+         "id": "AE.USUBJID",
+         "ordinal": "1",
+         "name": "USUBJID",
+         "label": "Label of USUBJID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/sdtmig/3-3/datasets/AE/variables/USUBJID",
+         "description": "About USUBJID",
+         "core": "Exp",
+         "role": "Topic",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        },
+        "AE.AETERM": {
+         "$class": "Variable",
+         "id": "AE.AETERM",
+         "ordinal": "2",
+         "name": "AETERM",
+         "label": "Label of AETERM",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/sdtmig/3-3/datasets/AE/variables/AETERM",
+         "description": "About AETERM",
+         "core": "Exp",
+         "role": "Topic",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        }
+       },
+       "usubjid": [
+        {
+         "$class": "Variable",
+         "id": "AE.USUBJID",
+         "ordinal": "1",
+         "name": "USUBJID",
+         "label": "Label of USUBJID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Variable",
+         "href": "/mdr/sdtmig/3-3/datasets/AE/variables/USUBJID",
+         "description": "About USUBJID",
+         "core": "Exp",
+         "role": "Topic",
+         "roleDescription": "$undefined",
+         "valueList": "$undefined",
+         "describedValueDomain": "$undefined"
+        }
+       ],
+       "dates": 0
+      }
+     ]
+    }
+   ],
+   "sdtm-1-7": [
+    {
+     "immediate": [
+      "--TERM",
+      "--DTC"
+     ],
+     "items": {
+      "--TERM": {
+       "$class": "Variable",
+       "id": "--TERM",
+       "ordinal": "1",
+       "name": "--TERM",
+       "label": "Label of --TERM",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtm/1-7/classes/Events/variables/--TERM",
+       "description": "About --TERM",
+       "core": "$undefined",
+       "role": "$undefined",
+       "roleDescription": "The topic",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      },
+      "--DTC": {
+       "$class": "Variable",
+       "id": "--DTC",
+       "ordinal": "1",
+       "name": "--DTC",
+       "label": "Label of --DTC",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Variable",
+       "href": "/mdr/sdtm/1-7/classes/Events/variables/--DTC",
+       "description": "About --DTC",
+       "core": "$undefined",
+       "role": "$undefined",
+       "roleDescription": "$undefined",
+       "valueList": "$undefined",
+       "describedValueDomain": "$undefined"
+      }
+     },
+     "groups": []
+    }
+   ],
+   "cdashig-2-0": [
+    {
+     "immediate": [],
+     "items": {
+      "VS.USUBJID": {
+       "$class": "Field",
+       "id": "VS.USUBJID",
+       "ordinal": "1",
+       "name": "USUBJID",
+       "label": "Field USUBJID",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Field",
+       "href": "/mdr/cdashig/2-0/domains/VS/fields/USUBJID",
+       "definition": "Definition",
+       "questionText": "Question?",
+       "prompt": "Prompt",
+       "completionInstructions": "Fill in",
+       "implementationNotes": "Note",
+       "mappingInstructions": "Map",
+       "sdtmigDatasetMappingTargetsHref": "$undefined"
+      },
+      "VSORRES": {
+       "$class": "Field",
+       "id": "VSORRES",
+       "ordinal": "1",
+       "name": "VSORRES",
+       "label": "Field VSORRES",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Field",
+       "href": "/mdr/cdashig/2-0/scenarios/VS.Central/fields/VSORRES",
+       "definition": "Definition",
+       "questionText": "Question?",
+       "prompt": "Prompt",
+       "completionInstructions": "Fill in",
+       "implementationNotes": "Note",
+       "mappingInstructions": "Map",
+       "sdtmigDatasetMappingTargetsHref": "$undefined"
+      },
+      "VSDAT": {
+       "$class": "Field",
+       "id": "VSDAT",
+       "ordinal": "1",
+       "name": "VSDAT",
+       "label": "Field VSDAT",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Field",
+       "href": "/mdr/cdashig/2-0/scenarios/VS.Local/fields/VSDAT",
+       "definition": "Definition",
+       "questionText": "Question?",
+       "prompt": "Prompt",
+       "completionInstructions": "Fill in",
+       "implementationNotes": "Note",
+       "mappingInstructions": "Map",
+       "sdtmigDatasetMappingTargetsHref": "$undefined"
+      },
+      "LB.LBTEST": {
+       "$class": "Field",
+       "id": "LB.LBTEST",
+       "ordinal": "1",
+       "name": "LBTEST",
+       "label": "Field LBTEST",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Field",
+       "href": "/mdr/cdashig/2-0/domains/LB/fields/LBTEST",
+       "definition": "Definition",
+       "questionText": "Question?",
+       "prompt": "Prompt",
+       "completionInstructions": "Fill in",
+       "implementationNotes": "Note",
+       "mappingInstructions": "Map",
+       "sdtmigDatasetMappingTargetsHref": "$undefined"
+      }
+     },
+     "groups": [
+      {
+       "name": "VS",
+       "items": {
+        "VS.USUBJID": {
+         "$class": "Field",
+         "id": "VS.USUBJID",
+         "ordinal": "1",
+         "name": "USUBJID",
+         "label": "Field USUBJID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Field",
+         "href": "/mdr/cdashig/2-0/domains/VS/fields/USUBJID",
+         "definition": "Definition",
+         "questionText": "Question?",
+         "prompt": "Prompt",
+         "completionInstructions": "Fill in",
+         "implementationNotes": "Note",
+         "mappingInstructions": "Map",
+         "sdtmigDatasetMappingTargetsHref": "$undefined"
+        },
+        "VSORRES": {
+         "$class": "Field",
+         "id": "VSORRES",
+         "ordinal": "1",
+         "name": "VSORRES",
+         "label": "Field VSORRES",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Field",
+         "href": "/mdr/cdashig/2-0/scenarios/VS.Central/fields/VSORRES",
+         "definition": "Definition",
+         "questionText": "Question?",
+         "prompt": "Prompt",
+         "completionInstructions": "Fill in",
+         "implementationNotes": "Note",
+         "mappingInstructions": "Map",
+         "sdtmigDatasetMappingTargetsHref": "$undefined"
+        },
+        "VSDAT": {
+         "$class": "Field",
+         "id": "VSDAT",
+         "ordinal": "1",
+         "name": "VSDAT",
+         "label": "Field VSDAT",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Field",
+         "href": "/mdr/cdashig/2-0/scenarios/VS.Local/fields/VSDAT",
+         "definition": "Definition",
+         "questionText": "Question?",
+         "prompt": "Prompt",
+         "completionInstructions": "Fill in",
+         "implementationNotes": "Note",
+         "mappingInstructions": "Map",
+         "sdtmigDatasetMappingTargetsHref": "$undefined"
+        }
+       },
+       "usubjid": [
+        {
+         "$class": "Field",
+         "id": "VS.USUBJID",
+         "ordinal": "1",
+         "name": "USUBJID",
+         "label": "Field USUBJID",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Field",
+         "href": "/mdr/cdashig/2-0/domains/VS/fields/USUBJID",
+         "definition": "Definition",
+         "questionText": "Question?",
+         "prompt": "Prompt",
+         "completionInstructions": "Fill in",
+         "implementationNotes": "Note",
+         "mappingInstructions": "Map",
+         "sdtmigDatasetMappingTargetsHref": "$undefined"
+        }
+       ],
+       "dates": 2
+      },
+      {
+       "name": "LB",
+       "items": {
+        "LB.LBTEST": {
+         "$class": "Field",
+         "id": "LB.LBTEST",
+         "ordinal": "1",
+         "name": "LBTEST",
+         "label": "Field LBTEST",
+         "simpleDatatype": "Char",
+         "codelist": "$undefined",
+         "codelistHref": "$undefined",
+         "type": "Field",
+         "href": "/mdr/cdashig/2-0/domains/LB/fields/LBTEST",
+         "definition": "Definition",
+         "questionText": "Question?",
+         "prompt": "Prompt",
+         "completionInstructions": "Fill in",
+         "implementationNotes": "Note",
+         "mappingInstructions": "Map",
+         "sdtmigDatasetMappingTargetsHref": "$undefined"
+        }
+       },
+       "usubjid": [],
+       "dates": 0
+      }
+     ]
+    }
+   ],
+   "cdash-1-1": [
+    {
+     "immediate": [
+      "--TERM"
+     ],
+     "items": {
+      "--TERM": {
+       "$class": "Field",
+       "id": "--TERM",
+       "ordinal": "1",
+       "name": "--TERM",
+       "label": "Field --TERM",
+       "simpleDatatype": "Char",
+       "codelist": "$undefined",
+       "codelistHref": "$undefined",
+       "type": "Field",
+       "href": "/mdr/cdash/1-1/classes/Events/fields/--TERM",
+       "definition": "Definition",
+       "questionText": "Question?",
+       "prompt": "Prompt",
+       "completionInstructions": "Fill in",
+       "implementationNotes": "Note",
+       "mappingInstructions": "Map",
+       "sdtmigDatasetMappingTargetsHref": "/mdr/sdtmig/3-3/datasets/AE/variables/AETERM"
+      }
+     },
+     "groups": []
+    }
+   ]
+  },
+  "requests": [],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtm/1-7",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/cdashig/2-0",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/cdash/1-1",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "$undefined"
+ },
+ "scenarios": {
+  "value": [
+   [
+    "Central processing",
+    {
+     "VSORRES": {
+      "$class": "Field",
+      "id": "VSORRES",
+      "ordinal": "1",
+      "name": "VSORRES",
+      "label": "Field VSORRES",
+      "simpleDatatype": "Char",
+      "codelist": "$undefined",
+      "codelistHref": "$undefined",
+      "type": "Field",
+      "href": "/mdr/cdashig/2-0/scenarios/VS.Central/fields/VSORRES",
+      "definition": "Definition",
+      "questionText": "Question?",
+      "prompt": "Prompt",
+      "completionInstructions": "Fill in",
+      "implementationNotes": "Note",
+      "mappingInstructions": "Map",
+      "sdtmigDatasetMappingTargetsHref": "$undefined"
+     },
+     "VSDAT": {
+      "$class": "Field",
+      "id": "VSDAT",
+      "ordinal": "1",
+      "name": "VSDAT",
+      "label": "Field VSDAT",
+      "simpleDatatype": "Char",
+      "codelist": "$undefined",
+      "codelistHref": "$undefined",
+      "type": "Field",
+      "href": "/mdr/cdashig/2-0/scenarios/VS.Central/fields/VSDAT",
+      "definition": "Definition",
+      "questionText": "Question?",
+      "prompt": "Prompt",
+      "completionInstructions": "Fill in",
+      "implementationNotes": "Note",
+      "mappingInstructions": "Map",
+      "sdtmigDatasetMappingTargetsHref": "$undefined"
+     }
+    }
+   ],
+   [
+    "Local processing",
+    {
+     "VSDAT": {
+      "$class": "Field",
+      "id": "VSDAT",
+      "ordinal": "1",
+      "name": "VSDAT",
+      "label": "Field VSDAT",
+      "simpleDatatype": "Char",
+      "codelist": "$undefined",
+      "codelistHref": "$undefined",
+      "type": "Field",
+      "href": "/mdr/cdashig/2-0/scenarios/VS.Local/fields/VSDAT",
+      "definition": "Definition",
+      "questionText": "Question?",
+      "prompt": "Prompt",
+      "completionInstructions": "Fill in",
+      "implementationNotes": "Note",
+      "mappingInstructions": "Map",
+      "sdtmigDatasetMappingTargetsHref": "$undefined"
+     }
+    }
+   ],
+   [
+    "$undefined",
+    {}
+   ]
+  ],
+  "requests": [],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/cdashig/2-0",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "$undefined"
+ },
+ "codelist of a variable": {
+  "value": {
+   "codeList": {
+    "$class": "CodeList",
+    "conceptId": "C66731",
+    "name": "Sex",
+    "extensible": false,
+    "submissionValue": "SEX",
+    "definition": "Sex of a subject",
+    "preferredTerm": "CDISC SDTM Sex Terminology",
+    "synonyms": [
+     "Gender",
+     "Sex"
+    ],
+    "terms": [
+     {
+      "conceptId": "C16576",
+      "submissionValue": "F",
+      "definition": "Female",
+      "preferredTerm": "Female",
+      "synonyms": [
+       "Woman"
+      ]
+     },
+     {
+      "conceptId": "C20197",
+      "submissionValue": "M",
+      "definition": "Male",
+      "preferredTerm": "Male"
+     }
+    ],
+    "href": "/mdr/ct/packages/sdtmct-2023-12-15/codelists/C66731"
+   },
+   "terms": [
+    {
+     "conceptId": "C16576",
+     "submissionValue": "F",
+     "definition": "Female",
+     "preferredTerm": "Female",
+     "synonyms": [
+      "Woman"
+     ]
+    },
+    {
+     "conceptId": "C20197",
+     "submissionValue": "M",
+     "definition": "Male",
+     "preferredTerm": "Male"
+    }
+   ],
+   "info": {
+    "$class": "Product",
+    "id": "sdtmct-2023-12-15",
+    "name": "$undefined",
+    "label": "SDTM CT Package 49 Effective 2023-12-15",
+    "type": "Terminology",
+    "description": "$undefined",
+    "source": "$undefined",
+    "effectiveDate": "$undefined",
+    "registrationStatus": "$undefined",
+    "href": "/mdr/ct/packages/sdtmct-2023-12-15",
+    "dataStructures": "$undefined",
+    "dataClasses": "$undefined",
+    "codelists": {},
+    "version": "2023-12-15",
+    "model": "SDTM",
+    "datasetType": "codelists",
+    "fullyLoaded": false,
+    "dependencies": "$undefined"
+   },
+   "noCodeList": "$undefined"
+  },
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/root/ct/sdtmct/codelists/C66731",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2023-12-15/codelists/C66731",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/sdtmig/3-3",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/root/ct/sdtmct/codelists/C66731",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/root/ct/sdtmct/codelists/C66731",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "match",
+    "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2023-12-15/codelists/C66731",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ],
+   [
+    "put",
+    "https://library.cdisc.org/api/mdr/ct/packages/sdtmct-2023-12-15/codelists/C66731",
+    [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 747,
+   "outgoing": 145
+  },
+  "stats": "0.9 kB",
+  "error": "$undefined"
+ },
+ "codelist of a variable, 401": {
+  "value": "$undefined",
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/products",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/root/ct/sdtmct/codelists/C66731",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 118,
+   "outgoing": 65
+  },
+  "stats": "0.2 kB",
+  "error": "The server answered with status 401"
+ },
+ "codelist of a variable, offline": {
+  "value": "$undefined",
+  "requests": [
+   {
+    "url": "https://library.cdisc.org/api/mdr/products",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/sdtmig/3-3",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   },
+   {
+    "url": "https://library.cdisc.org/api/mdr/root/ct/sdtmct/codelists/C66731",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "api-key",
+      "secret-key"
+     ]
+    ]
+   }
+  ],
+  "cache": [],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "Could not connect to library.cdisc.org"
+ },
+ "NCI package": {
+  "value": {
+   "$class": "Product",
+   "id": "sdtmct-2023-12-15",
+   "name": "SDTM CT 2023-12-15",
+   "label": "$undefined",
+   "type": "Terminology",
+   "description": "SDTM Terminology, synthetic",
+   "source": "CDISC",
+   "effectiveDate": "2023-12-15",
+   "registrationStatus": "Final",
+   "href": "/mdr/ct/packages/sdtmct-2023-12-15",
+   "dataStructures": "$undefined",
+   "dataClasses": "$undefined",
+   "codelists": {
+    "C66731": {
+     "$class": "CodeList",
+     "name": "Sex",
+     "extensible": false,
+     "submissionValue": "SEX",
+     "definition": "Sex of a subject,\n  on two lines",
+     "preferredTerm": "CDISC SDTM Sex Terminology",
+     "synonyms": [
+      "Sex"
+     ],
+     "terms": [
+      {
+       "conceptId": "C16576",
+       "submissionValue": "F",
+       "definition": "A female person",
+       "preferredTerm": "Female",
+       "synonyms": [
+        "Woman",
+        "Female"
+       ]
+      },
+      {
+       "conceptId": "C17998",
+       "submissionValue": "UNKNOWN VALUE",
+       "definition": "Not known <yet>",
+       "preferredTerm": "",
+       "synonyms": [
+        "U"
+       ]
+      }
+     ],
+     "href": "/mdr/ct/packages/sdtmct-2023-12-15/codelists/C66731",
+     "conceptId": "C66731"
+    },
+    "C2": {
+     "$class": "CodeList",
+     "name": "One term",
+     "extensible": true,
+     "submissionValue": "ONE",
+     "definition": "$undefined",
+     "preferredTerm": "$undefined",
+     "synonyms": "$undefined",
+     "terms": [
+      {
+       "conceptId": "C49488",
+       "submissionValue": "Y",
+       "definition": "$undefined",
+       "preferredTerm": "$undefined",
+       "synonyms": "$undefined"
+      }
+     ],
+     "href": "/mdr/ct/packages/sdtmct-2023-12-15/codelists/C2",
+     "conceptId": "C2"
+    }
+   },
+   "model": "SDTM",
+   "datasetType": "codelists",
+   "fullyLoaded": false,
+   "dependencies": "$undefined",
+   "version": "2023-12-15"
+  },
+  "requests": [],
+  "cache": [],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "$undefined"
+ },
+ "traffic units": {
+  "value": [
+   "0 bytes",
+   "0.1 kB",
+   "1.0 kB",
+   "1.9 MB",
+   "2.8 GB"
+  ],
+  "requests": [],
+  "cache": [],
+  "traffic": {
+   "incoming": 3000000000,
+   "outgoing": 0
+  },
+  "stats": "2.8 GB",
+  "error": "$undefined"
+ },
+ "given traffic": {
+  "value": {
+   "stats": "0.2 kB",
+   "traffic": {
+    "incoming": 123,
+    "outgoing": 43
+   },
+   "error": "The server answered with status 404"
+  },
+  "requests": [
+   {
+    "url": "https://example.org/api/mdr/products",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   }
+  ],
+  "cache": [
+   [
+    "match",
+    "https://example.org/api/mdr/products",
+    [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   ]
+  ],
+  "traffic": {
+   "incoming": 0,
+   "outgoing": 0
+  },
+  "stats": "0 bytes",
+  "error": "$undefined"
+ }
+}

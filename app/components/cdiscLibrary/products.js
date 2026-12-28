@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
@@ -26,7 +25,7 @@ import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import CdiscLibraryBreadcrumbs from 'components/cdiscLibrary/breadcrumbs.js';
 import Loading from 'components/utils/loading.js';
 import { showLibraryError, getProductTitle } from 'utils/cdiscLibraryUtils.js';
-import { openDB } from 'idb';
+import { forgetProducts } from 'library/cache.js';
 import {
     changeCdiscLibraryView,
 } from 'actions/index.js';
@@ -87,11 +86,11 @@ class ConnectedProducts extends React.Component {
 
     getItems = async () => {
         this.setState({ failed: false });
-        delete globalThis.libraryError;
+        delete this.context.cdiscLibrary.coreObject.lastError;
         let productClasses = await this.context.cdiscLibrary.getProductClasses();
         if (Object.keys(productClasses).length === 0) {
             this.setState({ failed: true });
-            showLibraryError('Could not load the CDISC Library');
+            showLibraryError('Could not load the CDISC Library', this.context.cdiscLibrary.coreObject);
             return;
         }
         let panelIds = Object.keys(productClasses);
@@ -203,22 +202,7 @@ class ConnectedProducts extends React.Component {
 
     reloadProducts = async () => {
         this.setState({ classes: {} });
-        const db = await openDB('cdiscLibrary-store', 1, {
-            upgrade (db) {
-                // Create a store of objects
-                db.createObjectStore('cdiscLibrary', {});
-            },
-        });
-
-        await db.delete('cdiscLibrary', 'products');
-        // Delete all root keys as they can be also updated
-        let allKeys = await db.getAllKeys('cdiscLibrary');
-        for (let i = 0; i < allKeys.length; i++) {
-            let key = allKeys[i];
-            if (key.startsWith('r/')) {
-                await db.delete('cdiscLibrary', key);
-            }
-        }
+        await forgetProducts();
 
         // Reset the library contents
         this.context.cdiscLibrary.reset();
@@ -255,10 +239,6 @@ class ConnectedProducts extends React.Component {
     }
 }
 
-ConnectedProducts.propTypes = {
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-};
 ConnectedProducts.displayName = 'Products';
 
 const Products = connect(undefined, mapDispatchToProps)(ConnectedProducts);

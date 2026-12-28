@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
@@ -45,11 +44,5 @@ class OriginFormatter extends React.Component {
         );
     }
 }
-
-OriginFormatter.propTypes = {
-    classes: PropTypes.object.isRequired,
-    origin: PropTypes.object.isRequired,
-    leafs: PropTypes.object
-};
 
 export default withStyles(OriginFormatter, styles);

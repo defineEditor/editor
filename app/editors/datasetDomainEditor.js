@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import Grid from '@mui/material/Grid';
 import DatasetDomainEditorView from 'editors/view/datasetDomainEditorView.js';
@@ -129,12 +128,6 @@ class ConnectedDatasetDomainEditor extends React.Component {
         );
     }
 }
-
-ConnectedDatasetDomainEditor.propTypes = {
-    domainAttrs: PropTypes.object.isRequired,
-    itemGroupOid: PropTypes.string.isRequired,
-    onFinished: PropTypes.func.isRequired,
-};
 
 const DatasetDomainEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedDatasetDomainEditor);
 export default DatasetDomainEditor;

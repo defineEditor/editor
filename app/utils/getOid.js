@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 function getOid (type, existingOids = [], preDefinedOid) {
-    let oid = '';
+    let oid;
     let prefix = {
         MetaDataVersion: 'MDV.',
         Standard: 'STD.',
@@ -41,15 +41,10 @@ function getOid (type, existingOids = [], preDefinedOid) {
             oid = prefix[type] + preDefinedOid;
         }
     } else {
-    // get UUID
-        var d = new Date().getTime();
-        oid =
-      prefix[type] +
-      'xxxxxxxx-yxxx-4xxx'.replace(/[xy]/g, function (c) {
-          var r = ((d + Math.random() * 16) % 16) | 0;
-          d = Math.floor(d / 16);
-          return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-      });
+        // crypto.randomUUID is not available in every webview
+        const digits = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0')).join('');
+        const variant = '89ab'[parseInt(digits[8], 16) & 3];
+        oid = `${prefix[type]}${digits.slice(0, 8)}-${variant}${digits.slice(9, 12)}-4${digits.slice(13)}`;
     }
     // Check if the OID is not unique and regenerate it
     if (existingOids.includes(oid)) {

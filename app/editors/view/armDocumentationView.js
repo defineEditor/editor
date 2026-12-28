@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import IconButton from '@mui/material/IconButton';
@@ -136,13 +135,6 @@ class ConnectedArmDocumentationView extends React.Component {
         );
     }
 }
-
-ConnectedArmDocumentationView.propTypes = {
-    documentation: PropTypes.object,
-    leafs: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 const ArmDocumentationView = connect(mapStateToProps)(ConnectedArmDocumentationView);
 export default withStyles(ArmDocumentationView, styles);

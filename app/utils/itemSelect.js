@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -83,11 +82,5 @@ class ItemSelect extends React.Component {
         );
     }
 }
-
-ItemSelect.propTypes = {
-    classes: PropTypes.object.isRequired,
-    options: PropTypes.array.isRequired,
-    handleChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(ItemSelect, styles);

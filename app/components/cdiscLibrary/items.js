@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
@@ -108,14 +107,14 @@ class ConnectedCdiscLibraryItems extends React.Component {
 
     getItems = async () => {
         this.setState({ failed: false });
-        delete globalThis.libraryError;
+        delete this.context.cdiscLibrary.coreObject.lastError;
         try {
             await this.loadItems();
         } catch (error) {
             // A partially loaded product must not stay in the library
             this.context.cdiscLibrary.reset();
             this.setState({ failed: true });
-            showLibraryError('Could not load the items from the CDISC Library');
+            showLibraryError('Could not load the items from the CDISC Library', this.context.cdiscLibrary.coreObject);
         }
     }
 
@@ -166,7 +165,7 @@ class ConnectedCdiscLibraryItems extends React.Component {
             itemGroup = product.dataClasses[this.props.items.itemGroupId];
             this.setState({ itemGroup, items: Object.values(itemGroup.getItems({ immediate: true })), product });
         }
-        if (itemGroup && Object.keys(itemGroup.getItems()).length === 0 && globalThis.libraryError) {
+        if (itemGroup && Object.keys(itemGroup.getItems()).length === 0 && cl.coreObject.lastError) {
             throw new Error('No items');
         }
     }
@@ -307,15 +306,6 @@ class ConnectedCdiscLibraryItems extends React.Component {
     }
 }
 
-ConnectedCdiscLibraryItems.propTypes = {
-    productId: PropTypes.string.isRequired,
-    items: PropTypes.object.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    onClose: PropTypes.func,
-    position: PropTypes.number,
-};
 ConnectedCdiscLibraryItems.displayName = 'CdiscLibraryItems';
 
 const CdiscLibraryItems = connect(mapStateToProps, mapDispatchToProps)(ConnectedCdiscLibraryItems);

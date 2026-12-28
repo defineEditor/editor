@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import Button from '@mui/material/Button';
 import ButtonGroup from '@mui/material/ButtonGroup';
@@ -139,11 +138,6 @@ const CdiscLibraryDataTypeButton = (props) => {
             </Popper>
         </React.Fragment>
     );
-};
-
-CdiscLibraryDataTypeButton.propTypes = {
-    simpleDatatype: PropTypes.string,
-    row: PropTypes.object.isRequired,
 };
 
 export default CdiscLibraryDataTypeButton;

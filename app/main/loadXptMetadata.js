@@ -13,8 +13,8 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import Xport from 'xport-js';
 import { dialog, path } from 'platform';
+import { readXptMetadata } from 'utils/xpt.js';
 
 const readContents = async (mainWindow, openDialogResult) => {
     const { filePaths, canceled } = openDialogResult;
@@ -23,18 +23,12 @@ const readContents = async (mainWindow, openDialogResult) => {
 
         await Promise.all(filePaths.map(async (file) => {
             try {
-                let xport = new Xport(file);
-                let varMetadata = await xport.getMetadata();
-                if (xport.members && xport.members.length === 1) {
-                    let ds = xport.members[0];
-                    metadata[ds.name] = {
-                        dsMetadata: { name: ds.name, label: ds.label, fileName: path.basename(file) },
-                        varMetadata,
-                        filePath: file,
-                    };
-                } else {
-                    metadata[path.basename(file).toUpperCase()] = { loadFailed: true };
-                }
+                const { name, label, variables } = await readXptMetadata(file);
+                metadata[name] = {
+                    dsMetadata: { name, label, fileName: path.basename(file) },
+                    varMetadata: variables,
+                    filePath: file,
+                };
             } catch (error) {
                 metadata[path.basename(file).toUpperCase()] = { loadFailed: true };
             }

@@ -16,7 +16,6 @@
 // selection. All rows are in the DOM (find in page and printing need them); rows are memoised, so
 // that only the changed ones are rendered again.
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import PropTypes from 'prop-types';
 import { clampPosition, nextPosition } from './navigation.js';
 import { editorValue, inputKeyAction, isColumnEditable } from './editing.js';
 import { headerState } from './selection.js';
@@ -84,31 +83,12 @@ const Row = React.memo(function Row ({ row, rowKey, columns, className, selected
     isSameRow(previous.row, next.row, next.api.compare())
 ));
 
-Row.propTypes = {
-    row: PropTypes.object.isRequired,
-    rowKey: PropTypes.string.isRequired,
-    columns: PropTypes.array.isRequired,
-    className: PropTypes.string,
-    selected: PropTypes.bool,
-    focusCol: PropTypes.string,
-    tabCol: PropTypes.string,
-    editCol: PropTypes.string,
-    editId: PropTypes.number,
-    navigable: PropTypes.bool,
-    api: PropTypes.object.isRequired,
-};
-
 const SelectAll = ({ state, onChange }) => {
     const ref = useRef(null);
     useLayoutEffect(() => {
         ref.current.indeterminate = state === 'indeterminate';
     });
     return <input ref={ref} type='checkbox' aria-label='Select all rows' checked={state !== false} onChange={onChange}/>;
-};
-
-SelectAll.propTypes = {
-    state: PropTypes.oneOf([true, false, 'indeterminate']).isRequired,
-    onChange: PropTypes.func.isRequired,
 };
 
 const DataTable = (props) => {
@@ -371,25 +351,6 @@ const DataTable = (props) => {
             </table>
         </div>
     );
-};
-
-DataTable.propTypes = {
-    // { id: { text, width, minWidth, hidden, editable, tdStyle, thStyle, dataFormat(value, row), customEditor } }
-    // customEditor: { getElement(onUpdate, { row, defaultValue, onKeyDown, ...parameters }), customEditorParameters }
-    columns: PropTypes.object.isRequired,
-    data: PropTypes.array.isRequired,
-    rowKey: PropTypes.string,
-    editable: PropTypes.bool,
-    // (row, columnId, value)
-    onBeforeSaveCell: PropTypes.func,
-    keyboardNav: PropTypes.bool,
-    // { isSelected(row), onSelect(row, selected), onSelectAll(selected, rows) }
-    selection: PropTypes.object,
-    rowClassName: PropTypes.func,
-    // See rowEquality.js
-    compare: PropTypes.object,
-    // Changes when another group of rows is shown
-    resetKey: PropTypes.string,
 };
 
 export default DataTable;

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import Switch from '@mui/material/Switch';
@@ -139,15 +138,5 @@ class WhereClauseManualEditor extends React.Component {
         );
     }
 }
-
-WhereClauseManualEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    dataset: PropTypes.object.isRequired,
-    whereClause: PropTypes.object,
-    onChangeEditingMode: PropTypes.func,
-    mdv: PropTypes.object,
-    fixedDataset: PropTypes.bool,
-    isRequired: PropTypes.bool,
-};
 
 export default withStyles(WhereClauseManualEditor, styles);

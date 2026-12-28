@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import {
     UPD_ITEMCLDF,
     UPD_ITEMSBULK,

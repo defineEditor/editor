@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { shortcutLabel } from 'platform';
 import { connect } from 'react-redux';
 import React from 'react';
@@ -172,18 +171,6 @@ class ConnectedControlledTerminologyBreadcrumbs extends React.Component {
         );
     }
 }
-
-ConnectedControlledTerminologyBreadcrumbs.propTypes = {
-    classes: PropTypes.object.isRequired,
-    currentView: PropTypes.string.isRequired,
-    searchString: PropTypes.string,
-    packageId: PropTypes.string,
-    codeListId: PropTypes.string,
-    changeCtView: PropTypes.func.isRequired,
-    scanControlledTerminologyFolder: PropTypes.func,
-    additionalActions: PropTypes.array,
-    header: PropTypes.array,
-};
 
 ConnectedControlledTerminologyBreadcrumbs.displayName = 'ControlledTerminologyBreadcrumbs';
 

@@ -13,10 +13,9 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import classNames from 'classnames';
-import deepEqual from 'fast-deep-equal';
+import classNames from 'utils/classNames.js';
+import deepEqual from 'utils/equal.js';
 import { withStyles } from 'tss-react/mui';
 import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
@@ -152,10 +151,6 @@ class ConnectedItemDescriptionEditor extends React.Component {
     }
 }
 
-ConnectedItemDescriptionEditor.propTypes = {
-    defaultValue: PropTypes.object,
-    lang: PropTypes.string,
-};
 ConnectedItemDescriptionEditor.displayName = 'itemDescriptionEditor';
 
 const ItemDescriptionEditor = connect(mapStateToProps)(ConnectedItemDescriptionEditor);

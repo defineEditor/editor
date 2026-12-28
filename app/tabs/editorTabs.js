@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import AppBar from '@mui/material/AppBar';
@@ -89,10 +88,6 @@ function TabContainer (props) {
         </Typography>
     );
 }
-
-TabContainer.propTypes = {
-    children: PropTypes.node.isRequired,
-};
 
 class ConnectedEditorTabs extends React.Component {
     componentDidMount () {
@@ -242,18 +237,6 @@ class ConnectedEditorTabs extends React.Component {
         );
     }
 }
-
-ConnectedEditorTabs.propTypes = {
-    classes: PropTypes.object.isRequired,
-    tabs: PropTypes.object.isRequired,
-    hasArm: PropTypes.bool.isRequired,
-    toggleMainMenu: PropTypes.func.isRequired,
-    changeTab: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    historyIndex: PropTypes.number.isRequired,
-    lastSaveHistoryIndex: PropTypes.number.isRequired,
-    windowType: PropTypes.string,
-};
 
 const EditorTabs = connect(mapStateToProps, mapDispatchToProps)(ConnectedEditorTabs);
 export default withStyles(EditorTabs, styles);

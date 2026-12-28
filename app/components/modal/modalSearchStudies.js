@@ -13,8 +13,7 @@
 ***********************************************************************************/
 
 import React, { useState, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import { ipcRenderer, appInfo } from 'platform';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
@@ -354,10 +353,6 @@ const ModalSearchStudies = (props) => {
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalSearchStudies.propTypes = {
-    type: PropTypes.string.isRequired,
 };
 
 export default ModalSearchStudies;

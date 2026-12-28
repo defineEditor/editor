@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
@@ -42,7 +41,7 @@ import Close from '@mui/icons-material/Close';
 import Assignment from '@mui/icons-material/Assignment';
 import Edit from '@mui/icons-material/Edit';
 import Public from '@mui/icons-material/Public';
-import { FaTools } from 'react-icons/fa';
+import Handyman from '@mui/icons-material/Handyman';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import saveState from 'utils/saveState.js';
 import {
@@ -52,6 +51,9 @@ import {
     toggleReviewMode,
     openModal,
 } from 'actions/index.js';
+import CheekyText from 'components/utils/cheekyText.js';
+import { slogans } from 'constants/cheekyTexts.js';
+import Typography from '@mui/material/Typography';
 
 const styles = theme => ({
     drawer: {
@@ -65,10 +67,6 @@ const styles = theme => ({
     },
     reviewModeSwitch: {
         margin: 'none',
-    },
-    faIcon: {
-        marginLeft: '3px',
-        fontSize: '18px',
     },
 });
 
@@ -198,6 +196,9 @@ class ConnectedMainMenu extends React.Component {
                     role="button"
                 >
                     <div className={classes.drawerHeader}>
+                        <Typography variant='caption' sx={{ flex: 1, pl: 1, fontStyle: 'italic' }}>
+                            <CheekyText texts={slogans}/>
+                        </Typography>
                         <IconButton onClick={this.props.toggleMainMenu}>
                             <ChevronLeftIcon/>
                         </IconButton>
@@ -301,7 +302,7 @@ class ConnectedMainMenu extends React.Component {
                                 ), (
                                     <ListItemButton key='tools' onClick={this.openTools}>
                                         <ListItemIcon>
-                                            <FaTools className={classes.faIcon}/>
+                                            <Handyman/>
                                         </ListItemIcon>
                                         <ListItemText primary='Tools'/>
                                     </ListItemButton>
@@ -342,24 +343,6 @@ class ConnectedMainMenu extends React.Component {
         );
     }
 }
-
-ConnectedMainMenu.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mainMenuOpened: PropTypes.bool.isRequired,
-    currentPage: PropTypes.string.isRequired,
-    pathToDefine: PropTypes.string,
-    currentDefineId: PropTypes.string.isRequired,
-    reviewMode: PropTypes.bool.isRequired,
-    toggleMainMenu: PropTypes.func.isRequired,
-    onToggleRedoUndo: PropTypes.func.isRequired,
-    onToggleFindInPage: PropTypes.func.isRequired,
-    onToggleShortcuts: PropTypes.func.isRequired,
-    changePage: PropTypes.func.isRequired,
-    toggleReviewMode: PropTypes.func.isRequired,
-    updateMainUi: PropTypes.func.isRequired,
-    actionsDone: PropTypes.number.isRequired,
-    enableCdiscLibrary: PropTypes.bool,
-};
 
 const MainMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedMainMenu);
 export default withStyles(MainMenu, styles);

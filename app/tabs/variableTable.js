@@ -15,14 +15,13 @@
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
 import { shortcutLabel } from 'platform';
 import DataTable from 'components/table/dataTable.js';
 import compareRows from 'components/table/variableRows.js';
 import { pageRows } from 'components/table/paging.js';
 import memoLast from 'utils/memoLast.js';
-import deepEqual from 'fast-deep-equal';
-import clone from 'clone';
+import deepEqual from 'utils/equal.js';
+import clone from 'utils/clone.js';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
@@ -1159,35 +1158,6 @@ class ConnectedVariableTable extends React.Component {
     }
 }
 
-ConnectedVariableTable.propTypes = {
-    mdv: PropTypes.object.isRequired,
-    itemGroupOid: PropTypes.string.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    dataTypes: PropTypes.array.isRequired,
-    stdColumns: PropTypes.object.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    tabSettings: PropTypes.object.isRequired,
-    filter: PropTypes.object.isRequired,
-    showRowSelect: PropTypes.bool,
-    updateItemDef: PropTypes.func.isRequired,
-    updateItemRef: PropTypes.func.isRequired,
-    updateNameLabelWhereClause: PropTypes.func.isRequired,
-    updateItemRefKeyOrder: PropTypes.func.isRequired,
-    updateItemCodeListDisplayFormat: PropTypes.func.isRequired,
-    updateItemDescription: PropTypes.func.isRequired,
-    updateMainUi: PropTypes.func.isRequired,
-    deleteVariables: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    setVlmState: PropTypes.func.isRequired,
-    allowSigDigitsForNonFloat: PropTypes.bool,
-    showVlmWithParent: PropTypes.bool,
-    changeTablePageDetails: PropTypes.func.isRequired,
-    rowsPerPage: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.number
-    ]),
-    reviewMode: PropTypes.bool,
-};
 ConnectedVariableTable.displayName = 'VariableTable';
 
 const VariableTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedVariableTable);

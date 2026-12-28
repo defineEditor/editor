@@ -14,7 +14,7 @@
 
 import React, { useState } from 'react';
 import store from 'store/index.js';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import { withStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';

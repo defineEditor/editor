@@ -13,15 +13,14 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import { shell, shortcutLabel } from 'platform';
 import DataTable from 'components/table/dataTable.js';
 import { pageRows } from 'components/table/paging.js';
 import memoLast from 'utils/memoLast.js';
-import deepEqual from 'fast-deep-equal';
-import clone from 'clone';
+import deepEqual from 'utils/equal.js';
+import clone from 'utils/clone.js';
 import Grid from '@mui/material/Grid';
 import Link from '@mui/material/Link';
 import TextField from '@mui/material/TextField';
@@ -740,23 +739,6 @@ class ConnectedCodeListTable extends React.Component {
     }
 }
 
-ConnectedCodeListTable.propTypes = {
-    codeLists: PropTypes.object.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-    stdConstants: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    reviewMode: PropTypes.bool,
-    updateMainUi: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    changeTablePageDetails: PropTypes.func.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    rowsPerPage: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.number
-    ]),
-};
 ConnectedCodeListTable.displayName = 'codeListTable';
 
 const CodeListTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodeListTable);

@@ -13,23 +13,16 @@
 ***********************************************************************************/
 
 import { appInfo, os } from 'platform';
-import xmlBuilder from 'xmlbuilder';
+import xmlBuilder from './../utils/xmlWriter.js';
 import createArm from './createArm.js';
 import getAutomaticMethodName from './../utils/getAutomaticMethodName.js';
 import { createTranslatedText, createDocumentRef, removeBlankAttributes } from './createUtils.js';
 
 function splitAttributes (match) {
-    let tab = match.substr(0, match.indexOf('<'));
+    let tab = match.slice(0, match.indexOf('<'));
     // In Windows tab includes line feed, so remove it
     tab = tab.replace(/[^ ]/g, '');
     return match.replace(/\s(\S+=".*?")/g, os.EOL + tab + '  $1');
-}
-
-function escapeFunc (str) {
-    return str.replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/\r(?!\n)/g, '&#xD;');// this matches only lonely carriage return characters
 }
 
 function createDefine (data, rawOptions) {
@@ -77,7 +70,7 @@ function createDefine (data, rawOptions) {
 }
 
 function createOdm (data, options) {
-    let xmlRoot = xmlBuilder.create('ODM', { stringify: { elEscape: escapeFunc } });
+    let xmlRoot = xmlBuilder.create('ODM');
     // In case system name is the same as the app name, use the current version
     let sourceSystemVersion = data.sourceSystemVersion;
     if (data.sourceSystem === appInfo.name) {

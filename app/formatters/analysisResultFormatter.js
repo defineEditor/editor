@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { clipboard } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
@@ -23,7 +22,7 @@ import ListItemText from '@mui/material/ListItemText';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { FaRegCopy as CopyIcon } from 'react-icons/fa';
+import CopyIcon from '@mui/icons-material/ContentCopy';
 import ArmDescriptionFormatter from 'formatters/armDescriptionFormatter.js';
 import ArmProgrammingCodeFormatter from 'formatters/armProgrammingCodeFormatter.js';
 import ArmAnalysisDatasetFormatter from 'formatters/armAnalysisDatasetFormatter.js';
@@ -216,13 +215,5 @@ class AnalysisResultFormatter extends React.Component {
         );
     }
 }
-
-AnalysisResultFormatter.propTypes = {
-    classes: PropTypes.object.isRequired,
-    analysisResult: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    showLineNumbersInCode: PropTypes.bool,
-};
 
 export default withStyles(AnalysisResultFormatter, styles);

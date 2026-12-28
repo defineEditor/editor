@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Grid from '@mui/material/Grid';
@@ -168,19 +167,6 @@ class AddCodeListSimpleConnected extends React.Component {
         );
     }
 }
-
-AddCodeListSimpleConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    codeLists: PropTypes.object.isRequired,
-    codeListTypes: PropTypes.array.isRequired,
-    dataTypes: PropTypes.array.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    codedValuesTabIndex: PropTypes.number.isRequired,
-    addCodeList: PropTypes.func.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    openCodeListAfterAdd: PropTypes.bool.isRequired,
-    disabled: PropTypes.bool,
-};
 
 const AddCodeListSimple = connect(mapStateToProps, mapDispatchToProps)(AddCodeListSimpleConnected);
 export default withStyles(AddCodeListSimple, styles);

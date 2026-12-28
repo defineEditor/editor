@@ -136,7 +136,7 @@ The credentials are kept only until the application is closed and are not stored
 ##### Traffic Statistics
 CDISC Library does not provide information on the amounth of traffic used. This statistics is calculated by the application based on the size of the packages sent and received from the CDISC Library API and shall not be relied on. To get the exact traffic usage statistics, consult the CDISC Library support.
 ##### CDISC Relay
-If you would like users to avoid the need to specify credentials, consider using CLA Relay https://github.com/defineEditor/cla-relay. In this case **baseURL** shall contain the URL of the server where CLA-Relay is installed (e.g., \`http://my.server.int:4600/api\`).
+If you would like users to avoid the need to specify credentials, consider using CLA Mirror https://github.com/defineEditor/cla-mirror. In this case **baseURL** shall contain the URL of the server where CLA-Relay is installed (e.g., \`http://my.server.int:4600/api\`).
 ##### Controlled Terminology Relay
 By default VDE tries to download controlled terminology from the NCI site. If you want to download it from the CDISC Library instead, it can be enabled with a corresponding option.
 ##### Disclaimer

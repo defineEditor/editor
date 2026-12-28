@@ -206,6 +206,7 @@ function parseCodelists (codeListsRaw, mdv) {
     }
 
     codeListsRaw.forEach(function (codeListRaw) {
+        let codeList;
         if (codeListRaw.hasOwnProperty('$')) {
             let args = codeListRaw['$'];
             if (codeListRaw.hasOwnProperty('alias')) {
@@ -226,7 +227,7 @@ function parseCodelists (codeListsRaw, mdv) {
                 args['formatName'] = args['sASFormatName'];
                 delete args['sASFormatName'];
             }
-            var codeList = new def.CodeList(args);
+            codeList = new def.CodeList(args);
 
             let itemOrderRaw = {};
 
@@ -305,9 +306,10 @@ function parseWhereClauses (whereClausesRaw, mdv) {
         return whereClauses;
     }
     whereClausesRaw.forEach(function (whereClauseRaw) {
+        let whereClause;
         if (whereClauseRaw.hasOwnProperty('$')) {
             let args = whereClauseRaw['$'];
-            var whereClause = new def.WhereClause(args);
+            whereClause = new def.WhereClause(args);
 
             if (whereClauseRaw.hasOwnProperty('rangeCheck')) {
                 whereClauseRaw['rangeCheck'].forEach(function (item) {
@@ -602,7 +604,7 @@ function parseMetaDataVersion (metadataRaw) {
     // Parse the MetadataVersion element
     let defineVersion = metadataRaw['$']['defineVersion'];
 
-    var mdv = {};
+    const mdv = {};
     mdv.standards = parseStandards(metadataRaw, defineVersion);
 
     if (metadataRaw.hasOwnProperty('annotatedCrf')) {

@@ -12,10 +12,9 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 import Grid from '@mui/material/Grid';
 import DocumentTableFormatter from 'formatters/documentTableFormatter.js';
 import DocumentTableEditor from 'editors/documentTableEditor.js';
@@ -148,13 +147,6 @@ class ConnectedDocumentTable extends React.Component {
     }
 }
 
-ConnectedDocumentTable.propTypes = {
-    leafs: PropTypes.object.isRequired,
-    documentTypes: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    pathToDefine: PropTypes.string,
-    pdfViewer: PropTypes.string,
-};
 ConnectedDocumentTable.displayName = 'DocumentTable';
 
 const DocumentTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedDocumentTable);

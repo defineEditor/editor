@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Checkbox from '@mui/material/Checkbox';
 import FormGroup from '@mui/material/FormGroup';
@@ -129,11 +128,5 @@ class DatasetFlagsEditor extends React.Component {
         );
     }
 }
-
-DatasetFlagsEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-};
 
 export default withStyles(DatasetFlagsEditor, styles);

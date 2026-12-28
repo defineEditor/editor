@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import AppBar from '@mui/material/AppBar';
@@ -82,11 +81,6 @@ class ConnectedNavigationBar extends React.Component {
         );
     }
 }
-
-ConnectedNavigationBar.propTypes = {
-    classes: PropTypes.object.isRequired,
-    toggleMainMenu: PropTypes.func.isRequired,
-};
 
 const NavigationBar = connect(undefined, mapDispatchToProps)(ConnectedNavigationBar);
 export default withStyles(NavigationBar, styles);

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
 import { withStyles } from 'tss-react/mui';
@@ -155,11 +154,5 @@ class KeyOrderEditor extends React.Component {
         );
     }
 }
-
-KeyOrderEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-};
 
 export default withStyles(KeyOrderEditor, styles);

@@ -128,6 +128,7 @@ const General = (props) => {
                             <FormControlLabel value='system' control={<Radio/>} label='System'/>
                             <FormControlLabel value='light' control={<Radio/>} label='Light'/>
                             <FormControlLabel value='dark' control={<Radio/>} label='Dark'/>
+                            <FormControlLabel value='trialAndError' control={<Radio/>} label='Trial &amp; Error (not serious)'/>
                         </RadioGroup>
                     </FormControl>
                 </Grid>

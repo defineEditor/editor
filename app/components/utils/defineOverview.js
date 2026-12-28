@@ -13,11 +13,13 @@
 ***********************************************************************************/
 
 import React, { useMemo } from 'react';
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import RubberStamp from 'components/utils/rubberStamp.js';
+import { getVerdict } from 'constants/cheekyTexts.js';
+import { useCheeky } from 'utils/useCheeky.js';
 import getDefineOverview from 'utils/getDefineOverview.js';
 
 const countLabels = { datasets: 'Datasets', variables: 'Variables', codeLists: 'Codelists', documents: 'Documents' };
@@ -59,6 +61,8 @@ const DefineOverview = () => {
     const mdv = useSelector(state => state.present.odm.study.metaDataVersion);
     const { counts, completeness } = useMemo(() => getDefineOverview(mdv), [mdv]);
 
+    const cheeky = useCheeky();
+
     return (
         <Paper component='section' aria-label='Overview' sx={{ p: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
             <Box component='dl' sx={{ display: 'flex', gap: 4, m: 0 }}>
@@ -74,14 +78,9 @@ const DefineOverview = () => {
                     <Meter key={measure.id} label={measure.label} none={measure.none} value={completeness[measure.id]}/>
                 ))}
             </Box>
+            {cheeky && <RubberStamp>{getVerdict(completeness)}</RubberStamp>}
         </Paper>
     );
-};
-
-Meter.propTypes = {
-    label: PropTypes.string.isRequired,
-    none: PropTypes.string.isRequired,
-    value: PropTypes.shape({ done: PropTypes.number.isRequired, total: PropTypes.number.isRequired }).isRequired,
 };
 
 export default DefineOverview;

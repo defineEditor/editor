@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
@@ -87,14 +86,5 @@ class SaveCancel extends React.Component {
         );
     }
 }
-
-SaveCancel.propTypes = {
-    mini: PropTypes.bool,
-    icon: PropTypes.bool,
-    save: PropTypes.func.isRequired,
-    cancel: PropTypes.func.isRequired,
-    disabled: PropTypes.bool,
-    justify: PropTypes.string,
-};
 
 export default withStyles(SaveCancel, styles);

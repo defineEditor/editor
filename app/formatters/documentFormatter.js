@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
 import { path, ipcRenderer } from 'platform';
 import store from 'store/index.js';
@@ -82,10 +81,5 @@ class DocumentFormatter extends React.Component {
         );
     }
 }
-
-DocumentFormatter.propTypes = {
-    documents: PropTypes.array.isRequired,
-    leafs: PropTypes.object
-};
 
 export default withStyles(DocumentFormatter, styles);

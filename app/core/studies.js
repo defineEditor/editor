@@ -14,7 +14,6 @@
 
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import ListSubheader from '@mui/material/ListSubheader';
 import IconButton from '@mui/material/IconButton';
@@ -29,6 +28,8 @@ import { Study } from 'core/mainStructure.js';
 import AddDefineForm from 'core/addDefineForm.js';
 import getOid from 'utils/getOid.js';
 import { addStudy, openModal } from 'actions/index.js';
+import { noStudies } from 'constants/cheekyTexts.js';
+import { useCheeky } from 'utils/useCheeky.js';
 
 const getStyles = makeStyles()(theme => ({
     root: {
@@ -82,13 +83,6 @@ const getStudies = (props) => {
     });
 };
 
-getStudies.propTypes = {
-    studies: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    currentDefineId: PropTypes.string,
-    currentStudyId: PropTypes.string,
-};
-
 const Studies = (props) => {
     const dispatch = useDispatch();
     const studies = useSelector(state => state.present.studies);
@@ -123,10 +117,11 @@ const Studies = (props) => {
         };
     }, [onAddStudy]);
 
+    const cheeky = useCheeky();
     let studyNum = Object.keys(studies.byId).length;
     let subHeaderText;
     if (studyNum === 0) {
-        subHeaderText = 'No Studies';
+        subHeaderText = cheeky ? noStudies : 'No Studies';
     } else if (studyNum === 1) {
         subHeaderText = '1 Study';
     } else {

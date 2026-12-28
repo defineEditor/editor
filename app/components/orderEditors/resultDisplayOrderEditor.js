@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { updateResultDisplayOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -50,12 +49,6 @@ class ResultDisplayOrderEditorConnected extends React.Component {
         );
     }
 }
-
-ResultDisplayOrderEditorConnected.propTypes = {
-    resultDisplayOrder: PropTypes.array.isRequired,
-    resultDisplays: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const ResultDisplayOrderEditor = connect(mapStateToProps, mapDispatchToProps)(ResultDisplayOrderEditorConnected);
 export default ResultDisplayOrderEditor;

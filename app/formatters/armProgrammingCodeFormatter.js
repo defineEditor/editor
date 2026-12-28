@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 
@@ -63,12 +62,5 @@ class ArmProgrammingCodeFormatter extends React.Component {
         );
     }
 }
-
-ArmProgrammingCodeFormatter.propTypes = {
-    classes: PropTypes.object,
-    programmingCode: PropTypes.object.isRequired,
-    leafs: PropTypes.object.isRequired,
-    showLineNumbersInCode: PropTypes.bool,
-};
 
 export default withStyles(ArmProgrammingCodeFormatter, styles);

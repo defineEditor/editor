@@ -13,8 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
@@ -555,17 +554,5 @@ class WhereClauseEditorInteractive extends React.Component {
         );
     }
 }
-
-WhereClauseEditorInteractive.propTypes = {
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    whereClause: PropTypes.object,
-    mdv: PropTypes.object.isRequired,
-    dataset: PropTypes.object.isRequired,
-    onChangeEditingMode: PropTypes.func,
-    fixedDataset: PropTypes.bool,
-    isRequired: PropTypes.bool,
-};
 
 export default withStyles(WhereClauseEditorInteractive, styles);

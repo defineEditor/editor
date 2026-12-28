@@ -14,7 +14,6 @@
 
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
-import PropTypes from 'prop-types';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 import { AnalysisDataset } from 'core/armStructure.js';
@@ -93,15 +92,5 @@ class ArmDatasetEditor extends React.Component {
         );
     }
 }
-
-ArmDatasetEditor.propTypes = {
-    analysisDataset: PropTypes.object.isRequired,
-    whereClause: PropTypes.object,
-    itemGroups: PropTypes.object.isRequired,
-    itemDefs: PropTypes.object.isRequired,
-    datasets: PropTypes.object.isRequired,
-    datasetsNotUsed: PropTypes.array.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(ArmDatasetEditor, styles);

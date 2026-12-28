@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -159,21 +158,6 @@ class ConnectedModalChangeDefine extends React.Component {
         );
     }
 }
-
-ConnectedModalChangeDefine.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defineId: PropTypes.string.isRequired,
-    currentDefineId: PropTypes.string.isRequired,
-    currentStudyId: PropTypes.string.isRequired,
-    odm: PropTypes.object.isRequired,
-    tabs: PropTypes.object.isRequired,
-    studies: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    changePage: PropTypes.func.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    addOdm: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalChangeDefine = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalChangeDefine);
 export default withStyles(ModalChangeDefine, styles);

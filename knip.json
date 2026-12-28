@@ -4,7 +4,7 @@
     "app/entry.js",
     "app/main/ctWorker.js",
     "app/constants/help.js",
-    "app/platform/requestShim.js",
+    "app/platform/node/*.js",
     "test/**/*.test.js"
   ],
   "project": ["app/**/*.js", "test/**/*.js", "*.mjs", "!app/static/**"],
@@ -22,6 +22,7 @@
     "reducers/*": ["./app/reducers/*"],
     "store/*": ["./app/store/*"],
     "tabs/*": ["./app/tabs/*"],
+    "library/*": ["./app/library/*"],
     "utils/*": ["./app/utils/*"]
   },
   "rules": {

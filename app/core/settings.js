@@ -13,10 +13,9 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer, appInfo } from 'platform';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import SettingTabs from 'components/settings/tabs.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import { initCdiscLibrary, updateCdiscLibrarySettings, showLibraryError } from 'utils/cdiscLibraryUtils.js';
@@ -47,15 +46,10 @@ class ConnectedSettings extends React.Component {
         super(props);
         this.state = {};
         this.state.settings = clone(this.props.settings);
-        // Decrypt the cdiscLibrary password/apiKey
-        if (this.state.settings.cdiscLibrary && this.state.settings.cdiscLibrary.password) {
-            this.state.settings.cdiscLibrary.password = decrypt(this.state.settings.cdiscLibrary.password);
-            // Keep the decrypted password for comparison
-            this.state.originalPassword = this.state.settings.cdiscLibrary.password;
-        }
+        // Decrypt the cdiscLibrary apiKey
         if (this.state.settings.cdiscLibrary && this.state.settings.cdiscLibrary.apiKey) {
             this.state.settings.cdiscLibrary.apiKey = decrypt(this.state.settings.cdiscLibrary.apiKey);
-            // Keep the decrypted apieKey for comparison
+            // Keep the decrypted apiKey for comparison
             this.state.originalApiKey = this.state.settings.cdiscLibrary.apiKey;
         }
         // Check if default System is used
@@ -268,13 +262,7 @@ class ConnectedSettings extends React.Component {
                 }
             });
         });
-        // Password is encrypted in settings, so compare it with decrypted value in state
-        if (result.cdiscLibrary && result.cdiscLibrary.password && result.cdiscLibrary.password === this.state.originalPassword) {
-            delete result.cdiscLibrary.password;
-            if (Object.keys(result.cdiscLibrary).length === 0) {
-                delete result.cdiscLibrary;
-            }
-        }
+        // The apiKey is encrypted in settings, so compare it with the decrypted value in state
         if (result.cdiscLibrary && result.cdiscLibrary.apiKey !== undefined && result.cdiscLibrary.apiKey === this.state.originalApiKey) {
             delete result.cdiscLibrary.apiKey;
             if (Object.keys(result.cdiscLibrary).length === 0) {
@@ -289,15 +277,12 @@ class ConnectedSettings extends React.Component {
         if (Object.keys(diff).length > 0) {
             // Update CDISC Library credentials
             if (diff.cdiscLibrary) {
-                // Save the new unencrypted password/apiKey in state
-                if (diff.cdiscLibrary.password) {
-                    this.setState({ originalPassword: diff.cdiscLibrary.password });
-                }
+                // Save the new unencrypted apiKey in state
                 if (diff.cdiscLibrary.apiKey !== undefined) {
                     this.setState({ originalApiKey: diff.cdiscLibrary.apiKey });
                     saveApiKey(diff.cdiscLibrary.apiKey);
                 }
-                // If password/apiKey was changed, it is encrypted by the updateCdiscLibrarySettings
+                // If apiKey was changed, it is encrypted by the updateCdiscLibrarySettings
                 diff.cdiscLibrary = updateCdiscLibrarySettings(diff.cdiscLibrary, this.props.settings.cdiscLibrary, this.context);
             }
             this.props.updateSettings(diff);
@@ -306,10 +291,7 @@ class ConnectedSettings extends React.Component {
 
     cancel = () => {
         let newState = clone(this.props.settings);
-        // Decrypt the cdiscLibrary password/apiKey
-        if (newState.cdiscLibrary && newState.cdiscLibrary.password) {
-            newState.cdiscLibrary.password = decrypt(newState.cdiscLibrary.password);
-        }
+        // Decrypt the cdiscLibrary apiKey
         if (newState.cdiscLibrary && newState.cdiscLibrary.apiKey) {
             newState.cdiscLibrary.apiKey = decrypt(newState.cdiscLibrary.apiKey);
         }
@@ -331,14 +313,11 @@ class ConnectedSettings extends React.Component {
     checkCdiscLibraryConnection = async () => {
         // For the check, create a new instance of CDISC Library, because user may have not saved the changed settings
         let claSettings = clone(this.state.settings.cdiscLibrary);
-        // Encrypt password/apiKey
-        claSettings.password = encrypt(claSettings.password);
         claSettings.apiKey = encrypt(claSettings.apiKey);
         let newCl = initCdiscLibrary(claSettings);
-        delete globalThis.libraryError;
         let check = await newCl.checkConnection();
         if (!check || check.statusCode === -1) {
-            showLibraryError('Failed to connect to CDISC Library');
+            showLibraryError('Failed to connect to CDISC Library', newCl.coreObject);
         } else if (check.statusCode !== 200) {
             this.props.openSnackbar({
                 type: 'error',
@@ -380,13 +359,6 @@ class ConnectedSettings extends React.Component {
         );
     }
 }
-
-ConnectedSettings.propTypes = {
-    settings: PropTypes.object.isRequired,
-    updateSettings: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-};
 
 const Settings = connect(mapStateToProps, mapDispatchToProps)(
     ConnectedSettings

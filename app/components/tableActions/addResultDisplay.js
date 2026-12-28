@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import AppBar from '@mui/material/AppBar';
@@ -157,15 +156,6 @@ class AddResultDisplayConnected extends React.Component {
         );
     }
 }
-
-AddResultDisplayConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    onClose: PropTypes.func.isRequired,
-    currentTab: PropTypes.number.isRequired,
-    addItemChangeTab: PropTypes.func.isRequired,
-};
 
 const AddResultDisplay = connect(mapStateToProps, mapDispatchToProps)(AddResultDisplayConnected);
 export default withStyles(AddResultDisplay, styles);

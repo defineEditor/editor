@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
@@ -450,14 +449,6 @@ const LoadFromXptStep3 = (props) => {
             </Grid>
         </Grid>
     );
-};
-
-LoadFromXptStep3.propTypes = {
-    options: PropTypes.object.isRequired,
-    metadata: PropTypes.object.isRequired,
-    onBack: PropTypes.func.isRequired,
-    onFinish: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
 };
 
 export default LoadFromXptStep3;

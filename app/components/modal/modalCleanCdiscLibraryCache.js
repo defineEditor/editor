@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -22,7 +21,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogActions from '@mui/material/DialogActions';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import Button from '@mui/material/Button';
-import { openDB, deleteDB } from 'idb';
+import { clearCache, countCached } from 'library/cache.js';
 import { updateSettings, closeModal } from 'actions/index.js';
 
 const styles = theme => ({
@@ -61,21 +60,14 @@ class ConnectedModalCleanCdiscLibraryCache extends React.Component {
     getInfo = async () => {
         let info = {};
 
-        const db = await openDB('cdiscLibrary-store', 1, {
-            upgrade (db) {
-                // Create a store of objects
-                db.createObjectStore('cdiscLibrary', {});
-            },
-        });
-
-        info.endpointsCount = await db.count('cdiscLibrary');
+        info.endpointsCount = await countCached();
 
         this.setState({ info });
     }
 
     onDelete = async () => {
         this.props.closeModal({ type: this.props.type });
-        await deleteDB('cdiscLibrary-store');
+        await clearCache();
     }
 
     onCancel = () => {
@@ -132,13 +124,6 @@ class ConnectedModalCleanCdiscLibraryCache extends React.Component {
         );
     }
 }
-
-ConnectedModalCleanCdiscLibraryCache.propTypes = {
-    classes: PropTypes.object.isRequired,
-    updateSettings: PropTypes.func.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalCleanCdiscLibraryCache = connect(undefined, mapDispatchToProps)(ConnectedModalCleanCdiscLibraryCache);
 export default withStyles(ModalCleanCdiscLibraryCache, styles);

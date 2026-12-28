@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Fab from '@mui/material/Fab';
 import Grid from '@mui/material/Grid';
@@ -110,16 +109,5 @@ class VariableNameLabelWhereClauseFormatter extends React.Component {
         );
     }
 }
-
-VariableNameLabelWhereClauseFormatter.propTypes = {
-    classes: PropTypes.object.isRequired,
-    value: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    itemOid: PropTypes.string,
-    state: PropTypes.string,
-    hasVlm: PropTypes.bool,
-    mdv: PropTypes.object,
-    toggleVlmRow: PropTypes.func,
-};
 
 export default withStyles(VariableNameLabelWhereClauseFormatter, styles);

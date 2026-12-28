@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import TextField from '@mui/material/TextField';
 import { withStyles } from 'tss-react/mui';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
@@ -112,14 +111,5 @@ class SimpleInputEditor extends React.Component {
         );
     }
 }
-
-SimpleInputEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    options: PropTypes.object,
-    defaultValue: PropTypes.string.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-    label: PropTypes.string,
-    spellCheck: PropTypes.bool,
-};
 
 export default withStyles(SimpleInputEditor, styles);

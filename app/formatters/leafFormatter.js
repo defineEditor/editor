@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
 import { path, ipcRenderer } from 'platform';
 import store from 'store/index.js';
@@ -31,9 +30,5 @@ class LeafFormatter extends React.Component {
         );
     }
 }
-
-LeafFormatter.propTypes = {
-    leaf: PropTypes.object.isRequired,
-};
 
 export default LeafFormatter;

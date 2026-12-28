@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
@@ -74,12 +73,5 @@ class DatasetDomainEditorView extends React.Component {
         );
     }
 }
-
-DatasetDomainEditorView.propTypes = {
-    classes: PropTypes.object.isRequired,
-    domain: PropTypes.string.isRequired,
-    parentDomainDescription: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(DatasetDomainEditorView, styles);

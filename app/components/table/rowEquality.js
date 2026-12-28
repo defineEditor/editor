@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 
 // Whether a row would be shown in the same way. compare: functions for the properties for which
 // the whole value does not matter, (previousValue, nextValue, previousRow, nextRow) => boolean

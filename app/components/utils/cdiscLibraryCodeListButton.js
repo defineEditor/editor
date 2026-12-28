@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import Button from '@mui/material/Button';
 import Menu from '@mui/material/Menu';
@@ -95,11 +94,6 @@ const CdiscLibraryCodeListButton = (props) => {
             </Menu>
         </React.Fragment>
     );
-};
-
-CdiscLibraryCodeListButton.propTypes = {
-    codelist: PropTypes.string,
-    row: PropTypes.object.isRequired,
 };
 
 export default CdiscLibraryCodeListButton;

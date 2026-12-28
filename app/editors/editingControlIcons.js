@@ -14,7 +14,6 @@
 
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import SaveIcon from '@mui/icons-material/Save';
 import ClearIcon from '@mui/icons-material/Clear';
@@ -92,16 +91,6 @@ const EditingControlIcons = (props) => {
             </IconButton>
         </React.Fragment>
     );
-};
-
-EditingControlIcons.propTypes = {
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    helpId: PropTypes.string,
-    onComment: PropTypes.func,
-    onSort: PropTypes.func,
-    onAdd: PropTypes.func,
-    saveDisabled: PropTypes.bool,
 };
 
 export default EditingControlIcons;

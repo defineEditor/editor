@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Button from '@mui/material/Button';
@@ -24,6 +23,7 @@ import CdiscLibraryDataTypeButton from 'components/utils/cdiscLibraryDataTypeBut
 import CdiscLibraryCodeListButton from 'components/utils/cdiscLibraryCodeListButton.js';
 import CdiscLibraryVarAddOptions from 'components/utils/cdiscLibraryVarAddOptions.js';
 import { copyVariablesFromCdiscLibrary } from 'utils/copyUtils.js';
+import { DataStructure } from 'library/itemGroups.js';
 import handleSearchInTable from 'utils/handleSearchInTable.js';
 import { addVariables, openModal } from 'actions/index.js';
 
@@ -290,7 +290,7 @@ class ConnectedItemTable extends React.Component {
             layout = 4;
         } else if (itemGroup.type === 'SDTM Dataset') {
             layout = 1;
-        } else if (itemGroup.constructor && itemGroup.constructor.name === 'DataStructure') {
+        } else if (itemGroup instanceof DataStructure) {
             layout = 2;
         } else if (product.model === 'CDASH') {
             layout = 3;
@@ -588,21 +588,6 @@ class ConnectedItemTable extends React.Component {
         );
     }
 }
-
-ConnectedItemTable.propTypes = {
-    items: PropTypes.array.isRequired,
-    itemGroup: PropTypes.object.isRequired,
-    product: PropTypes.object.isRequired,
-    searchString: PropTypes.string.isRequired,
-    title: PropTypes.object.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-    setHeader: PropTypes.func.isRequired,
-    variableSet: PropTypes.string,
-    mdv: PropTypes.object,
-    stdCodeLists: PropTypes.object,
-    onClose: PropTypes.func,
-    position: PropTypes.number,
-};
 
 const ItemTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemTable);
 export default ItemTable;

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Prism from 'prismjs';
@@ -200,18 +199,6 @@ class ConnectedAnalysisResultTile extends React.Component {
         );
     }
 }
-
-ConnectedAnalysisResultTile.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-    analysisResultOid: PropTypes.string.isRequired,
-    resultDisplayOid: PropTypes.string.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    variableTabIndex: PropTypes.number,
-    showLineNumbersInCode: PropTypes.bool,
-    reviewComments: PropTypes.object.isRequired,
-};
 
 const AnalysisResultTile = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultTile);
 export default withStyles(AnalysisResultTile, styles);

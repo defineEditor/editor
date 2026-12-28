@@ -14,7 +14,6 @@
 
 import React, { useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
-import PropTypes from 'prop-types';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -201,11 +200,6 @@ const LoadFromXpt = (props) => {
             </DialogContent>
         </Dialog>
     );
-};
-
-LoadFromXpt.propTypes = {
-    onClose: PropTypes.func.isRequired,
-    onFinish: PropTypes.func.isRequired,
 };
 
 export default LoadFromXpt;

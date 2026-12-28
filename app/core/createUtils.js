@@ -39,7 +39,7 @@ export function createDocumentRef (data, options) {
                 for (let pdfPageAttr in pdfPageRef) {
                     if (pdfPageRef[pdfPageAttr]) {
                         // Capitalize first letter of an attribute
-                        let uccPdfPageAttr = pdfPageAttr.charAt(0).toUpperCase() + pdfPageAttr.substr(1);
+                        let uccPdfPageAttr = pdfPageAttr.charAt(0).toUpperCase() + pdfPageAttr.slice(1);
                         pdfPageRefObj['@' + uccPdfPageAttr] = pdfPageRef[pdfPageAttr];
                     }
                 }

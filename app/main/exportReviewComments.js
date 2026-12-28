@@ -15,9 +15,9 @@
 
 /* global fetch */
 import { dialog } from 'platform';
-import xlsx from 'xlsx-populate/browser/xlsx-populate-no-encryption.min.js';
 import templateFile from '../static/templates/reviewCommentsTemplate.xlsx?url';
 import { writeGrantedFile } from './grantedFiles.js';
+import { openWorkbook } from '../utils/xlsxFill.js';
 
 const panelLabels = {
     standards: 'Standards',
@@ -40,9 +40,9 @@ const saveReviewCommentsToFile = async (exportData, saveDialogResult) => {
         if (!response.ok) {
             throw new Error('Failed reading the review comments template');
         }
-        let workbook = await xlsx.fromDataAsync(new Uint8Array(await response.arrayBuffer()));
+        let workbook = await openWorkbook(new Uint8Array(await response.arrayBuffer()));
         let summary = [];
-        panels.forEach(panelId => {
+        for (const panelId of panels) {
             // Get summary
             if (exportData.hasOwnProperty(panelId)) {
                 summary.push([panelLabels[panelId], exportData[panelId].panelStats.count, exportData[panelId].panelStats.resolvedCount]);
@@ -52,19 +52,19 @@ const saveReviewCommentsToFile = async (exportData, saveDialogResult) => {
                 (comment.sourceParts.concat([comment.author, comment.text, comment.resolvedFlag]))
             );
             if (comments.length > 0) {
-                workbook.sheet(panelLabels[panelId]).cell('A2').value(comments);
+                await workbook.setValues(panelLabels[panelId], 'A2', comments);
             }
-        });
+        }
         // Handle All Comments
         let comments = exportData['allComments'].data.map(comment =>
             ([comment.id, comment.author, comment.text, comment.createdAt, comment.modifiedAt, comment.resolvedAt, comment.resolvedBy,
                 JSON.stringify(comment.reviewCommentOids), JSON.stringify(comment.sources)
             ])
         );
-        workbook.sheet('All Comments').cell('A2').value(comments);
+        await workbook.setValues('All Comments', 'A2', comments);
 
-        workbook.sheet('Summary').cell('A3').value(summary);
-        const data = await workbook.outputAsync({ type: 'uint8array' });
+        await workbook.setValues('Summary', 'A3', summary);
+        const data = await workbook.toUint8Array();
         await writeGrantedFile(filePath, data, { title: 'Export Review Comments' });
     }
 };

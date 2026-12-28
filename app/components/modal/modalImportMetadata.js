@@ -16,7 +16,7 @@ import React, { useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { useDispatch, useSelector } from 'react-redux';
 import { clipboard } from 'platform';
-import csv2json from 'csvtojson';
+import { parseCsv } from 'utils/csv.js';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
@@ -31,7 +31,8 @@ import Tooltip from '@mui/material/Tooltip';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
-import { FaRegCopy as CopyIcon, FaRegClipboard as PasteIcon } from 'react-icons/fa';
+import CopyIcon from '@mui/icons-material/ContentCopy';
+import PasteIcon from '@mui/icons-material/ContentPaste';
 import InternalHelp from 'components/utils/internalHelp.js';
 import LoadFromXpt from 'components/utils/loadFromXpt.js';
 import LoadFromDefine from 'components/utils/loadFromDefine.js';
@@ -167,25 +168,11 @@ const convertLayout = async (data, layout, newLayout, options) => {
             return newLayout === 'table' ? [] : '';
         } else if (['csv', 'excel'].includes(layout)) {
             const delimiter = layout === 'csv' ? ',' : '\t';
-            let jsonData = await csv2json({ delimiter, trim: options.trimValues }).fromString(data);
+            const jsonData = parseCsv(data, { delimiter, trim: options.trimValues });
             if (jsonData.length === 0) {
                 // Did not convert
                 throw new Error('Failed to convert');
             }
-            // If column name is blank, it will be named field\d+, remove such attributes
-            jsonData = jsonData.map(row => {
-                if (Object.keys(row).filter(attr => /^field\d+$/.test(attr))) {
-                    let updatedRow = { ...row };
-                    Object.keys(updatedRow).forEach(attr => {
-                        if (/^field\d+$/.test(attr)) {
-                            delete updatedRow[attr];
-                        }
-                    });
-                    return updatedRow;
-                } else {
-                    return row;
-                }
-            });
             if (newLayout === 'table') {
                 return jsonData;
             } else {

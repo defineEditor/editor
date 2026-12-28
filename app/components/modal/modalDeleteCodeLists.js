@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -199,14 +198,6 @@ class ConnectedModalDeleteCodeLists extends React.Component {
         );
     }
 }
-
-ConnectedModalDeleteCodeLists.propTypes = {
-    classes: PropTypes.object.isRequired,
-    codeLists: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    mdv: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalDeleteCodeLists = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalDeleteCodeLists);
 export default withStyles(ModalDeleteCodeLists, styles);

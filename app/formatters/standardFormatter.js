@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
@@ -97,13 +96,5 @@ class StandardFormatter extends React.Component {
         );
     }
 }
-
-StandardFormatter.propTypes = {
-    standards: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onEdit: PropTypes.func.isRequired,
-    hasArm: PropTypes.bool.isRequired,
-    onComment: PropTypes.func,
-};
 
 export default withStyles(StandardFormatter, styles);

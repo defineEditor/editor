@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import GeneralTable from 'components/utils/generalTable.js';
 
 const MetadataImportTableView = (props) => {
@@ -39,10 +38,6 @@ const MetadataImportTableView = (props) => {
             initialRowsPerPage={100}
         />
     );
-};
-
-MetadataImportTableView.propTypes = {
-    data: PropTypes.array.isRequired,
 };
 
 export default MetadataImportTableView;

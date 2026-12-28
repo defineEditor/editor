@@ -14,7 +14,6 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
 import Prism from 'prismjs';
 import { path, ipcRenderer } from 'platform';
 import store from 'store/index.js';
@@ -270,13 +269,6 @@ class ConnectedAnalysisResultTable extends React.Component {
     }
 }
 
-ConnectedAnalysisResultTable.propTypes = {
-    resultDisplays: PropTypes.object.isRequired,
-    resultDisplayOid: PropTypes.string.isRequired,
-    leafs: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-    openModal: PropTypes.func.isRequired,
-};
 ConnectedAnalysisResultTable.displayName = 'AnalysisResultTable';
 
 const AnalysisResultTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultTable);

@@ -13,15 +13,17 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 import Snackbar from '@mui/material/Snackbar';
 import SnackbarContent from '@mui/material/SnackbarContent';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
+import CheekyText from 'components/utils/cheekyText.js';
+import { savedTexts } from 'constants/cheekyTexts.js';
 import {
     closeSnackbar,
 } from 'actions/index.js';
@@ -99,6 +101,11 @@ class ConnectedSnackbarRoot extends React.Component {
                             <span id="client-snackbar" className={classes.message}>
                                 <Icon className={classes.icon} />
                                 {snackbar.message}
+                                {snackbar.type === 'success' && (
+                                    <Box component='span' sx={{ ml: 1.5, fontStyle: 'italic', '&:empty': { display: 'none' } }}>
+                                        <CheekyText key={snackbar.message} texts={savedTexts}/>
+                                    </Box>
+                                )}
                             </span>
                         }
                         className={classes[snackbar.type]}
@@ -108,11 +115,6 @@ class ConnectedSnackbarRoot extends React.Component {
         }
     }
 }
-
-ConnectedSnackbarRoot.propTypes = {
-    snackbar: PropTypes.object.isRequired,
-    closeSnackbar: PropTypes.func.isRequired,
-};
 
 const SnackbarRoot = connect(mapStateToProps, mapDispatchToProps)(ConnectedSnackbarRoot);
 export default withStyles(SnackbarRoot, styles);

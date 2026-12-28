@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Grid from '@mui/material/Grid';
@@ -139,14 +138,6 @@ class AddResultDisplaySimpleConnected extends React.Component {
         );
     }
 }
-
-AddResultDisplaySimpleConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    resultDisplays: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    onClose: PropTypes.func.isRequired,
-};
 
 const AddResultDisplaySimple = connect(mapStateToProps, mapDispatchToProps)(AddResultDisplaySimpleConnected);
 export default withStyles(AddResultDisplaySimple, styles);

@@ -14,11 +14,10 @@
 
 import React, { useState, useContext, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import Fab from '@mui/material/Fab';
 import Tooltip from '@mui/material/Tooltip';
-import { FaCodeBranch } from 'react-icons/fa';
+import AccountTree from '@mui/icons-material/AccountTree';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import ListSubheader from '@mui/material/ListSubheader';
@@ -30,9 +29,6 @@ const getButtonStyles = makeStyles()(theme => ({
     fab: {
         marginTop: '4px',
         marginLeft: theme.spacing(1),
-    },
-    icon: {
-        height: '20px',
     },
 }));
 
@@ -121,7 +117,7 @@ const DependencyMenu = (props) => {
                         color='default'
                         disabled={productLoaded === true && optionsNum === 0}
                     >
-                        <FaCodeBranch className={classes.icon}/>
+                        <AccountTree/>
                     </Fab>
                 </span>
             </Tooltip>
@@ -146,11 +142,6 @@ const DependencyMenu = (props) => {
             </Menu>
         </React.Fragment>
     );
-};
-
-DependencyMenu.propTypes = {
-    productId: PropTypes.string,
-    mountPoint: PropTypes.string.isRequired,
 };
 
 export default DependencyMenu;

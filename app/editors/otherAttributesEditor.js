@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { path, ipcRenderer } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
@@ -134,14 +133,5 @@ class OtherAttributesEditor extends React.Component {
         );
     }
 }
-
-OtherAttributesEditor.propTypes = {
-    otherAttrs: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    onHelp: PropTypes.func,
-    onComment: PropTypes.func,
-};
 
 export default withStyles(OtherAttributesEditor, styles);

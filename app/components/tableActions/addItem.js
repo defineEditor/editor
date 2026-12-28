@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import AppBar from '@mui/material/AppBar';
@@ -289,21 +288,6 @@ class AddItemConnected extends React.Component {
         );
     }
 }
-
-AddItemConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    classTypes: PropTypes.object.isRequired,
-    enableCdiscLibrary: PropTypes.bool.isRequired,
-    editorTab: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    defineVersion: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    currentTab: PropTypes.number.isRequired,
-    onClose: PropTypes.func.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    addItemChangeTab: PropTypes.func.isRequired,
-};
 
 const AddItem = connect(mapStateToProps, mapDispatchToProps)(AddItemConnected);
 export default withStyles(AddItem, styles);

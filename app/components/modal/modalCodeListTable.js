@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React, { useState, useContext, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -169,11 +168,11 @@ const ModalCodeListTable = (props) => {
 
         if (props.itemInfo) {
             // Need to load codelist from the CDISC Library
-            delete globalThis.libraryError;
+            delete cl.coreObject.lastError;
             setFailed(false);
             loadFromCdiscLibrary(props.itemInfo).catch(() => {
                 setFailed(true);
-                showLibraryError('Could not load the codelist from the CDISC Library');
+                showLibraryError('Could not load the codelist from the CDISC Library', cl.coreObject);
             });
         } else {
             let codeLists;
@@ -276,12 +275,6 @@ const ModalCodeListTable = (props) => {
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalCodeListTable.propTypes = {
-    codeListOid: PropTypes.string,
-    type: PropTypes.string.isRequired,
-    stdCodeListOid: PropTypes.string,
 };
 
 export default ModalCodeListTable;

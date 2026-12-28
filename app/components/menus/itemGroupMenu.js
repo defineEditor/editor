@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -226,18 +225,6 @@ class ConnectedItemGroupMenu extends React.Component {
         );
     }
 }
-
-ConnectedItemGroupMenu.propTypes = {
-    itemGroupMenuParams: PropTypes.object.isRequired,
-    itemGroups: PropTypes.object.isRequired,
-    onAddDataset: PropTypes.func.isRequired,
-    addItemGroups: PropTypes.func.isRequired,
-    updateCopyBuffer: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    reviewMode: PropTypes.bool,
-    variableTabIndex: PropTypes.number,
-    buffer: PropTypes.object,
-};
 
 const ItemGroupMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemGroupMenu);
 export default ItemGroupMenu;

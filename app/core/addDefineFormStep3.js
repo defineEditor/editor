@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
@@ -203,17 +202,5 @@ class AddDefineFormStep3 extends React.Component {
       );
   }
 }
-
-AddDefineFormStep3.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defineData: PropTypes.object.isRequired,
-    name: PropTypes.string,
-    defineCreationMethod: PropTypes.string.isRequired,
-    study: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    onNext: PropTypes.func.isRequired,
-    onBack: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired
-};
 
 export default withStyles(AddDefineFormStep3, styles);

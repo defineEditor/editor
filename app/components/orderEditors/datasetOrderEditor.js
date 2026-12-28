@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { updateItemGroupOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -61,14 +60,6 @@ class DatasetOrderEditorConnected extends React.Component {
         );
     }
 }
-
-DatasetOrderEditorConnected.propTypes = {
-    itemGroupOrder: PropTypes.array.isRequired,
-    itemGroups: PropTypes.object.isRequired,
-    classTypes: PropTypes.object.isRequired,
-    model: PropTypes.string.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const DatasetOrderEditor = connect(mapStateToProps, mapDispatchToProps)(DatasetOrderEditorConnected);
 export default DatasetOrderEditor;

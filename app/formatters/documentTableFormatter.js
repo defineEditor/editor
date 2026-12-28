@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { path, ipcRenderer } from 'platform';
 import Paper from '@mui/material/Paper';
@@ -100,16 +99,5 @@ class DocumentTableFormatter extends React.Component {
         );
     }
 }
-
-DocumentTableFormatter.propTypes = {
-    leafs: PropTypes.object.isRequired,
-    leafOrder: PropTypes.array.isRequired,
-    documentTypes: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onEdit: PropTypes.func.isRequired,
-    pathToDefine: PropTypes.string,
-    pdfViewer: PropTypes.string,
-    onComment: PropTypes.func,
-};
 
 export default withStyles(DocumentTableFormatter, styles);

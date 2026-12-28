@@ -14,7 +14,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
 import Grid from '@mui/material/Grid';
@@ -33,7 +32,8 @@ import ListItemText from '@mui/material/ListItemText';
 import ForwardIcon from '@mui/icons-material/Forward';
 import ClearIcon from '@mui/icons-material/Clear';
 import FilterListIcon from '@mui/icons-material/FilterList';
-import { FaAngleDoubleDown, FaAngleDoubleUp } from 'react-icons/fa';
+import UnfoldLess from '@mui/icons-material/UnfoldLess';
+import UnfoldMore from '@mui/icons-material/UnfoldMore';
 import OpenInBrowserIcon from '@mui/icons-material/OpenInBrowser';
 import {
     changePage,
@@ -168,10 +168,6 @@ const DefineDetails = (props) => {
     );
 };
 
-DefineDetails.propTypes = {
-    details: PropTypes.object.isRequired,
-};
-
 const fillExpanded = (studies, defines, value) => {
     let result = { studies: {}, defines: {}, details: {} };
     studies.forEach(study => {
@@ -271,7 +267,7 @@ const StudySearchResultsTable = (props) => {
                             onClick={toggleExpand}
                             className={classes.expandFab}
                         >
-                            { isAllExpanded ? (<FaAngleDoubleUp/>) : (<FaAngleDoubleDown/>) }
+                            { isAllExpanded ? (<UnfoldLess/>) : (<UnfoldMore/>) }
                         </Fab>
                     </Tooltip>
                 </Grid>
@@ -341,11 +337,6 @@ const StudySearchResultsTable = (props) => {
             ))}
         </div>
     );
-};
-
-StudySearchResultsTable.propTypes = {
-    matchedStudies: PropTypes.object.isRequired,
-    handleClose: PropTypes.func.isRequired,
 };
 
 export default StudySearchResultsTable;

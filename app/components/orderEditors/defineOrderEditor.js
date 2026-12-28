@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import { updateDefineOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -41,11 +40,6 @@ const DefineOrderEditor = (props) => {
             noButton
         />
     );
-};
-
-DefineOrderEditor.propTypes = {
-    studyId: PropTypes.string.isRequired,
-    onCancel: PropTypes.func.isRequired,
 };
 
 export default DefineOrderEditor;

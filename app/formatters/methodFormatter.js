@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
@@ -67,11 +66,5 @@ class MethodFormatter extends React.Component {
         );
     }
 }
-
-MethodFormatter.propTypes = {
-    method: PropTypes.object.isRequired,
-    mdv: PropTypes.object,
-    hideName: PropTypes.bool,
-};
 
 export default withStyles(MethodFormatter, styles);

@@ -13,9 +13,8 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
@@ -449,21 +448,6 @@ class ConnectedMethodEditor extends React.Component {
         );
     }
 }
-
-ConnectedMethodEditor.propTypes = {
-    method: PropTypes.oneOfType([
-        PropTypes.object,
-        PropTypes.oneOf(['']),
-    ]),
-    mdv: PropTypes.object.isRequired,
-    leafs: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-    methods: PropTypes.object.isRequired,
-    fullName: PropTypes.string,
-    onUpdate: PropTypes.func,
-    stateless: PropTypes.bool,
-    textInstantProcessing: PropTypes.bool,
-};
 
 const MethodEditor = connect(mapStateToProps)(ConnectedMethodEditor);
 export default withStyles(MethodEditor, styles);

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Grid from '@mui/material/Grid';
@@ -136,15 +135,6 @@ class AddDatasetEditorConnected extends React.Component {
         );
     }
 }
-
-AddDatasetEditorConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    model: PropTypes.string.isRequired,
-    itemGroupOids: PropTypes.array.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    disabled: PropTypes.bool,
-};
 
 const AddDatasetEditor = connect(mapStateToProps, mapDispatchToProps)(AddDatasetEditorConnected);
 export default withStyles(AddDatasetEditor, styles);

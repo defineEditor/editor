@@ -24,8 +24,8 @@ import {
     DEL_DUPLICATEMETHODS,
 } from 'constants/action-types';
 import { Method, TranslatedText } from 'core/defineStructure.js';
-import deepEqual from 'fast-deep-equal';
-import clone from 'clone';
+import deepEqual from 'utils/equal.js';
+import clone from 'utils/clone.js';
 
 const addMethod = (state, action) => {
     // Check if the item to which method is attached is already referenced

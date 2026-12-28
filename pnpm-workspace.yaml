@@ -6,9 +6,3 @@ peerDependencyRules:
   allowedVersions:
     # run on ESLint 10 through @eslint/compat (eslint.config.mjs)
     eslint-plugin-react>eslint: '10'
-patchedDependencies:
-  # SAS missing values are not 0, and the blanks which fill up a file are not observations
-  xport-js@0.1.4: patches/xport-js@0.1.4.patch
-overrides:
-  # not used: vite.config.mjs replaces it with app/platform/requestShim.js
-  cla-wrapper>request: '-'

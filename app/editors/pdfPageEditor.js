@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import ClearIcon from '@mui/icons-material/Clear';
 import Grid from '@mui/material/Grid';
@@ -203,11 +202,5 @@ class PdfPageEditor extends React.Component {
         );
     }
 }
-
-PdfPageEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    value: PropTypes.object.isRequired,
-    handleChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(PdfPageEditor, styles);

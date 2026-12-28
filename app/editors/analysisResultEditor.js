@@ -13,12 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
-import deepEqual from 'fast-deep-equal';
-import clone from 'clone';
-import classNames from 'classnames';
+import deepEqual from 'utils/equal.js';
+import clone from 'utils/clone.js';
+import classNames from 'utils/classNames.js';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
@@ -517,12 +516,6 @@ class ConnectedAnalysisResultEditor extends React.Component {
         );
     }
 }
-
-ConnectedAnalysisResultEditor.propTypes = {
-    analysisResultOid: PropTypes.string.isRequired,
-    classes: PropTypes.object.isRequired,
-    onUpdateFinished: PropTypes.func.isRequired,
-};
 
 const AnalysisResultEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultEditor);
 export default withStyles(AnalysisResultEditor, styles);

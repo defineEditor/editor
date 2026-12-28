@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { updateCodedValueOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -61,12 +60,6 @@ class CodedValueOrderEditorConnected extends React.Component {
         );
     }
 }
-
-CodedValueOrderEditorConnected.propTypes = {
-    itemOrder: PropTypes.array.isRequired,
-    items: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const CodedValueOrderEditor = connect(mapStateToProps, mapDispatchToProps)(CodedValueOrderEditorConnected);
 export default CodedValueOrderEditor;

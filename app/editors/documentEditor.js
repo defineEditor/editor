@@ -13,8 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import clone from 'clone';
-import PropTypes from 'prop-types';
+import clone from 'utils/clone.js';
 import IconButton from '@mui/material/IconButton';
 import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import PictureAsPdf from '@mui/icons-material/PictureAsPdf';
@@ -165,10 +164,5 @@ class DocumentEditor extends React.Component {
         );
     }
 }
-
-DocumentEditor.propTypes = {
-    parentObj: PropTypes.object.isRequired,
-    leafs: PropTypes.object.isRequired,
-};
 
 export default withStyles(DocumentEditor, styles);

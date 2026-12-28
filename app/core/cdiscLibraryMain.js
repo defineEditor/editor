@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import CdiscLibraryProducts from 'components/cdiscLibrary/products.js';
@@ -83,13 +82,6 @@ const CdiscLibraryMain = (props) => {
             )}
         </div>
     );
-};
-
-CdiscLibraryMain.propTypes = {
-    mountPoint: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    onClose: PropTypes.func,
-    position: PropTypes.number,
 };
 
 export default CdiscLibraryMain;

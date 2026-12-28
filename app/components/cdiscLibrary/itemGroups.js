@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
@@ -145,7 +144,7 @@ class ConnectedItemGroups extends React.Component {
         if (this.loadingId === productId) return;
         this.loadingId = productId;
         let cl = this.context.cdiscLibrary;
-        delete globalThis.libraryError;
+        delete cl.coreObject.lastError;
         try {
             let product = await cl.getFullProduct(productId);
             await this.updateState(product);
@@ -153,7 +152,7 @@ class ConnectedItemGroups extends React.Component {
             // A partially loaded product must not stay in the library
             cl.reset();
             this.setState({ failed: true });
-            showLibraryError('Could not load the product from the CDISC Library');
+            showLibraryError('Could not load the product from the CDISC Library', cl.coreObject);
         }
         this.loadingId = undefined;
     }
@@ -614,16 +613,6 @@ Verify that the correct values are used.
     }
 }
 
-ConnectedItemGroups.propTypes = {
-    productId: PropTypes.string.isRequired,
-    productName: PropTypes.string.isRequired,
-    gridView: PropTypes.bool.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-    mdv: PropTypes.object,
-    stdConstants: PropTypes.object,
-    onClose: PropTypes.func,
-};
 ConnectedItemGroups.displayName = 'ItemGroups';
 
 const ItemGroups = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemGroups);

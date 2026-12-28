@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import IconButton from '@mui/material/IconButton';
@@ -164,13 +163,6 @@ class ConnectedArmProgrammingCodeView extends React.Component {
         );
     }
 }
-
-ConnectedArmProgrammingCodeView.propTypes = {
-    programmingCode: PropTypes.object,
-    leafs: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 const ArmProgrammingCodeView = connect(mapStateToProps)(ConnectedArmProgrammingCodeView);
 export default withStyles(ArmProgrammingCodeView, styles);

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Grid from '@mui/material/Grid';
@@ -165,16 +164,6 @@ class AddVariableSimpleConnected extends React.Component {
         );
     }
 }
-
-AddVariableSimpleConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    itemGroupOid: PropTypes.string.isRequired,
-    itemDefs: PropTypes.object.isRequired,
-    itemGroups: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    onClose: PropTypes.func.isRequired,
-};
 
 const AddVariableSimple = connect(mapStateToProps, mapDispatchToProps)(AddVariableSimpleConnected);
 export default withStyles(AddVariableSimple, styles);

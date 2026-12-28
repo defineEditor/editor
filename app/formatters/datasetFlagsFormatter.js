@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft';
@@ -56,10 +55,5 @@ class datasetFlagsFormatter extends React.Component {
         );
     }
 }
-
-datasetFlagsFormatter.propTypes = {
-    value: PropTypes.object,
-    defineVersion: PropTypes.string.isRequired,
-};
 
 export default withStyles(datasetFlagsFormatter, styles);

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
 import Menu from '@mui/material/Menu';
@@ -22,7 +21,8 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import DeleteIcon from '@mui/icons-material/Delete';
 import LowPriority from '@mui/icons-material/LowPriority';
-import { FaFileExport, FaFileImport } from 'react-icons/fa';
+import FileDownload from '@mui/icons-material/FileDownload';
+import FileUpload from '@mui/icons-material/FileUpload';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import Divider from '@mui/material/Divider';
@@ -155,13 +155,13 @@ class ConnectedStudyMenu extends React.Component {
                     <Divider/>
                     <MenuItem key='Export' onClick={this.export} disabled={this.props.study.defineIds && this.props.study.defineIds.length === 0}>
                         <ListItemIcon>
-                            <FaFileExport />
+                            <FileUpload />
                         </ListItemIcon>
                         <ListItemText primary="Export" />
                     </MenuItem>
                     <MenuItem key='Import' onClick={this.import}>
                         <ListItemIcon>
-                            <FaFileImport />
+                            <FileDownload />
                         </ListItemIcon>
                         <ListItemText primary="Import" />
                     </MenuItem>
@@ -190,15 +190,6 @@ class ConnectedStudyMenu extends React.Component {
         );
     }
 }
-
-ConnectedStudyMenu.propTypes = {
-    defines: PropTypes.object.isRequired,
-    anchorEl: PropTypes.object.isRequired,
-    openModal: PropTypes.func.isRequired,
-    toggleAddDefineForm: PropTypes.func.isRequired,
-    toggleEditMode: PropTypes.func.isRequired,
-    study: PropTypes.object.isRequired,
-};
 
 const StudyMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedStudyMenu);
 export default StudyMenu;

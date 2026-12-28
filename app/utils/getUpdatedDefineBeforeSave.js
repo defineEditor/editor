@@ -14,7 +14,7 @@
 import { appInfo } from 'platform';
 import store from 'store/index.js';
 import { getMaxLength } from 'utils/defineStructureUtils.js';
-import { ActionCreators } from 'redux-undo';
+import { ActionCreators } from 'store/undoable.js';
 import getItemGroupsRelatedOids from 'utils/getItemGroupsRelatedOids.js';
 import {
     deleteItemGroupsNoHistory,

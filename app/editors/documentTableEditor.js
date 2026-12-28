@@ -13,11 +13,10 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import { path, ipcRenderer } from 'platform';
 import { withStyles } from 'tss-react/mui';
-import classNames from 'classnames';
+import classNames from 'utils/classNames.js';
 import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
@@ -32,7 +31,7 @@ import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import FolderOpen from '@mui/icons-material/FolderOpen';
 import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
-import { FaCopy as CopyIcon } from 'react-icons/fa';
+import CopyIcon from '@mui/icons-material/ContentCopy';
 import { Leaf } from 'core/defineStructure.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
 import getSelectionList from 'utils/getSelectionList.js';
@@ -316,17 +315,5 @@ class DocumentTableEditor extends React.Component {
         );
     }
 }
-
-DocumentTableEditor.propTypes = {
-    leafs: PropTypes.object.isRequired,
-    leafOrder: PropTypes.array.isRequired,
-    documentTypes: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    pathToDefine: PropTypes.string,
-    onHelp: PropTypes.func,
-    onComment: PropTypes.func,
-};
 
 export default withStyles(DocumentTableEditor, styles);

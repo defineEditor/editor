@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import GroupTabDrawer from 'components/utils/groupTabDrawer.js';
@@ -252,16 +251,6 @@ class ConnectedGroupTab extends React.Component {
         );
     }
 }
-
-ConnectedGroupTab.propTypes = {
-    classes: PropTypes.object.isRequired,
-    groups: PropTypes.object.isRequired,
-    groupOrder: PropTypes.array.isRequired,
-    groupOid: PropTypes.string,
-    groupClass: PropTypes.string.isRequired,
-    openModal: PropTypes.func.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-};
 
 const GroupTab = connect(mapStateToProps, mapDispatchToProps)(ConnectedGroupTab);
 export default withStyles(GroupTab, styles);

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -59,7 +58,7 @@ class ConnectedModalQuitApplication extends React.Component {
         this.props.closeModal({ type: this.props.type });
         let diff = this.props.updatedSettings;
         if (diff.cdiscLibrary) {
-            // If password was changed, it is encrypted by the updateCdiscLibrarySettings
+            // If apiKey was changed, it is encrypted by the updateCdiscLibrarySettings
             diff.cdiscLibrary = updateCdiscLibrarySettings(diff.cdiscLibrary, this.props.settings.cdiscLibrary, this.context);
         }
         this.props.updateSettings(diff);
@@ -110,15 +109,6 @@ class ConnectedModalQuitApplication extends React.Component {
         );
     }
 }
-
-ConnectedModalQuitApplication.propTypes = {
-    classes: PropTypes.object.isRequired,
-    updateSettings: PropTypes.func.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    updatedSettings: PropTypes.object.isRequired,
-    settings: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalQuitApplication = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalQuitApplication);
 export default withStyles(ModalQuitApplication, styles);

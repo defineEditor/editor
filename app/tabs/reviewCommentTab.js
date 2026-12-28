@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { ipcRenderer, shortcutLabel } from 'platform';
@@ -26,7 +25,10 @@ import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
 import Accordion from '@mui/material/Accordion';
-import { FaArrowCircleRight as GoToSourceIcon, FaCheck, FaTimes, FaFileDownload } from 'react-icons/fa';
+import GoToSourceIcon from '@mui/icons-material/ArrowCircleRight';
+import Check from '@mui/icons-material/Check';
+import Close from '@mui/icons-material/Close';
+import FileDownload from '@mui/icons-material/FileDownload';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -80,9 +82,6 @@ const styles = theme => ({
     },
     exportComments: {
         transform: 'translate(0, -5%)',
-    },
-    exportIcon: {
-        height: '20px',
     },
 });
 
@@ -470,7 +469,7 @@ class ConnectedReviewCommentTab extends React.Component {
                                         onClick={this.toggleResolve(row.id)}
                                         className={classes.icon}
                                         disabled={this.props.windowType === 'reviewWindow'}>
-                                        {row.resolved ? <FaTimes/> : <FaCheck/>}
+                                        {row.resolved ? <Close/> : <Check/>}
                                     </IconButton>
                                 </Tooltip>
                             </CustomTableCell>
@@ -521,7 +520,7 @@ class ConnectedReviewCommentTab extends React.Component {
                                         onClick={ this.exportReviewComments }
                                         className={this.props.classes.exportComments}
                                     >
-                                        <FaFileDownload className={this.props.classes.exportIcon}/>
+                                        <FileDownload/>
                                     </Fab>
                                 </Tooltip>
                             </Grid>
@@ -573,21 +572,6 @@ class ConnectedReviewCommentTab extends React.Component {
     }
 }
 
-ConnectedReviewCommentTab.propTypes = {
-    defineVersion: PropTypes.string.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    odm: PropTypes.object.isRequired,
-    author: PropTypes.string.isRequired,
-    openModal: PropTypes.func.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    changeTab: PropTypes.func.isRequired,
-    toggleResolveComment: PropTypes.func.isRequired,
-    toggleReviewCommentPanels: PropTypes.func.isRequired,
-    toggleReviewCommentShowResolved: PropTypes.func.isRequired,
-    windowType: PropTypes.string,
-    removeHtmlTagsInCommentsExport: PropTypes.bool,
-};
 ConnectedReviewCommentTab.displayName = 'ReviewCommentTab';
 
 const ReviewCommentTab = connect(mapStateToProps, mapDispatchToProps)(ConnectedReviewCommentTab);

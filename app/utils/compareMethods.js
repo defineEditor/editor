@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 
 // Context and value only: a blank field may be either missing or an empty string
 const getFormalExpressions = method => (method.formalExpressions || []).map(({ context, value }) => (

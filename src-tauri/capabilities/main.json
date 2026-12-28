@@ -44,7 +44,6 @@
     "fs:allow-read-dir",
     "fs:allow-open",
     "fs:allow-read",
-    "fs:allow-seek",
     {
       "identifier": "fs:scope",
       "allow": [{ "path": "$APPDATA" }, { "path": "$APPDATA/**" }]

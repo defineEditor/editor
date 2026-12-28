@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -295,22 +294,6 @@ class ConnectedAddDefineForm extends React.Component {
         );
     }
 }
-
-ConnectedAddDefineForm.propTypes = {
-    classes: PropTypes.object.isRequired,
-    standardNames: PropTypes.object.isRequired,
-    study: PropTypes.object.isRequired,
-    studies: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    settings: PropTypes.object.isRequired,
-    controlledTerminology: PropTypes.object.isRequired,
-    defineForm: PropTypes.bool.isRequired,
-    toggleAddDefineForm: PropTypes.func.isRequired,
-    removeTrailingSpaces: PropTypes.bool,
-    pathToLastFile: PropTypes.string,
-    updateMainUi: PropTypes.func.isRequired,
-    createdDefineId: PropTypes.string,
-};
 
 const AddDefineForm = connect(mapStateToProps, mapDispatchToProps)(
     ConnectedAddDefineForm

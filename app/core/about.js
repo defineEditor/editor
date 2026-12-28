@@ -22,6 +22,8 @@ import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
+import CheekyText from 'components/utils/cheekyText.js';
+import { slogans } from 'constants/cheekyTexts.js';
 import NavigationBar from 'core/navigationBar.js';
 
 const useAboutStyles = makeStyles()(theme => ({
@@ -69,7 +71,7 @@ const openLink = (event) => {
 };
 
 const openDownloads = () => {
-    shell.openExternal('http://defineeditor.com/downloads');
+    shell.openExternal('https://github.com/defineEditor/editor/releases');
 };
 
 const About = () => {
@@ -99,6 +101,9 @@ const About = () => {
                         <a onClick={openLink} href={releaseNotesLink}>
                             release notes
                         </a> for the list of changes.
+                    </Typography>
+                    <Typography variant='h5' align='center' color='secondary' gutterBottom>
+                        <CheekyText texts={slogans}/>
                     </Typography>
                     <Typography variant='h6' align='center' color='textPrimary' sx={{
                         marginBottom: "16px"
@@ -130,11 +135,11 @@ const About = () => {
                                             WhatsApp
                                         </a>
                                         <br/>
-                                        <a onClick={openLink} href='http://defineeditor.com'>
+                                        <a onClick={openLink} href='https://defineeditor.com'>
                                             Website
                                         </a>
                                         <br/>
-                                        <a onClick={openLink} href='https://twitter.com/defineeditor'>
+                                        <a onClick={openLink} href='https://x.com/defineeditor'>
                                             Twitter
                                         </a>
                                         <br/>
@@ -182,8 +187,12 @@ const About = () => {
                                     <Typography variant='body1' sx={{
                                         marginBottom: "16px"
                                     }}>
+                                        <a onClick={openLink} href='https://github.com/tomhub/editor_revival'>
+                                            GitHub (this version)
+                                        </a>
+                                        <br/>
                                         <a onClick={openLink} href='https://github.com/defineEditor'>
-                                            GitHub
+                                            GitHub (original project)
                                         </a>
                                         <br/>
                                         <a onClick={openLink} href='https://trello.com/b/h3bjgZNk'>

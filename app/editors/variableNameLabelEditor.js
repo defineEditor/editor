@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
@@ -93,13 +92,5 @@ class VariableNameLabelEditor extends React.Component {
         );
     }
 }
-
-VariableNameLabelEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    handleChange: PropTypes.func.isRequired,
-    name: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
-    vlm: PropTypes.bool,
-};
 
 export default withStyles(VariableNameLabelEditor, styles);

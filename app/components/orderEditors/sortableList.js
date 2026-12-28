@@ -17,8 +17,7 @@
 // Tab key: the arrows, Home and End move between its items
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import PropTypes from 'prop-types';
-import classNames from 'classnames';
+import classNames from 'utils/classNames.js';
 import {
     closestCenter,
     DndContext,
@@ -66,19 +65,6 @@ const Item = memo(function Item(props) {
     );
 });
 
-Item.propTypes = {
-    setNodeRef: PropTypes.func.isRequired,
-    attributes: PropTypes.object.isRequired,
-    listeners: PropTypes.object,
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    onFocus: PropTypes.func.isRequired,
-    name: PropTypes.node,
-    className: PropTypes.string,
-    transform: PropTypes.string,
-    transition: PropTypes.string,
-    hidden: PropTypes.bool.isRequired,
-};
-
 // they stay list items: buttons would get the pointer cursor
 const tabStop = { role: 'listitem', tabIndex: 0 };
 const skipped = { role: 'listitem', tabIndex: -1 };
@@ -103,14 +89,6 @@ const SortableItem = ({ id, isTabStop, onFocus, name, className }) => {
             hidden={isDragging}
         />
     );
-};
-
-SortableItem.propTypes = {
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    isTabStop: PropTypes.bool.isRequired,
-    onFocus: PropTypes.func.isRequired,
-    name: PropTypes.node,
-    className: PropTypes.string,
 };
 
 // The dialog around the list stops the propagation of Escape, so that it would not reach the drag:
@@ -224,14 +202,6 @@ const SortableList = ({ items, onChange, vertical, className, itemClass }) => {
             )}
         </DndContext>
     );
-};
-
-SortableList.propTypes = {
-    items: PropTypes.array.isRequired,
-    onChange: PropTypes.func.isRequired,
-    vertical: PropTypes.bool,
-    className: PropTypes.string,
-    itemClass: PropTypes.string,
 };
 
 export default SortableList;

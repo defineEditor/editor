@@ -13,12 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import DataTable from 'components/table/dataTable.js';
-import clone from 'clone';
-import deepEqual from 'fast-deep-equal';
+import clone from 'utils/clone.js';
+import deepEqual from 'utils/equal.js';
 import Grid from '@mui/material/Grid';
 import Fab from '@mui/material/Fab';
 import Button from '@mui/material/Button';
@@ -536,19 +535,6 @@ class ConnectedDatasetTable extends React.Component {
     }
 }
 
-ConnectedDatasetTable.propTypes = {
-    itemGroups: PropTypes.object.isRequired,
-    itemDefs: PropTypes.object.isRequired,
-    comments: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    itemGroupOrder: PropTypes.array.isRequired,
-    tabs: PropTypes.object.isRequired,
-    classTypes: PropTypes.object.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-    showRowSelect: PropTypes.bool,
-    openModal: PropTypes.func.isRequired,
-};
 ConnectedDatasetTable.displayName = 'datasetTable';
 
 const DatasetTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedDatasetTable);

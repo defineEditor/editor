@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import Table from '@mui/material/Table';
@@ -492,17 +491,6 @@ class AddResultDisplayFromDefineConnected extends React.Component {
         );
     }
 }
-
-AddResultDisplayFromDefineConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    sourceMdv: PropTypes.object.isRequired,
-    sameDefine: PropTypes.bool.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    sourceDefineId: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    onClose: PropTypes.func.isRequired,
-};
 
 const addResultDisplayFromDefine = connect(mapStateToProps, mapDispatchToProps)(
     AddResultDisplayFromDefineConnected

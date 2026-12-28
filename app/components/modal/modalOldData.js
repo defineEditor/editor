@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
@@ -118,17 +117,6 @@ const ModalOldData = ({ type, summary, atStart }) => {
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalOldData.propTypes = {
-    type: PropTypes.string.isRequired,
-    summary: PropTypes.shape({
-        defines: PropTypes.number.isRequired,
-        terminology: PropTypes.number.isRequired,
-        size: PropTypes.number.isRequired,
-        modified: PropTypes.number.isRequired,
-    }).isRequired,
-    atStart: PropTypes.bool,
 };
 
 export default ModalOldData;

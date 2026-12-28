@@ -166,7 +166,7 @@ function parseCodeLists (codeListsRaw, mdv, quickParse) {
 function parseMetaDataVersion (metadataRaw, quickParse) {
     // Parse the MetadataVersion element
 
-    var mdv = {};
+    const mdv = {};
     mdv.codeLists = parseCodeLists(metadataRaw['codeList'], mdv, quickParse);
     // Connect NCI codes with CodeList IDs
     let nciCodeOids = {};

@@ -35,8 +35,8 @@ import {
     DEL_DUPLICATECOMMENTS,
 } from 'constants/action-types';
 import { Comment, TranslatedText } from 'core/defineStructure.js';
-import deepEqual from 'fast-deep-equal';
-import clone from 'clone';
+import deepEqual from 'utils/equal.js';
+import clone from 'utils/clone.js';
 
 const addComment = (state, action) => {
     // action.source.type

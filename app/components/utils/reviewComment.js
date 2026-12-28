@@ -12,9 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import classNames from 'classnames';
+import classNames from 'utils/classNames.js';
 import { withStyles } from 'tss-react/mui';
 import Card from '@mui/material/Card';
 import CardActions from '@mui/material/CardActions';
@@ -355,22 +354,6 @@ class ReviewCommentRaw extends React.Component {
         );
     }
 }
-
-ReviewCommentRaw.propTypes = {
-    classes: PropTypes.object.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    initialComment: PropTypes.bool,
-    isReply: PropTypes.bool,
-    isParentResolved: PropTypes.bool,
-    sources: PropTypes.object.isRequired,
-    oid: PropTypes.string,
-    author: PropTypes.string.isRequired,
-    noEdit: PropTypes.bool.isRequired,
-    onDelete: PropTypes.func,
-    onUpdate: PropTypes.func,
-    onReply: PropTypes.func,
-    onAdd: PropTypes.func,
-};
 
 const ReviewComment = withStyles(ReviewCommentRaw, styles);
 export default ReviewComment;
