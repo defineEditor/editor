@@ -208,7 +208,7 @@ const getCrates = () => {
     return metadata.packages.filter(({ id, source }) => source && linked.has(id)).map(crate => ({
         name: `${crate.name} ${crate.version}`,
         license: crate.license ?? 'see the text',
-        authors: crate.authors.map(author => author.replace(/ *<[^>]*>/, '')),
+        authors: crate.authors.map(author => author.split('<')[0].trim()),
         url: `https://crates.io/crates/${crate.name}/${crate.version}`,
         texts: readTexts(dirname(crate.manifest_path), crate.license ?? ''),
     }));
