@@ -28,10 +28,12 @@ import {
     UPD_ITEMREFKEYORDER,
     ADD_IMPORTMETADATA,
     DEL_DUPLICATEMETHODS,
+    DEL_CODELISTS,
 } from 'constants/action-types';
 import { ValueList, ItemRef } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 import { deleteDuplicateMethods } from 'utils/deleteDuplicateUtils.js';
+import deleteRoleCodeLists from 'utils/deleteRoleCodeLists.js';
 
 const addValueList = (state, action) => {
     // Create a new ItemRef (valueList will contain 1 variable)
@@ -482,6 +484,8 @@ const valueLists = (state = {}, action) => {
             return addImportMetadata(state, action);
         case DEL_DUPLICATEMETHODS:
             return deleteDuplicateMethods(state, action);
+        case DEL_CODELISTS:
+            return deleteRoleCodeLists(state, action.deleteObj.codeListOids);
         default:
             return state;
     }

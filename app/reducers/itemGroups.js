@@ -36,10 +36,12 @@ import {
     ADD_IMPORTMETADATA,
     DEL_DUPLICATECOMMENTS,
     DEL_DUPLICATEMETHODS,
+    DEL_CODELISTS,
 } from 'constants/action-types';
 import { ItemGroup, TranslatedText, DatasetClass, Leaf, ItemRef } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 import { deleteDuplicateComments, deleteDuplicateMethods } from 'utils/deleteDuplicateUtils.js';
+import deleteRoleCodeLists from 'utils/deleteRoleCodeLists.js';
 
 const addItemGroup = (state, action) => {
     return { ...state, [action.updateObj.itemGroup.oid]: action.updateObj.itemGroup };
@@ -525,6 +527,8 @@ const itemGroups = (state = {}, action) => {
             return deleteDuplicateComments(state, action);
         case DEL_DUPLICATEMETHODS:
             return deleteDuplicateMethods(state, action);
+        case DEL_CODELISTS:
+            return deleteRoleCodeLists(state, action.deleteObj.codeListOids);
         default:
             return state;
     }
