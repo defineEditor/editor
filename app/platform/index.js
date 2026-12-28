@@ -18,6 +18,7 @@ export { Store, initStores, flushStores, freezeStores } from './store.js';
 export { dialog } from './dialog.js';
 export {
     writeUserFile, writeStylesheet, openDocumentFile, restartApp, showPreview, exportDocument, showDocument, findOldData, copyOldData,
+    loadApiKey, storeApiKey,
 } from './native.js';
 export { replaceDataFiles } from './restore.js';
 export { shell, clipboard } from './system.js';

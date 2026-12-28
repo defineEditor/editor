@@ -33,6 +33,7 @@ import saveState from 'utils/saveState.js';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import changeAppTitle from 'utils/changeAppTitle.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
+import { restoreApiKey } from 'utils/apiKey.js';
 import { initCdiscLibrary } from 'utils/cdiscLibraryUtils.js';
 import { getUpdatedDefineBeforeSave } from 'utils/getUpdatedDefineBeforeSave.js';
 import quitApplication from 'utils/quitApplication.js';
@@ -152,12 +153,7 @@ class ConnectedApp extends Component {
                 ipcRenderer.send('copySampleStudy');
             }
             offerOldData();
-            if (this.props.cdiscLibrarySettings) {
-                const { enableCdiscLibrary, checkForCLUpdates } = this.props.cdiscLibrarySettings;
-                if (enableCdiscLibrary === true && checkForCLUpdates === true) {
-                    this.checkCdiscLibraryForUpdates();
-                }
-            }
+            this.startCdiscLibrary();
             // Set title of the application
             if (this.props.currentStudyId && this.props.currentDefineId) {
                 changeAppTitle({ studyId: this.props.currentStudyId, defineId: this.props.currentDefineId });
@@ -198,6 +194,19 @@ class ConnectedApp extends Component {
 
     updateCdiscLibrary = (value) => {
         this.setState({ cdiscLibraryKit: { cdiscLibrary: value, updateCdiscLibrary: this.state.cdiscLibraryKit.updateCdiscLibrary } });
+    };
+
+    startCdiscLibrary = async () => {
+        const apiKey = await restoreApiKey(this.props.cdiscLibrarySettings);
+        // The settings may have changed while the user was unlocking the keychain
+        const { enableCdiscLibrary, checkForCLUpdates } = this.props.cdiscLibrarySettings || {};
+        const { coreObject } = this.state.cdiscLibraryKit.cdiscLibrary;
+        if (enableCdiscLibrary === true && !coreObject.apiKey) {
+            coreObject.apiKey = apiKey;
+        }
+        if (enableCdiscLibrary === true && checkForCLUpdates === true) {
+            this.checkCdiscLibraryForUpdates();
+        }
     };
 
     checkCdiscLibraryForUpdates = async (value) => {

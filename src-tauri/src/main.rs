@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod credentials;
 mod documents;
 #[cfg(target_os = "linux")]
 mod dropped;
@@ -152,6 +153,8 @@ fn main() {
             export::export_document,
             documents::show_document,
             library::library_request,
+            credentials::load_api_key,
+            credentials::store_api_key,
             old_data::find_old_data,
             old_data::copy_old_data,
             files::restart_app

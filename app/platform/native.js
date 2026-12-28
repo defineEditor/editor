@@ -45,6 +45,10 @@ export const exportDocument = (file, xml, stylesheetLocation = '') => call(
 export const showDocument = (file, fragment = '') => call('show_document', { path: file, fragment });
 // An https GET made by the application (CDISC Library, NCI site): see requestShim.js for the answer
 export const libraryRequest = (url, headers) => call('library_request', { url, headers });
+// The CDISC Library API key in the keychain of the system
+/** @returns {Promise<string | null>} */
+export const loadApiKey = () => call('load_api_key');
+export const storeApiKey = (key) => call('store_api_key', { key });
 // The data of the Electron version: a summary or null, and a copy of it into the staging folder of
 // replaceDataFiles (src-tauri/src/old_data.rs)
 /** @returns {Promise<{ defines: number, terminology: number, size: number, modified: number, startedWithFile: boolean } | null>} */

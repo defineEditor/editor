@@ -115,7 +115,7 @@ const Editor = (props) => {
                         value={props.state.settings.cdiscLibrary.apiKey}
                         onChange={props.handleChange('cdiscLibrary', 'apiKey')}
                         type={props.state.showEncryptedValue ? 'text' : 'password'}
-                        helperText='CDISC Library Primary API Key'
+                        helperText='CDISC Library Primary API Key, stored in the system keychain'
                         className={classes.textFieldShort}
                         slotProps={{
                             input: {

@@ -10,6 +10,8 @@ fn main() {
             "export_document",
             "show_document",
             "library_request",
+            "load_api_key",
+            "store_api_key",
             "restart_app",
             "find_old_data",
             "copy_old_data",

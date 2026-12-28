@@ -12,9 +12,9 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-// Credentials are kept in memory for the current session only and are never written to disk:
-// what gets stored in the settings is a random token which means nothing after a restart.
-// Values saved by earlier versions therefore decrypt to '' and have to be entered again.
+// Credentials are never written to the settings, which only get a random token. The API key itself is
+// in the keychain of the system (utils/apiKey.js), which gives the token its meaning after a restart.
+// Tokens without a value, such as those saved by earlier versions, decrypt to ''.
 /* global crypto */
 const secrets = new Map();
 
@@ -35,5 +35,8 @@ const encrypt = (text) => {
 
 const decrypt = (token) => secrets.get(token) || '';
 
-export { encrypt, decrypt };
-export default { encrypt, decrypt };
+// Gives a token from the settings its value
+const restore = (token, secret) => { secrets.set(token, secret); };
+
+export { encrypt, decrypt, restore };
+export default { encrypt, decrypt, restore };

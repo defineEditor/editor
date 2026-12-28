@@ -12,6 +12,8 @@
     "allow-export-document",
     "allow-show-document",
     "allow-library-request",
+    "allow-load-api-key",
+    "allow-store-api-key",
     "allow-restart-app",
     "allow-find-old-data",
     "allow-copy-old-data",

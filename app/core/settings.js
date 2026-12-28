@@ -23,6 +23,7 @@ import { initCdiscLibrary, updateCdiscLibrarySettings, showLibraryError } from '
 import saveState from 'utils/saveState.js';
 import { updateSettings, openModal, openSnackbar } from 'actions/index.js';
 import { encrypt, decrypt } from 'utils/encryptDecrypt.js';
+import { restoreApiKey, saveApiKey } from 'utils/apiKey.js';
 
 const appVersion = appInfo.version;
 const appName = appInfo.name;
@@ -71,7 +72,23 @@ class ConnectedSettings extends React.Component {
     componentDidMount () {
         ipcRenderer.on('selectedFile', this.setFolder);
         window.addEventListener('keydown', this.onKeyDown);
+        this.fillApiKey();
     }
+
+    // The application can start on this page, before the key has been read from the keychain
+    fillApiKey = async () => {
+        if (this.state.originalApiKey !== '') {
+            return;
+        }
+        const apiKey = await restoreApiKey(this.props.settings.cdiscLibrary);
+        this.setState(state => {
+            const { settings, originalApiKey } = state;
+            if (!apiKey || originalApiKey !== '' || settings.cdiscLibrary.apiKey !== '') {
+                return null;
+            }
+            return { originalApiKey: apiKey, settings: { ...settings, cdiscLibrary: { ...settings.cdiscLibrary, apiKey } } };
+        });
+    };
 
     componentWillUnmount () {
         ipcRenderer.removeListener('selectedFile', this.setFolder);
@@ -258,7 +275,7 @@ class ConnectedSettings extends React.Component {
                 delete result.cdiscLibrary;
             }
         }
-        if (result.cdiscLibrary && result.cdiscLibrary.apiKey && result.cdiscLibrary.apiKey === this.state.originalApiKey) {
+        if (result.cdiscLibrary && result.cdiscLibrary.apiKey !== undefined && result.cdiscLibrary.apiKey === this.state.originalApiKey) {
             delete result.cdiscLibrary.apiKey;
             if (Object.keys(result.cdiscLibrary).length === 0) {
                 delete result.cdiscLibrary;
@@ -276,8 +293,9 @@ class ConnectedSettings extends React.Component {
                 if (diff.cdiscLibrary.password) {
                     this.setState({ originalPassword: diff.cdiscLibrary.password });
                 }
-                if (diff.cdiscLibrary.apiKey) {
+                if (diff.cdiscLibrary.apiKey !== undefined) {
                     this.setState({ originalApiKey: diff.cdiscLibrary.apiKey });
+                    saveApiKey(diff.cdiscLibrary.apiKey);
                 }
                 // If password/apiKey was changed, it is encrypted by the updateCdiscLibrarySettings
                 diff.cdiscLibrary = updateCdiscLibrarySettings(diff.cdiscLibrary, this.props.settings.cdiscLibrary, this.context);

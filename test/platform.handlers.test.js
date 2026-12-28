@@ -117,7 +117,7 @@ describe('handlers running in the webview', () => {
         expect(['webview.js', ...handlers].filter(file => imports(file).includes('electron'))).toEqual([]);
     });
 
-    it('keeps credentials for the session only', () => {
+    it('keeps credentials out of the settings', () => {
         const token = encrypt('secret');
         expect(token).not.toContain('secret');
         expect(decrypt(token)).toBe('secret');
