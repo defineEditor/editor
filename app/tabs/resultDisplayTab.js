@@ -17,15 +17,8 @@ import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import DataTable from 'components/table/dataTable.js';
 import deepEqual from 'utils/equal.js';
-import clone from 'utils/clone.js';
-import Tooltip from '@mui/material/Tooltip';
-import Fab from '@mui/material/Fab';
-import Grid from '@mui/material/Grid';
-import Button from '@mui/material/Button';
 import ArchiveIcon from '@mui/icons-material/Archive';
-import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import ResultDisplayOrderEditor from 'components/orderEditors/resultDisplayOrderEditor.js';
-import SimpleInputEditor from 'editors/simpleInputEditor.js';
 import ArmDescriptionEditor from 'editors/armDescriptionEditor.js';
 import ArmDescriptionFormatter from 'formatters/armDescriptionFormatter.js';
 import SelectColumns from 'components/utils/selectColumns.js';
@@ -34,7 +27,6 @@ import ResultDisplayMenu from 'components/menus/resultDisplayMenu.js';
 import menuButton from 'components/menus/menuButton.js';
 import AddResultDisplay from 'components/tableActions/addResultDisplay.js';
 import ToggleRowSelect from 'utils/toggleRowSelect.js';
-import getColumnHiddenStatus from 'utils/getColumnHiddenStatus.js';
 import getArmResultDisplayOids from 'utils/getArmResultDisplayOids.js';
 import { getReviewCommentStats } from 'utils/reviewCommentUtils.js';
 import {
@@ -42,7 +34,12 @@ import {
     deleteResultDisplays,
     openModal,
 } from 'actions/index.js';
-
+import { simpleInputEditor } from 'tabs/shared/editors.js';
+import { buildColumns, columnsFromProps } from 'tabs/shared/columns.js';
+import { oidSelection } from 'tabs/shared/selection.js';
+import { rowMenu } from 'tabs/shared/rowMenu.js';
+import { handleTableKeys } from 'tabs/shared/keys.js';
+import { TableToolbar, ButtonRow, AddButton, DeleteButton, ActionFab, ColumnsButton } from 'tabs/shared/toolbar.js';
 
 const styles = theme => ({
     buttonGroup: {
@@ -77,10 +74,6 @@ const mapStateToProps = state => {
 };
 
 // Editor functions
-function simpleInputEditor (onUpdate, props) {
-    return (<SimpleInputEditor onUpdate={onUpdate} {...props}/>);
-}
-
 function descriptionEditor (onUpdate, props) {
     return (<ArmDescriptionEditor onUpdate={onUpdate} description={props.defaultValue} {...props}/>);
 }
@@ -94,12 +87,8 @@ class ConnectedResultDisplayTable extends React.Component {
     constructor (props) {
         super(props);
 
-        let columns = clone(props.stdConstants.columns.resultDisplays);
-
-        // Menu is not shown when selection is triggered
-        if (columns.hasOwnProperty('oid')) {
-            columns.oid.hidden = this.props.showRowSelect;
-        }
+        this.selector = oidSelection(this);
+        this.menu = rowMenu(this);
 
         const editorFormatters = {
             oid: {
@@ -119,16 +108,11 @@ class ConnectedResultDisplayTable extends React.Component {
             },
         };
 
-        // Unite Columns with Editors and Formatters;
-        Object.keys(columns).forEach(id => {
-            columns[id] = { ...columns[id], ...editorFormatters[id] };
-        });
-
         this.state = {
-            columns,
+            columns: buildColumns(props.stdConstants.columns.resultDisplays, props.showRowSelect, editorFormatters),
             anchorEl: null,
             selectedRows: [],
-            resultDisplaysMenuParams: {},
+            menuParams: {},
             showSelectColumn: false,
             showAddResultDisplay: false,
             insertPosition: null,
@@ -136,12 +120,7 @@ class ConnectedResultDisplayTable extends React.Component {
     }
 
     static getDerivedStateFromProps (nextProps, prevState) {
-        let columns = getColumnHiddenStatus(prevState.columns, nextProps.tabSettings.columns, nextProps.showRowSelect);
-
-        if (!deepEqual(columns, prevState.columns)) {
-            return { columns };
-        }
-        return null;
+        return columnsFromProps(nextProps, prevState);
     }
 
     componentDidMount () {
@@ -154,25 +133,21 @@ class ConnectedResultDisplayTable extends React.Component {
     }
 
     onKeyDown = (event) => {
-        if (event.ctrlKey && event.keyCode === 78 && !this.props.reviewMode) {
-            this.setState({ showAddResultDisplay: true, insertPosition: null });
-        }
+        handleTableKeys(event, {
+            onAdd: this.props.reviewMode ? undefined : this.showAddResultDisplay,
+        });
+    }
+
+    showAddResultDisplay = () => {
+        this.setState({ showAddResultDisplay: true, insertPosition: null });
     }
 
     menuFormatter = (cell, row) => {
         return menuButton({
             reviewCommentStats: row.reviewCommentStats,
             params: { resultDisplayOid: row.oid },
-            handleMenuOpen: this.handleMenuOpen
+            handleMenuOpen: this.menu.open
         });
-    }
-
-    handleMenuOpen = (resultDisplaysMenuParams) => (event) => {
-        this.setState({ resultDisplaysMenuParams, anchorEl: event.currentTarget });
-    }
-
-    handleMenuClose = () => {
-        this.setState({ resultDisplaysMenuParams: {}, anchorEl: null });
     }
 
     onBeforeSaveCell = (row, cellName, cellValue) => {
@@ -189,90 +164,30 @@ class ConnectedResultDisplayTable extends React.Component {
         }
     }
 
-    cleanSelection = () => {
-        if (this.state.selectedRows.length > 0) {
-            this.setState({ selectedRows: [] });
-        }
-    }
-
-    renderButtons = () => {
+    renderToolBar = () => {
+        const { classes, reviewMode, showRowSelect } = this.props;
         const openImportMetadata = () => {
             this.props.openModal({
                 type: 'IMPORT_METADATA',
                 props: { tab: 'resultDisplays' }
             });
         };
-
-        return (
-            <div role='group' className={`tableButtonGroup ${this.props.classes.buttonGroup}`}>
-                <Grid container spacing={2}>
-                    <Grid>
-                        <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
-                    </Grid>
-                    <Grid>
-                        <Button
-                            color='primary'
-                            variant='contained'
-                            disabled={this.props.reviewMode}
-                            onClick={ () => { this.setState({ showAddResultDisplay: true, insertPosition: null }); } }>
-                            Add
-                        </Button>
-                    </Grid>
-                    <Grid>
-                        <Button
-                            color='secondary'
-                            onClick={this.deleteRows}
-                            disabled={!this.props.showRowSelect || this.props.reviewMode}
-                            variant='contained'
-                        >
-                            Delete
-                        </Button>
-                    </Grid>
-                    <Grid>
-                        <ResultDisplayOrderEditor/>
-                    </Grid>
-                    <Grid>
-                        <Tooltip title={'Import Metadata'} placement='bottom' enterDelay={700}>
-                            <Fab
-                                size='small'
-                                color='default'
-                                onClick={openImportMetadata}
-                                className={this.props.classes.fabIcon}
-                            >
-                                <ArchiveIcon/>
-                            </Fab>
-                        </Tooltip>
-                    </Grid>
-                </Grid>
-            </div>
+        const buttons = (
+            <ButtonRow className={classes.buttonGroup}>
+                <ToggleRowSelect oid='overall' disabled={reviewMode} cleanSelection={this.selector.clean}/>
+                <AddButton disabled={reviewMode} onClick={this.showAddResultDisplay}/>
+                <DeleteButton disabled={!showRowSelect || reviewMode} onClick={this.deleteRows}/>
+                <ResultDisplayOrderEditor/>
+                <ActionFab title='Import Metadata' onClick={openImportMetadata} className={classes.fabIcon}>
+                    <ArchiveIcon/>
+                </ActionFab>
+            </ButtonRow>
         );
-    }
 
-    renderToolBar = () => {
         return (
-            <div className='tableToolbar'>
-                <Grid container spacing={2} sx={{
-                    justifyContent: 'space-between'
-                }}>
-                    <Grid>
-                        { this.renderButtons() }
-                    </Grid>
-                    <Grid style={{ paddingRight: '17px' }}>
-                        <Grid container spacing={2} sx={{
-                            justifyContent: 'flex-end'
-                        }}>
-                            <Grid>
-                                <Button
-                                    variant="contained"
-                                    onClick={ () => { this.setState({ showSelectColumn: true }); } }>
-                                    Columns
-                                    <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
-                                </Button>
-                            </Grid>
-                        </Grid>
-                    </Grid>
-                </Grid>
-            </div>
+            <TableToolbar buttons={buttons}>
+                <ColumnsButton onClick={() => { this.setState({ showSelectColumn: true }); }}/>
+            </TableToolbar>
         );
     }
 
@@ -290,43 +205,6 @@ class ConnectedResultDisplayTable extends React.Component {
         };
         this.props.deleteResultDisplays(deleteObj);
         this.setState({ selectedRows: [] });
-    }
-
-    // Row Selection functions
-    selection = () => ({
-        isSelected: row => this.state.selectedRows.includes(row.oid),
-        onSelect: this.onRowSelected,
-        onSelectAll: this.onAllRowSelected,
-    })
-
-    onRowSelected = (row, isSelected, event) => {
-        let selectedRows = this.state.selectedRows;
-        if (isSelected === true) {
-            // If the item is going to be selected;
-            if (!selectedRows.includes(row.oid)) {
-                selectedRows.push(row.oid);
-            }
-        } else {
-            // If the item is going to be removed;
-            if (selectedRows.includes(row.oid)) {
-                selectedRows.splice(selectedRows.indexOf(row.oid), 1);
-            }
-        }
-        this.setState({ selectedRows });
-        return true;
-    }
-
-    onAllRowSelected = (isSelected, rows, event) => {
-        let selectedRows;
-        if (isSelected === true) {
-            // If all rows are going to be selected;
-            selectedRows = rows
-                .map(row => (row.oid));
-        } else {
-            selectedRows = [];
-        }
-        this.setState({ selectedRows });
-        return true;
     }
 
     render () {
@@ -358,12 +236,12 @@ class ConnectedResultDisplayTable extends React.Component {
                     editable={!this.props.reviewMode && !this.props.showRowSelect}
                     onBeforeSaveCell={this.onBeforeSaveCell}
                     keyboardNav={!this.props.showRowSelect}
-                    selection={this.props.showRowSelect ? this.selection() : undefined}
+                    selection={this.props.showRowSelect ? this.selector.selection() : undefined}
                 />
                 { this.state.anchorEl !== null &&
                         <ResultDisplayMenu
-                            onClose={this.handleMenuClose}
-                            resultDisplaysMenuParams={this.state.resultDisplaysMenuParams}
+                            onClose={this.menu.close}
+                            resultDisplaysMenuParams={this.state.menuParams}
                             anchorEl={this.state.anchorEl}
                             onAddVariable={ (orderNumber) => { this.setState({ showAddResultDisplay: true, insertPosition: orderNumber }); } }
                         />

@@ -17,37 +17,14 @@ import DataTable from 'components/table/dataTable.js';
 import { pageRows } from 'components/table/paging.js';
 import memoLast from 'utils/memoLast.js';
 import { connect } from 'react-redux';
-import { shortcutLabel } from 'platform';
-import clone from 'utils/clone.js';
 import deepEqual from 'utils/equal.js';
-import Grid from '@mui/material/Grid';
-import Button from '@mui/material/Button';
-import Tooltip from '@mui/material/Tooltip';
-import Menu from 'components/utils/menu.js';
-import MenuItem from '@mui/material/MenuItem';
 import Fab from '@mui/material/Fab';
-import IconButton from '@mui/material/IconButton';
-import TextField from '@mui/material/TextField';
 import { withStyles } from 'tss-react/mui';
-import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import CommentIcon from '@mui/icons-material/Comment';
-import ArchiveIcon from '@mui/icons-material/Archive';
 import OpenDrawer from '@mui/icons-material/VerticalSplit';
 import Typography from '@mui/material/Typography';
-import TablePagination from '@mui/material/TablePagination';
-import SimpleInputEditor from 'editors/simpleInputEditor.js';
-import CodedValueEditor from 'editors/codedValueEditor.js';
-import CodedValueOrderEditor from 'components/orderEditors/codedValueOrderEditor.js';
-import ToggleRowSelect from 'utils/toggleRowSelect.js';
-import { TranslatedText } from 'core/defineStructure.js';
 import SelectColumns from 'components/utils/selectColumns.js';
 import CodedValueMenu from 'components/menus/codedValueMenu.js';
-import getCodeListData from 'utils/getCodeListData.js';
-import getCodedValuesAsArray from 'utils/getCodedValuesAsArray.js';
-import getCodedValuesAsText from 'utils/getCodedValuesAsText.js';
 import getColumnHiddenStatus from 'utils/getColumnHiddenStatus.js';
-import { getDecode } from 'utils/defineStructureUtils.js';
 import CodedValueSelector from 'utils/codedValueSelector.js';
 import {
     updateCodedValue,
@@ -59,7 +36,19 @@ import {
     openModal,
     openSnackbar,
 } from 'actions/index.js';
-
+import { oidSelection } from 'tabs/shared/selection.js';
+import { rowMenu } from 'tabs/shared/rowMenu.js';
+import { handleTableKeys } from 'tabs/shared/keys.js';
+import { shownPage } from 'tabs/shared/paging.js';
+import { restoreGroupScroll } from 'tabs/shared/scroll.js';
+import { searchStyles } from 'tabs/shared/toolbar.js';
+import TablePager from 'tabs/shared/pager.js';
+import { applyCodedValueColumnRules, buildCodedValueColumns } from 'tabs/codedValues/columns.js';
+import { buildCodedValueRows } from 'tabs/codedValues/rows.js';
+import { codedValueUpdate, newExtendedValue } from 'tabs/codedValues/saveCell.js';
+import { isLinkedEnumeration, standardCodeList } from 'tabs/codedValues/standard.js';
+import CodedValueToolbar from 'tabs/codedValues/toolbar.js';
+import CodeListVariables from 'tabs/codedValues/codeListVariables.js';
 
 const styles = theme => ({
     buttonGroup: {
@@ -84,13 +73,7 @@ const styles = theme => ({
         color: theme.vars.palette.primary.main,
         cursor: 'pointer',
     },
-    searchField: {
-        marginTop: '0',
-    },
-    searchInput: {
-        paddingTop: '9px',
-        paddingBottom: '9px',
-    },
+    ...searchStyles,
 });
 
 // Redux functions
@@ -129,43 +112,6 @@ const mapStateToProps = state => {
     };
 };
 
-// Editors
-function codedValueEditor (onUpdate, props) {
-    return (<CodedValueEditor onUpdate={ onUpdate } {...props}/>);
-}
-
-function simpleInputEditor (onUpdate, props) {
-    return (<SimpleInputEditor onUpdate={ onUpdate } {...props}/>);
-}
-const setColumnWidth = (columns) => {
-    // Dynamically get column width;
-    let widths = {};
-
-    if (columns.decode.hidden !== true) {
-        widths.decode = 50;
-    } else {
-        widths.decode = 0;
-    }
-    if (columns.rank.hidden !== true) {
-        widths.rank = 10;
-    } else {
-        widths.rank = 0;
-    }
-    if (columns.ccode.hidden !== true) {
-        widths.ccode = 10;
-    } else {
-        widths.ccode = 0;
-    }
-    if (columns.value.width === undefined) {
-        widths.value = 99 - widths.decode - widths.rank - widths.ccode;
-    }
-    Object.keys(columns).forEach(columnName => {
-        if (Object.keys(widths).includes(columnName)) {
-            columns[columnName].width = widths[columnName].toString() + '%';
-        }
-    });
-};
-
 // The codelists of a row are used by the editors only, and the edited row is always rendered
 const same = () => true;
 const compareRows = { codeList: same, stdCodeList: same };
@@ -177,61 +123,23 @@ class ConnectedCodedValueTable extends React.Component {
 
         this.searchFieldRef = React.createRef();
         this.memoRows = memoLast();
-        let columns = clone(this.props.stdColumns);
-        // Variables menu is not shown when selection is triggered
-        if (columns.hasOwnProperty('oid')) {
-            columns.oid.hidden = this.props.showRowSelect;
-        }
+        this.selector = oidSelection(this);
+        this.menu = rowMenu(this);
 
-        const editorFormatters = {
-            oid: {
-                dataFormat: this.menuFormatter,
-            },
-            value: {
-                customEditor: { getElement: codedValueEditor },
-            },
-            decode: {
-                customEditor: { getElement: simpleInputEditor,
-                    customEditorParameters: { options:
-                    {
-                        checkForSpecialChars: { type: 'Error' },
-                        lengthLimit: { type: 'Error', maxLength: 200 },
-                    }
-                    } },
-            },
-            rank: {
-                customEditor: { getElement: simpleInputEditor },
-            },
-            ccode: {
-                customEditor: { getElement: simpleInputEditor },
-            },
-        };
-
-        // Unite Columns with Editors and Formatters;
-        Object.keys(columns).forEach(id => {
-            columns[id] = { ...columns[id], ...editorFormatters[id] };
-        });
-        // Hide decode and ccode if there are not applicable;
-        if (codeList.codeListType !== 'decoded') {
-            columns.decode.hidden = true;
-        }
-        if (codeList.standardOid === undefined) {
-            columns.ccode.hidden = true;
-        }
-
-        setColumnWidth(columns);
-
-        // Standard codelist
         this.state = {
-            columns,
+            columns: buildCodedValueColumns({
+                stdColumns: this.props.stdColumns,
+                showRowSelect: this.props.showRowSelect,
+                codeList,
+                openMenu: this.handleMenuOpen,
+            }),
             selectedRows: [],
             showSelectColumn: false,
             showCodedValueSelector: false,
-            codedValueMenuParams: {},
+            menuParams: {},
             codeListOid: this.props.codeListOid,
             setScrollY: false,
             anchorEl: null,
-            moreVariablesAnchor: null,
             addStdCodesOrderNumber: undefined,
             searchString: '',
         };
@@ -249,14 +157,7 @@ class ConnectedCodedValueTable extends React.Component {
         let columns = getColumnHiddenStatus(prevState.columns, nextProps.tabSettings.columns, nextProps.showRowSelect);
         if (!deepEqual(columns, prevState.columns)) {
             stateUpdate.columns = columns;
-            if (nextProps.codeLists[nextProps.codeListOid].codeListType !== 'decoded') {
-                stateUpdate.columns.decode.hidden = true;
-            }
-            if (nextProps.codeLists[nextProps.codeListOid].standardOid === undefined) {
-                stateUpdate.columns.ccode.hidden = true;
-            }
-
-            setColumnWidth(stateUpdate.columns);
+            applyCodedValueColumnRules(stateUpdate.columns, nextProps.codeLists[nextProps.codeListOid]);
         }
 
         if (Object.keys(stateUpdate).length > 0) {
@@ -268,12 +169,7 @@ class ConnectedCodedValueTable extends React.Component {
 
     setScroll () {
         // Restore previous tab scroll position for a specific codelist
-        let tabSettings = this.props.tabSettings;
-        if (tabSettings.scrollPosition[this.props.codeListOid] !== undefined) {
-            window.scrollTo(0, tabSettings.scrollPosition[this.props.codeListOid]);
-        } else {
-            window.scrollTo(0, 0);
-        }
+        restoreGroupScroll(this.props.tabSettings.scrollPosition, this.props.codeListOid);
     }
 
     componentDidUpdate () {
@@ -293,294 +189,77 @@ class ConnectedCodedValueTable extends React.Component {
     }
 
     onKeyDown = (event) => {
-        if (this.props.enableTablePagination) {
-            let page;
-            if (this.props.tabSettings.pagination.hasOwnProperty(this.props.itemGroupOid)) {
-                page = this.props.tabSettings.pagination[this.props.itemGroupOid].page;
-            }
-            if (!Number.isInteger(page)) {
-                page = 0;
-            }
-            if (event.ctrlKey && (event.keyCode === 219)) {
-                if (page > 0) {
-                    this.handleChangePage(event, page - 1);
-                }
-            } else if (event.ctrlKey && (event.keyCode === 221)) {
-                // Theoretically it should be checked that the limit is reached,
-                // but TablePagination will automatically reduce the page if the limit is reached
-                this.handleChangePage(event, page + 1);
-            }
-        }
-        if (!this.props.reviewMode && event.ctrlKey && event.keyCode === 78) {
-            this.addNewCodedValue(this.props.codeListOid);
-        } else if (event.ctrlKey && (event.keyCode === 70)) {
-            this.searchFieldRef.current.focus();
-        }
+        handleTableKeys(event, {
+            paging: this.props.enableTablePagination
+                ? { pagination: this.props.tabSettings.pagination, groupOid: this.props.itemGroupOid, onChange: this.handleChangePage }
+                : undefined,
+            onAdd: this.props.reviewMode ? undefined : this.addNewCodedValue,
+            searchField: this.searchFieldRef,
+        });
     }
 
-    onSearchKeyDown = (event) => {
-        if (event.keyCode === 13) {
-            event.preventDefault();
-            this.setState({ searchString: event.target.value });
-        }
-    }
-
-    menuFormatter = (cell, row) => {
-        let codedValueMenuParams = {
-            oid: row.oid,
+    handleMenuOpen = (oid) => (event) => {
+        const codeList = this.props.codeLists[this.props.codeListOid];
+        this.menu.open({
+            oid,
             codeListOid: this.props.codeListOid,
-        };
-        return (
-            <IconButton
-                onClick={this.handleMenuOpen(codedValueMenuParams)}
-                color='default'>
-                <MoreVertIcon/>
-            </IconButton>
-        );
-    }
-
-    handleMenuOpen = (codedValueMenuParams) => (event) => {
-        let codeList = this.props.codeLists[this.props.codeListOid];
-        let hasStandard = codeList.standardOid !== undefined;
-        let enumAndHasLinked = (codeList.codeListType === 'enumerated' && codeList.linkedCodeListOid !== undefined);
-        this.setState({ codedValueMenuParams: { ...codedValueMenuParams, hasStandard, enumAndHasLinked }, anchorEl: event.currentTarget });
-    }
-
-    handleMenuClose = () => {
-        this.setState({ codedValueMenuParams: {}, anchorEl: null });
+            hasStandard: codeList.standardOid !== undefined,
+            enumAndHasLinked: isLinkedEnumeration(codeList),
+        })(event);
     }
 
     handleShowCodedValueSelector = (orderNumber) => () => {
         this.setState({ showCodedValueSelector: true, addStdCodesOrderNumber: orderNumber });
     }
 
-    addNewCodedValue = (codeListOid) => {
-        // If codelist is from CT and extensible, mark the new value as extended
-        const codeList = this.props.codeLists[this.props.codeListOid];
-        if (codeList.alias !== undefined &&
-            codeList.standardOid !== undefined &&
-            codeList.alias.context === 'nci:ExtCodeID' &&
-            this.props.stdCodeLists.hasOwnProperty(codeList.standardOid)
-        ) {
-            let standard = this.props.stdCodeLists[codeList.standardOid];
-            let stdCodeList = standard.codeLists[standard.nciCodeOids[codeList.alias.name]];
-            if (stdCodeList.codeListExtensible === 'Yes') {
-                this.props.addBlankCodedValue(this.props.codeListOid, 'Yes');
-            } else {
-                this.props.addBlankCodedValue(this.props.codeListOid);
-            }
-        } else {
-            this.props.addBlankCodedValue(this.props.codeListOid);
-        }
+    addNewCodedValue = () => {
+        const extendedValue = newExtendedValue(this.props.codeLists[this.props.codeListOid], this.props.stdCodeLists);
+        this.props.addBlankCodedValue(this.props.codeListOid, extendedValue);
     }
 
     onBeforeSaveCell = (row, cellName, cellValue) => {
-        // Update on if the value changed
-        if (!deepEqual(row[cellName], cellValue)) {
-            let updateObj = {};
-            if (cellName === 'value') {
-                if (this.props.stripWhitespacesForCodeValues) {
-                    updateObj.codedValue = cellValue.trim();
-                } else {
-                    updateObj.codedValue = cellValue;
-                }
-                const codeList = this.props.codeLists[this.props.codeListOid];
-                // Check if the same value already exists in the codelist;
-                if (getCodedValuesAsArray(codeList).includes(cellValue)) {
-                    // Warn users that coded Value already exists in the codelist;
-                    this.props.openSnackbar({ type: 'error', message: `Value ${cellValue} already exists` });
-                    return false;
-                }
-                if (codeList.alias !== undefined &&
-                    codeList.standardOid !== undefined &&
-                    codeList.alias.context === 'nci:ExtCodeID' &&
-                    this.props.stdCodeLists.hasOwnProperty(codeList.standardOid)
-                ) {
-                    let standard = this.props.stdCodeLists[codeList.standardOid];
-                    let stdCodeList = standard.codeLists[standard.nciCodeOids[codeList.alias.name]];
-                    // Search for the value in the standard codelist items
-                    let itemFound = Object.keys(stdCodeList.codeListItems).some(itemOid => {
-                        if (stdCodeList.codeListItems[itemOid].codedValue === cellValue) {
-                            updateObj.alias = clone(stdCodeList.codeListItems[itemOid].alias);
-                            // If the decode is not blank, set it
-                            if (codeList.codeListType === 'decoded' && getDecode(stdCodeList.codeListItems[itemOid]) !== undefined) {
-                                updateObj.decodes = [clone(stdCodeList.codeListItems[itemOid].decodes[0])];
-                            }
-                            return true;
-                        } else {
-                            return false;
-                        }
-                    });
-                    // If item was not found, reset the code value and decode
-                    if (!itemFound && row.ccode !== undefined && row.ccode !== 'Extended') {
-                        updateObj.alias = undefined;
-                        updateObj.decodes = [];
-                    }
-                    if ((stdCodeList.codeListExtensible === 'Yes' || this.props.allowNonExtCodeListExtension) && !itemFound) {
-                        updateObj.extendedValue = 'Yes';
-                    }
-                    if (itemFound && row.ccode === 'Extended') {
-                        updateObj.extendedValue = undefined;
-                    }
-                    if (stdCodeList.codeListExtensible !== 'Yes' && !itemFound && !this.props.allowNonExtCodeListExtension) {
-                        // Such values cannot be added
-                        this.props.openSnackbar({
-                            type: 'error',
-                            message: `Value ${cellValue} cannot be added as the codelist is not extensible`,
-                            props: { duration: 5000 },
-                        });
-                        return false;
-                    }
-                }
-            } else if (cellName === 'decode') {
-                updateObj.decodes = [{ ...new TranslatedText({ value: cellValue, lang: this.props.lang }) }];
-            } else {
-                updateObj[cellName] = cellValue;
-            }
+        const result = codedValueUpdate(row, cellName, cellValue, {
+            codeList: this.props.codeLists[this.props.codeListOid],
+            stdCodeLists: this.props.stdCodeLists,
+            lang: this.props.lang,
+            stripWhitespaces: this.props.stripWhitespacesForCodeValues,
+            allowNonExtExtension: this.props.allowNonExtCodeListExtension,
+        });
+        if (result?.error !== undefined) {
+            this.props.openSnackbar(result.error);
+            return false;
+        }
+        if (result !== undefined) {
             this.props.updateCodedValue({
                 codeListOid: this.props.codeListOid,
                 oid: row.oid,
-            }, updateObj);
+            }, result.update);
         }
         return true;
     }
 
-    cleanSelection = () => {
-        if (this.state.selectedRows.length > 0) {
-            this.setState({ selectedRows: [] });
-        }
-    }
-
-    renderButtons = () => {
-        let codeList = this.props.codeLists[this.props.codeListOid];
-        let enumAndHasLinked = (codeList.codeListType === 'enumerated' && codeList.linkedCodeListOid !== undefined);
-
-        const handleClick = (event) => {
-            this.addNewCodedValue(this.props.codeListOid);
-        };
-
-        const openComments = () => {
-            this.props.openModal({
-                type: 'REVIEW_COMMENT',
-                props: { sources: { 'codeLists': [this.props.codeListOid] } }
-            });
-        };
-
-        const openImportMetadata = () => {
-            this.props.openModal({
-                type: 'IMPORT_METADATA',
-                props: { tab: 'codedValues' }
-            });
-        };
-
-        let commentPresent = codeList.reviewCommentOids !== undefined && codeList.reviewCommentOids.length > 0;
-
-        return (
-            <div role='group' className={`tableButtonGroup ${this.props.classes.buttonGroup}`}>
-                <Grid container spacing={2}>
-                    <Grid>
-                        <ToggleRowSelect oid='overall' disabled={this.props.reviewMode} cleanSelection={this.cleanSelection}/>
-                    </Grid>
-                    <Grid>
-                        <Button
-                            color='primary'
-                            onClick={handleClick}
-                            variant='contained'
-                            disabled={enumAndHasLinked || this.props.reviewMode}
-                        >
-                            Add
-                        </Button>
-                    </Grid>
-                    <Grid>
-                        <Button
-                            color='secondary'
-                            onClick={this.deleteRows}
-                            disabled={!this.props.showRowSelect || enumAndHasLinked || this.props.reviewMode}
-                            variant='contained'
-                        >
-                            Delete
-                        </Button>
-                    </Grid>
-                    <Grid>
-                        <Button
-                            onClick={ this.handleShowCodedValueSelector() }
-                            disabled={codeList.standardOid === undefined || enumAndHasLinked || this.props.reviewMode}
-                            variant='contained'>
-                            Add Std. Codes
-                        </Button>
-                    </Grid>
-                    <Grid>
-                        <CodedValueOrderEditor codeListOid={this.props.codeListOid}/>
-                    </Grid>
-                    <Grid>
-                        <Tooltip title={'Review Comment'} placement='bottom' enterDelay={700}>
-                            <Fab
-                                size='small'
-                                color={ commentPresent ? 'primary' : 'default' }
-                                onClick={openComments}
-                                className={this.props.classes.fabIcon}
-                            >
-                                <CommentIcon/>
-                            </Fab>
-                        </Tooltip>
-                    </Grid>
-                    <Grid>
-                        <Tooltip title={'Import Metadata'} placement='bottom' enterDelay={700}>
-                            <Fab
-                                size='small'
-                                color='default'
-                                onClick={openImportMetadata}
-                                className={this.props.classes.fabIcon}
-                            >
-                                <ArchiveIcon/>
-                            </Fab>
-                        </Tooltip>
-                    </Grid>
-                </Grid>
-            </div>
-        );
-    }
-
     renderToolBar = () => {
+        const codeList = this.props.codeLists[this.props.codeListOid];
+
         return (
-            <div className='tableToolbar'>
-                <Grid container spacing={2} sx={{
-                    justifyContent: 'space-between'
-                }}>
-                    <Grid>
-                        { this.renderButtons() }
-                    </Grid>
-                    <Grid style={{ paddingRight: '17px' }}>
-                        <Grid container spacing={2} sx={{
-                            justifyContent: 'flex-end'
-                        }}>
-                            <Grid>
-                                <TextField
-                                    variant='outlined'
-                                    label='Search'
-                                    placeholder={shortcutLabel('Ctrl+F')}
-                                    inputRef={this.searchFieldRef}
-                                    className={this.props.classes.searchField}
-                                    defaultValue={this.state.searchString}
-                                    onKeyDown={this.onSearchKeyDown}
-                                    onBlur={(event) => { this.setState({ searchString: event.target.value }); }}
-                                    slotProps={{
-                                        htmlInput: { className: this.props.classes.searchInput, spellCheck: 'false' },
-                                        inputLabel: { shrink: true }
-                                    }} />
-                            </Grid>
-                            <Grid>
-                                <Button
-                                    variant="contained"
-                                    onClick={ () => { this.setState({ showSelectColumn: true }); } }>
-                                    Columns
-                                    <RemoveRedEyeIcon style={{ marginLeft: '7px' }}/>
-                                </Button>
-                            </Grid>
-                        </Grid>
-                    </Grid>
-                </Grid>
-            </div>
+            <CodedValueToolbar
+                classes={this.props.classes}
+                codeListOid={this.props.codeListOid}
+                reviewMode={this.props.reviewMode}
+                showRowSelect={this.props.showRowSelect}
+                linkedEnumeration={isLinkedEnumeration(codeList)}
+                hasStandard={codeList.standardOid !== undefined}
+                commentPresent={codeList.reviewCommentOids !== undefined && codeList.reviewCommentOids.length > 0}
+                cleanSelection={this.selector.clean}
+                onAdd={this.addNewCodedValue}
+                onDelete={this.deleteRows}
+                onAddStdCodes={this.handleShowCodedValueSelector()}
+                openModal={this.props.openModal}
+                searchFieldRef={this.searchFieldRef}
+                searchString={this.state.searchString}
+                onSearch={searchString => { this.setState({ searchString }); }}
+                onColumns={() => { this.setState({ showSelectColumn: true }); }}
+            />
         );
     }
 
@@ -589,43 +268,6 @@ class ConnectedCodedValueTable extends React.Component {
             this.props.deleteCodedValues(this.props.codeListOid, this.state.selectedRows);
             this.setState({ selectedRows: [] });
         }
-    }
-
-    // Row Selection functions
-    selection = () => ({
-        isSelected: row => this.state.selectedRows.includes(row.oid),
-        onSelect: this.onRowSelected,
-        onSelectAll: this.onAllRowSelected,
-    })
-
-    onRowSelected = (row, isSelected, event) => {
-        let selectedRows = this.state.selectedRows;
-        if (isSelected === true) {
-            // If the item is going to be selected;
-            if (!selectedRows.includes(row.oid)) {
-                selectedRows.push(row.oid);
-            }
-        } else {
-            // If the item is going to be removed;
-            if (selectedRows.includes(row.oid)) {
-                selectedRows.splice(selectedRows.indexOf(row.oid), 1);
-            }
-        }
-        this.setState({ selectedRows });
-        return true;
-    }
-
-    onAllRowSelected = (isSelected, rows, event) => {
-        let selectedRows;
-        if (isSelected === true) {
-            // If all rows are going to be selected;
-            selectedRows = rows
-                .map(row => (row.oid));
-        } else {
-            selectedRows = [];
-        }
-        this.setState({ selectedRows });
-        return true;
     }
 
     openLinkedCodelist = (codeListOid) => {
@@ -648,125 +290,13 @@ class ConnectedCodedValueTable extends React.Component {
         this.props.selectGroup(updateObj);
     }
 
-    getCodeListVariables = (limit = 3) => {
-        // Get list of variables which are using the codelist;
-        const codeList = this.props.codeLists[this.props.codeListOid];
-        const itemGroups = this.props.itemGroups;
-
-        let codeListVariables = {};
-        let menuVariables = {};
-
-        codeList.sources.itemDefs.forEach(itemDefOid => {
-            let itemDef = this.props.itemDefs[itemDefOid];
-            itemDef.sources.itemGroups.forEach(itemGroupOid => {
-                if (Object.keys(codeListVariables).length < limit) {
-                    codeListVariables[itemGroups[itemGroupOid].name + '.' + itemDef.name] = itemGroupOid;
-                } else {
-                    menuVariables[itemGroups[itemGroupOid].name + '.' + itemDef.name] = itemGroupOid;
-                }
-            });
-            if (itemDef.parentItemDefOid !== undefined && this.props.itemDefs.hasOwnProperty(itemDef.parentItemDefOid)) {
-                let parentItemDef = this.props.itemDefs[itemDef.parentItemDefOid];
-                parentItemDef.sources.itemGroups.forEach(itemGroupOid => {
-                    if (Object.keys(codeListVariables).length < limit) {
-                        codeListVariables[itemGroups[itemGroupOid].name + '.' + parentItemDef.name + '.' + itemDef.name] = itemGroupOid;
-                    } else {
-                        menuVariables[itemGroups[itemGroupOid].name + '.' + parentItemDef.name + '.' + itemDef.name] = itemGroupOid;
-                    }
-                });
-            }
-        });
-
-        // When there is just one menu variable, show it as a normal variable, i.e. show menu only in case there is 1 or more variable
-        if (Object.keys(menuVariables).length === 1) {
-            codeListVariables = { ...codeListVariables, ...menuVariables };
-            menuVariables = {};
-        }
-
-        // Normal buttons
-        let items = Object.keys(codeListVariables).map(variableName => (
-            <Button
-                key={variableName}
-                onClick={() => { this.openDataset(codeListVariables[variableName]); }}
-                variant='contained'
-                className={this.props.classes.variableName}>
-                {variableName}
-            </Button>
-        ));
-
-        // Menu buttons
-        if (Object.keys(menuVariables).length > 0) {
-            items.push(
-                <Button
-                    key='more items'
-                    onClick={ (event) => { this.setState({ moreVariablesAnchor: event.currentTarget }); } }
-                    variant='contained'
-                    className={this.props.classes.variableName}>
-                    MORE
-                </Button>
-            );
-            items.push(
-                <Menu
-                    anchorEl={this.state.moreVariablesAnchor}
-                    open={Boolean(this.state.moreVariablesAnchor)}
-                    key='menu items'
-                    onClose={ (event) => { this.setState({ moreVariablesAnchor: null }); } }
-                >
-                    { Object.keys(menuVariables).map(variableName => (
-                        <MenuItem
-                            key={variableName}
-                            onClick={() => { this.openDataset(menuVariables[variableName]); }}
-                        >
-                            {variableName}
-                        </MenuItem>
-                    ))}
-                </Menu>
-            );
-        }
-
-        return items;
-    }
-
-    handleChangePage = (event, page) => {
+    handleChangePage = (page) => {
         this.props.changeTablePageDetails({ groupOid: this.props.itemGroupOid, details: { page } });
     };
 
-    handleChangeRowsPerPage = event => {
-        this.props.updateMainUi({ rowsPerPage: { codedValuesTab: event.target.value } });
+    handleChangeRowsPerPage = (rowsPerPage) => {
+        this.props.updateMainUi({ rowsPerPage: { codedValuesTab: rowsPerPage } });
     };
-
-    getData = (codeList, stdCodeList) => {
-        // Handle Search
-        let filteredOids = new Set();
-        const searchString = this.state.searchString;
-        if (searchString) {
-            // If search string contains capital cases, use case-sensitive search
-            const caseSensitiveSearch = /[A-Z]/.test(searchString);
-            let data = getCodedValuesAsText({
-                codeList,
-                defineVersion: this.props.defineVersion,
-                columns: this.state.columns,
-            });
-            // Go through each text item and search for the corresponding text, exlude OID items
-            data = data.filter(row => (Object.keys(row)
-                .filter(item => (!item.toUpperCase().includes('OID')))
-                .some(item => {
-                    if (caseSensitiveSearch) {
-                        return typeof row[item] === 'string' && row[item].includes(searchString);
-                    } else {
-                        return typeof row[item] === 'string' && row[item].toLowerCase().includes(searchString);
-                    }
-                })
-            ));
-            filteredOids = new Set(data.map(row => (row.oid)));
-        }
-        // Get codeList data
-        const { codeListTable, codeListTitle } = getCodeListData(codeList, this.props.defineVersion);
-        const codedValues = codeListTable
-            .filter(item => (!searchString || filteredOids.has(item.oid)))
-            .map(item => ({ ...item, codeList, stdCodeList }));
-        return { codeListTitle, codedValues };
-    }
 
     render () {
         const { classes } = this.props;
@@ -774,21 +304,8 @@ class ConnectedCodedValueTable extends React.Component {
         const codeList = this.props.codeLists[this.props.codeListOid];
 
         // If codelist is enumerated and linked, do not allow editing
-        let nonEditable = false;
-        if (codeList.codeListType === 'enumerated' && codeList.linkedCodeListOid !== undefined) {
-            nonEditable = true;
-        }
-
-        // Get standard codelist
-        let stdCodeList;
-        if (codeList.alias !== undefined &&
-            codeList.standardOid !== undefined &&
-            codeList.alias.context === 'nci:ExtCodeID' &&
-            this.props.stdCodeLists.hasOwnProperty(codeList.standardOid)
-        ) {
-            let standard = this.props.stdCodeLists[codeList.standardOid];
-            stdCodeList = standard.codeLists[standard.nciCodeOids[codeList.alias.name]];
-        }
+        const nonEditable = isLinkedEnumeration(codeList);
+        const stdCodeList = standardCodeList(codeList, this.props.stdCodeLists);
         // Whether codeList can be extended with new values
         let codeListExtensible;
         if (stdCodeList !== undefined) {
@@ -797,20 +314,12 @@ class ConnectedCodedValueTable extends React.Component {
         const { searchString, columns } = this.state;
         const { codeListTitle, codedValues } = this.memoRows(
             [codeList, stdCodeList, this.props.defineVersion, searchString, columns],
-            () => this.getData(codeList, stdCodeList)
+            () => buildCodedValueRows({ codeList, stdCodeList, defineVersion: this.props.defineVersion, searchString, columns })
         );
 
         const itemNum = codedValues.length;
-        let page = 0;
         const rowsPerPage = this.props.rowsPerPage;
-        if (this.props.enableTablePagination && rowsPerPage !== 'All') {
-            if (this.props.tabSettings.pagination.hasOwnProperty(this.props.itemGroupOid)) {
-                page = this.props.tabSettings.pagination[this.props.itemGroupOid].page;
-            }
-            if (!Number.isInteger(page)) {
-                page = 0;
-            }
-        }
+        const page = shownPage(this.props.enableTablePagination, rowsPerPage, this.props.tabSettings.pagination, this.props.itemGroupOid);
         const dataToShow = this.props.enableTablePagination ? pageRows(codedValues, page, rowsPerPage) : codedValues;
 
         return (
@@ -826,7 +335,13 @@ class ConnectedCodedValueTable extends React.Component {
                         <OpenDrawer/>
                     </Fab>
                     {/* Potential optimization - move variable names generation to a component and do not update that often */}
-                    {this.getCodeListVariables()}
+                    <CodeListVariables
+                        codeList={codeList}
+                        itemDefs={this.props.itemDefs}
+                        itemGroups={this.props.itemGroups}
+                        className={classes.variableName}
+                        onOpen={this.openDataset}
+                    />
                 </h3>
                 { nonEditable && (
                     <React.Fragment>
@@ -855,35 +370,24 @@ class ConnectedCodedValueTable extends React.Component {
                     editable={!nonEditable && !this.props.reviewMode && !this.props.showRowSelect}
                     onBeforeSaveCell={this.onBeforeSaveCell}
                     keyboardNav={!this.props.showRowSelect}
-                    selection={this.props.showRowSelect ? this.selection() : undefined}
+                    selection={this.props.showRowSelect ? this.selector.selection() : undefined}
                     compare={compareRows}
                     resetKey={this.props.codeListOid}
                 />
                 <CodedValueMenu
-                    onClose={this.handleMenuClose}
-                    codedValueMenuParams={this.state.codedValueMenuParams}
+                    onClose={this.menu.close}
+                    codedValueMenuParams={this.state.menuParams}
                     anchorEl={this.state.anchorEl}
                     onShowCodedValueSelector={this.handleShowCodedValueSelector}
                 />
                 { this.props.enableTablePagination &&
-                        <TablePagination
-                            component="div"
+                        <TablePager
                             count={itemNum}
                             page={page}
-                            rowsPerPage={rowsPerPage === 'All' ? dataToShow.length : rowsPerPage}
-                            slotProps={{
-                                actions: {
-                                    previousButton: {
-                                        'aria-label': 'Previous Page',
-                                    },
-                                    nextButton: {
-                                        'aria-label': 'Next Page',
-                                    },
-                                }
-                            }}
+                            rowsPerPage={rowsPerPage}
+                            shownRows={dataToShow.length}
                             onPageChange={this.handleChangePage}
                             onRowsPerPageChange={this.handleChangeRowsPerPage}
-                            rowsPerPageOptions={rowsPerPage === 'All' ? [25, 50, 100, 250, 'All', dataToShow.length] : [25, 50, 100, 250, 'All']}
                         />
                 }
                 { this.state.showSelectColumn && (
