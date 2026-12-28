@@ -72,7 +72,7 @@ with the same or newer system libraries than the one it was built on.
 
 `.github/workflows/release.yml` builds the packages on Ubuntu 22.04, Windows and macOS, together with a portable Windows
 version (one `.exe`, no installation). Start it by hand to get them as workflow artifacts, or push a tag such as
-`v1.2.0` to also get a draft release with checksums. The packages are not signed.
+`v2.0.0-beta.1` to also get a draft release with checksums. The packages are not signed.
 
 ### macOS
 

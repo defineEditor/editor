@@ -80,7 +80,7 @@ class ConnectedModalInitialMessage extends React.Component {
     render () {
         const { classes } = this.props;
         const version = appInfo.version;
-        const releaseNotesLink = 'http://defineeditor.com/releases/#version-' + version.replace('.', '-');
+        const releaseNotesLink = 'https://github.com/tomhub/editor_revival/releases';
 
         return (
             <Dialog

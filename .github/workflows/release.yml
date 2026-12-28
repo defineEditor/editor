@@ -96,4 +96,5 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           sha256sum -- * > SHA256SUMS
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "$TAG" -- *
+          prerelease=; case "$TAG" in *-*) prerelease=--prerelease;; esac
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft $prerelease --verify-tag --title "$TAG" -- *

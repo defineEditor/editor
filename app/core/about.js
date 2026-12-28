@@ -76,7 +76,7 @@ const About = () => {
     const { classes, cx } = useAboutStyles();
     // Get release notes link
     const appVersion = appInfo.version;
-    const releaseNotesLink = 'http://defineeditor.com/releases/#version-' + appVersion.replace('.', '-');
+    const releaseNotesLink = 'https://github.com/tomhub/editor_revival/releases';
 
     return (
         <div className={classes.root}>
