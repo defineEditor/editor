@@ -190,7 +190,7 @@ const sas = {
         lookbehind: true,
         inside: {
             'sql': {
-                pattern: RegExp(/^[ \t]*(?:select|alter\s+table|(?:create|describe|drop)\s+(?:index|table(?:\s+constraints)?|view)|create\s+unique\s+index|insert\s+into|update)(?:<str>|[^;"'])+;/.source.replace(/<str>/g, function () { return stringPattern; }), 'im'),
+                pattern: RegExp(/^[ \t]*(?:select|alter\s+table|(?:create|describe|drop)\s+(?:index|table(?:\s+constraints)?|view)|create\s+unique\s+index|insert\s+into|update)(?:"str"|[^;"'])+;/.source.replace(/"str"/g, function () { return stringPattern; }), 'im'),
                 alias: 'language-sql',
             },
             'global-statements': globalStatements,
@@ -212,7 +212,7 @@ const sas = {
         inside: {
             'comment': comment,
             'groovy': {
-                pattern: RegExp(/(^[ \t]*submit(?:\s+(?:load|norun|parseonly))?)(?:<str>|[^"'])+?(?=endsubmit;)/.source.replace(/<str>/g, function () { return stringPattern; }), 'im'),
+                pattern: RegExp(/(^[ \t]*submit(?:\s+(?:load|norun|parseonly))?)(?:"str"|[^"'])+?(?=endsubmit;)/.source.replace(/"str"/g, function () { return stringPattern; }), 'im'),
                 lookbehind: true,
                 alias: 'language-groovy',
             },
@@ -232,7 +232,7 @@ const sas = {
         inside: {
             'comment': comment,
             'lua': {
-                pattern: RegExp(/(^[ \t]*submit(?:\s+(?:load|norun|parseonly))?)(?:<str>|[^"'])+?(?=endsubmit;)/.source.replace(/<str>/g, function () { return stringPattern; }), 'im'),
+                pattern: RegExp(/(^[ \t]*submit(?:\s+(?:load|norun|parseonly))?)(?:"str"|[^"'])+?(?=endsubmit;)/.source.replace(/"str"/g, function () { return stringPattern; }), 'im'),
                 lookbehind: true,
                 alias: 'language-lua',
             },
@@ -285,7 +285,7 @@ const sas = {
     },
 
     'proc-args': {
-        pattern: RegExp(/(^proc\s+\w+\s+)(?!\s)(?:[^;"']|<str>)+;/.source.replace(/<str>/g, function () { return stringPattern; }), 'im'),
+        pattern: RegExp(/(^proc\s+\w+\s+)(?!\s)(?:[^;"']|"str")+;/.source.replace(/"str"/g, function () { return stringPattern; }), 'im'),
         lookbehind: true,
         inside: args
     },

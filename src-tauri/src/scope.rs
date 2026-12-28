@@ -196,8 +196,13 @@ mod tests {
 
         let restored = new_scope();
         restore(&restored, &fs::read(&file).unwrap());
-        assert_eq!(restored.allowed_patterns(), scope.allowed_patterns());
-        assert_eq!(restored.forbidden_patterns(), scope.forbidden_patterns());
+        // On Windows, restoring adds the paths without \\?\ which are the same files
+        assert!(restored
+            .allowed_patterns()
+            .is_superset(&scope.allowed_patterns()));
+        assert!(restored
+            .forbidden_patterns()
+            .is_superset(&scope.forbidden_patterns()));
         assert!(restored.is_allowed(folder.join("one[1].xml")));
         assert!(restored.is_allowed(study.join("a.xml")));
         assert!(!restored.is_allowed(study.join("deep/b.xml")));
