@@ -12,18 +12,25 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UI_OPENSNACKBAR,
     UI_CLOSESNACKBAR,
 } from 'constants/action-types';
 import { ui } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
 const initialState = ui.snackbar;
 
+/** @type {Update<State>} */
 const closeSnackbar = (state, action) => {
     return initialState;
 };
 
+/** @type {Update<State>} */
 const openSnackbar = (state, action) => {
     return {
         type: action.updateObj.type,
@@ -32,6 +39,7 @@ const openSnackbar = (state, action) => {
     };
 };
 
+/** @type {Reducer<State>} */
 const snackbar = (state = initialState, action) => {
     switch (action.type) {
         case UI_OPENSNACKBAR:

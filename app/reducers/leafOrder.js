@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UPD_LEAFS,
     UPD_LEAFORDER,
@@ -20,11 +22,16 @@ import {
     ADD_RESULTDISPLAYS,
 } from 'constants/action-types';
 
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {string[]} State */
+
+/** @type {Update<State>} */
 const updateLeafOrder = (state, action) => {
     let newState = action.leafOrder.slice();
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateLeafs = (state, action) => {
     let newLeafOrder = action.updateObj.leafOrder;
     // Check if the order changed
@@ -35,6 +42,7 @@ const updateLeafs = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItems = (state, action) => {
     if (Object.keys(action.updateObj.leafs).length > 0) {
         return state.concat(Object.keys(action.updateObj.leafs));
@@ -43,6 +51,7 @@ const handleAddItems = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     let allLeafOids = [];
     const { itemGroups } = action.updateObj;
@@ -56,7 +65,8 @@ const handleAddItemGroups = (state, action) => {
     return state.concat(allLeafOids);
 };
 
-const leafOrder = (state = {}, action) => {
+/** @type {Reducer<State>} */
+const leafOrder = (state = [], action) => {
     switch (action.type) {
         case UPD_LEAFS:
             return updateLeafs(state, action);

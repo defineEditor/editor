@@ -72,6 +72,17 @@ class ControlledTerminology {
 }
 
 class ReviewComment {
+    /**
+     * @param {object} [attrs]
+     * @param {string} [attrs.text]
+     * @param {string} [attrs.author]
+     * @param {string} [attrs.createdAt]
+     * @param {string} [attrs.modifiedAt]
+     * @param {string} [attrs.resolvedAt]
+     * @param {string} [attrs.resolvedBy]
+     * @param {string[]} [attrs.reviewCommentOids]
+     * @param {{ [type: string]: string[] }} [attrs.sources]
+     */
     constructor ({
         text, author, createdAt, modifiedAt, resolvedAt, resolvedBy = '', reviewCommentOids = [], sources = {},
     } = {}) {

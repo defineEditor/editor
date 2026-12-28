@@ -61,6 +61,16 @@ export const changedText = (text, value, language) => (
     { ...new TranslatedText({ ...text, lang: text?.lang || language || undefined, value }) }
 );
 
+/**
+ * Descriptions changed by a function of createReplacement.js, undefined if there is nothing to replace
+ */
+export const replaceInDescriptions = (descriptions, replace) => {
+    const values = descriptions.map(({ value }) => replace(value || ''));
+    return values.some(value => value !== undefined)
+        ? descriptions.map((text, index) => values[index] === undefined ? text : changedText(text, values[index]))
+        : undefined;
+};
+
 export const setDescription = (object, value, language = 'en') => {
     const { descriptions } = object;
     // The editor shows and changes the only description, whatever its language is

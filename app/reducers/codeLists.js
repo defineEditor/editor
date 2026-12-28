@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import clone from 'utils/clone.js';
 import {
     UPD_ITEMCLDF,
@@ -44,6 +46,11 @@ import getOid from 'utils/getOid.js';
 import { getItemsWithAliasExtendedValue } from 'utils/codeListUtils.js';
 import { deleteDuplicateComments } from 'utils/deleteDuplicateUtils.js';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.CodeList>} State */
+
+/** @type {Update<State>} */
 const handleItemDefUpdate = (state, action) => {
     let newState = { ...state };
     // Delete source if the previous ItemDef had a codelist associated with it.
@@ -71,6 +78,7 @@ const handleItemDefUpdate = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateLinkedCodeList = (state, action) => {
     let newState = { ...state };
     // Newly linked codeList;
@@ -80,13 +88,14 @@ const updateLinkedCodeList = (state, action) => {
     if (state[action.oid].codeListType === 'enumerated' && linkedCodeListOid !== undefined) {
         let linkedCodeList = state[linkedCodeListOid];
         let newEnumeratedItems = {};
-        Object.keys(linkedCodeList.codeListItems).forEach(itemOid => {
-            let enumeratedItem = { ...linkedCodeList.codeListItems[itemOid] };
+        Object.entries(linkedCodeList.codeListItems || {}).forEach(([itemOid, item]) => {
+            /** @type {Partial<T.CodeListItem>} */
+            let enumeratedItem = { ...item };
             delete enumeratedItem.codedValue;
             delete enumeratedItem.alias;
             delete enumeratedItem.otherAliases;
-            if (enumeratedItem.decodes.length > 0) {
-                enumeratedItem.codedValue = enumeratedItem.decodes[0].value;
+            if (item.decodes.length > 0) {
+                enumeratedItem.codedValue = item.decodes[0].value;
             } else {
                 enumeratedItem.codedValue = '';
             }
@@ -147,13 +156,14 @@ const updateLinkedCodeList = (state, action) => {
         if (linkedCodeListOid !== undefined && state[linkedCodeListOid].codeListType === 'enumerated') {
             let sourceCodeList = state[action.oid];
             let newEnumeratedItems = {};
-            Object.keys(sourceCodeList.codeListItems).forEach(itemOid => {
-                let enumeratedItem = { ...sourceCodeList.codeListItems[itemOid] };
+            Object.entries(sourceCodeList.codeListItems || {}).forEach(([itemOid, item]) => {
+                /** @type {Partial<T.CodeListItem>} */
+                let enumeratedItem = { ...item };
                 delete enumeratedItem.codedValue;
                 delete enumeratedItem.alias;
                 delete enumeratedItem.otherAliases;
-                if (enumeratedItem.decodes.length > 0) {
-                    enumeratedItem.codedValue = enumeratedItem.decodes[0].value;
+                if (item.decodes.length > 0) {
+                    enumeratedItem.codedValue = item.decodes[0].value;
                 } else {
                     enumeratedItem.codedValue = '';
                 }
@@ -182,6 +192,7 @@ const updateLinkedCodeList = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateCodeListType = (state, action) => {
     // Update the codelist type
     // Get the current type of a codelist
@@ -204,8 +215,8 @@ const updateCodeListType = (state, action) => {
     } else if (currentCodeList.enumeratedItems !== undefined && newType === 'decoded') {
         // Transform EnumeratedItems to CodeListItems
         let codeListItems = {};
-        Object.keys(currentCodeList.enumeratedItems).forEach(itemOid => {
-            codeListItems[itemOid] = { ...new CodeListItem({ ...currentCodeList.enumeratedItems[itemOid] }) };
+        Object.entries(currentCodeList.enumeratedItems || {}).forEach(([itemOid, item]) => {
+            codeListItems[itemOid] = { ...new CodeListItem({ ...item }) };
         });
         let newCodeList = { ...new CodeList({
             ...newState[action.oid],
@@ -217,8 +228,8 @@ const updateCodeListType = (state, action) => {
     } else if (currentCodeList.codeListItems !== undefined && newType === 'enumerated') {
         // Transform CodeListItems to EnumeratedItems
         let enumeratedItems = {};
-        Object.keys(currentCodeList.codeListItems).forEach(itemOid => {
-            enumeratedItems[itemOid] = { ...new EnumeratedItem({ ...currentCodeList.codeListItems[itemOid] }) };
+        Object.entries(currentCodeList.codeListItems || {}).forEach(([itemOid, item]) => {
+            enumeratedItems[itemOid] = { ...new EnumeratedItem({ ...item }) };
         });
         let newCodeList = { ...new CodeList({
             ...newState[action.oid],
@@ -243,6 +254,7 @@ const updateCodeListType = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateCodeListStandard = (state, action) => {
     // action.oid - codelist oid
     // action.updateObj - standardOid, alias, cdiscSubmissionValue, standardCodeList
@@ -265,28 +277,28 @@ const updateCodeListStandard = (state, action) => {
         // If the standard was removed, remove all alias/extendedValue elements
         if (codeList.codeListType === 'decoded') {
             newCodeListItems = {};
-            Object.keys(codeList.codeListItems).forEach(itemOid => {
-                if (codeList.codeListItems[itemOid].alias !== undefined || codeList.codeListItems[itemOid].extendedValue !== undefined) {
+            Object.entries(codeList.codeListItems || {}).forEach(([itemOid, item]) => {
+                if (item.alias !== undefined || item.extendedValue !== undefined) {
                     newCodeListItems[itemOid] = { ...new CodeListItem({
-                        ...codeList.codeListItems[itemOid],
+                        ...item,
                         alias: undefined,
                         extendedValue: undefined,
                     }) };
                 } else {
-                    newCodeListItems[itemOid] = codeList.codeListItems[itemOid];
+                    newCodeListItems[itemOid] = item;
                 }
             });
         } else if (codeList.codeListType === 'enumerated') {
             newEnumeratedItems = {};
-            Object.keys(codeList.enumeratedItems).forEach(itemOid => {
-                if (codeList.enumeratedItems[itemOid].alias !== undefined || codeList.enumeratedItems[itemOid].extendedValue !== undefined) {
+            Object.entries(codeList.enumeratedItems || {}).forEach(([itemOid, item]) => {
+                if (item.alias !== undefined || item.extendedValue !== undefined) {
                     newEnumeratedItems[itemOid] = { ...new EnumeratedItem({
-                        ...codeList.enumeratedItems[itemOid],
+                        ...item,
                         alias: undefined,
                         extendedValue: undefined,
                     }) };
                 } else {
-                    newEnumeratedItems[itemOid] = codeList.enumeratedItems[itemOid];
+                    newEnumeratedItems[itemOid] = item;
                 }
             });
         }
@@ -304,6 +316,7 @@ const updateCodeListStandard = (state, action) => {
     return { ...state, [action.oid]: newCodeList };
 };
 
+/** @type {Update<State>} */
 const updateCodeListsStandard = (state, action) => {
     // action.updateObj - Object with the list of codeListIds updated and related update information
     // updateObj: { codeListOid1: { standardOid, cdiscSubmissionValue, alias, codeListItems|enumeratedItems, codeListOid2 : { ... } , ... }
@@ -322,6 +335,7 @@ const updateCodeListsStandard = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateExternalCodeList = (state, action) => {
     // action.oid - codelist oid
     // action.updateObj - object with external codelist properties
@@ -331,6 +345,7 @@ const updateExternalCodeList = (state, action) => {
     return { ...state, [action.oid]: newCodeList };
 };
 
+/** @type {Update<State>} */
 const updateCodeList = (state, action) => {
     // action.oid - codelist oid
     // action.updateObj - object with CodeList class properties
@@ -346,6 +361,7 @@ const updateCodeList = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateLinkCodeLists = (state, action) => {
     // action.updateObj: an object of structure [codelistOID]: linkedCodelistOID
     let newState = { ...state };
@@ -355,12 +371,14 @@ const updateLinkCodeLists = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const addCodeList = (state, action) => {
     // action.updateObj - codelist attributes
     let codeList = { ...new CodeList({ ...action.updateObj }) };
     return { ...state, [codeList.oid]: codeList };
 };
 
+/** @type {Update<State>} */
 const deleteCodeLists = (state, action) => {
     // action.deleteObj.codeListOids - list of codeLists to remove
     let newState = { ...state };
@@ -379,6 +397,7 @@ const deleteCodeLists = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateCodedValue = (state, action, skipLinkedCodeListUpdate) => {
     // action.updateObj - object with properties to update
     let codeList = state[action.source.codeListOid];
@@ -386,13 +405,13 @@ const updateCodedValue = (state, action, skipLinkedCodeListUpdate) => {
     if (codeList.codeListType === 'decoded') {
         let newCodeListItems = {
             ...codeList.codeListItems,
-            [action.source.oid]: { ...new CodeListItem({ ...codeList.codeListItems[action.source.oid], ...action.updateObj }) },
+            [action.source.oid]: { ...new CodeListItem({ ...codeList.codeListItems?.[action.source.oid], ...action.updateObj }) },
         };
         newCodeList = { ...new CodeList({ ...state[action.source.codeListOid], codeListItems: newCodeListItems }) };
     } else if (codeList.codeListType === 'enumerated') {
         let newEnumeratedItems = {
             ...codeList.enumeratedItems,
-            [action.source.oid]: { ...new EnumeratedItem({ ...codeList.enumeratedItems[action.source.oid], ...action.updateObj }) },
+            [action.source.oid]: { ...new EnumeratedItem({ ...codeList.enumeratedItems?.[action.source.oid], ...action.updateObj }) },
         };
         newCodeList = { ...new CodeList({ ...state[action.source.codeListOid], enumeratedItems: newEnumeratedItems }) };
     } else if (codeList.codeListType === 'external') {
@@ -427,6 +446,7 @@ const updateCodedValue = (state, action, skipLinkedCodeListUpdate) => {
     }
 };
 
+/** @type {Update<State>} */
 const addCodedValue = (state, action, skipLinkedCodeListUpdate) => {
     // action.updateObj.codedValue - new value
     // action.updateObj.decodedValue - optional decoded value
@@ -444,9 +464,9 @@ const addCodedValue = (state, action, skipLinkedCodeListUpdate) => {
         newOid = action.updateObj.oid;
     } else {
         if (codeList.codeListType === 'decoded') {
-            newOid = getOid('CodeListItem', Object.keys(codeList.codeListItems));
+            newOid = getOid('CodeListItem', Object.keys(codeList.codeListItems || {}));
         } else if (codeList.codeListType === 'enumerated') {
-            newOid = getOid('CodeListItem', Object.keys(codeList.enumeratedItems));
+            newOid = getOid('CodeListItem', Object.keys(codeList.enumeratedItems || {}));
         }
     }
     // Update itemOrder
@@ -498,6 +518,7 @@ const addCodedValue = (state, action, skipLinkedCodeListUpdate) => {
     }
 };
 
+/** @type {Update<State>} */
 const addCodedValues = (state, action, skipLinkedCodeListUpdate) => {
     // action.updateObj.items - new values
     // action.updateObj.orderNumber - position to insert, if undefined insert to the end
@@ -512,10 +533,10 @@ const addCodedValues = (state, action, skipLinkedCodeListUpdate) => {
     } else {
         action.updateObj.items.forEach(item => {
             if (codeList.codeListType === 'decoded') {
-                let newOid = getOid('CodeListItem', Object.keys(codeList.codeListItems));
+                let newOid = getOid('CodeListItem', Object.keys(codeList.codeListItems || {}));
                 itemsObject[newOid] = item;
             } else if (codeList.codeListType === 'enumerated') {
-                let newOid = getOid('CodeListItem', Object.keys(codeList.enumeratedItems));
+                let newOid = getOid('CodeListItem', Object.keys(codeList.enumeratedItems || {}));
                 itemsObject[newOid] = item;
             }
         });
@@ -581,6 +602,7 @@ const addCodedValues = (state, action, skipLinkedCodeListUpdate) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteCodedValues = (state, action, skipLinkedCodeListUpdate) => {
     // action.codeListOid - OID of the codelist
     // action.deletedOids - list of OIDs which are removed
@@ -625,6 +647,7 @@ const deleteCodedValues = (state, action, skipLinkedCodeListUpdate) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteCodeListReferences = (state, action) => {
     // action.deleteObj.codeListOids contains:
     // {codeListOid1: [itemOid1, itemOid2], codeListOid2: [itemOid3, itemOid1]}
@@ -651,6 +674,7 @@ const deleteCodeListReferences = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateCodedValueOrder = (state, action, skipLinkedCodeListUpdate) => {
     // action.codeListOid - linked codelist to update
     // action.itemOrder - new item ord
@@ -668,6 +692,7 @@ const updateCodedValueOrder = (state, action, skipLinkedCodeListUpdate) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteItemGroups = (state, action) => {
     // action.deleteObj.itemGroupData contains:
     // {[itemGroupOid] : codeListOids: { [oid1 : {itemOid1, ..}, oid2: { ... }, ...]}}
@@ -680,12 +705,24 @@ const deleteItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleItemsBulkUpdate = (state, action) => {
     let field = action.updateObj.fields[0];
     // Get all itemDefs for update.
     if (field.attr === 'codeListOid') {
         let itemDefOids = action.updateObj.selectedItems.map(item => (item.itemDefOid));
         let updatedCodeLists = {};
+        if (field.updateType === 'replace') {
+            const { source, target } = field.updateValue;
+            if (source === target) {
+                return state;
+            }
+            // Only variables with the replaced codelist get the new one; a blank source is a variable without a codelist
+            const isReplaced = source
+                ? itemDefOid => state[source].sources.itemDefs.includes(itemDefOid)
+                : itemDefOid => !Object.values(state).some(({ sources }) => sources.itemDefs.includes(itemDefOid));
+            itemDefOids = itemDefOids.filter(isReplaced);
+        }
         Object.keys(state).forEach(codeListOid => {
             if (
                 (field.updateType === 'set' && codeListOid !== field.updateValue.value) ||
@@ -725,6 +762,7 @@ const handleItemsBulkUpdate = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddVariables = (state, action) => {
     // Some of the codeLists can be just referenced and not copied
     // Find all added ItemDefs with codeList links, which do not link to any of the new codeLists
@@ -765,6 +803,7 @@ const handleAddVariables = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDeleteStdCodeLists = (state, action) => {
     if (action.updateObj.removedStandardOids.length > 0) {
         // Find all codelists using the removed CT
@@ -783,8 +822,8 @@ const handleDeleteStdCodeLists = (state, action) => {
                 // Remove aliases from all coded values
                 if (codeList.codeListType === 'decoded') {
                     let newCodeListItems = {};
-                    Object.keys(codeList.codeListItems).forEach(oid => {
-                        newCodeListItems[oid] = { ...codeList.codeListItems[oid], alias: undefined };
+                    Object.entries(codeList.codeListItems || {}).forEach(([oid, item]) => {
+                        newCodeListItems[oid] = { ...item, alias: undefined };
                     });
                     newState = { ...newState,
                         [codeListOid]: { ...new CodeList({
@@ -797,8 +836,8 @@ const handleDeleteStdCodeLists = (state, action) => {
                     };
                 } else if (codeList.codeListType === 'enumerated') {
                     let newEnumeratedItems = {};
-                    Object.keys(codeList.enumeratedItems).forEach(oid => {
-                        newEnumeratedItems[oid] = { ...codeList.enumeratedItems[oid], alias: undefined };
+                    Object.entries(codeList.enumeratedItems || {}).forEach(([oid, item]) => {
+                        newEnumeratedItems[oid] = { ...item, alias: undefined };
                     });
                     newState = { ...newState,
                         [codeListOid]: { ...new CodeList({
@@ -830,6 +869,7 @@ const handleDeleteStdCodeLists = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     const { itemGroups } = action.updateObj;
     let newState = { ...state };
@@ -839,6 +879,7 @@ const handleAddItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const addReviewComment = (state, action) => {
     if (action.updateObj.sources.hasOwnProperty('codeLists')) {
         let codeListOid = action.updateObj.sources.codeLists[0];
@@ -848,6 +889,7 @@ const addReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteReviewComment = (state, action) => {
     if (action.deleteObj.sources.hasOwnProperty('codeLists')) {
         let newState = { ...state };
@@ -862,6 +904,7 @@ const deleteReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddValueListFromCodeList = (state, action) => {
     // Check if codelist is copied to all VLM records
     const { itemDefAttrs, itemDefOids } = action.updateObj;
@@ -876,6 +919,7 @@ const handleAddValueListFromCodeList = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let newState = state;
     let { newCodeLists, updatedCodeLists } = action.updateObj.codeListResult;
@@ -915,6 +959,7 @@ const addImportMetadata = (state, action) => {
     return newState;
 };
 
+/** @type {Reducer<State>} */
 const codeLists = (state = {}, action) => {
     switch (action.type) {
         case ADD_CODELIST:

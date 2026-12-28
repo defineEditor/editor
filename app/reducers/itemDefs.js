@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UPD_ITEMDEF,
     UPD_ITEMCLDF,
@@ -37,9 +39,15 @@ import {
 } from 'constants/action-types';
 import deepEqual from 'utils/equal.js';
 import { ItemDef, TranslatedText, Origin } from 'core/defineStructure.js';
-import { changedText } from 'utils/defineStructureUtils.js';
+import { changedText, replaceInDescriptions } from 'utils/defineStructureUtils.js';
+import createReplacement from 'utils/createReplacement.js';
 import { deleteDuplicateComments } from 'utils/deleteDuplicateUtils.js';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.ItemDef>} State */
+
+/** @type {Update<State>} */
 const updateItemDef = (state, action) => {
     let newItemDef;
     if (action.updateObj.hasOwnProperty('name') && !action.updateObj.hasOwnProperty('fieldName')) {
@@ -51,6 +59,7 @@ const updateItemDef = (state, action) => {
     return { ...state, [action.oid]: newItemDef };
 };
 
+/** @type {Update<State>} */
 const updateItemCodeListDisplayFormat = (state, action) => {
     // If the codeList was removed and lengthAsCodeList is true, set it to false
     let lengthAsCodeList;
@@ -68,6 +77,7 @@ const updateItemCodeListDisplayFormat = (state, action) => {
     return { ...state, [action.oid]: newItemDef };
 };
 
+/** @type {Update<State>} */
 const updateItemDescription = (state, action) => {
     // Check if origin or comment has changed;
     let newState = { ...state };
@@ -104,6 +114,7 @@ const updateItemDescription = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateNameLabel = (state, action) => {
     let newItemDef;
     if (action.updateObj.hasOwnProperty('name') && !action.updateObj.hasOwnProperty('fieldName')) {
@@ -115,14 +126,17 @@ const updateNameLabel = (state, action) => {
     return { ...state, [action.source.itemDefOid]: newItemDef };
 };
 
+/** @type {Update<State>} */
 const addVariable = (state, action) => {
     return { ...state, [action.itemDef.oid]: action.itemDef };
 };
 
+/** @type {Update<State>} */
 const addVariables = (state, action) => {
     return { ...state, ...action.updateObj.itemDefs };
 };
 
+/** @type {Update<State>} */
 const deleteVariables = (state, action) => {
     // action.deleteObj.itemDefOids: [itemDefOid1, itemDefOid2, ...]
     // action.deleteObj.vlmItemDefOids: { valueListOid1: [itemDefOid1, itemDefOid2, ...], valueListOid2: [itemDefOid3, ...]
@@ -191,6 +205,7 @@ const deleteVariables = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const deleteItemGroups = (state, action) => {
     // action.deleteObj.itemGroupData contains:
     // {[itemGroupOid] : itemDefOids: { [itemOid1, itemOid2, ...]}}
@@ -207,6 +222,7 @@ const deleteItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const deleteCodeLists = (state, action) => {
     // action.deleteObj - array of itemOids for which codelists should be removed
     let newState = { ...state };
@@ -218,6 +234,7 @@ const deleteCodeLists = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleAddValueList = (state, action) => {
     // Create a new itemDef for the valueList
     let newItemDef = { ...new ItemDef({
@@ -233,6 +250,7 @@ const handleAddValueList = (state, action) => {
     return { ...state, [action.itemDefOid]: newItemDef, [action.source.oid]: parentItemDef };
 };
 
+/** @type {Update<State>} */
 const handleAddValueListFromCodeList = (state, action) => {
     // create the first itemDef
     let firstVl = handleAddValueList(state, {
@@ -277,6 +295,7 @@ const handleAddValueListFromCodeList = (state, action) => {
     return namedAndLabelledVls;
 };
 
+/** @type {Update<State>} */
 const insertVariable = (state, action) => {
     // Create a new itemDef
     let newItemDef = { ...new ItemDef({
@@ -286,6 +305,7 @@ const insertVariable = (state, action) => {
     return { ...state, [action.itemDefOid]: newItemDef };
 };
 
+/** @type {Update<State>} */
 const insertValueLevel = (state, action) => {
     // Create a new itemDef
     let newItemDef = { ...new ItemDef({
@@ -296,6 +316,7 @@ const insertValueLevel = (state, action) => {
     return { ...state, [action.itemDefOid]: newItemDef };
 };
 
+/** @type {Update<State>} */
 const handleActualData = (state, action) => {
     let updateType = action.updateObj.updateType;
     // Make the parsed data plain
@@ -311,7 +332,7 @@ const handleActualData = (state, action) => {
     Object.keys(state).forEach(itemDefOid => {
         if (updatedItemDefOids.includes(itemDefOid) &&
             (updateType === 'all' || (state[itemDefOid].lengthAsData === true && updateType === 'actualData')) &&
-            ['text', 'float', 'integer'].includes(state[itemDefOid].dataType) &&
+            ['text', 'float', 'integer'].includes(state[itemDefOid].dataType || '') &&
             data[itemDefOid].length > 0
         ) {
             newState = { ...newState, [itemDefOid]: { ...new ItemDef({ ...state[itemDefOid], length: data[itemDefOid].length }) } };
@@ -320,6 +341,7 @@ const handleActualData = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateItemsBulk = (state, action) => {
     // Check if the Bulk update is performed for one of the ItemDef attributes
     let field = action.updateObj.fields[0];
@@ -327,26 +349,8 @@ const updateItemsBulk = (state, action) => {
     let itemDefOids = action.updateObj.selectedItems.map(item => (item.itemDefOid));
     if (['name', 'label', 'dataType', 'codeListOid', 'origins', 'length', 'displayFormat'].includes(field.attr)) {
         let newState = { ...state };
-        const { regex, matchCase, wholeWord, source, target, value, replaceWholeString } = field.updateValue;
-        let regExp;
-        let escapedTarget;
-        // Create RegExp for the replacement
-        if (field.updateType === 'replace' && regex === true) {
-            regExp = new RegExp(source, matchCase ? 'g' : 'gi');
-        } else if (field.updateType === 'replace') {
-            let escapedSource = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            if (wholeWord === true) {
-                escapedSource = '\\b' + escapedSource + '\\b';
-            }
-            if (replaceWholeString === true) {
-                escapedSource = '^' + escapedSource + '$';
-            }
-            // In case of codeListOid replacement, target can be undefined
-            if (target !== undefined) {
-                escapedTarget = target.replace(/[$]/g, '$$');
-            }
-            regExp = new RegExp(escapedSource, matchCase ? 'g' : 'gi');
-        }
+        const { target, value } = field.updateValue;
+        const replace = createReplacement(field.updateType === 'replace' ? field.updateValue : { source: '' });
         itemDefOids.forEach(itemDefOid => {
             let updatedItemDefs = {};
             if (field.updateType === 'set') {
@@ -358,56 +362,32 @@ const updateItemsBulk = (state, action) => {
                     updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], descriptions }) };
                 }
             } else if (field.updateType === 'replace') {
-                if (['name', 'dataType', 'length', 'displayFormat'].includes(field.attr)) {
-                    let currentValue = state[itemDefOid][field.attr] || '';
-                    if (regex === false && regExp !== undefined && regExp.test(currentValue)) {
-                        updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], [field.attr]: currentValue.replace(regExp, escapedTarget) }) };
-                    } else if (regex === true && regExp.test(currentValue)) {
-                        updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], [field.attr]: currentValue.replace(regExp, target) }) };
-                    }
-                } else if (field.attr === 'codeListOid') {
-                    let currentValue = state[itemDefOid][field.attr] || '';
-                    if (regExp !== undefined && regExp.test(currentValue)) {
-                        if (escapedTarget !== undefined) {
-                            updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], [field.attr]: currentValue.replace(regExp, escapedTarget) }) };
-                        } else {
-                            updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], [field.attr]: undefined }) };
-                        }
+                const itemDef = state[itemDefOid];
+                /** @type {Partial<T.ItemDef>} */
+                const changes = {};
+                if (['name', 'dataType', 'length', 'displayFormat', 'codeListOid'].includes(field.attr)) {
+                    // The length can be a number
+                    const newValue = replace(String(itemDef[field.attr] ?? ''));
+                    if (newValue !== undefined) {
+                        // The target of a codelist is undefined when it is removed
+                        changes[field.attr] = field.attr === 'codeListOid' && target === undefined ? undefined : newValue;
                     }
                 } else if (field.attr === 'label') {
-                    let newDescriptions = state[itemDefOid].descriptions.slice();
-                    let updated = false;
-                    state[itemDefOid].descriptions
-                        .forEach((description, index) => {
-                            let currentValue = description.value || '';
-                            if (regex === false && regExp !== undefined && regExp.test(currentValue)) {
-                                let newDescription = { ...new TranslatedText({ ...description, value: currentValue.replace(regExp, escapedTarget) }) };
-                                newDescriptions.splice(index, 1, newDescription);
-                                updated = true;
-                            } else if (regex === true && regExp.test(currentValue)) {
-                                let newDescription = { ...new TranslatedText({ ...description, value: currentValue.replace(regExp, target) }) };
-                                newDescriptions.splice(index, 1, newDescription);
-                                updated = true;
-                            }
-                        });
-                    if (updated === true) {
-                        updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], descriptions: newDescriptions }) };
+                    const descriptions = replaceInDescriptions(itemDef.descriptions, replace);
+                    if (descriptions !== undefined) {
+                        changes.descriptions = descriptions;
                     }
                 } else if (field.attr === 'origins') {
                     // When replace is performed for origins, only types are replaced
-                    let newOrigins = state[itemDefOid].origins.slice();
-                    let updated = false;
-                    state[itemDefOid].origins.forEach((origin, index) => {
-                        let value = origin.type || '';
-                        if (regExp !== undefined && regExp.test(value)) {
-                            let newOrigin = { ...new Origin({ ...origin, type: value.replace(regExp, escapedTarget) }) };
-                            newOrigins.splice(index, 1, newOrigin);
-                            updated = true;
-                        }
-                    });
-                    if (updated === true) {
-                        updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...state[itemDefOid], origins: newOrigins }) };
+                    const types = itemDef.origins.map(({ type }) => replace(type || ''));
+                    if (types.some(type => type !== undefined)) {
+                        changes.origins = itemDef.origins.map((origin, index) => (
+                            types[index] === undefined ? origin : { ...new Origin({ ...origin, type: types[index] }) }
+                        ));
                     }
+                }
+                if (Object.keys(changes).length > 0) {
+                    updatedItemDefs[itemDefOid] = { ...new ItemDef({ ...itemDef, ...changes }) };
                 }
             }
             // If name is changed, update fieldName
@@ -441,6 +421,7 @@ const updateItemsBulk = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     let allItemDefs = {};
     const { itemGroups } = action.updateObj;
@@ -450,6 +431,7 @@ const handleAddItemGroups = (state, action) => {
     return { ...state, ...allItemDefs };
 };
 
+/** @type {Update<State>} */
 const handleUpdatedLeafs = (state, action) => {
     // action.updateObj.removedLeafIds - list of removed leaf OIDs
     if (Object.keys(action.updateObj.removedLeafIds).length > 0) {
@@ -483,6 +465,7 @@ const handleUpdatedLeafs = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addReviewComment = (state, action) => {
     if (action.updateObj.sources.hasOwnProperty('itemDefs')) {
         let itemOid = action.updateObj.sources.itemDefs[0];
@@ -492,6 +475,7 @@ const addReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteReviewComment = (state, action) => {
     if (action.deleteObj.sources.hasOwnProperty('itemDefs')) {
         let newState = { ...state };
@@ -506,6 +490,7 @@ const deleteReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let allNewItemDefs = {};
     Object.keys(action.updateObj.varResult).forEach(itemGroupOid => {
@@ -524,6 +509,7 @@ const addImportMetadata = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const itemDefs = (state = {}, action) => {
     switch (action.type) {
         case UPD_ITEMDEF:

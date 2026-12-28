@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UI_SETSTUDYORDERTYPE,
     UI_TOGGLEADDDEFINEFORM,
@@ -19,8 +21,12 @@ import {
 } from 'constants/action-types';
 import { ui } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
 const initialState = ui.studies;
 
+/** @type {Update<State>} */
 const setStudyOrderType = (state, action) => {
     return ({
         ...state,
@@ -28,6 +34,7 @@ const setStudyOrderType = (state, action) => {
     });
 };
 
+/** @type {Update<State>} */
 const toggleAddDefineForm = (state, action) => {
     return ({
         ...state,
@@ -37,6 +44,7 @@ const toggleAddDefineForm = (state, action) => {
     });
 };
 
+/** @type {Update<State>} */
 const updateFilter = (state, action) => {
     // Update this part only if filter was called from studies
     if (action.updateObj.source === 'studies') {
@@ -52,6 +60,7 @@ const updateFilter = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const main = (state = initialState, action) => {
     switch (action.type) {
         case UI_SETSTUDYORDERTYPE:

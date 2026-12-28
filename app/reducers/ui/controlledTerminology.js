@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UI_CHANGECTVIEW,
     UI_CHANGECTSETTINGS,
@@ -20,8 +22,12 @@ import {
 } from 'constants/action-types';
 import { ui } from 'constants/initialValues.js';
 
-const initialState = ui.cdiscLibrary;
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
 
+const initialState = ui.controlledTerminology;
+
+/** @type {Update<State>} */
 const changeCtView = (state, action) => {
     let newState = {
         ...state,
@@ -39,6 +45,7 @@ const changeCtView = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const changeCtSettings = (state, action) => {
     let newState = { ...state };
     let view = action.updateObj.view;
@@ -47,6 +54,7 @@ const changeCtSettings = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const changeCtCdiscLibrary = (state, action) => {
     return {
         ...state,
@@ -54,6 +62,7 @@ const changeCtCdiscLibrary = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const handleDeleteControlledTerminology = (state, action) => {
     if (state.currentView !== 'packages' && action.deleteObj.ctIds.includes(state.codeLists.packageId)) {
         return {
@@ -66,6 +75,7 @@ const handleDeleteControlledTerminology = (state, action) => {
     return state;
 };
 
+/** @type {Reducer<State>} */
 const tabs = (state = initialState, action) => {
     switch (action.type) {
         case UI_CHANGECTVIEW:

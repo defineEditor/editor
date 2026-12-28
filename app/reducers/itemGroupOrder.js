@@ -12,6 +12,8 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
+// @ts-check
+
 import {
     ADD_ITEMGROUP,
     ADD_ITEMGROUPS,
@@ -20,6 +22,10 @@ import {
     ADD_IMPORTMETADATA,
 } from 'constants/action-types';
 
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {string[]} State */
+
+/** @type {Update<State>} */
 const addItemGroup = (state, action) => {
     let newState;
     let position = action.updateObj.position;
@@ -32,11 +38,13 @@ const addItemGroup = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateItemGroupOrder = (state, action) => {
     let newState = action.itemGroupOrder.slice();
     return newState;
 };
 
+/** @type {Update<State>} */
 const deleteItemGroups = (state, action) => {
     // action.deleteObj.itemGroupOids - oids to remove;
     let newItemGroupOrder = state.slice();
@@ -47,12 +55,14 @@ const deleteItemGroups = (state, action) => {
     return newItemGroupOrder;
 };
 
+/** @type {Update<State>} */
 const addItemGroups = (state, action) => {
     // action.updateObj.position - position to insert the groups
     const { itemGroups, position } = action.updateObj;
     return state.slice(0, position).concat(Object.keys(itemGroups)).concat(state.slice(position));
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let { newItemGroups } = action.updateObj.dsResult;
     if (newItemGroups) {
@@ -62,7 +72,8 @@ const addImportMetadata = (state, action) => {
     }
 };
 
-const itemGroupOrder = (state = {}, action) => {
+/** @type {Reducer<State>} */
+const itemGroupOrder = (state = [], action) => {
     switch (action.type) {
         case ADD_ITEMGROUP:
             return addItemGroup(state, action);

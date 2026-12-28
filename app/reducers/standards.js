@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import { Standard } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 import {
@@ -19,9 +21,14 @@ import {
     UPD_STD,
 } from 'constants/action-types';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.Standard>} State */
+
 const initialOid = getOid('Standard');
 const initialState = { [initialOid]: new Standard({ oid: initialOid }) };
 
+/** @type {Update<State>} */
 const updateStandards = (state, action) => {
     let newState = { ...state };
     // action.updateObj.removedStandardOids - list of removed standard OIDs
@@ -39,6 +46,7 @@ const updateStandards = (state, action) => {
     return newState;
 };
 
+/** @type {Reducer<State>} */
 const standards = (state = initialState, action) => {
     switch (action.type) {
         case UPD_STDCT:

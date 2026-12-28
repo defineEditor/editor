@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import itemGroups from 'reducers/itemGroups.js';
 import itemDefs from 'reducers/itemDefs.js';
 import comments from 'reducers/comments.js';
@@ -34,16 +36,23 @@ import {
     DEL_DUPLICATECOMMENTS,
 } from 'constants/action-types';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.MetaDataVersion} State */
+
 const initialState = new MetaDataVersion();
 
+/** @type {Update<State>} */
 const updateMetaDataVersion = (state, action) => {
     return new MetaDataVersion({ ...state, ...action.updateObj });
 };
 
+/** @type {Update<State>} */
 const updateModel = (state, action) => {
     return new MetaDataVersion({ ...state, ...action.updateObj.model });
 };
 
+/** @type {Update<State>} */
 const addReviewComment = (state, action) => {
     if (action.updateObj.sources.hasOwnProperty('metaDataVersion')) {
         return { ...state, reviewCommentOids: state.reviewCommentOids.concat([action.updateObj.oid]) };
@@ -52,6 +61,7 @@ const addReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteReviewComment = (state, action) => {
     if (action.deleteObj.sources.hasOwnProperty('metaDataVersion')) {
         let newReviewCommentOids = state.reviewCommentOids.slice();
@@ -62,6 +72,7 @@ const deleteReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const defaultAction = (state, action) => {
     return {
         ...state,
@@ -81,6 +92,7 @@ const defaultAction = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const deleteDuplicateComments = (state, action) => {
     const duplicates = action.updateObj.duplicates;
     if (Object.keys(duplicates).length > 0) {
@@ -106,6 +118,7 @@ const deleteDuplicateComments = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const metaDataVersion = (state = { ...initialState }, action) => {
     switch (action.type) {
         case UPD_MDV:

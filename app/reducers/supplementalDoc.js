@@ -12,10 +12,16 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import { Document } from 'core/defineStructure.js';
 import {
     UPD_LEAFS,
 } from 'constants/action-types';
+
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.DocumentCollection} State */
 
 // This reducer does not bring additional value as there is a non-standard type attribute added for leafs, which controls whether
 // a document is supplementalDoc or AnnotatedCRF. So this object duplicates this information.
@@ -23,6 +29,7 @@ import {
 
 const initialState = {};
 
+/** @type {Update<State>} */
 const updateSupplementalDoc = (state, action) => {
     let newState = { ...state };
     // action.updateObj.removedLeafIds - list of removed leaf OIDs
@@ -54,6 +61,7 @@ const updateSupplementalDoc = (state, action) => {
     return newState;
 };
 
+/** @type {Reducer<State>} */
 const supplementalDoc = (state = initialState, action) => {
     switch (action.type) {
         case UPD_LEAFS:

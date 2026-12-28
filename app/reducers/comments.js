@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     ADD_ITEMGROUPCOMMENT,
     DEL_ITEMGROUPCOMMENT,
@@ -34,10 +36,17 @@ import {
     ADD_IMPORTMETADATA,
     DEL_DUPLICATECOMMENTS,
 } from 'constants/action-types';
-import { Comment, TranslatedText } from 'core/defineStructure.js';
+import { Comment } from 'core/defineStructure.js';
+import { replaceInDescriptions } from 'utils/defineStructureUtils.js';
+import createReplacement from 'utils/createReplacement.js';
 import deepEqual from 'utils/equal.js';
 import clone from 'utils/clone.js';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.Comment>} State */
+
+/** @type {Update<State>} */
 const addComment = (state, action) => {
     // action.source.type
     // action.source.oid
@@ -61,10 +70,12 @@ const addComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateComment = (state, action) => {
     return { ...state, [action.comment.oid]: action.comment };
 };
 
+/** @type {Update<State>} */
 const deleteComment = (state, action) => {
     // Get number of sources for the comment;
     let sourceNum = [].concat.apply([], Object.keys(action.comment.sources).map(type => (action.comment.sources[type]))).length;
@@ -84,6 +95,7 @@ const deleteComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleCommentUpdate = (state, action, type) => {
     if (!deepEqual(action.updateObj.comment, action.prevObj.comment)) {
         let previousCommentOid;
@@ -97,18 +109,21 @@ const handleCommentUpdate = (state, action, type) => {
 
         if (previousCommentOid === undefined) {
             // Add a comment
+            /** @type {any} */
             let subAction = {};
             subAction.comment = action.updateObj.comment;
             subAction.source = { type, oid: action.source.oid };
             return addComment(state, subAction);
         } else if (newCommentOid === undefined) {
             // Delete a comment
+            /** @type {any} */
             let subAction = {};
             subAction.comment = action.prevObj.comment;
             subAction.source = { type, oid: action.source.oid };
             return deleteComment(state, subAction);
         } else if (newCommentOid !== previousCommentOid) {
             // Comment was replaced;
+            /** @type {any} */
             let subAction = {};
             subAction.comment = action.prevObj.comment;
             subAction.source = { type, oid: action.source.oid };
@@ -119,6 +134,7 @@ const handleCommentUpdate = (state, action, type) => {
             return addComment(newState, subAction);
         } else {
             // Comment was just updated
+            /** @type {any} */
             let subAction = {};
             subAction.comment = action.updateObj.comment;
             subAction.oid = action.source.oid;
@@ -129,13 +145,16 @@ const handleCommentUpdate = (state, action, type) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleItemDescriptionUpdate = (state, action) => {
     return handleCommentUpdate(state, action, 'itemDefs');
 };
 
+/** @type {Update<State>} */
 const handleNameLabelWhereClauseUpdate = (state, action) => {
     // action.source = {oid, itemRefOid, valueListOid}
     // action.updateObj = {name, description, whereClause, wcComment, oldWcCommentOid, oldWcOid}
+    /** @type {any} */
     let subAction = {};
     subAction.updateObj = {};
     subAction.updateObj.comment = action.updateObj.wcComment;
@@ -149,9 +168,11 @@ const handleNameLabelWhereClauseUpdate = (state, action) => {
     return handleCommentUpdate(state, subAction, 'whereClauses');
 };
 
+/** @type {Update<State>} */
 const replaceComment = (state, action) => {
     // action.newComment
     // action.oldCommentOid
+    /** @type {any} */
     let subAction = {};
     subAction.comment = state[action.oldCommentOid];
     subAction.source = action.source;
@@ -162,12 +183,14 @@ const replaceComment = (state, action) => {
     return addComment(newState, subAction);
 };
 
+/** @type {Update<State>} */
 const deleteCommentRefereces = (state, action, type) => {
     // action.deleteObj.commentOids contains:
     // {commentOid1: [itemOid1, itemOid2], commentOid2: [itemOid3, itemOid1]}
     let newState = { ...state };
     Object.keys(action.deleteObj.commentOids).forEach(commentOid => {
         action.deleteObj.commentOids[commentOid].forEach(itemOid => {
+            /** @type {any} */
             let subAction = {};
             subAction.comment = newState[commentOid];
             subAction.source = { type, oid: itemOid };
@@ -177,6 +200,7 @@ const deleteCommentRefereces = (state, action, type) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const deleteItemGroupCommentReferences = (state, action) => {
     // action.deleteObj.commentOids contains:
     // {commentOid1: [itemOid1, itemOid2], commentOid2: [itemOid3, itemOid1]}
@@ -196,13 +220,14 @@ const deleteItemGroupCommentReferences = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleItemsBulkUpdate = (state, action) => {
     let field = action.updateObj.fields[0];
     if (field.attr === 'comment') {
         // Get all itemDefs for update.
         let itemDefOids = action.updateObj.selectedItems.map(item => (item.itemDefOid));
         let newState = { ...state };
-        const { regex, matchCase, wholeWord, source, target, value } = field.updateValue;
+        const { value } = field.updateValue;
         if (field.updateType === 'set') {
             // Delete references to the itemDefs
             let deleteOids = {};
@@ -236,7 +261,7 @@ const handleItemsBulkUpdate = (state, action) => {
                             newSources.push(itemDefOid);
                         }
                     });
-                    newState = { ...newState, [comment.oid]: { ...new Comment({ ...comment, sources: { ...comment.sources, itemDefs: newSources } }) } };
+                    newState = { ...newState, [value.oid]: { ...new Comment({ ...comment, sources: { ...comment.sources, itemDefs: newSources } }) } };
                 } else {
                     // Add new comment
                     newState = { ...newState, [value.oid]: { ...new Comment({ ...value, sources: { ...value.sources, itemDefs: itemDefOids } }) } };
@@ -244,18 +269,7 @@ const handleItemsBulkUpdate = (state, action) => {
             }
             return newState;
         } else if (field.updateType === 'replace') {
-            let regExp;
-            let escapedTarget;
-            if (regex === true) {
-                regExp = new RegExp(source, matchCase ? 'g' : 'gi');
-            } else {
-                let escapedSource = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                if (wholeWord === true) {
-                    escapedSource = '\\b' + escapedSource + '\\b';
-                }
-                escapedTarget = target.replace(/[$]/g, '$$');
-                regExp = new RegExp(escapedSource, matchCase ? 'g' : 'gi');
-            }
+            const replace = createReplacement(field.updateValue);
             // Replace is update of the comment text
             let updatedComments = {};
             Object.keys(state).forEach(commentOid => {
@@ -272,31 +286,18 @@ const handleItemsBulkUpdate = (state, action) => {
                 if (updateNeeded === false) {
                     return;
                 }
-                let newDescriptions = comment.descriptions.slice();
-                let updated = false;
-                comment.descriptions.forEach((description, index) => {
-                    let currentValue = description.value || '';
-                    if (regex === false && regExp !== undefined && regExp.test(currentValue)) {
-                        let newDescription = { ...new TranslatedText({ ...description, value: currentValue.replace(regExp, escapedTarget) }) };
-                        newDescriptions.splice(index, 1, newDescription);
-                        updated = true;
-                    } else if (regex === true && regExp.test(currentValue)) {
-                        let newDescription = { ...new TranslatedText({ ...description, value: currentValue.replace(regExp, target) }) };
-                        newDescriptions.splice(index, 1, newDescription);
-                        updated = true;
-                    }
-                });
-                if (updated === true) {
-                    updatedComments[commentOid] = { ...new Comment({ ...state[commentOid], descriptions: newDescriptions }) };
+                const descriptions = replaceInDescriptions(comment.descriptions, replace);
+                if (descriptions !== undefined) {
+                    updatedComments[commentOid] = { ...new Comment({ ...comment, descriptions }) };
                 }
             });
             return { ...state, ...updatedComments };
         }
-    } else {
-        return state;
     }
+    return state;
 };
 
+/** @type {Update<State>} */
 const handleAddComments = (state, action) => {
     // Some of the comments can be just referenced and not copied
     // Find all added ItemDefs with comment links, which do not link to any of the new comments
@@ -392,6 +393,7 @@ const handleAddComments = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDeleteVariables = (state, action) => {
     // Check if there are any comments to delete;
     let commentsExist;
@@ -415,6 +417,7 @@ const handleDeleteVariables = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     const { itemGroups, itemGroupComments } = action.updateObj;
     let newState = { ...state };
@@ -466,6 +469,7 @@ const handleAddItemGroups = (state, action) => {
     return { ...newState, ...updatedComments };
 };
 
+/** @type {Update<State>} */
 const handleUpdateArmStatus = (state, action) => {
     if (action.hasOwnProperty('deleteObj')) {
         return handleDeleteArmItem(state, action);
@@ -474,6 +478,7 @@ const handleUpdateArmStatus = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDeleteArmItem = (state, action) => {
     if (action.deleteObj && action.deleteObj.commentOids && Object.keys(action.deleteObj.commentOids).length > 0) {
         let subAction = { deleteObj: {} };
@@ -484,12 +489,14 @@ const handleDeleteArmItem = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleUpdatedArmItem = (state, action) => {
     let commentData = action.updateObj.commentData;
     if (commentData !== undefined) {
         if (commentData.comment === undefined && commentData.oldCommentOid !== undefined) {
             if (state.hasOwnProperty(commentData.oldCommentOid)) {
                 // Comment was removed
+                /** @type {any} */
                 let subAction = {};
                 subAction.comment = state[commentData.oldCommentOid];
                 subAction.source = { type: 'analysisResults', oid: action.updateObj.oid };
@@ -520,6 +527,7 @@ const handleUpdatedArmItem = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleUpdatedLeafs = (state, action) => {
     // action.updateObj.removedLeafIds - list of removed leaf OIDs
     if (Object.keys(action.updateObj.removedLeafIds).length > 0) {
@@ -546,6 +554,7 @@ const handleUpdatedLeafs = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let newComments = action.updateObj.commentResult;
     let removedCommentSources = action.updateObj.removedSources.comments;
@@ -563,6 +572,7 @@ const addImportMetadata = (state, action) => {
                     let sourceOids = removedCommentSources[commentOid][sourceType];
                     sourceOids.forEach(sourceOid => {
                         let comment = newState[commentOid];
+                        /** @type {any} */
                         let subAction = {};
                         subAction.comment = comment;
                         subAction.source = { type: sourceType, oid: sourceOid };
@@ -577,6 +587,7 @@ const addImportMetadata = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteDuplicateComments = (state, action) => {
     const duplicates = action.updateObj.duplicates;
     const unitedSources = action.updateObj.unitedSources;
@@ -599,6 +610,7 @@ const deleteDuplicateComments = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const comments = (state = {}, action) => {
     switch (action.type) {
         case ADD_ITEMGROUPCOMMENT:
