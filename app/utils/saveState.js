@@ -38,7 +38,7 @@ function saveDefineXml (data, options, state, lastSaveHistoryIndex, onSaveFinish
         if (defineId === undefined) {
             store.dispatch(openSnackbar({ type: 'error', message: 'Failed saving the file' }));
         } else {
-            store.dispatch(appSave({ defineId, stats, lastSaveHistoryIndex }));
+            store.dispatch(appSave({ defineId, stats, lastSaveHistoryIndex, odm: state.odm }));
             store.dispatch(openSnackbar({ type: 'success', message: 'File and state were saved' }));
             if (typeof onSaveFinished === 'function') {
                 onSaveFinished();
@@ -101,7 +101,7 @@ function saveState (type, onSaveFinished) {
                     }
                     let stats = getDefineStats(odm);
                     ipcRenderer.once('writeDefineObjectFinished', (event, defineId) => {
-                        store.dispatch(appSave({ defineId, stats, lastSaveHistoryIndex: fullState.index }));
+                        store.dispatch(appSave({ defineId, stats, lastSaveHistoryIndex: fullState.index, odm }));
                         store.dispatch(openSnackbar({ type: 'success', message: 'Define-XML state was saved' }));
                         if (typeof onSaveFinished === 'function') {
                             onSaveFinished();

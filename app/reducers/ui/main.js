@@ -133,9 +133,9 @@ const updateCopyBuffer = (state, action) => {
 
 const deleteCodeLists = (state, action) => {
     if (state.copyBuffer.hasOwnProperty('codeLists') && action.deleteObj.codeListOids.includes(state.copyBuffer.codeLists.codeListOid)) {
-        return { ...state, copyBuffer: { ...state.copyBuffer, codeLists: undefined }, };
+        return { ...state, isCurrentDefineSaved: false, copyBuffer: { ...state.copyBuffer, codeLists: undefined }, };
     } else {
-        return state;
+        return { ...state, isCurrentDefineSaved: false };
     }
 };
 
