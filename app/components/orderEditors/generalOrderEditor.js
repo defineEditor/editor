@@ -16,21 +16,18 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
-import { SortableContainer, SortableElement, arrayMove } from 'react-sortable-hoc';
 import deepEqual from 'fast-deep-equal';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import Tooltip from '@mui/material/Tooltip';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
-import ListItemText from '@mui/material/ListItemText';
-import ListItem from '@mui/material/ListItem';
-import List from '@mui/material/List';
 import LowPriority from '@mui/icons-material/LowPriority';
 import { FaSortAlphaUp, FaSortAlphaDown, FaBook, FaTable } from 'react-icons/fa';
 import Fab from '@mui/material/Fab';
 import IconButton from '@mui/material/IconButton';
 import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
+import SortableList from 'components/orderEditors/sortableList.js';
 import classNames from 'classnames';
 
 const styles = theme => ({
@@ -56,9 +53,6 @@ const styles = theme => ({
         borderStyle: 'solid',
         borderColor: theme.vars.palette.divider,
     },
-    sortableHelper: {
-        zIndex: 3000,
-    },
     noSelect: {
         userSelect: 'none',
     },
@@ -66,29 +60,6 @@ const styles = theme => ({
         transform: 'translate(0, -5%)',
         marginLeft: theme.spacing(1),
     },
-});
-
-const SortableItem = SortableElement(({
-    value,
-    className,
-}) =>
-    <ListItem className={className}>
-        <ListItemText>{value}</ListItemText>
-    </ListItem>
-);
-
-const SortableList = SortableContainer(({
-    items,
-    className,
-    itemClass,
-}) => {
-    return (
-        <List className={className}>
-            {items.map((value, index) => (
-                <SortableItem key={value.oid} index={index} value={value.name} className={itemClass} />
-            ))}
-        </List>
-    );
 });
 
 class GeneralOrderEditor extends React.Component {
@@ -159,10 +130,8 @@ class GeneralOrderEditor extends React.Component {
         }
     }
 
-    handleChange = ({ oldIndex, newIndex }) => {
-        this.setState({
-            items: arrayMove(this.state.items, oldIndex, newIndex),
-        });
+    handleChange = (items) => {
+        this.setState({ items });
     };
 
     sortPerSpecification = () => {
@@ -343,11 +312,9 @@ class GeneralOrderEditor extends React.Component {
                             <Grid size={12}>
                                 <SortableList
                                     items={this.state.items}
-                                    axis={'xy'}
-                                    onSortEnd={this.handleChange}
+                                    onChange={this.handleChange}
                                     className={classes.list}
                                     itemClass={classes.listItem}
-                                    helperClass={classes.sortableHelper}
                                 />
                             </Grid>
                             <Grid size={12}>

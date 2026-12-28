@@ -1,0 +1,435 @@
+{
+  "typed": [
+    {
+      "name": "new empty note",
+      "html": "<p><br></p>"
+    },
+    {
+      "name": "paragraphs",
+      "html": "<p>one</p>\n<p>two</p>"
+    },
+    {
+      "name": "empty paragraphs",
+      "html": "<p><br></p>\n<p>a</p>\n<p><br></p>\n<p><br></p>\n<p>b</p>\n<p><br></p>"
+    },
+    {
+      "name": "line breaks",
+      "html": "<p>a<br>\nb<br>\n<br>\nc</p>"
+    },
+    {
+      "name": "break at the end",
+      "html": "<p>a<br>\n</p>"
+    },
+    {
+      "name": "break at the start",
+      "html": "<p><br>\na</p>"
+    },
+    {
+      "name": "only a break",
+      "html": "<p><br>\n</p>"
+    },
+    {
+      "name": "space around break",
+      "html": "<p>a <br>\n b</p>"
+    },
+    {
+      "name": "spaces",
+      "html": "<p>&nbsp;&nbsp;two &nbsp;spaces &nbsp;&nbsp;inside and at the end &nbsp;</p>"
+    },
+    {
+      "name": "only a space",
+      "html": "<p>&nbsp;</p>"
+    },
+    {
+      "name": "special characters",
+      "html": "<p>&amp; &lt; &gt; \"q\" 'a' &nbsp;nbsp Ünï 中 😀 &lt;script&gt;x&lt;/script&gt; &amp;amp;</p>"
+    },
+    {
+      "name": "styles",
+      "html": "<p>a <strong>bold </strong><em><strong>both</strong></em> <u>u</u><del>s</del><code>c</code> end</p>"
+    },
+    {
+      "name": "style over a break",
+      "html": "<p><strong>a<br>\nb</strong> c</p>"
+    },
+    {
+      "name": "nested lists",
+      "html": "<ul>\n  <li>one\n    <ul>\n      <li>two\n        <ol>\n          <li>three</li>\n        </ol>\n      </li>\n    </ul>\n  </li>\n  <li>four</li>\n</ul>\n<p>after</p>"
+    },
+    {
+      "name": "empty list item",
+      "html": "<ol>\n  <li>a</li>\n  <li><br></li>\n</ol>"
+    },
+    {
+      "name": "heading quote code",
+      "html": "<h2>H</h2>\n<blockquote>q1</blockquote>\n<blockquote>q2</blockquote>\n<pre><code>x &nbsp;= 1<br>\n &nbsp;y</code></pre>\n<pre><code><br></code></pre>"
+    }
+  ],
+  "read": [
+    {
+      "name": "empty string",
+      "input": "",
+      "draft": "",
+      "now": "<p><br></p>",
+      "why": "kept as it is until edited (see the unchanged test)"
+    },
+    {
+      "name": "empty note",
+      "input": "<p><br></p>",
+      "draft": "",
+      "now": "<p><br></p>",
+      "why": "draft lost the empty paragraph when it read it back"
+    },
+    {
+      "name": "two empty paragraphs",
+      "input": "<p><br></p>\n<p><br></p>",
+      "draft": "",
+      "now": "<p><br></p>\n<p><br></p>",
+      "why": "draft lost empty paragraphs"
+    },
+    {
+      "name": "plain text without tags",
+      "input": "Just some plain text",
+      "draft": "<p>Just some plain text</p>"
+    },
+    {
+      "name": "plain text with newlines",
+      "input": "First line\nSecond line\n\nFourth",
+      "draft": "<p>First line Second line &nbsp;Fourth</p>",
+      "now": "<p>First line Second line Fourth</p>",
+      "why": "white space is collapsed as a browser shows it"
+    },
+    {
+      "name": "one paragraph",
+      "input": "<p>Hello world</p>",
+      "draft": "<p>Hello world</p>"
+    },
+    {
+      "name": "several paragraphs",
+      "input": "<p>First</p>\n<p>Second</p>\n<p>Third</p>",
+      "draft": "<p>First</p>\n<p>Second</p>\n<p>Third</p>"
+    },
+    {
+      "name": "paragraphs without newline",
+      "input": "<p>First</p><p>Second</p>",
+      "draft": "<p>First</p>\n<p>Second</p>"
+    },
+    {
+      "name": "empty paragraph between",
+      "input": "<p>First</p>\n<p><br></p>\n<p>Third</p>",
+      "draft": "<p>First</p>\n<p>Third</p>",
+      "now": "<p>First</p>\n<p><br></p>\n<p>Third</p>",
+      "why": "draft lost empty paragraphs"
+    },
+    {
+      "name": "empty paragraph first and last",
+      "input": "<p><br></p>\n<p>Middle</p>\n<p><br></p>",
+      "draft": "<p>Middle</p>",
+      "now": "<p><br></p>\n<p>Middle</p>\n<p><br></p>",
+      "why": "draft lost empty paragraphs"
+    },
+    {
+      "name": "empty tag paragraph",
+      "input": "<p>a</p><p></p><p>b</p>",
+      "draft": "<p>a</p>\n<p>b</p>",
+      "now": "<p>a</p>\n<p><br></p>\n<p>b</p>",
+      "why": "draft lost empty paragraphs"
+    },
+    {
+      "name": "line break",
+      "input": "<p>one<br>\ntwo</p>",
+      "draft": "<p>one<br>\ntwo</p>"
+    },
+    {
+      "name": "two line breaks",
+      "input": "<p>one<br>\n<br>\ntwo</p>",
+      "draft": "<p>one<br>\n <br>\ntwo</p>",
+      "now": "<p>one<br>\n<br>\ntwo</p>",
+      "why": "draft added a space between the breaks"
+    },
+    {
+      "name": "line break without newline",
+      "input": "<p>one<br>two</p>",
+      "draft": "<p>one<br>\ntwo</p>"
+    },
+    {
+      "name": "trailing line break",
+      "input": "<p>one<br>\n</p>",
+      "draft": "<p>one</p>",
+      "now": "<p>one<br>\n</p>",
+      "why": "draft lost the break"
+    },
+    {
+      "name": "leading line break",
+      "input": "<p><br>\ntwo</p>",
+      "draft": "<p>two</p>",
+      "now": "<p><br>\ntwo</p>",
+      "why": "draft lost the break"
+    },
+    {
+      "name": "bold",
+      "input": "<p>a <strong>bold</strong> word</p>",
+      "draft": "<p>a <strong>bold</strong> word</p>"
+    },
+    {
+      "name": "italic",
+      "input": "<p>an <em>italic</em> word</p>",
+      "draft": "<p>an <em>italic</em> word</p>"
+    },
+    {
+      "name": "underline",
+      "input": "<p>an <u>underlined</u> word</p>",
+      "draft": "<p>an <u>underlined</u> word</p>"
+    },
+    {
+      "name": "strike",
+      "input": "<p>a <del>struck</del> word</p>",
+      "draft": "<p>a <del>struck</del> word</p>"
+    },
+    {
+      "name": "code",
+      "input": "<p>a <code>x = 1</code> word</p>",
+      "draft": "<p>a <code>x = 1</code> word</p>"
+    },
+    {
+      "name": "b i s strike",
+      "input": "<p><b>b</b> <i>i</i> <s>s</s> <strike>k</strike></p>",
+      "draft": "<p><strong>b</strong> <em>i</em> <del>s</del> <del>k</del></p>"
+    },
+    {
+      "name": "all styles",
+      "input": "<p><code><del><u><em><strong>all</strong></em></u></del></code></p>",
+      "draft": "<p><code><del><u><em><strong>all</strong></em></u></del></code></p>"
+    },
+    {
+      "name": "overlapping styles",
+      "input": "<p><strong>ab</strong><em><strong>cd</strong></em><em>ef</em></p>",
+      "draft": "<p><strong>ab</strong><em><strong>cd</strong></em><em>ef</em></p>"
+    },
+    {
+      "name": "style across break",
+      "input": "<p><strong>one<br>\ntwo</strong></p>",
+      "draft": "<p><strong>one<br>\ntwo</strong></p>"
+    },
+    {
+      "name": "link",
+      "input": "<p>see <a href=\"http://example.com/page?a=1&amp;b=2\">the page</a>.</p>",
+      "draft": "<p>see <a href=\"http://example.com/page?a=1&amp;b=2\">the page</a>.</p>"
+    },
+    {
+      "name": "link host only",
+      "input": "<p><a href=\"http://example.com\">host</a></p>",
+      "draft": "<p><a href=\"http://example.com/\">host</a></p>",
+      "now": "<p><a href=\"http://example.com\">host</a></p>",
+      "why": "draft added a slash to the address"
+    },
+    {
+      "name": "link title target",
+      "input": "<p><a href=\"https://example.com/\" title=\"T &quot;q&quot;\" target=\"_blank\" rel=\"noopener\">t</a></p>",
+      "draft": "<p><a href=\"https://example.com/\" rel=\"noopener\" target=\"_blank\" title=\"T &quot;q&quot;\">t</a></p>"
+    },
+    {
+      "name": "link mailto",
+      "input": "<p><a href=\"mailto:a@example.com\">mail</a></p>",
+      "draft": "<p><a href=\"mailto:a@example.com\">mail</a></p>"
+    },
+    {
+      "name": "link bold inside",
+      "input": "<p><a href=\"https://example.com/\"><strong>bold</strong> plain</a></p>",
+      "draft": "<p><a href=\"https://example.com/\"><strong>bold</strong> plain</a></p>"
+    },
+    {
+      "name": "link relative",
+      "input": "<p><a href=\"page.html\">relative</a></p>",
+      "draft": "<p>relative</p>"
+    },
+    {
+      "name": "link ftp",
+      "input": "<p><a href=\"ftp://example.com/\">ftp</a></p>",
+      "draft": "<p>ftp</p>"
+    },
+    {
+      "name": "unordered list",
+      "input": "<ul>\n  <li>one</li>\n  <li>two</li>\n</ul>",
+      "draft": "<ul>\n  <li>one</li>\n  <li>two</li>\n</ul>"
+    },
+    {
+      "name": "ordered list",
+      "input": "<ol>\n  <li>one</li>\n  <li>two</li>\n</ol>",
+      "draft": "<ol>\n  <li>one</li>\n  <li>two</li>\n</ol>"
+    },
+    {
+      "name": "list between paragraphs",
+      "input": "<p>before</p>\n<ul>\n  <li>one</li>\n</ul>\n<p>after</p>",
+      "draft": "<p>before</p>\n<ul>\n  <li>one</li>\n</ul>\n<p>after</p>"
+    },
+    {
+      "name": "nested list",
+      "input": "<ul>\n  <li>one\n    <ul>\n      <li>deeper</li>\n    </ul>\n  </li>\n  <li>two</li>\n</ul>",
+      "draft": "<ul>\n  <li>onedeeper<br>\n</li>\n  <li>two</li>\n</ul>",
+      "now": "<ul>\n  <li>one\n    <ul>\n      <li>deeper</li>\n    </ul>\n  </li>\n  <li>two</li>\n</ul>",
+      "why": "draft merged the nested items into their parent"
+    },
+    {
+      "name": "nested mixed list",
+      "input": "<ol><li>one<ul><li>a<ol><li>i</li></ol></li></ul></li></ol>",
+      "draft": "<ol>\n  <li>one<br>\nai<br>\n</li>\n</ol>",
+      "now": "<ol>\n  <li>one\n    <ul>\n      <li>a\n        <ol>\n          <li>i</li>\n        </ol>\n      </li>\n    </ul>\n  </li>\n</ol>",
+      "why": "draft merged the nested items into their parent"
+    },
+    {
+      "name": "list item with styles",
+      "input": "<ul>\n  <li><strong>b</strong> and <em>i</em></li>\n</ul>",
+      "draft": "<ul>\n  <li><strong>b</strong> and <em>i</em></li>\n</ul>"
+    },
+    {
+      "name": "adjacent lists",
+      "input": "<ul>\n  <li>u</li>\n</ul>\n<ol>\n  <li>o</li>\n</ol>",
+      "draft": "<ul>\n  <li>u</li>\n</ul>\n<ol>\n  <li>o</li>\n</ol>"
+    },
+    {
+      "name": "empty list item",
+      "input": "<ul>\n  <li><br></li>\n</ul>",
+      "draft": "<ul>\n  <li><br></li>\n</ul>"
+    },
+    {
+      "name": "headings",
+      "input": "<h1>one</h1>\n<h2>two</h2>\n<h3>three</h3>\n<h4>four</h4>\n<h5>five</h5>\n<h6>six</h6>",
+      "draft": "<h1>one</h1>\n<h2>two</h2>\n<h3>three</h3>\n<h4>four</h4>\n<h5>five</h5>\n<h6>six</h6>"
+    },
+    {
+      "name": "blockquote",
+      "input": "<blockquote>quoted</blockquote>\n<p>after</p>",
+      "draft": "<blockquote>quoted</blockquote>\n<p>after</p>"
+    },
+    {
+      "name": "blockquote with paragraphs",
+      "input": "<blockquote><p>a</p><p>b</p></blockquote>",
+      "draft": "<blockquote>ab</blockquote>",
+      "now": "<blockquote>a</blockquote>\n<blockquote>b</blockquote>",
+      "why": "draft joined the paragraphs"
+    },
+    {
+      "name": "code block",
+      "input": "<pre><code>x = 1;</code></pre>",
+      "draft": "<pre><code>x = 1;</code></pre>"
+    },
+    {
+      "name": "code block lines",
+      "input": "<pre><code>if a:<br>\n    b  = 1<br>\n</code></pre>",
+      "draft": "<pre><code>if a:<br>\n<br>\n &nbsp;&nbsp;&nbsp;b &nbsp;= 1</code></pre>",
+      "now": "<pre><code>if a:<br>\n &nbsp;&nbsp;&nbsp;b &nbsp;= 1<br>\n</code></pre>",
+      "why": "draft doubled the line breaks of code blocks and dropped the last one"
+    },
+    {
+      "name": "pre with newlines",
+      "input": "<pre>if a:\n    b\n</pre>",
+      "draft": "<pre><code>if a:<br>\n &nbsp;&nbsp;&nbsp;b</code></pre>"
+    },
+    {
+      "name": "special characters",
+      "input": "<p>A &amp; B &lt; C &gt; D \"quotes\" 'apos'</p>",
+      "draft": "<p>A &amp; B &lt; C &gt; D \"quotes\" 'apos'</p>"
+    },
+    {
+      "name": "nbsp",
+      "input": "<p>a&nbsp;b &nbsp;c&nbsp;</p>",
+      "draft": "<p>a b &nbsp;c</p>",
+      "now": "<p>a&nbsp;b &nbsp;c&nbsp;</p>",
+      "why": "draft turned or dropped non-breaking spaces"
+    },
+    {
+      "name": "leading and double spaces",
+      "input": "<p>&nbsp;lead and &nbsp;double &nbsp;&nbsp;triple trail&nbsp;</p>",
+      "draft": "<p>lead and &nbsp;double &nbsp;&nbsp;triple trail</p>",
+      "now": "<p>&nbsp;lead and &nbsp;double &nbsp;&nbsp;triple trail&nbsp;</p>",
+      "why": "draft dropped spaces at the ends"
+    },
+    {
+      "name": "ordinary spaces",
+      "input": "<p>  lead  double  </p>",
+      "draft": "<p>lead &nbsp;double</p>",
+      "now": "<p>lead double</p>",
+      "why": "white space is collapsed as a browser shows it"
+    },
+    {
+      "name": "non ascii",
+      "input": "<p>Ünïcödé – “curly” α β γ 中文 😀 é</p>",
+      "draft": "<p>Ünïcödé – “curly” α β γ 中文 😀 é</p>"
+    },
+    {
+      "name": "literal tags as text",
+      "input": "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>",
+      "draft": "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>"
+    },
+    {
+      "name": "description imported as note",
+      "input": "<p>Set to \"Y\" if AGE >= 18 & SEX = \"F\".\nOtherwise missing.</p>",
+      "draft": "<p>Set to \"Y\" if AGE &gt;= 18 &amp; SEX = \"F\". Otherwise missing.</p>"
+    },
+    {
+      "name": "description with less than",
+      "input": "<p>x < 5 and y</p>",
+      "draft": "<p>x &lt; 5 and y</p>"
+    },
+    {
+      "name": "pasted word",
+      "input": "<meta charset=\"utf-8\"><div class=\"WordSection1\"><p class=\"MsoNormal\" style=\"margin:0\"><span style=\"font-weight:bold\">Bold</span> <span style=\"font-style:italic\">it</span> <span style=\"text-decoration:underline\">un</span><o:p></o:p></p><p class=\"MsoNormal\">Next\nline</p></div>",
+      "draft": "<p><strong>Bold</strong> <em>it</em> <u>un</u></p>\n<p>Next line</p>"
+    },
+    {
+      "name": "pasted google docs",
+      "input": "<b style=\"font-weight:normal\" id=\"docs-internal-guid-1\"><p dir=\"ltr\"><span style=\"font-weight:700\">Heavy</span><span style=\"font-family:Courier, monospace\"> mono</span></p><br><p dir=\"ltr\"><span style=\"text-decoration:line-through\">gone</span></p></b>",
+      "draft": "<p><strong>Heavy</strong><code> mono</code></p>\n<p><del>gone</del></p>",
+      "now": "<p><strong>Heavy</strong><code> mono</code></p>\n<p><br>\n</p>\n<p><del>gone</del></p>",
+      "why": "the empty line between the paragraphs is kept"
+    },
+    {
+      "name": "pasted web page",
+      "input": "<div><h2>Title</h2><div>Text with <a href=\"https://example.com/x\">link</a></div><ul class=\"x\"><li><p>item p</p></li></ul></div>",
+      "draft": "<h2>Title</h2>\n<p>Text with <a href=\"https://example.com/x\">link</a></p>\n<ul>\n  <li>item p</li>\n</ul>"
+    },
+    {
+      "name": "pasted table",
+      "input": "<table><tbody><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></tbody></table>",
+      "draft": "<p>abcd</p>"
+    },
+    {
+      "name": "pasted spans",
+      "input": "<span>one </span><span>two</span>",
+      "draft": "<p>one two</p>"
+    },
+    {
+      "name": "pasted image",
+      "input": "<p>pic <img src=\"https://example.com/a.png\" alt=\"A\"> here</p>",
+      "draft": "<p>pic <img alt=\"A\" src=\"https://example.com/a.png\"/> here</p>"
+    },
+    {
+      "name": "horizontal rule",
+      "input": "<p>a</p><hr><p>b</p>",
+      "draft": "<p>a</p>\n<p>b</p>"
+    },
+    {
+      "name": "unsafe script",
+      "input": "<p>ok<script>alert(1)</script></p><script>alert(2)</script>",
+      "draft": "<p>okalert(1)</p>\n<p>alert(2)</p>",
+      "now": "<p>ok</p>",
+      "why": "draft turned the code of scripts into text"
+    },
+    {
+      "name": "unsafe handler",
+      "input": "<p onclick=\"alert(1)\">click <img src=\"x\" onerror=\"alert(2)\"> <strong onmouseover=\"x()\">me</strong></p>",
+      "draft": "<p>click <img src=\"x\"/> <strong>me</strong></p>"
+    },
+    {
+      "name": "unsafe javascript link",
+      "input": "<p><a href=\"javascript:alert(1)\">bad</a> <a href=\" JaVaScRiPt:alert(1)\">bad2</a> <a href=\"data:text/html,x\">data</a></p>",
+      "draft": "<p>bad bad2 data</p>"
+    },
+    {
+      "name": "unsafe other",
+      "input": "<style>p{color:red}</style><iframe src=\"https://example.com\"></iframe><p style=\"background:url(javascript:1)\">s</p><svg onload=\"x()\"></svg>",
+      "draft": "<p>s</p>"
+    }
+  ]
+}

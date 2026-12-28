@@ -15,9 +15,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { EditorState, ContentState, convertFromHTML } from 'draft-js';
-import { stateToHTML } from 'draft-js-export-html';
 import classNames from 'classnames';
+import deepEqual from 'fast-deep-equal';
 import { withStyles } from 'tss-react/mui';
 import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
@@ -26,6 +25,7 @@ import MethodEditor from 'editors/methodEditor.js';
 import OriginEditor from 'editors/originEditor.js';
 import NoteEditor from 'editors/noteEditor.js';
 import SaveCancel from 'editors/saveCancel.js';
+import { cleanHtml } from 'utils/richText.js';
 
 const styles = theme => ({
     button: {
@@ -55,22 +55,12 @@ class ConnectedItemDescriptionEditor extends React.Component {
         super(props);
         this.rootRef = React.createRef();
 
-        let noteState;
-        let note = this.props.defaultValue.note;
-        if (note !== undefined) {
-            const blocksFromHTML = convertFromHTML(note);
-            if (blocksFromHTML.contentBlocks === null) {
-                noteState = EditorState.createEmpty();
-            } else {
-                const content = ContentState.createFromBlockArray(blocksFromHTML.contentBlocks, blocksFromHTML.entityMap);
-                noteState = EditorState.createWithContent(content);
-            }
-        }
         this.state = {
             origins: this.props.defaultValue.origins,
             comment: this.props.defaultValue.comment,
             method: this.props.defaultValue.method,
-            noteState,
+            // the stored HTML, which only an edit changes
+            noteState: cleanHtml(this.props.defaultValue.note),
         };
     }
 
@@ -79,16 +69,12 @@ class ConnectedItemDescriptionEditor extends React.Component {
     }
 
     save = () => {
-        let note;
-        if (this.state.noteState !== undefined) {
-            note = stateToHTML(this.state.noteState.getCurrentContent());
-        }
-        this.props.onUpdate({
-            origins: this.state.origins,
-            comment: this.state.comment,
-            method: this.state.method,
-            note,
-        });
+        const { origins, comment, method, noteState: note } = this.state;
+        const updated = { origins, comment, method, note };
+        const { defaultValue } = this.props;
+        const unchanged = Object.keys(updated).every(key => deepEqual(updated[key], defaultValue[key]));
+        // the value which was given has more in it, so that the table would take any other object for a change
+        this.props.onUpdate(unchanged ? defaultValue : updated);
     }
 
     cancel = () => {

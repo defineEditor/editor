@@ -96,6 +96,54 @@ div.htmlContent {
     white-space: normal;
 }
 
+/* The editor of notes and review comments (components/utils/richTextEditor.js). The first rules are
+   those which ProseMirror needs: Tiptap does not add them itself, so that they are part of the build */
+.richText .ProseMirror {
+    position: relative;
+    outline: none;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    font-variant-ligatures: none;
+}
+
+.richText .ProseMirror img.ProseMirror-separator {
+    display: inline !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Paragraphs are shown as lines */
+.richText p {
+    margin: 0;
+}
+
+.richText code {
+    font-family: monospace;
+    font-size: inherit;
+}
+
+.richText pre code {
+    font-size: 87.5%;
+}
+
+.richText strong {
+    font-weight: bold;
+}
+
+/* Links are not marked, as they cannot be followed from the editor */
+.richText a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* The focused item of an order editor. Inside the item: the next one would cover an outline */
+.sortableItem:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: -2px;
+}
+
 /* The colours are those of the theme (core/theme.js) */
 table {
     font-variant-numeric: tabular-nums;

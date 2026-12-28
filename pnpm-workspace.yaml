@@ -10,8 +10,6 @@ peerDependencyRules:
     # React 18: they declare older versions, but work with it outside of Strict Mode
     react-s-alert>react: '18'
     react-s-alert>react-dom: '18'
-    react-sortable-hoc>react: '18'
-    react-sortable-hoc>react-dom: '18'
 patchedDependencies:
   # SAS missing values are not 0, and the blanks which fill up a file are not observations
   xport-js@0.1.4: patches/xport-js@0.1.4.patch

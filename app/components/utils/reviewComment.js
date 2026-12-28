@@ -14,8 +14,6 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { Editor, EditorState, ContentState, convertFromHTML } from 'draft-js';
-import { stateToHTML } from 'draft-js-export-html';
 import classNames from 'classnames';
 import { withStyles } from 'tss-react/mui';
 import Card from '@mui/material/Card';
@@ -24,6 +22,8 @@ import CardContent from '@mui/material/CardContent';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import getOid from 'utils/getOid.js';
+import RichTextEditor from 'components/utils/richTextEditor.js';
+import { cleanHtml, hasText } from 'utils/richText.js';
 
 const styles = theme => ({
     editorEdit: {
@@ -59,47 +59,34 @@ class ReviewCommentRaw extends React.Component {
     constructor (props) {
         super(props);
 
-        let editorState;
+        let text = '';
         let editMode;
         let showReplies = true;
 
         if (props.initialComment) {
-            editorState = EditorState.moveFocusToEnd(EditorState.createEmpty());
             editMode = true;
         } else {
             let comment = props.reviewComments[props.oid];
-            let text = comment.text;
+            text = cleanHtml(comment.text);
             if (comment.resolvedBy) {
                 showReplies = false;
             }
-            const blocksFromHTML = convertFromHTML(text);
-            if (blocksFromHTML.contentBlocks === null) {
-                editorState = EditorState.createEmpty();
-            } else {
-                const content = ContentState.createFromBlockArray(blocksFromHTML.contentBlocks, blocksFromHTML.entityMap);
-                editorState = EditorState.createWithContent(content);
-            }
             // Focus on the initially created reply comment
-            if (comment.modifiedAt === 'Initial Reply') {
-                editorState = EditorState.moveFocusToEnd(editorState);
-                editMode = true;
-            } else {
-                editMode = false;
-            }
+            editMode = comment.modifiedAt === 'Initial Reply';
         }
 
         this.state = {
             editMode,
             confirmDelete: false,
             confirmResolve: false,
-            editorState,
+            text,
             showReplies,
         };
     }
 
     onKeyDown = (event) => {
         if (event.key === 'Escape' || event.keyCode === 27) {
-            if (this.state.editMode && !(!this.state.editorState.getCurrentContent().hasText() && this.props.initialComment)) {
+            if (this.state.editMode && !(!hasText(this.state.text) && this.props.initialComment)) {
                 event.stopPropagation();
                 this.cancelEdit();
             }
@@ -107,7 +94,7 @@ class ReviewCommentRaw extends React.Component {
             if (this.state.editMode && !this.props.initialComment) {
                 event.stopPropagation();
                 this.handleEditSave();
-            } else if (this.state.editMode && !(!this.state.editorState.getCurrentContent().hasText() && this.props.initialComment)) {
+            } else if (this.state.editMode && !(!hasText(this.state.text) && this.props.initialComment)) {
                 event.stopPropagation();
                 this.handleAddComment();
             }
@@ -116,21 +103,13 @@ class ReviewCommentRaw extends React.Component {
 
     cancelEdit = (event) => {
         const { text } = this.props.reviewComments[this.props.oid];
-        let editorState;
-        const blocksFromHTML = convertFromHTML(text);
-        if (blocksFromHTML.contentBlocks === null) {
-            editorState = EditorState.createEmpty();
-        } else {
-            const content = ContentState.createFromBlockArray(blocksFromHTML.contentBlocks, blocksFromHTML.entityMap);
-            editorState = EditorState.createWithContent(content);
-        }
-        this.setState({ editorState, editMode: false });
+        this.setState({ text: cleanHtml(text), editMode: false });
     }
 
     handleAddComment = () => {
         const oid = getOid('ReviewComment', Object.keys(this.props.reviewComments));
-        let text = stateToHTML(this.state.editorState.getCurrentContent());
-        this.setState({ editorState: EditorState.createEmpty() },
+        const { text } = this.state;
+        this.setState({ text: '' },
             () => this.props.onAdd({
                 oid,
                 sources: this.props.sources,
@@ -155,7 +134,11 @@ class ReviewCommentRaw extends React.Component {
     handleEditSave = () => {
         if (this.state.editMode) {
             this.setState({ editMode: !this.state.editMode });
-            let { modifiedAt, createdAt } = this.props.reviewComments[this.props.oid];
+            let { modifiedAt, createdAt, text } = this.props.reviewComments[this.props.oid];
+            // Saving without a change keeps the author and the date of the comment
+            if (modifiedAt !== 'Initial Reply' && this.state.text === text) {
+                return;
+            }
             if (modifiedAt === 'Initial Reply') {
                 createdAt = new Date().toJSON();
                 modifiedAt = createdAt;
@@ -166,15 +149,14 @@ class ReviewCommentRaw extends React.Component {
                 oid: this.props.oid,
                 sources: this.props.sources,
                 attrs: {
-                    text: stateToHTML(this.state.editorState.getCurrentContent()),
+                    text: this.state.text,
                     author: this.props.author,
                     modifiedAt,
                     createdAt,
                 }
             });
         } else {
-            let editorState = EditorState.moveFocusToEnd(this.state.editorState);
-            this.setState({ editMode: !this.state.editMode, editorState });
+            this.setState({ editMode: !this.state.editMode });
         }
     }
 
@@ -201,8 +183,8 @@ class ReviewCommentRaw extends React.Component {
         this.setState({ showReplies: !this.state.showReplies });
     }
 
-    onChange = (editorState) => {
-        this.setState({ editorState });
+    onChange = (text) => {
+        this.setState({ text });
     }
 
     getChildComments = (commentOids, isResolved) => {
@@ -252,7 +234,7 @@ class ReviewCommentRaw extends React.Component {
 
         let initCommHasText = false;
         if (initialComment) {
-            initCommHasText = this.state.editorState.getCurrentContent().hasText();
+            initCommHasText = hasText(this.state.text);
         }
         // Class for editor
         // Additional class is added to identify if there are opened editors, when the comments window is closed
@@ -301,11 +283,11 @@ class ReviewCommentRaw extends React.Component {
                             </Typography>
                         )}
                         <div className={editorClass}>
-                            <Editor
-                                editorState={this.state.editorState}
+                            <RichTextEditor
+                                value={this.state.text}
                                 onChange={this.onChange}
                                 readOnly={!this.state.editMode}
-                                spellCheck={true}
+                                autoFocus={true}
                             />
                         </div>
                         { (this.state.confirmDelete || this.state.editMode) && this.props.author !== author && (

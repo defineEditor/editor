@@ -17,17 +17,14 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import { updateKeyOrder } from 'actions/index.js';
-import { SortableContainer, SortableElement, arrayMove } from 'react-sortable-hoc';
 import deepEqual from 'fast-deep-equal';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
-import ListItemText from '@mui/material/ListItemText';
-import ListItem from '@mui/material/ListItem';
-import List from '@mui/material/List';
 import Grid from '@mui/material/Grid';
 import ManageKeysEditor from 'editors/manageKeysEditor.js';
 import SaveCancel from 'editors/saveCancel.js';
+import SortableList from 'components/orderEditors/sortableList.js';
 
 // Redux functions
 const mapDispatchToProps = dispatch => {
@@ -69,32 +66,6 @@ const styles = theme => ({
         borderStyle: 'solid',
         borderColor: theme.vars.palette.divider,
     },
-    sortableHelper: {
-        zIndex: 3000,
-    },
-});
-
-const SortableItem = SortableElement(({
-    value,
-    className,
-}) =>
-    <ListItem className={className}>
-        <ListItemText>{value}</ListItemText>
-    </ListItem>
-);
-
-const SortableList = SortableContainer(({
-    items,
-    className,
-    itemClass,
-}) => {
-    return (
-        <List className={className}>
-            {items.map((value, index) => (
-                <SortableItem key={value.oid} index={index} value={value.name} className={itemClass} />
-            ))}
-        </List>
-    );
 });
 
 class InteractiveKeyOrderEditorConnected extends React.Component {
@@ -141,10 +112,8 @@ class InteractiveKeyOrderEditorConnected extends React.Component {
         this.props.onFinished();
     }
 
-    handleChange = ({ oldIndex, newIndex }) => {
-        this.setState({
-            keyVariables: arrayMove(this.state.keyVariables, oldIndex, newIndex),
-        });
+    handleChange = (keyVariables) => {
+        this.setState({ keyVariables });
     };
 
     onKeyDown = (event) => {
@@ -179,10 +148,10 @@ class InteractiveKeyOrderEditorConnected extends React.Component {
                         <Grid size={12}>
                             <SortableList
                                 items={this.state.keyVariables}
-                                onSortEnd={this.handleChange}
+                                onChange={this.handleChange}
+                                vertical
                                 className={classes.list}
                                 itemClass={classes.listItem}
-                                helperClass={classes.sortableHelper}
                             />
                         </Grid>
                         <Grid size={12}>
