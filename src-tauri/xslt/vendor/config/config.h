@@ -1,5 +1,5 @@
 /* Hand written replacement for the config.h which configure or CMake would generate for
- * libxml2 2.15.4 and libxslt 1.1.45 on Linux (glibc), macOS and Windows (MinGW). */
+ * libxml2 2.15.4 and libxslt 1.1.45 on Linux (glibc), macOS and Windows. */
 #ifndef DEFINE_EDITOR_CONFIG_H
 #define DEFINE_EDITOR_CONFIG_H
 
