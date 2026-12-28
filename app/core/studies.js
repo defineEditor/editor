@@ -28,6 +28,8 @@ import { Study } from 'core/mainStructure.js';
 import AddDefineForm from 'core/addDefineForm.js';
 import getOid from 'utils/getOid.js';
 import { addStudy, openModal } from 'actions/index.js';
+import { noStudies } from 'constants/cheekyTexts.js';
+import { useCheeky } from 'utils/useCheeky.js';
 
 const getStyles = makeStyles()(theme => ({
     root: {
@@ -115,10 +117,11 @@ const Studies = (props) => {
         };
     }, [onAddStudy]);
 
+    const cheeky = useCheeky();
     let studyNum = Object.keys(studies.byId).length;
     let subHeaderText;
     if (studyNum === 0) {
-        subHeaderText = 'No Studies';
+        subHeaderText = cheeky ? noStudies : 'No Studies';
     } else if (studyNum === 1) {
         subHeaderText = '1 Study';
     } else {

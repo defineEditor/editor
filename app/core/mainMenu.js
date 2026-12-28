@@ -51,6 +51,9 @@ import {
     toggleReviewMode,
     openModal,
 } from 'actions/index.js';
+import CheekyText from 'components/utils/cheekyText.js';
+import { slogans } from 'constants/cheekyTexts.js';
+import Typography from '@mui/material/Typography';
 
 const styles = theme => ({
     drawer: {
@@ -193,6 +196,9 @@ class ConnectedMainMenu extends React.Component {
                     role="button"
                 >
                     <div className={classes.drawerHeader}>
+                        <Typography variant='caption' sx={{ flex: 1, pl: 1, fontStyle: 'italic' }}>
+                            <CheekyText texts={slogans}/>
+                        </Typography>
                         <IconButton onClick={this.props.toggleMainMenu}>
                             <ChevronLeftIcon/>
                         </IconButton>

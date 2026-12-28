@@ -18,6 +18,8 @@ import { ipcRenderer } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
+import CheekyText from 'components/utils/cheekyText.js';
+import { loadingTexts } from 'constants/cheekyTexts.js';
 import Button from '@mui/material/Button';
 import EditorTabs from 'tabs/editorTabs.js';
 import CommentMethodTable from 'components/utils/commentMethodTable.js';
@@ -101,7 +103,7 @@ class ConnectedEditor extends React.Component {
                 {this.props.currentDefineId && !this.props.odmLoaded && (
                     <div className={classes.loading} role='status'>
                         <Typography variant="h6">
-                            Loading Define-XML.
+                            <CheekyText texts={loadingTexts}>Loading Define-XML.</CheekyText>
                         </Typography>
                         <Typography variant="caption" gutterBottom color='textSecondary'>
                             Taking too long? Use Ctrl+M to open the menu.

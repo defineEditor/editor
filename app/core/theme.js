@@ -23,6 +23,7 @@ import { currentWindow } from 'platform';
 import CssBaseline from '@mui/material/CssBaseline';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import useMediaQuery from '@mui/material/useMediaQuery';
+import { cheekyAppearance } from 'utils/useCheeky.js';
 
 const v = name => `var(--mui-palette-${name})`;
 const tint = (name, opacity) => `rgba(${v(`${name}-mainChannel`)} / ${opacity})`;
@@ -85,6 +86,29 @@ const dark = {
         codeKeyword: '#7cc4f5',
         codeFunction: '#ff8fa3',
         codeVariable: '#ffbb5c',
+    },
+};
+
+// "Trial & Error": pink carbon copies, stamp ink and a highlighter
+const ink = '#1d1748';
+const carbonCopy = {
+    ...light,
+    primary: { light: '#5a57ea', main: '#2f2bc9', dark: '#201d96', contrastText: '#ffffff' },
+    secondary: { light: '#d8304f', main: '#b80f33', dark: '#8a0a25', contrastText: '#ffffff' },
+    error: { light: '#d8304f', main: '#b80f33', dark: '#8a0a25', contrastText: '#ffffff' },
+    text: { primary: ink, secondary: '#5a4f7d', disabled: '#9c93b3' },
+    background: { default: '#ffcfe1', paper: '#fffafc' },
+    divider: '#dccbe0',
+    app: {
+        ...light.app,
+        headerBg: '#ffec5c',
+        hoverBg: '#fff7bd',
+        selectedBg: '#cfe6ff',
+        vlmBg: '#ecfaf3',
+        vlmHoverBg: '#d5f3e4',
+        controlBorder: ink,
+        tooltipBg: ink,
+        codeComment: '#5a4f7d',
     },
 };
 
@@ -465,29 +489,77 @@ const baseThemeObj = {
     components,
 };
 
-const disabledAnimationThemeObj = {
-    ...baseThemeObj,
+const withoutAnimations = themeObj => ({
+    ...themeObj,
     transitions: {
         // So we have `transition: none;` everywhere
         create: () => 'none',
     },
     components: {
-        ...components,
+        ...themeObj.components,
         MuiSkeleton: {
             defaultProps: { animation: false },
         },
     },
+});
+
+// Adds rules to the root style of a component
+const extend = (name, rules, slot = 'root') => ({
+    ...components[name],
+    styleOverrides: {
+        ...components[name]?.styleOverrides,
+        [slot]: { ...components[name]?.styleOverrides?.[slot], ...rules },
+    },
+});
+
+const thickLine = `2px solid ${ink}`;
+const hardShadow = size => `${size}px ${size}px 0 ${ink}`;
+// Buttons stand on their shadow and are pressed into it
+const pressable = {
+    borderRadius: 4,
+    boxShadow: hardShadow(2),
+    '&:hover': { boxShadow: hardShadow(3) },
+    '&:active': { boxShadow: 'none', transform: 'translate(2px, 2px)' },
+    '&.Mui-disabled': { boxShadow: 'none' },
+};
+const typewriter = { fontFamily: "'JetBrains Mono Variable', monospace", fontWeight: 800, letterSpacing: '-0.02em' };
+
+const cheekyThemeObj = {
+    ...baseThemeObj,
+    colorSchemes: { light: { palette: carbonCopy } },
+    shape: { borderRadius: 4 },
+    typography: {
+        ...baseThemeObj.typography,
+        ...Object.fromEntries(['h3', 'h4', 'h5', 'h6'].map(name => [name, { ...baseThemeObj.typography[name], ...typewriter }])),
+    },
+    components: {
+        ...components,
+        MuiButton: extend('MuiButton', { '&.MuiButton-contained, &.MuiButton-outlined': pressable }),
+        MuiFab: extend('MuiFab', { '&, &.MuiFab-sizeSmall': pressable }),
+        MuiCard: extend('MuiCard', { border: thickLine, boxShadow: hardShadow(4) }),
+        MuiDialog: extend('MuiDialog', {
+            border: thickLine,
+            borderRadius: 4,
+            boxShadow: hardShadow(8),
+            '&.MuiDialog-paperFullScreen': { border: 'none', borderRadius: 0, boxShadow: 'none' },
+        }, 'paper'),
+        MuiPopover: extend('MuiPopover', { border: thickLine, boxShadow: hardShadow(4) }, 'paper'),
+        MuiDialogTitle: extend('MuiDialogTitle', typewriter),
+        MuiAppBar: extend('MuiAppBar', { borderBottom: thickLine }),
+        MuiTabs: extend('MuiTabs', { height: 4 }, 'indicator'),
+    },
 };
 
-const baseTheme = createTheme(baseThemeObj);
-const disabledAnimationTheme = createTheme(disabledAnimationThemeObj);
+const createThemes = themeObj => ({ animated: createTheme(themeObj), still: createTheme(withoutAnimations(themeObj)) });
+const themes = createThemes(baseThemeObj);
+const cheekyThemes = createThemes(cheekyThemeObj);
 
-// Printing uses the light colours on a white background, also in the dark mode
-const lightVariables = baseTheme.generateStyleSheets()
+// Printing uses the light colours on a white background, whatever the appearance is
+const lightVariables = themes.animated.generateStyleSheets()
     .find(sheet => Object.keys(sheet).some(selector => selector.includes('[data-light]')));
 const printStyles = {
     '@media print': {
-        'html, html[data-dark]': {
+        'html, html[data-light], html[data-dark]': {
             ...Object.values(lightVariables)[0],
             '--mui-palette-background-default': light.background.paper,
         },
@@ -531,20 +603,23 @@ const getCaches = () => {
 };
 
 const AppTheme = ({ appearance = 'system', disableAnimations, children }) => {
+    const cheeky = appearance === cheekyAppearance;
+    const mode = cheeky ? 'light' : appearance;
+    const { animated, still } = cheeky ? cheekyThemes : themes;
     const [{ mui, tss }] = useState(getCaches);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
     return (
         <CacheProvider value={mui}>
             <TssCacheProvider value={tss}>
                 <ThemeProvider
-                    theme={disableAnimations || reducedMotion ? disabledAnimationTheme : baseTheme}
-                    defaultMode={appearance}
+                    theme={disableAnimations || reducedMotion ? still : animated}
+                    defaultMode={mode}
                     // The setting is stored with the other settings, not by MUI
                     storageManager={null}
                     disableTransitionOnChange
                     noSsr
                 >
-                    <ColorMode mode={appearance}/>
+                    <ColorMode mode={mode}/>
                     <CssBaseline enableColorScheme/>
                     <GlobalStyles styles={printStyles}/>
                     {children}

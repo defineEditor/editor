@@ -22,6 +22,8 @@ import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
+import CheekyText from 'components/utils/cheekyText.js';
+import { slogans } from 'constants/cheekyTexts.js';
 import NavigationBar from 'core/navigationBar.js';
 
 const useAboutStyles = makeStyles()(theme => ({
@@ -99,6 +101,9 @@ const About = () => {
                         <a onClick={openLink} href={releaseNotesLink}>
                             release notes
                         </a> for the list of changes.
+                    </Typography>
+                    <Typography variant='h5' align='center' color='secondary' gutterBottom>
+                        <CheekyText texts={slogans}/>
                     </Typography>
                     <Typography variant='h6' align='center' color='textPrimary' sx={{
                         marginBottom: "16px"

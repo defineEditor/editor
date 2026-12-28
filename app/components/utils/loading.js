@@ -18,6 +18,8 @@ import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
+import CheekyText from 'components/utils/cheekyText.js';
+import { failedTexts, loadingTexts } from 'constants/cheekyTexts.js';
 
 const styles = theme => ({
     root: {
@@ -42,7 +44,10 @@ class Loading extends React.Component {
                         <Typography variant="h6" color='textSecondary' sx={{
                             display: 'inline'
                         }}>
-                            {failed ? 'Not loaded' : 'Loading'}
+                            {failed
+                                ? <CheekyText key='failed' texts={failedTexts}>Not loaded</CheekyText>
+                                : <CheekyText key='loading' texts={loadingTexts}>Loading</CheekyText>
+                            }
                         </Typography>
                     </Grid>
                     { !failed && (
