@@ -68,7 +68,8 @@ const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourc
                     whereClause.sources[sourceType].push(sourceOid);
                 }
             } else if (sourceType === 'analysisResults') {
-                whereClause.sources[sourceType][sourceOid] = [itemGroupOid];
+                const datasets = whereClause.sources[sourceType][sourceOid] || [];
+                whereClause.sources[sourceType][sourceOid] = datasets.includes(itemGroupOid) ? datasets : datasets.concat(itemGroupOid);
             }
             if (isChanged(mdv.whereClauses[whereClauseOid], whereClause)) {
                 updatedWhereClauses[whereClauseOid] = { ...whereClause };
@@ -98,15 +99,57 @@ const parseWhereClause = ({ text, whereClauseOid, itemGroupOid, sourceOid, sourc
 };
 
 /**
- * The Define with a dataset which this import creates, for where clauses on its variables.
+ * The Define with the datasets and variables of this import, for the where clauses which name them.
  * @param {any} mdv
- * @param {any} itemGroup
- * @param {{ newItemDefs: Record<string, any>, newItemRefs: Record<string, any> } | undefined} records its variables
+ * @param {Record<string, any>} allItemGroups including the datasets created by this import
+ * @param {Record<string, { newItemDefs: Record<string, any>, newItemRefs: Record<string, any> }>} varResult
  */
-export const withNewDataset = (mdv, itemGroup, records) => ({
-    ...mdv,
-    itemGroups: { ...mdv.itemGroups, [itemGroup.oid]: { ...itemGroup, itemRefs: records?.newItemRefs || {} } },
-    itemDefs: { ...mdv.itemDefs, ...records?.newItemDefs },
-});
+export const withImported = (mdv, allItemGroups, varResult) => {
+    const itemGroups = { ...allItemGroups };
+    const itemDefs = { ...mdv.itemDefs };
+    Object.entries(varResult).forEach(([oid, records]) => {
+        itemGroups[oid] = { ...itemGroups[oid], itemRefs: { ...itemGroups[oid].itemRefs, ...records.newItemRefs } };
+        Object.assign(itemDefs, records.newItemDefs);
+    });
+    return { ...mdv, itemGroups, itemDefs };
+};
+
+/**
+ * @typedef {object} ValueLevelWhereClause
+ * @property {string} text
+ * @property {any} itemRef gets the OID of the where clause
+ * @property {string} itemGroupOid
+ * @property {string} valueListOid
+ * @property {number} errorIndex the number of messages before those of the row
+ * @property {() => void} [store] called when the ItemRef is complete
+ */
+
+/**
+ * Where clauses of value levels, applied when all variables of the import are known. Their messages
+ * are put where those of the row are.
+ * @param {ValueLevelWhereClause[]} whereClauses in the order of the rows
+ * @param {{ mdv: any, changes: import('utils/importMetadata/changes.js').Changes }} context
+ * @param {import('utils/importMetadata/changes.js').ImportError[]} errors
+ */
+export const applyWhereClauses = (whereClauses, { mdv, changes }, errors) => {
+    let inserted = 0;
+    whereClauses.forEach(({ text, itemRef, itemGroupOid, valueListOid, errorIndex, store }) => {
+        /** @type {import('utils/importMetadata/changes.js').ImportError[]} */
+        const messages = [];
+        itemRef.whereClauseOid = parseWhereClause({
+            text,
+            whereClauseOid: itemRef.whereClauseOid,
+            itemGroupOid,
+            sourceOid: valueListOid,
+            sourceType: 'valueLists',
+            mdv,
+            changes,
+            errors: messages,
+        });
+        errors.splice(errorIndex + inserted, 0, ...messages);
+        inserted += messages.length;
+        store?.();
+    });
+};
 
 export default parseWhereClause;

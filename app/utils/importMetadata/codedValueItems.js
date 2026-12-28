@@ -15,12 +15,11 @@
 
 // @ts-check
 
-import { CodeListItem, EnumeratedItem, TranslatedText } from 'core/defineStructure.js';
+import { CodeListItem, EnumeratedItem } from 'core/defineStructure.js';
+import { changedText } from 'utils/defineStructureUtils.js';
 import getOid from 'utils/getOid.js';
 import clone from 'utils/clone.js';
 import { handleBlankAttributes } from 'utils/importMetadata/blanks.js';
-
-const decode = (/** @type {string} */ value) => ({ ...new TranslatedText({ value }) });
 
 // Values of codelists based on a standard codelist get its aliases
 const applyStandardTerm = (/** @type {any} */ newCodedValue, /** @type {any} */ cl, /** @type {any} */ stdCodeLists) => {
@@ -56,20 +55,21 @@ const applyCodedValueRows = (cl, itemType, rows, { ignoreBlanks, stdCodeLists })
     const isDecoded = cl.codeListType === 'decoded';
     const Item = /** @type {any} */ (isDecoded ? CodeListItem : EnumeratedItem);
     rows.forEach(row => {
-        const item = handleBlankAttributes(row, ignoreBlanks);
+        // A blank coded value is a value, also when blanks are ignored
+        const item = { ...handleBlankAttributes(row, ignoreBlanks), codedValue: row.codedValue };
         let cvOid = Object.keys(cl[itemType]).find(oid => item.codedValue === cl[itemType][oid].codedValue);
         let newCodedValue;
         if (cvOid !== undefined) {
             newCodedValue = new Item({ ...clone(cl[itemType][cvOid]), ...item });
             if (item.decode !== undefined && isDecoded) {
-                newCodedValue.setDecode(decode(item.decode));
+                newCodedValue.setDecode(changedText(newCodedValue.decodes[0], item.decode));
             }
         } else {
             cvOid = getOid('CodeListItem', Object.keys(cl[itemType]));
             newOids.push(cvOid);
             newCodedValue = new Item(item);
             if (isDecoded) {
-                newCodedValue.setDecode(decode(item.decode !== undefined ? item.decode : ''));
+                newCodedValue.setDecode(changedText(undefined, item.decode !== undefined ? item.decode : ''));
             }
             applyStandardTerm(newCodedValue, cl, stdCodeLists);
         }

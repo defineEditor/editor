@@ -19,7 +19,7 @@ import { AnalysisDataset } from 'core/armStructure.js';
 import clone from 'utils/clone.js';
 import getOidByName from 'utils/getOidByName.js';
 import { addSource } from 'utils/importMetadata/changes.js';
-import parseWhereClause, { withNewDataset } from 'utils/importMetadata/whereClauses.js';
+import parseWhereClause, { withImported } from 'utils/importMetadata/whereClauses.js';
 
 /** @typedef {import('utils/importMetadata/changes.js').ImportError} ImportError */
 
@@ -203,8 +203,7 @@ export const updateCriteria = (analysisResult, row, { mdv, changes, allItemGroup
                 itemGroupOid: oid,
                 sourceOid: analysisResult.oid,
                 sourceType: 'analysisResults',
-                // The variables of a dataset which this import creates are not in the Define yet
-                mdv: mdv.itemGroups[oid] ? mdv : withNewDataset(mdv, allItemGroups[oid], varResult[oid]),
+                mdv: withImported(mdv, allItemGroups, varResult),
                 changes,
                 errors,
             });

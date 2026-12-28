@@ -134,8 +134,14 @@ const convertCodedValues = (codedValueData, { mdv, codeListResult, ...options })
     Object.keys(codeListOids).forEach(clName => {
         const clOid = codeListOids[clName];
         const rows = codedValueData.filter(codedValue => codedValue.codeList === clName);
-        // With the changes of the codelist rows of this import
-        const cl = updateCodeList(result.updatedCodeLists?.[clOid] || allCodeLists[clOid], rows, codedValueData, options);
+        // With the changes of the codelist rows of this import, unless they change the type, which is reported
+        const updated = result.updatedCodeLists?.[clOid];
+        const base = updated && updated.codeListType === allCodeLists[clOid].codeListType ? updated : allCodeLists[clOid];
+        // A new codelist without a valid type is reported too
+        if (!['decoded', 'enumerated'].includes(base.codeListType)) {
+            return;
+        }
+        const cl = updateCodeList(base, rows, codedValueData, options);
         if (result.newCodeLists && Object.keys(result.newCodeLists).includes(clOid)) {
             result.newCodeLists[clOid] = cl;
         } else {

@@ -44,6 +44,22 @@ describe('fixes of the metadata import', () => {
         expect(Object.values(sex.codeListItems).map(item => item.codedValue)).toContain('U');
     });
 
+    it.each([true, false])('imports a blank coded value, ignoreBlanks: %s', ignoreBlanks => {
+        const codedValueData = [{ codeList: 'Sex', codedValue: '', decode: 'Missing' }];
+        const items = convert({ codedValueData }, { ignoreBlanks }).codeListResult.updatedCodeLists['CL.SEX'].codeListItems;
+        expect(Object.values(items).find(item => item.codedValue === '').decodes[0].value).toBe('Missing');
+    });
+
+    it('keeps the translations of a decode', () => {
+        const [oid, item] = Object.entries(odm.study.metaDataVersion.codeLists['CL.SEX'].codeListItems).find(([, { codedValue }]) => codedValue === 'M');
+        const original = item.decodes;
+        const translations = [{ lang: 'fr', value: 'Homme' }];
+        item.decodes = [{ lang: 'de', value: 'Mann', translations }];
+        const { codeListResult } = convert({ codedValueData: [{ codeList: 'Sex', codedValue: 'M', decode: 'Herr' }] });
+        item.decodes = original;
+        expect(codeListResult.updatedCodeLists['CL.SEX'].codeListItems[oid].decodes).toEqual([{ lang: 'de', value: 'Herr', translations }]);
+    });
+
     it('removes the codelist of a variable for a blank cell', () => {
         const result = convert({ varData: [{ dataset: 'ADSL', variable: 'SEX', codeList: '' }] }, { ignoreBlanks: false });
         expect(result.removedSources.codeLists).toEqual({ 'CL.SEX': ['IT.ADSL.SEX'] });
@@ -118,5 +134,94 @@ describe('fixes of the metadata import', () => {
     it('does not change the where clauses of the Define', () => {
         const { updatedWhereClauses } = convert(analysisResult({ criteria: 'ADLB.PARAMCD EQ AST' }));
         expect(only(updatedWhereClauses).rangeChecks[0].checkValues).toEqual(['AST']);
+    });
+});
+
+describe('rows which cannot be imported', () => {
+    it.each([
+        ['dsData', { label: 'x' }, 'dataset', 'dataset'],
+        ['varData', { dataset: 'ADSL', variable: '' }, 'variable', 'variable'],
+        ['varData', { variable: 'SEX' }, 'variable', 'dataset'],
+        ['codeListData', { codeList: '', type: 'decoded' }, 'codelist', 'codeList'],
+        ['codedValueData', { codeList: 'Sex', decode: 'Unknown' }, 'coded value', 'codedValue'],
+        ['codedValueData', { codedValue: 'F' }, 'coded value', 'codeList'],
+        ['resultDisplayData', { description: 'x' }, 'result display', 'resultDisplay'],
+        ['analysisResultData', { resultDisplay: 'Table 1', reason: 'x' }, 'analysis result', 'description'],
+    ])('names the row without its name (%s %j)', (tab, row, kind, attribute) => {
+        expect(() => convert({ [tab]: [row] })).toThrow(`Row 1 of ${kind} metadata has no value of attribute **${attribute}**.`);
+    });
+
+    it('counts the blank rows, which are skipped', () => {
+        const blank = { dataset: '', variable: '', length: undefined };
+        expect(convert({ dsData: [blank], varData: [blank, {}], codeListData: [{ codeList: '' }] }, { ignoreBlanks: false }).varResult).toEqual({});
+        expect(() => convert({ varData: [blank, { dataset: 'ADSL', length: '1' }] })).toThrow('Row 2 of variable metadata');
+    });
+
+    it('rejects different type and codeListType', () => {
+        expect(() => convert({ codeListData: [{ codeList: 'New', type: 'Enumerated', codeListType: 'decoded' }] }))
+            .toThrow('Row 1 of codelist metadata has different values of attributes **type** and **codeListType**');
+        expect(convert({ codeListData: [{ codeList: 'New', type: 'Decoded', codeListType: 'decoded' }] }).codeListResult).toBeDefined();
+    });
+
+    it.each([undefined, 'weird'])('reports the type %s of a new codelist which has coded values', type => {
+        const parts = { codeListData: [{ codeList: 'New', type }], codedValueData: [{ codeList: 'New', codedValue: 'A' }] };
+        expect(() => convert(parts)).toThrow(type ? 'Invalid value of attribute **type**' : 'Type must be provided for codelist New.');
+    });
+
+    it('reports a changed type of a codelist which has coded values', () => {
+        const parts = { codeListData: [{ codeList: 'Sex', type: 'external' }], codedValueData: [{ codeList: 'Sex', codedValue: 'U' }] };
+        expect(() => convert(parts)).toThrow('Codelist type was changed for existing codelist **Sex**');
+    });
+});
+
+describe('variables of new datasets and where clauses', () => {
+    it('validates the rows of a new dataset as those of an existing one', () => {
+        const row = { variable: 'X', dataType: 'bogus', length: 'abc', mandatory: 'maybe' };
+        const message = dataset => {
+            try {
+                convert({ dsData: [{ dataset: 'ADAE' }], varData: [{ ...row, dataset }] });
+            } catch (error) {
+                return error.message;
+            }
+        };
+        expect(message('ADAE')).toBe(message('ADSL'));
+        expect(message('ADAE')).toContain('Invalid **dataType** value "bogus"');
+    });
+
+    it('keeps both datasets of an analysis result as sources of their where clause', () => {
+        const source = structuredClone(odm);
+        const mdv = source.study.metaDataVersion;
+        const result = mdv.analysisResultDisplays.analysisResults['AR.T1.R1'];
+        result.analysisDatasetOrder.push('IG.ADSL');
+        result.analysisDatasets['IG.ADSL'] = { itemGroupOid: 'IG.ADSL', whereClauseOid: 'WC.ALT', analysisVariableOids: [] };
+        const original = odm;
+        odm = source;
+        try {
+            const { updatedWhereClauses } = convert(analysisResult({ criteria: 'ADLB.PARAMCD EQ AST\nADLB.PARAMCD EQ AST' }));
+            expect(updatedWhereClauses['WC.ALT'].sources.analysisResults['AR.T1.R1']).toEqual(['IG.ADLB', 'IG.ADSL']);
+        } finally {
+            odm = original;
+        }
+    });
+
+    it.each([
+        ['a variable of the same dataset', 'ADLB', 'ADDED EQ 1'],
+        ['a variable of a new dataset', 'ADAE', 'ADAE.ADDED EQ 1'],
+    ])('lets a value level of an existing dataset name %s, added below', (label, dataset, whereClause) => {
+        const result = convert({
+            dsData: [{ dataset: 'ADAE' }],
+            varData: [{ dataset: 'ADLB', variable: 'AVAL.X', whereClause }, { dataset, variable: 'ADDED' }],
+        });
+        const added = Object.values(result.varResult).flatMap(records => Object.values(records.newItemDefs))
+            .find(itemDef => itemDef.name === 'ADDED');
+        expect(only(result.newWhereClauses).rangeChecks[0].itemOid).toBe(added.oid);
+    });
+
+    it('updates the where clause of an existing value level with an added variable', () => {
+        const result = convert({
+            varData: [{ dataset: 'ADLB', variable: 'AVAL.ALT', whereClause: 'ADDED EQ 1' }, { dataset: 'ADLB', variable: 'ADDED' }],
+        });
+        const added = only(result.varResult['IG.ADLB'].newItemDefs);
+        expect(result.updatedWhereClauses['WC.ALT'].rangeChecks[0].itemOid).toBe(added.oid);
     });
 });

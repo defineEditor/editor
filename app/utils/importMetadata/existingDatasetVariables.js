@@ -24,7 +24,6 @@ import validateItemRef from 'utils/importValidators/validateItemRef.js';
 import { handleBlankAttributes } from 'utils/importMetadata/blanks.js';
 import { isChanged } from 'utils/importMetadata/common.js';
 import { addValueList, getParentItemDef } from 'utils/importMetadata/valueLists.js';
-import parseWhereClause from 'utils/importMetadata/whereClauses.js';
 import updateItem from 'utils/importMetadata/variableAttributes.js';
 
 /**
@@ -36,7 +35,7 @@ import updateItem from 'utils/importMetadata/variableAttributes.js';
  * @param {import('utils/importMetadata/changes.js').ImportError[]} errors
  */
 const convertExistingDatasetVariables = (rows, itemGroupOid, context, records, errors) => {
-    const { mdv, stdConstants, ignoreBlanks, changes, newValueLists, itemDefOids } = context;
+    const { mdv, stdConstants, ignoreBlanks, newValueLists, itemDefOids } = context;
     const { newItemDefs, updatedItemDefs, newItemRefs, newVlmItemRefs, updatedItemRefs, updatedVlmItemRefs } = records;
     const itemRefOids = context.allItemGroups[itemGroupOid].itemRefOrder.slice();
 
@@ -68,28 +67,11 @@ const convertExistingDatasetVariables = (rows, itemGroupOid, context, records, e
         /** @type {any} */
         let itemRef;
         let isNewItem = false;
-        const applyWhereClause = () => {
-            if (item.whereClause !== undefined) {
-                itemRef.whereClauseOid = parseWhereClause({
-                    text: item.whereClause,
-                    whereClauseOid: itemRef.whereClauseOid,
-                    itemGroupOid,
-                    sourceOid: /** @type {string} */ (valueListOid),
-                    sourceType: 'valueLists',
-                    mdv,
-                    changes,
-                    errors,
-                });
-            }
-        };
         if (itemDefOid !== undefined) {
             const itemRefs = isVlm ? allValueLists[/** @type {string} */ (valueListOid)].itemRefs : mdv.itemGroups[itemGroupOid].itemRefs;
             Object.values(itemRefs).forEach(existingItemRef => {
                 if (existingItemRef.itemOid === itemDefOid) {
                     itemRef = new ItemRef({ ...clone(existingItemRef), ...item });
-                    if (isVlm) {
-                        applyWhereClause();
-                    }
                 }
             });
             itemDef = new ItemDef({ ...clone(mdv.itemDefs[itemDefOid]), ...item });
@@ -120,18 +102,22 @@ const convertExistingDatasetVariables = (rows, itemGroupOid, context, records, e
             const itemRefOid = getOid('ItemRef', itemRefOids);
             itemRefOids.push(itemRefOid);
             itemRef = new ItemRef({ ...item, itemOid: itemDefOid, oid: itemRefOid });
-            if (isVlm) {
-                applyWhereClause();
-            }
         }
+        const errorIndex = errors.length;
         updateItem({ item, itemDef, itemRef, itemGroupOid, valueListOid }, context, errors);
         const listOid = /** @type {string} */ (valueListOid);
         const defOid = /** @type {string} */ (itemDefOid);
+        const addWhereClause = (/** @type {any} */ ref, /** @type {(() => void) | undefined} */ store = undefined) => {
+            if (item.whereClause !== undefined) {
+                context.whereClauses.push({ text: item.whereClause, itemRef: ref, itemGroupOid, valueListOid: listOid, errorIndex, store });
+            }
+        };
         // Write results
         if (isNewItem) {
             newItemDefs[defOid] = { ...itemDef };
             if (isVlm) {
                 newVlmItemRefs[listOid][itemRef.oid] = { ...itemRef };
+                addWhereClause(newVlmItemRefs[listOid][itemRef.oid]);
             } else {
                 newItemRefs[itemRef.oid] = { ...itemRef };
             }
@@ -141,10 +127,14 @@ const convertExistingDatasetVariables = (rows, itemGroupOid, context, records, e
             }
             const updatedRef = { ...itemRef };
             if (isVlm) {
-                if (isChanged(mdv.valueLists[listOid].itemRefs[updatedRef.oid], updatedRef)) {
-                    updatedVlmItemRefs[listOid] = updatedVlmItemRefs[listOid] || {};
-                    updatedVlmItemRefs[listOid][updatedRef.oid] = updatedRef;
-                }
+                const storeIfChanged = () => {
+                    if (isChanged(mdv.valueLists[listOid].itemRefs[updatedRef.oid], updatedRef)) {
+                        updatedVlmItemRefs[listOid] = updatedVlmItemRefs[listOid] || {};
+                        updatedVlmItemRefs[listOid][updatedRef.oid] = updatedRef;
+                    }
+                };
+                storeIfChanged();
+                addWhereClause(updatedRef, storeIfChanged);
             } else if (isChanged(mdv.itemGroups[itemGroupOid].itemRefs[updatedRef.oid], updatedRef)) {
                 updatedItemRefs[updatedRef.oid] = updatedRef;
             }

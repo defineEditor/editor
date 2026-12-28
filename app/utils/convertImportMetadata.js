@@ -16,6 +16,7 @@
 
 import store from 'store/index.js';
 import clone from 'utils/clone.js';
+import checkRows from 'utils/importMetadata/rows.js';
 import normaliseMetadata from 'utils/importMetadata/normalise.js';
 import { createChanges } from 'utils/importMetadata/changes.js';
 import convertDatasets from 'utils/importMetadata/datasets.js';
@@ -33,6 +34,10 @@ export { handleBlankAttributes, removeBlankAttributes } from 'utils/importMetada
  */
 const convertImportMetadata = (metadata) => {
     const data = clone(metadata);
+    const rowErrors = checkRows(data);
+    if (rowErrors.length > 0) {
+        throw new Error(rowErrors.map(error => error.message).join(' \n\n'));
+    }
     normaliseMetadata(data);
     // Get Define and Standard data
     const currentState = /** @type {any} */ (store.getState()).present;

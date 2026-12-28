@@ -16,6 +16,7 @@
 // @ts-check
 
 import { checkDuplicateKeys } from 'utils/importMetadata/common.js';
+import { applyWhereClauses, withImported } from 'utils/importMetadata/whereClauses.js';
 import convertExistingDatasetVariables from 'utils/importMetadata/existingDatasetVariables.js';
 import convertNewDatasetVariables from 'utils/importMetadata/newDatasetVariables.js';
 
@@ -29,6 +30,7 @@ import convertNewDatasetVariables from 'utils/importMetadata/newDatasetVariables
  * @property {Record<string, any>} allItemGroups including the datasets created by this import
  * @property {Record<string, any>} newValueLists filled during the conversion
  * @property {string[]} itemDefOids OIDs in use
+ * @property {import('utils/importMetadata/whereClauses.js').ValueLevelWhereClause[]} whereClauses filled during the conversion
  */
 
 /**
@@ -76,9 +78,11 @@ const convertVariables = (varData, { mdv, stdConstants, ignoreBlanks, changes, n
     const itemGroupOids = findItemGroups(varData, allItemGroups);
     /** @type {VariableContext} */
     const context = {
-        mdv, stdConstants, ignoreBlanks, changes, newCodeLists, allItemGroups, newValueLists, itemDefOids: Object.keys(mdv.itemDefs),
+        mdv, stdConstants, ignoreBlanks, changes, newCodeLists, allItemGroups, newValueLists, itemDefOids: Object.keys(mdv.itemDefs), whereClauses: [],
     };
 
+    /** @type {Record<string, DatasetRecords>} */
+    const allRecords = {};
     Object.keys(itemGroupOids).forEach(dsName => {
         const itemGroupOid = itemGroupOids[dsName];
         const rows = varData.filter(item => dsName === item.dataset);
@@ -88,6 +92,10 @@ const convertVariables = (varData, { mdv, stdConstants, ignoreBlanks, changes, n
         };
         const convert = Object.keys(mdv.itemGroups).includes(itemGroupOid) ? convertExistingDatasetVariables : convertNewDatasetVariables;
         convert(rows, itemGroupOid, context, records, errors);
+        allRecords[itemGroupOid] = records;
+    });
+    applyWhereClauses(context.whereClauses, { mdv: withImported(mdv, allItemGroups, allRecords), changes }, errors);
+    Object.entries(allRecords).forEach(([itemGroupOid, records]) => {
         if (Object.values(records).some(record => Object.keys(record).length > 0)) {
             varResult[itemGroupOid] = records;
         }

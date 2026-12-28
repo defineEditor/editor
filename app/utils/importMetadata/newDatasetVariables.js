@@ -19,8 +19,8 @@ import { ItemDef, ItemRef } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 import { handleBlankAttributes } from 'utils/importMetadata/blanks.js';
 import { addValueList, getParentItemDef } from 'utils/importMetadata/valueLists.js';
-import parseWhereClause, { withNewDataset } from 'utils/importMetadata/whereClauses.js';
-import { validateWhereClauseLine } from 'utils/parseWhereClause.js';
+import validateItemDef from 'utils/importValidators/validateItemDef.js';
+import validateItemRef from 'utils/importValidators/validateItemRef.js';
 import updateItem from 'utils/importMetadata/variableAttributes.js';
 
 /**
@@ -32,25 +32,14 @@ import updateItem from 'utils/importMetadata/variableAttributes.js';
  * @param {import('utils/importMetadata/changes.js').ImportError[]} errors
  */
 const convertNewDatasetVariables = (rows, itemGroupOid, context, records, errors) => {
-    const { mdv, ignoreBlanks, changes, itemDefOids } = context;
+    const { mdv, stdConstants, ignoreBlanks, itemDefOids } = context;
     const { newItemDefs, updatedItemDefs, newItemRefs, newVlmItemRefs } = records;
     const itemRefOids = context.allItemGroups[itemGroupOid].itemRefOrder.slice();
 
-    const view = () => withNewDataset(mdv, context.allItemGroups[itemGroupOid], records);
-    const resolves = (/** @type {string} */ text) => !text || validateWhereClauseLine(text, view(), itemGroupOid);
-    // Where clauses on variables of later rows, applied at the end with their messages in the place of the row
-    /** @type {{ text: string, itemRef: any, sourceOid: string, errorIndex: number }[]} */
-    const later = [];
-    const applyWhereClause = (/** @type {string} */ text, /** @type {any} */ itemRef, /** @type {string} */ sourceOid,
-        /** @type {import('utils/importMetadata/changes.js').ImportError[]} */ messages
-    ) => {
-        itemRef.whereClauseOid = parseWhereClause({
-            text, whereClauseOid: itemRef.whereClauseOid, itemGroupOid, sourceOid, sourceType: 'valueLists', mdv: view(), changes, errors: messages,
-        });
-    };
-
     rows.forEach(row => {
         const item = handleBlankAttributes(row, ignoreBlanks);
+        errors.push(...validateItemDef(item, stdConstants, mdv.model));
+        errors.push(...validateItemRef(item, stdConstants, mdv.model));
         const itemDefOid = getOid('ItemDef', itemDefOids);
         itemDefOids.push(itemDefOid);
         const itemDef = /** @type {any} */ (new ItemDef({ ...item, name: item.variable, oid: itemDefOid }));
@@ -73,14 +62,12 @@ const convertNewDatasetVariables = (rows, itemGroupOid, context, records, errors
 
         if (isVlm) {
             itemDef.parentItemDefOid = parentItemDef.oid;
-            const canApply = item.whereClause !== undefined && resolves(item.whereClause);
-            if (canApply) {
-                applyWhereClause(item.whereClause, itemRef, valueListOid, errors);
-            }
             newVlmItemRefs[valueListOid] = newVlmItemRefs[valueListOid] || {};
             newVlmItemRefs[valueListOid][itemRef.oid] = { ...itemRef };
-            if (!canApply && item.whereClause !== undefined) {
-                later.push({ text: item.whereClause, itemRef: newVlmItemRefs[valueListOid][itemRef.oid], sourceOid: valueListOid, errorIndex: errors.length });
+            if (item.whereClause !== undefined) {
+                context.whereClauses.push({
+                    text: item.whereClause, itemRef: newVlmItemRefs[valueListOid][itemRef.oid], itemGroupOid, valueListOid, errorIndex: errors.length,
+                });
             }
             itemDef.sources.valueLists = [valueListOid];
         } else {
@@ -88,15 +75,6 @@ const convertNewDatasetVariables = (rows, itemGroupOid, context, records, errors
             newItemRefs[itemRef.oid] = { ...itemRef };
         }
         newItemDefs[itemDefOid] = { ...itemDef };
-    });
-
-    let inserted = 0;
-    later.forEach(({ text, itemRef, sourceOid, errorIndex }) => {
-        /** @type {import('utils/importMetadata/changes.js').ImportError[]} */
-        const messages = [];
-        applyWhereClause(text, itemRef, sourceOid, messages);
-        errors.splice(errorIndex + inserted, 0, ...messages);
-        inserted += messages.length;
     });
 };
 
