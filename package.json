@@ -20,6 +20,8 @@
     "test:ui": "vitest run --config vitest.ui.config.mjs",
     "test:watch": "vitest",
     "test:rust": "cd src-tauri && cargo test --workspace --locked",
+    "licenses:write": "node scripts/licenses.mjs",
+    "licenses:check": "node scripts/licenses.mjs --check",
     "check": "pnpm lint && pnpm lint:unused && pnpm typecheck && pnpm test",
     "hooks:install": "lefthook install"
   },

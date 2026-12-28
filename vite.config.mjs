@@ -30,7 +30,7 @@ export default defineConfig({
     plugins: [appSources, pdfViewer()],
     resolve: {
         alias: [...nodeAliases, ...appAliases],
-        dedupe: ['react', 'react-dom'],
+        dedupe: ['react', 'react-dom', '@tauri-apps/api'],
     },
     optimizeDeps: { rolldownOptions: { moduleTypes: { '.js': 'jsx' } } },
     worker: { format: 'es', plugins: () => [appSources] },

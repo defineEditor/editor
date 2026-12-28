@@ -52,6 +52,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm lint:unused
       - run: pnpm typecheck
+      - if: runner.os == 'Linux'
+        run: pnpm licenses:check
       - run: pnpm test
       - if: runner.os == 'Linux'
         name: Open every screen in a browser

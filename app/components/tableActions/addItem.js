@@ -25,7 +25,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import ClearIcon from '@mui/icons-material/Clear';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
-import CdiscLibraryMain from 'core/cdiscLibraryMain.js';
+import { CdiscLibraryMain } from 'core/lazyPages.js';
 import AddVariableSimple from 'components/tableActions/addVariableSimple.js';
 import AddVariableFromDefine from 'components/tableActions/addVariableFromDefine.js';
 import AddFromOtherStudy from 'components/tableActions/addFromOtherStudy.js';
@@ -275,12 +275,14 @@ class AddItemConnected extends React.Component {
                             />
                         }
                         {this.state.tabNames[currentTab] === 'CDISC Library' &&
-                            <CdiscLibraryMain
-                                mountPoint={editorTab}
-                                onClose={this.props.onClose}
-                                itemGroupOid={this.props.itemGroupOid}
-                                position={this.props.position}
-                            />
+                            <React.Suspense fallback={null}>
+                                <CdiscLibraryMain
+                                    mountPoint={editorTab}
+                                    onClose={this.props.onClose}
+                                    itemGroupOid={this.props.itemGroupOid}
+                                    position={this.props.position}
+                                />
+                            </React.Suspense>
                         }
                     </DialogContent>
                 </Dialog>

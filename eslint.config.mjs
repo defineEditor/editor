@@ -52,7 +52,7 @@ export default defineConfig([
         languageOptions: { globals: globals.worker },
     },
     {
-        files: ['test/**/*.js', '*.{js,mjs}'],
+        files: ['test/**/*.js', 'scripts/**/*.mjs', '*.{js,mjs}'],
         languageOptions: { globals: globals.node },
     },
     {

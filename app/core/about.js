@@ -12,16 +12,19 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
+import { useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { shell, appInfo } from 'platform';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import UpdateIcon from '@mui/icons-material/Update';
 import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import CheekyText from 'components/utils/cheekyText.js';
+import LicenseDialog from 'components/utils/licenseDialog.js';
 import { slogans } from 'constants/cheekyTexts.js';
 import NavigationBar from 'core/navigationBar.js';
 
@@ -75,6 +78,7 @@ const openDownloads = () => {
 
 const About = () => {
     const { classes, cx } = useAboutStyles();
+    const [license, setLicense] = useState(null);
     // Get release notes link
     const appVersion = appInfo.version;
     const releaseNotesLink = 'https://github.com/tomhub/editor_revival/releases';
@@ -206,8 +210,30 @@ const About = () => {
                             </div>
                         </Card>
                     </Grid>
+                    <Grid size={12}>
+                        <Card className={classes.card}>
+                            <div className={classes.cardContent}>
+                                <CardContent>
+                                    <Typography variant='h6' color='primary'>Licence</Typography>
+                                    <Typography variant='body1' sx={{ marginBottom: '16px' }}>
+                                        Copyright © 2018–2024 Dmitry Kolosov, Sergei Krivtcov and contributors.
+                                        <br/>
+                                        This is a modified version of the original editor. Changes copyright © 2025–2026
+                                        the contributors of editor_revival.
+                                    </Typography>
+                                    <Typography variant='body1' sx={{ marginBottom: '16px' }}>
+                                        This program is free software: you can redistribute it and change it under the terms
+                                        of version 3 of the GNU Affero General Public License. It comes without any warranty.
+                                    </Typography>
+                                    <Button onClick={() => setLicense('editor')}>Licence of the editor</Button>
+                                    <Button onClick={() => setLicense('others')}>Software of others</Button>
+                                </CardContent>
+                            </div>
+                        </Card>
+                    </Grid>
                 </Grid>
             </div>
+            {license && <LicenseDialog name={license} onClose={() => setLicense(null)}/>}
         </div>
     );
 };

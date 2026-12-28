@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { Component } from 'react';
+import { Component, Suspense } from 'react';
 import { connect } from 'react-redux';
 import { ipcRenderer, appInfo, report } from 'platform';
 import { forgetProducts } from 'library/cache.js';
@@ -22,11 +22,8 @@ import SnackbarRoot from 'components/utils/snackbarRoot.js';
 import MainMenu from 'core/mainMenu.js';
 import KeyboardShortcuts from 'components/utils/keyboardShortcuts.js';
 import Editor from 'core/editor.js';
-import ControlledTerminology from 'core/controlledTerminology.js';
-import CdiscLibraryMain from 'core/cdiscLibraryMain.js';
-import Settings from 'core/settings.js';
 import Studies from 'core/studies.js';
-import About from 'core/about.js';
+import { About, CdiscLibraryMain, ControlledTerminology, Settings } from 'core/lazyPages.js';
 import RedoUndo from 'components/utils/redoUndo.js';
 import saveState from 'utils/saveState.js';
 import sendDefineObject from 'utils/sendDefineObject.js';
@@ -315,10 +312,12 @@ class ConnectedApp extends Component {
                     <KeyboardShortcuts open={this.state.showShortcuts} onToggleShortcuts={this.toggleShortcuts}/>
                     {this.props.currentPage === 'studies' && <Studies />}
                     {this.props.currentPage === 'editor' && <Editor onToggleRedoUndo={this.toggleRedoUndo}/>}
-                    {this.props.currentPage === 'controlledTerminology' && <ControlledTerminology />}
-                    {this.props.currentPage === 'cdiscLibrary' && <CdiscLibraryMain mountPoint='main'/>}
-                    {this.props.currentPage === 'settings' && <Settings />}
-                    {this.props.currentPage === 'about' && <About />}
+                    <Suspense fallback={null}>
+                        {this.props.currentPage === 'controlledTerminology' && <ControlledTerminology />}
+                        {this.props.currentPage === 'cdiscLibrary' && <CdiscLibraryMain mountPoint='main'/>}
+                        {this.props.currentPage === 'settings' && <Settings />}
+                        {this.props.currentPage === 'about' && <About />}
+                    </Suspense>
                     <ModalRoot />
                     <SnackbarRoot />
                     { this.state.showRedoUndo && <RedoUndo onToggleRedoUndo={this.toggleRedoUndo}/> }

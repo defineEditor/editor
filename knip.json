@@ -7,7 +7,7 @@
     "app/platform/node/*.js",
     "test/**/*.test.js"
   ],
-  "project": ["app/**/*.js", "test/**/*.js", "*.mjs", "!app/static/**"],
+  "project": ["app/**/*.js", "test/**/*.js", "*.mjs", "scripts/*.mjs", "!app/static/**"],
   "paths": {
     "platform": ["./app/platform/index.js"],
     "actions/*": ["./app/actions/*"],

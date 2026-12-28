@@ -117,9 +117,19 @@ added to `tsconfig.json` and `knip.json` as well.
 
 ## Authors
 
+The editor was created by
+
 * [**Dmitry Kolosov**](https://www.linkedin.com/in/dmitry-kolosov-91751413/)
 * [**Sergei Krivtcov**](https://www.linkedin.com/in/sergey-krivtsov-677419b4/)
 
+and is developed at [defineEditor/editor](https://github.com/defineEditor/editor). This repository,
+[tomhub/editor_revival](https://github.com/tomhub/editor_revival), holds a modified version: since 2025 the application was
+moved from Electron to Tauri and most of its libraries were replaced. The changes are in the Git history.
+
 ## License
 
-This project is licensed under the AGPL v3 License - see the [LICENSE.txt](LICENSE.txt) file for details
+This project is licensed under version 3 of the GNU Affero General Public License: see [LICENSE.txt](LICENSE.txt).
+
+The licences of the software of others which it contains are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and, in the
+application, under About. After changing dependencies or copied code run `pnpm licenses:write` (CI checks it); code which is
+copied or ported from elsewhere has to be added to the list in `scripts/licenses.mjs`.
