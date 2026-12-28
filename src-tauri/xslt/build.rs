@@ -15,8 +15,10 @@ fn sources(directory: &str) -> Vec<std::path::PathBuf> {
 fn build() -> cc::Build {
     let windows = env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
     let mut build = cc::Build::new();
+    if env::var("CARGO_CFG_TARGET_ENV").as_deref() != Ok("msvc") {
+        build.std("gnu11");
+    }
     build
-        .std("gnu11")
         .include("vendor/config")
         .include("vendor/libxml2/include")
         .include("vendor/libxml2")
@@ -44,10 +46,12 @@ fn main() {
     println!("cargo::rerun-if-changed=vendor");
     assert!(Path::new("vendor/config/config.h").exists());
     // The order matters to the linker: users first
-    build()
-        .file("c/shim.c")
-        .warnings(true)
-        .compile("define_shim");
+    let mut shim = build();
+    if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        // Its default does not know _Thread_local and _Alignas
+        shim.std("c11");
+    }
+    shim.file("c/shim.c").warnings(true).compile("define_shim");
     library("define_exslt", "vendor/libxslt/libexslt");
     library("define_xslt", "vendor/libxslt/libxslt");
     library("define_xml2", "vendor/libxml2");

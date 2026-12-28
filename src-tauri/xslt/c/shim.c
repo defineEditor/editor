@@ -49,7 +49,7 @@ static _Thread_local char messages[2048];
 
 /* Every allocation of the libraries is counted. Above the limit the transformation is told to
  * stop; far above it allocations fail. */
-typedef union { size_t size; max_align_t align; } header;
+typedef struct { _Alignas(16) size_t size; } header;
 
 static int account(size_t size) {
     if (job == NULL) return 1;
