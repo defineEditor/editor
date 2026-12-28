@@ -17,7 +17,7 @@ import { connect } from 'react-redux';
 import React from 'react';
 import { ipcRenderer } from 'platform';
 import { withStyles } from '@material-ui/core/styles';
-import { sanitize } from 'dompurify';
+import DOMPurify from 'dompurify';
 import Grid from '@material-ui/core/Grid';
 import Tooltip from '@material-ui/core/Tooltip';
 import TextField from '@material-ui/core/TextField';
@@ -289,7 +289,7 @@ class ConnectedReviewCommentTab extends React.Component {
             } else {
                 commentData = {
                     id,
-                    text: sanitize(reviewComment.text),
+                    text: DOMPurify.sanitize(reviewComment.text),
                     resolved: false,
                     author: reviewComment.author,
                 };

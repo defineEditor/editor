@@ -255,7 +255,7 @@ class ConnectedPackages extends React.Component {
     }
 
     updateCount = () => {
-        this.setState({ count: this.state.count + 1 });
+        this.setState(({ count }) => ({ count: count + 1 }));
     }
 
     initiateScanning = (event, value) => {
@@ -277,10 +277,8 @@ class ConnectedPackages extends React.Component {
             ctList[ct.id] = { ...new ControlledTerminology({ ...ct }) };
         });
         this.props.addControlledTerminology({ ctList });
-        if (this.state.scanning === true) {
-            // Reset scan UI values
-            this.setState({ scanning: false, totalCount: 0, count: 0 });
-        }
+        // Reset scan UI values. The start of the scan can be a state update which is still pending
+        this.setState(({ scanning }) => scanning === true ? { scanning: false, totalCount: 0, count: 0 } : null);
     }
 
     scanControlledTerminologyFolder = () => {

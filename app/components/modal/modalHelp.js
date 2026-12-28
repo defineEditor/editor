@@ -23,6 +23,8 @@ import DialogActions from '@material-ui/core/DialogActions';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import Button from '@material-ui/core/Button';
 import ReactMarkdown from 'react-markdown';
+import rehypeRaw from 'rehype-raw';
+import remarkGfm from 'remark-gfm';
 import { closeModal } from 'actions/index.js';
 
 const useModalStyles = makeStyles(theme => ({
@@ -51,7 +53,7 @@ const useModalStyles = makeStyles(theme => ({
 const ModalHelp = (props) => {
     const dispatch = useDispatch();
     const [open, setOpen] = useState(false);
-    const [data, setData] = useState({ content: '', reactMarkdownOptions: {} });
+    const [data, setData] = useState({ content: '' });
 
     const classes = useModalStyles();
 
@@ -101,7 +103,8 @@ const ModalHelp = (props) => {
                 {data.title}
             </DialogTitle>
             <DialogContent>
-                <ReactMarkdown source={data.content} escapeHtml={false} {...data.reactMarkdownOptions}/>
+                {/* Raw HTML is rendered: the help texts are part of the application */}
+                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>{data.content}</ReactMarkdown>
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose} color="primary">

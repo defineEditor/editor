@@ -82,8 +82,8 @@ Regular expressions should not be enclosed in delimiters (e.g., /^\\w+$/) and wr
 Matched groups can be referenced using $1, $2, ... $n.
 
 **Warning** Be careful when using regex with zero-length matches as this may lead to an unexpected result.
-Zero-length matches are those which can match 0 characters, e.g., '**.***', '**\\b**', '**a***'.
-Replacing string 'foo' with 'bar' using regex **(foo)*** will result in 'barbar'. Use regexes like '**.+**', '**\\b\\w**', '**\\sa***' instead.
+Zero-length matches are those which can match 0 characters, e.g., '**.\\***', '**\\b**', '**a\\***'.
+Replacing string 'foo' with 'bar' using regex **(foo)\\*** will result in 'barbar'. Use regexes like '**.+**', '**\\b\\w**', '**\\sa\\***' instead.
 This is how regular expressions work, SAS programmers can try it by executing **prxChange('s/(foo)*/bar/', -1, 'foo')**.
 `
 };

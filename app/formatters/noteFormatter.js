@@ -13,11 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import { sanitize } from 'dompurify';
+import DOMPurify from 'dompurify';
 
 const noteFormatter = (note) => {
     return (
-        <div className='htmlContent' dangerouslySetInnerHTML={{ __html: sanitize(note) }}/>
+        <div className='htmlContent' dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(note) }}/>
     );
 };
 

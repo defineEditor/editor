@@ -91,9 +91,8 @@ class AddDefineFormStep1 extends React.Component {
                 throw new Error(checkResult);
             }
         } catch (error) {
-            if (this.state.parsingErrors.length === 0) {
-                this.setState({ parsingErrors: [error.message] });
-            }
+            // Keep the errors of the check above, which may not have been applied to the state yet
+            this.setState(({ parsingErrors }) => parsingErrors.length === 0 ? { parsingErrors: [error.message] } : null);
             throw new Error('Could not process the Define-XML file. Verify a valid Define-XML file is selected. ' + error.message);
         }
     }

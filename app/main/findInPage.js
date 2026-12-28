@@ -14,7 +14,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { ipcRenderer } from 'platform';
 import { createFinder } from 'utils/find.js';
 
@@ -22,6 +22,8 @@ import { createFinder } from 'utils/find.js';
 class FindInPage {
     constructor () {
         this.container = null;
+        /** @type {import('react-dom/client').Root | null} */
+        this.root = null;
         /** @type {any} */
         this.finder = null;
     }
@@ -38,13 +40,14 @@ class FindInPage {
         this.container.style.cssText = 'position: fixed; right: 490px; bottom: 60px; z-index: 2000;';
         document.body.appendChild(this.container);
         this.finder = createFinder(document.body, this.container);
-        ReactDOM.render(React.createElement(FindInPageBar), this.container);
+        this.root = createRoot(this.container);
+        this.root.render(React.createElement(FindInPageBar));
     }
 
     closeFindInPage () {
         if (this.container !== null) {
             this.finder.clear();
-            ReactDOM.unmountComponentAtNode(this.container);
+            if (this.root !== null) this.root.unmount();
             this.container.remove();
             this.container = null;
         }

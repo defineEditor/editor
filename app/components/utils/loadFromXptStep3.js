@@ -146,9 +146,8 @@ const LoadFromXptStep3 = (props) => {
     }
     useEffect(() => {
         const handleParsedDataset = (event, dsName, numRecords) => {
-            let newRemainingDatasets = remainingDatasets.slice();
-            newRemainingDatasets.splice(remainingDatasets.indexOf(dsName), 1);
-            setRemainingDatasets(newRemainingDatasets);
+            // The next dataset can finish before this update is rendered
+            setRemainingDatasets(current => current.filter(name => name !== dsName));
             setProcessedRecords(numRecords);
         };
 
@@ -156,7 +155,7 @@ const LoadFromXptStep3 = (props) => {
         return function cleanup () {
             ipcRenderer.removeListener('derivedXptMetadataFinishedDataset', handleParsedDataset);
         };
-    }, [remainingDatasets]);
+    }, []);
 
     const handleFinish = () => {
         props.onFinish({ newData, newDatasets, newCodedValues, updateCount });

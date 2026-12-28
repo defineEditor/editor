@@ -13,10 +13,10 @@ members = ["xslt"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2.12", features = [] }
+tauri = { version = "2.13", features = [] }
 tauri-plugin-clipboard-manager = "~2.5"
-tauri-plugin-dialog = "~2.8"
-tauri-plugin-fs = "~2.7"
+tauri-plugin-dialog = "~2.9"
+tauri-plugin-fs = "~2.8"
 tauri-plugin-opener = "~2.7"
 define-xslt = { path = "xslt" }
 dunce = "1"
@@ -29,9 +29,9 @@ serde = { version = "1", features = ["derive"] }
 tauri-plugin-persisted-scope = "~2.4"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-glib = "0.18"
-gtk = "0.18"
-webkit2gtk = "2"
+glib = "0.22"
+gtk = "0.19"
+webkit2gtk = "3"
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
@@ -43,4 +43,4 @@ lto = true
 codegen-units = 4
 
 [dev-dependencies]
-tauri = { version = "2.12", features = ["test"] }
+tauri = { version = "2.13", features = ["test"] }

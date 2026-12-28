@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { ipcRenderer } from 'platform';
 import store from 'store/index.js';
@@ -35,9 +35,8 @@ ipcRenderer.on('saveState', saveState);
 ipcRenderer.on('backupFinished', backup);
 ipcRenderer.on('snackbar', snackbar);
 
-ReactDOM.render(
+createRoot(document.getElementById('root')).render(
     <Provider store={store}>
         <App />
-    </Provider>,
-    document.getElementById('root')
+    </Provider>
 );

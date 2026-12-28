@@ -22,6 +22,7 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import Button from '@material-ui/core/Button';
 import {
     closeModal,
@@ -78,7 +79,7 @@ const ModalGeneral = (props) => {
             </DialogTitle>
             <DialogContent>
                 <DialogContentText>
-                    {props.markdown === true ? <ReactMarkdown source={props.message} /> : props.message}
+                    {props.markdown === true ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{props.message}</ReactMarkdown> : props.message}
                 </DialogContentText>
             </DialogContent>
             <DialogActions>

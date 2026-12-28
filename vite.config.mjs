@@ -50,7 +50,7 @@ export default defineConfig({
         noEval,
         pdfViewer(),
         // xml2js/sax and csvtojson expect Node's events, stream, string_decoder, timers, Buffer and util;
-        // react-markdown's vfile imports path (app code uses platform/path instead)
+        // xport-js imports path (app code uses platform/path instead)
         polyfills(),
     ],
     resolve: {
