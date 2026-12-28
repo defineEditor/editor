@@ -14,28 +14,33 @@
 
 import { lazy } from 'react';
 
-// Dialogs which are loaded when they are opened for the first time.
+// Dialogs which are not part of the start: they are loaded shortly after it, or when one is opened before.
 // This file has no JSX: knip finds dynamic imports only in files which are plain JavaScript
-const lazyModals = {
-    'DELETE_STUDY': lazy(() => import('./modalDeleteStudy.js')),
-    'DELETE_DEFINE': lazy(() => import('./modalDeleteDefine.js')),
-    'DELETE_CODELISTS': lazy(() => import('./modalDeleteCodeLists.js')),
-    'CHANGE_DEFINE': lazy(() => import('./modalChangeDefine.js')),
-    'INITIAL_MESSAGE': lazy(() => import('./modalInitialMessage.js')),
-    'POPULATE_STD_CODELISTS': lazy(() => import('./modalPopulateStdCodeLists.js')),
-    'SAVE_SETTINGS': lazy(() => import('./modalSaveSettings.js')),
-    'LINK_CODELIST': lazy(() => import('./modalLinkCodeList.js')),
-    'LINK_CODELISTS': lazy(() => import('./modalLinkCodeLists.js')),
-    'REVIEW_COMMENT': lazy(() => import('./modalReviewComment.js')),
-    'CLEAN_CDISC_LIBRARY_CACHE': lazy(() => import('./modalCleanCdiscLibraryCache.js')),
-    'CODELIST_TABLE': lazy(() => import('./modalCodeListTable.js')),
-    'IMPORT_METADATA': lazy(() => import('./modalImportMetadata.js')),
-    'HELP': lazy(() => import('./modalHelp.js')),
-    'DEFINE_TOOLS': lazy(() => import('./modalDefineTools.js')),
-    'REMOVE_DUPLICATES': lazy(() => import('./modalRemoveDuplicates.js')),
-    'FILTER': lazy(() => import('./modalFilter.js')),
-    'SEARCH_STUDIES': lazy(() => import('./modalSearchStudies.js')),
-    'OLD_DATA': lazy(() => import('./modalOldData.js')),
+const loaders = {
+    'DELETE_STUDY': () => import('./modalDeleteStudy.js'),
+    'DELETE_DEFINE': () => import('./modalDeleteDefine.js'),
+    'DELETE_CODELISTS': () => import('./modalDeleteCodeLists.js'),
+    'CHANGE_DEFINE': () => import('./modalChangeDefine.js'),
+    'INITIAL_MESSAGE': () => import('./modalInitialMessage.js'),
+    'POPULATE_STD_CODELISTS': () => import('./modalPopulateStdCodeLists.js'),
+    'SAVE_SETTINGS': () => import('./modalSaveSettings.js'),
+    'LINK_CODELIST': () => import('./modalLinkCodeList.js'),
+    'LINK_CODELISTS': () => import('./modalLinkCodeLists.js'),
+    'REVIEW_COMMENT': () => import('./modalReviewComment.js'),
+    'CLEAN_CDISC_LIBRARY_CACHE': () => import('./modalCleanCdiscLibraryCache.js'),
+    'CODELIST_TABLE': () => import('./modalCodeListTable.js'),
+    'IMPORT_METADATA': () => import('./modalImportMetadata.js'),
+    'HELP': () => import('./modalHelp.js'),
+    'DEFINE_TOOLS': () => import('./modalDefineTools.js'),
+    'REMOVE_DUPLICATES': () => import('./modalRemoveDuplicates.js'),
+    'FILTER': () => import('./modalFilter.js'),
+    'SEARCH_STUDIES': () => import('./modalSearchStudies.js'),
+    'OLD_DATA': () => import('./modalOldData.js'),
 };
+
+const lazyModals = Object.fromEntries(Object.entries(loaders).map(([type, load]) => [type, lazy(load)]));
+
+/** Loads all dialogs, so that none of them opens with a delay */
+export const loadModals = () => Promise.all(Object.values(loaders).map(load => load()));
 
 export default lazyModals;

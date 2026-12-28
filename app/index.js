@@ -17,6 +17,7 @@ import { Provider } from 'react-redux';
 import { bus } from 'platform';
 import store from 'store/index.js';
 import App from 'core/app.js';
+import { loadModals } from 'components/modal/lazyModals.js';
 import backup from 'utils/backup.js';
 import snackbar from 'utils/snackbar.js';
 import saveState from 'utils/saveState.js';
@@ -40,3 +41,5 @@ createRoot(document.getElementById('root')).render(
         <App />
     </Provider>
 );
+
+setTimeout(loadModals, 1000);
