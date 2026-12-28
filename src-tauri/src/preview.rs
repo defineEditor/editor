@@ -268,12 +268,36 @@ const NO_STYLESHEET: &str = "The stylesheet file referenced in the Define-XML fi
 const BAD_STYLESHEET: &str = "The stylesheet file referenced in the Define-XML file could not be \
     used. Using a standard stylesheet.";
 
+/// Gives the same output as files::STYLESHEET in a fraction of the time
+const FAST_STYLESHEET: &[u8] = include_bytes!("../stylesheets/define2-0.fast.xsl");
+
+/// Applies the bundled stylesheet
+fn transform_bundled(xml: &[u8]) -> Result<define_xslt::Output, define_xslt::Error> {
+    match define_xslt::transform(xml, FAST_STYLESHEET) {
+        Err(define_xslt::Error::MalformedXml(detail)) => {
+            Err(define_xslt::Error::MalformedXml(detail))
+        }
+        Err(_) => define_xslt::transform(xml, files::STYLESHEET),
+        output => output,
+    }
+}
+
+/// Whether it is the bundled stylesheet, as copied beside a Define-XML (line ends may differ)
+fn is_bundled(stylesheet: &[u8]) -> bool {
+    let is_text = |byte: &&u8| **byte != b'\r';
+    let bundled = files::STYLESHEET.iter().filter(is_text);
+    stylesheet.iter().filter(is_text).eq(bundled)
+}
+
 /// Applies the referenced stylesheet, if there is a usable one, or the bundled one
 pub fn transform(
     xml: &[u8],
     stylesheet: Option<&[u8]>,
 ) -> Result<(define_xslt::Output, bool), define_xslt::Error> {
     if let Some(stylesheet) = stylesheet {
+        if is_bundled(stylesheet) {
+            return transform_bundled(xml).map(|output| (output, false));
+        }
         match define_xslt::transform(xml, stylesheet) {
             Ok(output) => return Ok((output, false)),
             Err(define_xslt::Error::MalformedXml(detail)) => {
@@ -282,7 +306,7 @@ pub fn transform(
             Err(_) => {}
         }
     }
-    define_xslt::transform(xml, files::STYLESHEET).map(|output| (output, stylesheet.is_some()))
+    transform_bundled(xml).map(|output| (output, stylesheet.is_some()))
 }
 
 fn error_page(text: &str) -> Vec<u8> {
@@ -527,5 +551,16 @@ mod tests {
         );
         assert_eq!(reference("<ODM><?xml-stylesheet href=\"a\"?></ODM>"), None);
         assert_eq!(reference("<?xml version=\"1.0\"?><ODM/>"), None);
+    }
+
+    #[test]
+    fn recognises_the_bundled_stylesheet() {
+        let text = String::from_utf8(files::STYLESHEET.to_vec()).unwrap();
+        let unix = text.replace("\r\n", "\n");
+        assert!(is_bundled(text.as_bytes()));
+        assert!(is_bundled(unix.as_bytes()));
+        assert!(is_bundled(unix.replace('\n', "\r\n").as_bytes()));
+        assert!(!is_bundled(&files::STYLESHEET[1..]));
+        assert!(!is_bundled(unix.replace("Define", "define").as_bytes()));
     }
 }
