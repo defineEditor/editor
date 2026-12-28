@@ -179,7 +179,12 @@ const prepareRestore = async (staging, files) => {
         }
     }
 
-    // Validate the new state
+    await validateStaged(staging, hasCt);
+    return names;
+};
+
+// Checks and cleans the staged state against the staged files; hasCt: the terminology is replaced too
+export const validateStaged = async (staging, hasCt) => {
     const liveCt = path.join(appInfo.dataDir, 'controlledTerminology');
     const validationResult = await validateState({
         directory: staging,
@@ -192,7 +197,7 @@ const prepareRestore = async (staging, files) => {
     if (validationResult.passed === false) {
         throw new Error(validationResult.issues.join(' '));
     }
-    return names;
+    return validationResult;
 };
 
 export const loadBackup = async (mainWindow) => {

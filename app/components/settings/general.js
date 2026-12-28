@@ -25,6 +25,7 @@ import InputAdornment from '@material-ui/core/InputAdornment';
 import InternalHelp from 'components/utils/internalHelp.js';
 import FormGroup from '@material-ui/core/FormGroup';
 import FormControlLabel from '@material-ui/core/FormControlLabel';
+import OldDataButton from 'components/settings/oldDataButton.js';
 
 const useStyles = makeStyles((theme) => ({
     adorementIcon: {
@@ -124,6 +125,9 @@ const General = (props) => {
                             label='Disable UI animations'
                         />
                     </FormGroup>
+                </Grid>
+                <Grid item xs={12}>
+                    <OldDataButton />
                 </Grid>
             </Grid>
             <Grid container>

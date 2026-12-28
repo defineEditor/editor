@@ -36,6 +36,7 @@ import ModalDefineTools from 'components/modal/modalDefineTools.js';
 import ModalRemoveDuplicates from 'components/modal/modalRemoveDuplicates.js';
 import ModalFilter from 'components/modal/modalFilter.js';
 import ModalSearchStudies from 'components/modal/modalSearchStudies.js';
+import ModalOldData from 'components/modal/modalOldData.js';
 
 const MODAL_COMPONENTS = {
     'DELETE_STUDY': ModalDeleteStudy,
@@ -60,6 +61,7 @@ const MODAL_COMPONENTS = {
     'REMOVE_DUPLICATES': ModalRemoveDuplicates,
     'FILTER': ModalFilter,
     'SEARCH_STUDIES': ModalSearchStudies,
+    'OLD_DATA': ModalOldData,
 };
 
 const ModalRoot = () => {

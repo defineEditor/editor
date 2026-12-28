@@ -31,6 +31,8 @@ const main = (() => {
         reviewMode: false,
         showDataInput: false,
         sampleStudyCopied: false,
+        // The question about copying the data of the previous version is not asked again
+        oldDataAnswered: false,
         copyBuffer: {},
         dummyActionTimeStamp: '',
         actionHistory: [],

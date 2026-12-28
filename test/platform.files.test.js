@@ -13,7 +13,7 @@ import { initStores, Store } from 'platform/store.js';
 import { recoverDataFiles } from 'platform/restore.js';
 import { dialog } from 'platform/dialog.js';
 import {
-    exportDocument, openDocumentFile, restartApp, showDocument, showPreview, writeStylesheet, writeUserFile,
+    copyOldData, exportDocument, openDocumentFile, restartApp, showDocument, showPreview, writeStylesheet, writeUserFile,
 } from 'platform/native.js';
 import { registerHandlers } from '../app/main/webview.js';
 import { loadSyntheticOdm } from './helpers/define.js';
@@ -36,6 +36,8 @@ vi.mock('platform/native.js', () => ({
     showPreview: vi.fn(),
     exportDocument: vi.fn(),
     showDocument: vi.fn(),
+    findOldData: vi.fn(),
+    copyOldData: vi.fn(),
 }));
 
 const next = channel => new Promise(resolve => ipcRenderer.once(channel, (event, ...args) => resolve(args)));
@@ -438,6 +440,76 @@ describe('backups', () => {
         expect(await recoverDataFiles('/data')).toBe(true);
         expect(snapshot()).toEqual(before);
         expect(await recoverDataFiles('/data')).toBe(false);
+    });
+
+    describe('copying the data of the previous version', () => {
+        const oldCt = 'C:\\Users\\Ž\\AppData\\Roaming\\Visual Define-XML Editor\\controlledTerminology\\ct1.zip';
+        const oldState = {
+            studies: { allIds: ['S1'], byId: { S1: { id: 'S1', defineIds: ['D1', 'D2'] } } },
+            defines: { allIds: ['D1', 'D2'], byId: { D1: { id: 'D1' }, D2: { id: 'D2' } } },
+            controlledTerminology: { allIds: ['CT1'], byId: { CT1: { id: 'CT1', pathToFile: oldCt } } },
+            settings: {
+                cdiscLibrary: { enableCdiscLibrary: true, username: 'u', password: 'p', apiKey: 'k', baseUrl: 'b' },
+                general: { controlledTerminologyLocation: '/user/CT' },
+            },
+            ui: { main: { currentPage: 'editor', currentDefineId: 'D2', sampleStudyCopied: true } },
+        };
+        // Stands in for the command which copies into the staging folder
+        const copied = (files) => copyOldData.mockImplementation(async () => {
+            Object.entries(files).forEach(([name, content]) => memory.files.set('/data/restore-new/' + name, encode(content)));
+            return [...new Set(['defines', ...Object.keys(files).map(name => name.split('/')[0])])];
+        });
+        const run = async () => {
+            ipcRenderer.send('importOldData');
+            await vi.waitFor(() => expect(restartApp.mock.calls.length + dialog.showMessageBox.mock.calls.length).toBeGreaterThan(0));
+            await settled();
+        };
+
+        it('replaces the data, without credentials, and tells what is missing', async () => {
+            current();
+            copied({ 'state.json': JSON.stringify(oldState), 'defines/D1.nogz': 'old', 'controlledTerminology/ct1.zip': 'ct' });
+            await run();
+            expect(dialog.showMessageBox.mock.calls[0][0].message).toContain('1 Define-XML document and 0 terminology packages');
+            expect(restartApp).toHaveBeenCalledTimes(1);
+            const files = snapshot();
+            expect(Object.keys(files)).toEqual([
+                '/data/controlledTerminology/ct1.zip', '/data/defines/D1.nogz', '/data/state.json',
+            ]);
+            const state = JSON.parse(files['/data/state.json']);
+            expect(state.settings.cdiscLibrary).toEqual({ enableCdiscLibrary: true, baseUrl: 'b' });
+            expect(state.settings.general.controlledTerminologyLocation).toBe('/user/CT');
+            expect(state.controlledTerminology.byId.CT1.pathToFile).toBe('/data/controlledTerminology/ct1.zip');
+            expect(state.studies.byId.S1.defineIds).toEqual(['D1']);
+            expect(state.ui.main).toEqual({
+                currentPage: 'studies', currentDefineId: '', currentStudyId: '', sampleStudyCopied: true, oldDataAnswered: true,
+            });
+            new Store({ name: 'state' }).set({ stale: true });
+            await settled();
+            expect(memory.text('/data/state.json')).not.toContain('stale');
+        });
+
+        it.each([
+            ['the state is damaged', () => copied({ 'state.json': '{' })],
+            ['the state is incomplete', () => copied({ 'state.json': '{}' })],
+            ['copying fails', () => copyOldData.mockRejectedValue(new Error('there is not enough free disk space'))],
+            ['replacing fails', () => {
+                copied({ 'state.json': JSON.stringify(oldState) });
+                memory.failures.rename = from => from === '/data/restore-new/state.json' && 'disk full';
+            }],
+        ])('changes nothing when %s', async (_, arrange) => {
+            current();
+            const before = snapshot();
+            arrange();
+            await run();
+            expect(dialog.showMessageBox.mock.calls[0][0]).toMatchObject({
+                type: 'error', message: expect.stringContaining('Nothing was changed'),
+            });
+            expect(restartApp).not.toHaveBeenCalled();
+            expect(snapshot()).toEqual(before);
+            expect([...memory.files.keys()].filter(name => name.includes('restore'))).toEqual([]);
+            new Store({ name: 'state' }).set({ kept: true });
+            await vi.waitFor(() => expect(memory.text('/data/state.json')).toContain('kept'));
+        });
     });
 
     it('does nothing when the user does not confirm', async () => {

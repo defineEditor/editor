@@ -45,3 +45,9 @@ export const exportDocument = (file, xml, stylesheetLocation = '') => call(
 export const showDocument = (file, fragment = '') => call('show_document', { path: file, fragment });
 // An https GET made by the application (CDISC Library, NCI site): see requestShim.js for the answer
 export const libraryRequest = (url, headers) => call('library_request', { url, headers });
+// The data of the Electron version: a summary or null, and a copy of it into the staging folder of
+// replaceDataFiles (src-tauri/src/old_data.rs)
+/** @returns {Promise<{ defines: number, terminology: number, size: number, modified: number, startedWithFile: boolean } | null>} */
+export const findOldData = () => call('find_old_data');
+/** @returns {Promise<string[]>} the names created in the staging folder */
+export const copyOldData = () => call('copy_old_data');

@@ -13,6 +13,8 @@
     "allow-show-document",
     "allow-library-request",
     "allow-restart-app",
+    "allow-find-old-data",
+    "allow-copy-old-data",
     "core:resources:allow-close",
     "core:event:allow-listen",
     "core:event:allow-unlisten",

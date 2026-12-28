@@ -26,6 +26,7 @@ import openFileInExternalApp from './openFileInExternalApp.js';
 import openDocument from './openDocument.js';
 import openWithStylesheet from './openWithStylesheet.js';
 import FindInPage from './findInPage.js';
+import importOldData from './importOldData.js';
 
 // Stands in for the BrowserWindow the handlers were written for
 export const mainWindow = {
@@ -93,7 +94,7 @@ export async function registerHandlers () {
     });
     // Queued: a backup, export or save sees the defines as last written, and quitting waits for it
     const queuedHandlers = {
-        saveDefine, saveAs, exportStudy, importStudy, deleteFiles, autoBackup, makeBackup, loadBackup,
+        saveDefine, saveAs, exportStudy, importStudy, deleteFiles, autoBackup, makeBackup, loadBackup, importOldData,
     };
     Object.entries(queuedHandlers).forEach(([channel, handler]) => {
         handle(channel, (...args) => queued(() => channel === 'deleteFiles' ? handler(...args) : handler(mainWindow, ...args)));

@@ -11,6 +11,8 @@ fn main() {
             "show_document",
             "library_request",
             "restart_app",
+            "find_old_data",
+            "copy_old_data",
         ]),
     ))
     .expect("tauri build failed");

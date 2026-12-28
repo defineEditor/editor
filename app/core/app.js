@@ -36,6 +36,7 @@ import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import { initCdiscLibrary } from 'utils/cdiscLibraryUtils.js';
 import { getUpdatedDefineBeforeSave } from 'utils/getUpdatedDefineBeforeSave.js';
 import quitApplication from 'utils/quitApplication.js';
+import offerOldData from 'utils/offerOldData.js';
 import {
     openModal,
     openSnackbar,
@@ -193,6 +194,7 @@ class ConnectedApp extends Component {
                 });
                 ipcRenderer.send('copySampleStudy');
             }
+            offerOldData();
             if (this.props.cdiscLibrarySettings) {
                 const { enableCdiscLibrary, checkForCLUpdates } = this.props.cdiscLibrarySettings;
                 if (enableCdiscLibrary === true && checkForCLUpdates === true) {

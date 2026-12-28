@@ -7,6 +7,7 @@ mod export;
 mod files;
 mod library;
 mod links;
+mod old_data;
 mod pdf;
 mod preview;
 
@@ -151,6 +152,8 @@ fn main() {
             export::export_document,
             documents::show_document,
             library::library_request,
+            old_data::find_old_data,
+            old_data::copy_old_data,
             files::restart_app
         ])
         .run(tauri::generate_context!())

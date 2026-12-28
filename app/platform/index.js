@@ -17,7 +17,7 @@ export { path } from './path.js';
 export { Store, initStores, flushStores, freezeStores } from './store.js';
 export { dialog } from './dialog.js';
 export {
-    writeUserFile, writeStylesheet, openDocumentFile, restartApp, showPreview, exportDocument, showDocument,
+    writeUserFile, writeStylesheet, openDocumentFile, restartApp, showPreview, exportDocument, showDocument, findOldData, copyOldData,
 } from './native.js';
 export { replaceDataFiles } from './restore.js';
 export { shell, clipboard } from './system.js';
@@ -34,7 +34,7 @@ export async function initPlatform () {
     setFsBackend(tauriFs);
     installWebviewGuards();
     if (appInfo.type === 'main' && await recoverDataFiles(appInfo.dataDir)) {
-        report('Loading of a backup was interrupted. The data from before has been restored.');
+        report('Replacing the data was interrupted. The data from before has been restored.');
     }
     await initStores({
         directory: appInfo.dataDir,

@@ -78,7 +78,7 @@ const validateState = async ({ directory, definesDir, ctDir, ctTargetDir = ctDir
         if ((cleanCodeLists && missingFiles.ct.length > 0) || (cleanDefines && missingFiles.defines.length > 0) || ctPathUpdated) {
             await fs.writeFile(pathToState, JSON.stringify(state, null, 4));
         }
-        return { passed: true, issues: missingFiles.defines.concat(missingFiles.ct) };
+        return { passed: true, issues: missingFiles.defines.concat(missingFiles.ct), missing: missingFiles };
     } catch (error) {
         return { passed: false, issues: ['Validation of state.json failed: ' + error.message] };
     }
