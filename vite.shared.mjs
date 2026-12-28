@@ -2,7 +2,8 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const appDir = fileURLToPath(new URL('app', import.meta.url));
+// With slashes also on Windows, as in Vite's module IDs
+export const appDir = fileURLToPath(new URL('app', import.meta.url)).replaceAll('\\', '/');
 
 // The folders of app/ are importable by their names (and listed in tsconfig.json and knip.json)
 const appFolders = readdirSync(appDir, { withFileTypes: true })

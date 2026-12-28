@@ -1,5 +1,4 @@
 import { cpSync } from 'node:fs';
-import path from 'node:path';
 import { defineConfig, transformWithOxc } from 'vite';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { appAliases, appDir } from './vite.shared.mjs';
@@ -9,7 +8,7 @@ const appSources = {
     name: 'app-sources',
     enforce: 'pre',
     async transform (code, id) {
-        if (!id.startsWith(appDir + path.sep) && !id.startsWith(appDir + '/')) return null;
+        if (!id.startsWith(`${appDir}/`)) return null;
         if (!id.endsWith('.js')) return null;
         return transformWithOxc(code, id, { lang: 'jsx', jsx: { runtime: 'classic' } });
     },
