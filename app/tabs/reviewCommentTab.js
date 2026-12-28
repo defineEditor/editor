@@ -37,6 +37,7 @@ import Fab from '@mui/material/Fab';
 import IconButton from '@mui/material/IconButton';
 import CommentIcon from '@mui/icons-material/Comment';
 import setScrollPosition from 'utils/setScrollPosition.js';
+import { htmlToText } from 'utils/htmlText.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 import {
     openModal,
@@ -114,7 +115,7 @@ const mapStateToProps = state => {
 };
 
 const updateText = (text) => {
-    return text.replace(/<\/p>/g, ' ').replace(/<p>/g, '').replace(/<br>/g, '\n').replace(/&nbsp;/g, ' ');
+    return htmlToText(text.replace(/<\/p>/g, ' ').replace(/<br>\n?/g, '\n'));
 };
 
 const panelLabels = {

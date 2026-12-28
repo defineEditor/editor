@@ -12,6 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+import { htmlToText } from 'utils/htmlText.js';
 import { Document, TranslatedText } from 'core/defineStructure.js';
 
 export const addDocument = (object, document) => {
@@ -184,7 +185,7 @@ export const getMaxLength = (object) => {
 
 export const getNote = (object) => {
     if (object.note) {
-        return object.note.replace(/(<([^>]+)>)/gi, '');
+        return htmlToText(object.note);
     } else {
         return '';
     }
