@@ -34,6 +34,17 @@ export const updateSourceSystem = (odm, state) => {
     }
 };
 
+// Codelists with the roles of variables. The sources of a codelist only list the variables with its values.
+export const getRoleCodeListOids = mdv => {
+    const result = new Set();
+    [mdv.itemGroups, mdv.valueLists].forEach(groups => {
+        Object.values(groups || {}).forEach(group => {
+            Object.values(group.itemRefs).forEach(itemRef => { result.add(itemRef.roleCodeListOid); });
+        });
+    });
+    return result;
+};
+
 export const getUpdatedDefineBeforeSave = (inputOdm) => {
     let state = { ...store.getState().present };
     let originalOdm = inputOdm !== undefined ? { ...inputOdm } : { ...state.odm };
@@ -67,9 +78,10 @@ export const getUpdatedDefineBeforeSave = (inputOdm) => {
     if (state.settings.editor.hasOwnProperty('removeUnusedCodeListsInDefineXml') && state.settings.editor.removeUnusedCodeListsInDefineXml === true) {
         let newCodeLists = { ...mdv.codeLists };
         let newCodeListOrder = [ ...mdv.order.codeListOrder ];
+        const roleCodeListOids = getRoleCodeListOids(mdv);
         Object.keys(mdv.codeLists).forEach(codeListOid => {
             let codeList = mdv.codeLists[codeListOid];
-            let unusedCodeList = true;
+            let unusedCodeList = !roleCodeListOids.has(codeListOid);
             Object.keys(codeList.sources).some(type => {
                 if (Object.keys(codeList.sources[type]).length !== 0) {
                     unusedCodeList = false;

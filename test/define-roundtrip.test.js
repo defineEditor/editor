@@ -100,9 +100,9 @@ describe('Define-XML 2.0 round trip: synthetic fixture (hand written, not real s
 
     // CURRENT BEHAVIOUR, apparent bug (ItemGroup constructor defaults leaf to an empty Leaf):
     // a dataset without a leaf is written with an empty <def:leaf/>.
-    it('writes an empty def:leaf element for a dataset without a leaf', () => {
+    it('writes no def:leaf element for a dataset without a leaf', () => {
         const adlb = xml.slice(xml.indexOf('OID="IG.ADLB"'), xml.indexOf('</ItemGroupDef>', xml.indexOf('OID="IG.ADLB"')));
-        expect(adlb).toContain('<def:leaf/>');
+        expect(adlb).not.toContain('<def:leaf');
     });
 
     it('reads each PDFPageRef of a document', () => {

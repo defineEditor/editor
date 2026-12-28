@@ -45,7 +45,7 @@ const scanControlledTerminologyFolder = async (mainWindow, controlledTerminology
         }
         mainWindow.webContents.send('scanCtFolderStarted', files.length);
         started = true;
-        result = await importCtFiles(mainWindow, files, (file, error) => 'Could not parse file ' + path.basename(file) + '. Error: ' + error);
+        result = await importCtFiles(mainWindow, files, (file, error) => 'Could not parse file ' + path.basename(file) + '. ' + (error.message || error));
     } catch (error) {
         const msg = 'Could not read the controlled terminology folder: ' + controlledTerminologyLocation + '. Error: ' + error.message;
         mainWindow.webContents.send('ctFolderError', msg);

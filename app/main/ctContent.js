@@ -26,6 +26,9 @@ export const convertCtXml = async (xml, info) => {
     const parsedXml = await new Promise((resolve, reject) => {
         xml2js.parseString(xml, (error, data) => error ? reject(error) : resolve(data));
     });
+    if (!parsedXml || !parsedXml.ODM || !parsedXml.ODM.Study) {
+        throw new Error('This is not a controlled terminology file');
+    }
     // Second argument enables quickParse
     const stdCodeListOdm = parseStdCodeLists(parsedXml);
     return { description: describeCodeLists(stdCodeListOdm), content: await zipCodeLists(stdCodeListOdm, info) };

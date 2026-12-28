@@ -32,6 +32,16 @@ describe('unsaved changes', () => {
         expect(main().isCurrentDefineSaved).toBe(true);
     });
 
+    it('are counted from the opening of a document', () => {
+        rename('A');
+        store.dispatch(changePage({ page: 'editor', defineId: 'E', studyId: 'S' }));
+        expect(store.getState().index - main().lastSaveHistoryIndex).toBe(0);
+        expect(main().isCurrentDefineSaved).toBe(true);
+        store.dispatch(ActionCreators.clearHistory());
+        rename('B');
+        expect(store.getState().index - main().lastSaveHistoryIndex).toBe(1);
+    });
+
     it('include deleted codelists', () => {
         store.dispatch(deleteCodeLists({ codeListOids: ['CL.SEX'], itemDefOids: [], reviewCommentOids: {} }));
         expect(main().isCurrentDefineSaved).toBe(false);

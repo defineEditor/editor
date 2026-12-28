@@ -430,8 +430,8 @@ function createItemGroupDef (data, options) {
         if (data.alias !== undefined) {
             result['Alias'] = createAlias(data.alias, options);
         }
-        // Add leaf
-        if (data.leaf !== undefined) {
+        // Add leaf. Datasets without a location can have a blank one.
+        if (data.leaf !== undefined && (data.leaf.id || data.leaf.href || data.leaf.title)) {
             result['def:leaf'] = createLeaf(data.leaf, options);
         }
     }

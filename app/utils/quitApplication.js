@@ -32,11 +32,7 @@ function quitApplication (event, data) {
         store.dispatch(
             openModal({
                 type: 'QUIT',
-                props: {
-                    defineId: state.odm.defineId,
-                    tabs: state.ui.tabs,
-                    odm: state.odm,
-                }
+                props: {},
             })
         );
     }

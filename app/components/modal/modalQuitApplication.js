@@ -23,11 +23,9 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogActions from '@mui/material/DialogActions';
 import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
 import Button from '@mui/material/Button';
-import getDefineStats from 'utils/getDefineStats.js';
 import saveState from 'utils/saveState.js';
 import {
     appQuit,
-    appSave,
     closeModal,
 } from 'actions/index.js';
 
@@ -50,7 +48,6 @@ const mapStateToProps = state => {
         currentDefineId: state.present.ui.main.currentDefineId,
         studies: state.present.studies,
         defines: state.present.defines,
-        userName: state.present.settings.general.userName,
     };
 };
 
@@ -58,24 +55,19 @@ const mapDispatchToProps = dispatch => {
     return {
         closeModal: (updateObj) => dispatch(closeModal(updateObj)),
         appQuit: () => dispatch(appQuit()),
-        appSave: (updateObj) => dispatch(appSave(updateObj)),
     };
 };
 
 class ConnectedModalQuitApplication extends React.Component {
     onSave = () => {
-        const { defineId, tabs, odm, studies, currentStudyId, defines, userName } = this.props;
-        const studyName = studies.byId[currentStudyId] && studies.byId[currentStudyId].name;
-        const defineName = defines.byId[defineId] && defines.byId[defineId].name;
         this.props.closeModal({ type: this.props.type });
-        // Nothing is marked as saved until the file has been written: a failed save keeps the app open
-        ipcRenderer.once('writeDefineObjectFinished', () => {
+        // The same as Save, so the Define-XML file is written too if that is enabled. A failed save keeps
+        // the application open.
+        saveState(undefined, () => {
             this.props.appQuit();
-            this.props.appSave({ defineId, stats: getDefineStats(odm), lastSaveHistoryIndex: 0 });
             saveState('noWrite');
             ipcRenderer.send('quitConfirmed');
         });
-        ipcRenderer.send('writeDefineObject', { defineId, tabs, odm, studyId: currentStudyId, studyName, defineName, userName });
     }
 
     onDiscard = () => {
@@ -153,15 +145,10 @@ class ConnectedModalQuitApplication extends React.Component {
 ConnectedModalQuitApplication.propTypes = {
     classes: PropTypes.object.isRequired,
     appQuit: PropTypes.func.isRequired,
-    appSave: PropTypes.func.isRequired,
     closeModal: PropTypes.func.isRequired,
     currentDefineId: PropTypes.string.isRequired,
     currentStudyId: PropTypes.string.isRequired,
-    defineId: PropTypes.string.isRequired,
-    odm: PropTypes.object.isRequired,
-    tabs: PropTypes.object.isRequired,
     type: PropTypes.string.isRequired,
-    userName: PropTypes.string,
 };
 
 const ModalQuitApplication = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalQuitApplication);

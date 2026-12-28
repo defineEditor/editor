@@ -102,7 +102,6 @@
           <ItemRef ItemOID="IT.ADLB.PARAMCD" OrderNumber="2" Mandatory="Yes" KeySequence="1"/>
           <ItemRef ItemOID="IT.ADLB.AVAL" OrderNumber="3" Mandatory="No" MethodOID="MT.AVAL"/>
           <Alias Context="DomainDescription" Name="Laboratory"/>
-          <def:leaf/>
         </ItemGroupDef>
         <!-- ******************* -->
         <!-- ItemDef Definitions -->

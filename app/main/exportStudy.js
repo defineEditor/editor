@@ -48,8 +48,9 @@ const saveStudyToFile = async (data, saveDialogResult) => {
         };
         zip.file('info.json', JSON.stringify(info));
         const content = await zip.generateAsync({ type: 'uint8array', streamFiles: true, compression: 'DEFLATE' });
-        await writeGrantedFile(filePath, content, { title: 'Export Study' });
+        return (await writeGrantedFile(filePath, content, { title: 'Export Study' })) !== undefined;
     }
+    return false;
 };
 
 const exportStudy = async (mainWindow, exportObject) => {
@@ -72,7 +73,9 @@ const exportStudy = async (mainWindow, exportObject) => {
         filters: [{ name: 'STGZ files', extensions: ['stgz'] }],
         defaultPath: 'study.stgz',
     });
-    await saveStudyToFile(exportObject, result);
+    if (await saveStudyToFile(exportObject, result)) {
+        mainWindow.webContents.send('snackbar', { type: 'success', message: 'The study was exported' });
+    }
 };
 
 export default exportStudy;

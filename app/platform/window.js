@@ -8,6 +8,8 @@ const reviewKey = label => `review:${label}`;
 
 export const currentWindow = {
     setTitle: title => getCurrentWindow().setTitle(title),
+    // The title bar and the native dialogs; null follows the system
+    setTheme: theme => getCurrentWindow().setTheme(theme),
     destroy: () => getCurrentWindow().destroy(),
     // The window stays open when shouldClose returns false
     onCloseRequested: shouldClose => getCurrentWindow().onCloseRequested(event => {

@@ -20,6 +20,7 @@ import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import { TssCacheProvider } from 'tss-react';
 import { createTheme, ThemeProvider, useColorScheme } from '@mui/material/styles';
+import { currentWindow } from 'platform';
 import CssBaseline from '@mui/material/CssBaseline';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -265,6 +266,11 @@ const components = {
             root: { '&.Mui-disabled': { backgroundColor: v('background-paper') } },
         },
     },
+    MuiAccordionSummary: {
+        styleOverrides: {
+            root: { '&.Mui-disabled': { opacity: 0.75 } },
+        },
+    },
     MuiAppBar: {
         styleOverrides: {
             root: {
@@ -495,6 +501,9 @@ const ColorMode = ({ mode }) => {
     const { setMode } = useColorScheme();
     useEffect(() => {
         setMode(mode);
+        currentWindow.setTheme(mode === 'system' ? null : mode).catch(error => {
+            console.warn('The title bar could not be changed', error);
+        });
     }, [mode, setMode]);
     return null;
 };

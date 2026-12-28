@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import { ActionTypes } from 'redux-undo';
-import { APP_SAVE } from 'constants/action-types.js';
+import { APP_SAVE, UI_CHANGEPAGE } from 'constants/action-types.js';
 
 const { UNDO, REDO, JUMP, JUMP_TO_PAST, JUMP_TO_FUTURE, CLEAR_HISTORY } = ActionTypes;
 
@@ -31,6 +31,11 @@ const trackSaved = reducer => (state, action) => {
     if (action.type === CLEAR_HISTORY) {
         // A document has been loaded
         savedOdm = odm;
+        mark({ lastSaveHistoryIndex: 0 });
+    } else if (action.type === UI_CHANGEPAGE && action.updateObj.page === 'editor' && action.updateObj.defineId) {
+        // A new document is opened without being loaded again, so what created it is still in the history
+        savedOdm = odm;
+        mark({ lastSaveHistoryIndex: next.index });
     } else if (action.type === APP_SAVE && action.updateObj.odm !== undefined) {
         // It may have been changed while the file was being written
         savedOdm = action.updateObj.odm;

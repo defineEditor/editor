@@ -86,9 +86,6 @@ const useToolbarStyles = makeStyles()(theme => ({
         paddingTop: '9px',
         paddingBottom: '12px',
     },
-    searchTermLabel: {
-        transform: 'translate(10px, 10px)',
-    },
 }));
 
 class ConnectedCodeLists extends React.Component {
@@ -204,7 +201,7 @@ class ConnectedCodeLists extends React.Component {
                 onBlur={this.handleSearchTermUpdate}
                 slotProps={{
                     htmlInput: { className: classes.searchTermInput },
-                    inputLabel: { className: classes.searchTermLabel, shrink: true }
+                    inputLabel: { shrink: true }
                 }} />
         );
         return result;
