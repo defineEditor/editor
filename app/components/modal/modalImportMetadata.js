@@ -16,7 +16,7 @@ import React, { useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { useDispatch, useSelector } from 'react-redux';
 import { clipboard } from 'platform';
-import { parseCsv } from 'utils/csv.js';
+import { cleanPastedText, convertLayout, convertTabs } from 'utils/importMetadata/layout.js';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
@@ -141,53 +141,6 @@ const rlDefault = {
     connectors: [],
 };
 
-const json2csv = (json, delimiter) => {
-    let attrs = Object.keys(json[0]);
-    let result = [attrs.join(delimiter)];
-    json.forEach(obs => {
-        // Escape values with delimiters
-        result.push(Object.values(obs)
-            .map(value => {
-                if (value.includes(delimiter) || value.includes('\n')) {
-                    return '"' + value.replace(/"/g, '""') + '"';
-                } else {
-                    return value;
-                }
-            })
-            .join(delimiter)
-        );
-    });
-    return result.join('\n');
-};
-
-const convertLayout = async (data, layout, newLayout, options) => {
-    try {
-        if (layout === newLayout) {
-            return data;
-        } else if (data === '' || (typeof data === 'object' && Object.keys(data).length === 0)) {
-            return newLayout === 'table' ? [] : '';
-        } else if (['csv', 'excel'].includes(layout)) {
-            const delimiter = layout === 'csv' ? ',' : '\t';
-            const jsonData = parseCsv(data, { delimiter, trim: options.trimValues });
-            if (jsonData.length === 0) {
-                // Did not convert
-                throw new Error('Failed to convert');
-            }
-            if (newLayout === 'table') {
-                return jsonData;
-            } else {
-                const newDelimiter = newLayout === 'csv' ? ',' : '\t';
-                return json2csv(jsonData, newDelimiter);
-            }
-        } else if (layout === 'table') {
-            const newDelimiter = newLayout === 'csv' ? ',' : '\t';
-            return json2csv(data, newDelimiter);
-        }
-    } catch (error) {
-        return false;
-    }
-};
-
 const tabNames = ['datasets', 'variables', 'codeLists', 'codedValues', 'resultDisplays', 'analysisResults'];
 const tabLabels = ['Datasets', 'Variables', 'Codelists', 'Coded Values', 'Result Displays', 'Analysis Results'];
 let placeholders = {
@@ -276,16 +229,21 @@ const ModalImportMetadata = (props) => {
     });
 
     const handleImportMetadata = async () => {
-        let metadata = {
-            dsData: await convertLayout(dsData, layout, 'table', options),
-            varData: await convertLayout(varData, layout, 'table', options),
-            codeListData: await convertLayout(codeListData, layout, 'table', options),
-            codedValueData: await convertLayout(codedValueData, layout, 'table', options),
-            resultDisplayData: await convertLayout(resultDisplayData, layout, 'table', options),
-            analysisResultData: await convertLayout(analysisResultData, layout, 'table', options),
+        const tabData = [dsData, varData, codeListData, codedValueData, resultDisplayData, analysisResultData];
+        const { data, failed } = convertTabs(tabData, layout, 'table', options);
+        const metadata = {
+            dsData: data[0],
+            varData: data[1],
+            codeListData: data[2],
+            codedValueData: data[3],
+            resultDisplayData: data[4],
+            analysisResultData: data[5],
         };
         let convertedMetadata;
         try {
+            if (failed.length > 0) {
+                throw new Error(`Invalid data on tab: ${failed.map(index => tabLabels[index]).join(', ')}`);
+            }
             convertedMetadata = convertImportMetadata(metadata);
             dispatch(addImportMetadata(convertedMetadata));
             dispatch(closeModal({ type: props.type }));
@@ -301,12 +259,12 @@ const ModalImportMetadata = (props) => {
         }
     };
 
-    const handleXptFinish = async (varData, dsData, codedValueData) => {
+    const handleXptFinish = (varData, dsData, codedValueData) => {
         setShowXptLoad(false);
         if (layout !== 'csv') {
-            setVarData(await convertLayout(varData, 'csv', layout, options));
-            setDsData(await convertLayout(dsData, 'csv', layout, options));
-            setCodedValueData(await convertLayout(codedValueData, 'csv', layout, options));
+            setVarData(convertLayout(varData, 'csv', layout, options));
+            setDsData(convertLayout(dsData, 'csv', layout, options));
+            setCodedValueData(convertLayout(codedValueData, 'csv', layout, options));
         } else {
             setVarData(varData);
             setDsData(dsData);
@@ -314,15 +272,15 @@ const ModalImportMetadata = (props) => {
         }
     };
 
-    const handleDefineFinish = async (varData, dsData, codeListData, codedValueData, resultDisplayData, analysisResultData) => {
+    const handleDefineFinish = (varData, dsData, codeListData, codedValueData, resultDisplayData, analysisResultData) => {
         setShowDefineLoad(false);
         if (layout !== 'csv') {
-            setVarData(await convertLayout(varData, 'csv', layout, options));
-            setDsData(await convertLayout(dsData, 'csv', layout, options));
-            setCodeListData(await convertLayout(codeListData, 'csv', layout, options));
-            setCodedValueData(await convertLayout(codedValueData, 'csv', layout, options));
-            setResultDisplayData(await convertLayout(resultDisplayData, 'csv', layout, options));
-            setAnalysisResultData(await convertLayout(analysisResultData, 'csv', layout, options));
+            setVarData(convertLayout(varData, 'csv', layout, options));
+            setDsData(convertLayout(dsData, 'csv', layout, options));
+            setCodeListData(convertLayout(codeListData, 'csv', layout, options));
+            setCodedValueData(convertLayout(codedValueData, 'csv', layout, options));
+            setResultDisplayData(convertLayout(resultDisplayData, 'csv', layout, options));
+            setAnalysisResultData(convertLayout(analysisResultData, 'csv', layout, options));
         } else {
             setVarData(varData);
             setDsData(dsData);
@@ -342,15 +300,9 @@ const ModalImportMetadata = (props) => {
     };
 
     const pasteFromClipboard = async () => {
-        // Remove all blank lines
         if (layout !== 'table') {
             let data = await clipboard.readText();
-            let delimiter = layout === 'csv' ? ',' : '\t';
-            // Get number of attributes
-            let attNum = (data.slice(0, data.indexOf('\n')).match(new RegExp(delimiter, 'g')) || []).length;
-            // Remove fully blank lines and newlines at the end
-            data = data.replace(new RegExp(`^${delimiter}{${attNum}}$`, 'gm'), '');
-            data = data.replace(/\n*$/, '');
+            data = cleanPastedText(data, layout);
             currentSetter(data);
         } else {
             try {
@@ -367,31 +319,12 @@ const ModalImportMetadata = (props) => {
     };
 
     const [layout, setLayout] = useState('excel');
-    const handleLayout = async (event) => {
-        let data = [dsData, varData, codeListData, codedValueData, resultDisplayData, analysisResultData];
-        let convertedData = [];
-        let conversionFailed = false;
-        let newLayout = event.target.value;
-        for (let index = 0; index < data.length; index++) {
-            let sourceData = data[index];
-            if (
-                (typeof sourceData === 'string' && sourceData.length > 0) ||
-                (typeof sourceData === 'object' && Object.keys(sourceData).length > 0)
-            ) {
-                // Data is not blank
-                let newData = await convertLayout(sourceData, layout, newLayout, options);
-                if (newData === false) {
-                    conversionFailed = true;
-                } else {
-                    convertedData.push(newData);
-                }
-            } else {
-                // Data is blank
-                convertedData.push(newLayout === 'table' ? [] : '');
-            }
-        }
+    const handleLayout = (event) => {
+        const newLayout = event.target.value;
+        const tabData = [dsData, varData, codeListData, codedValueData, resultDisplayData, analysisResultData];
+        const { data, failed } = convertTabs(tabData, layout, newLayout, options);
         // Check if any of the data tabs failed during conversion
-        if (conversionFailed) {
+        if (failed.length > 0) {
             dispatch(
                 openSnackbar({
                     type: 'error',
@@ -399,9 +332,9 @@ const ModalImportMetadata = (props) => {
                 })
             );
         } else {
-            let setters = [setDsData, setVarData, setCodeListData, setCodedValueData, setResultDisplayData, setAnalysisResultData];
-            convertedData.forEach((convData, index) => {
-                setters[index](convData);
+            const setters = [setDsData, setVarData, setCodeListData, setCodedValueData, setResultDisplayData, setAnalysisResultData];
+            data.forEach((converted, index) => {
+                setters[index](converted);
             });
             setLayout(newLayout);
         }
