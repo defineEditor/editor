@@ -22,7 +22,7 @@ The application is a [Tauri 2](https://tauri.app/) desktop program: a React fron
 ## Prerequisites
 
 * Git
-* Node.js 22.13+ or 24+
+* Node.js 22.15+ or 24+
 * pnpm 10 (`corepack enable` uses the version given in `package.json`)
 * Rust, installed with [rustup](https://rustup.rs/); the version is set in `src-tauri/rust-toolchain.toml`
 * A C compiler (libxml2 and libxslt are built from the sources in `src-tauri/xslt`)
