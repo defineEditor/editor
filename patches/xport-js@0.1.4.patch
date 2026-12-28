@@ -1,0 +1,55 @@
+diff --git a/dist/src/classes/member.js b/dist/src/classes/member.js
+index c91738ab192386103ecb6ce3cc77f5f0ac6c9ce4..dcf42b1f779fca9dde41389ac274e09451e66885 100644
+--- a/dist/src/classes/member.js
++++ b/dist/src/classes/member.js
+@@ -78,9 +78,13 @@ class Member {
+         });
+         let obs;
+         let data = Buffer.from([]);
++        // The last record of the file is filled up with blanks: blank observations are only
++        // returned once data follow
++        let blank = [];
+         for await (const chunk of stream) {
+             data = Buffer.concat([data, chunk]);
+             while (data.length >= obsSize) {
++                const isBlank = data.slice(0, obsSize).every(byte => byte === 0x20);
+                 if (rowType === 'array') {
+                     obs = [];
+                 }
+@@ -108,9 +112,18 @@ class Member {
+                     }
+                     data = data.slice(length);
+                 });
++                if (isBlank) {
++                    blank.push(obs);
++                    continue;
++                }
++                yield* blank;
++                blank = [];
+                 yield obs;
+             }
+         }
++        // More than the filling: observations which are blank themselves
++        const filled = blank.length * obsSize + data.length;
++        yield* blank.slice(0, Math.ceil((filled - 79) / obsSize) > 0 ? Math.ceil((filled - 79) / obsSize) : 0);
+     }
+ }
+ exports.default = Member;
+diff --git a/dist/src/utils/ibm2ieee.js b/dist/src/utils/ibm2ieee.js
+index 33627f1cd99820657f1339ea56515aa999143837..edcebc62a15f4dd71646ce2d9e5abcfd9b6e922b 100644
+--- a/dist/src/utils/ibm2ieee.js
++++ b/dist/src/utils/ibm2ieee.js
+@@ -3,7 +3,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
+ const bit = (buffer, bit) => {
+     return buffer[Math.floor(bit / 8)] >> (7 - (bit % 8)) & 1;
+ };
++// SAS missing values: ".", "_" or A-Z followed by zeros only
++const isMissing = (buffer) => (buffer[0] === 0x2e || buffer[0] === 0x5f || (buffer[0] >= 0x41 && buffer[0] <= 0x5a)) &&
++    buffer.every((byte, index) => index === 0 || byte === 0);
+ const ibm2ieee = (buffer) => {
++    if (isMissing(buffer)) {
++        return undefined;
++    }
+     const sign = buffer[0] >> 7;
+     const exponent = buffer[0] & 0x7f;
+     let fraction = 0;

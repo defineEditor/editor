@@ -719,6 +719,28 @@ describe('XPT metadata', () => {
         });
     });
 
+    it('takes neither missing numbers nor the padding of the file for values', async () => {
+        const deriveNumbers = async (rows, type = 'num') => {
+            memory.files.set('/user/dm.xpt', buildXpt({
+                name: 'DM', label: '', variables: [{ name: 'VISIT', type, length: 8 }], rows: rows.map(value => [value]),
+            }));
+            const [result] = await send('deriveXptMetadata', 'derivedXptMetadata', {
+                filePaths: { DM: '/user/dm.xpt' },
+                options: { deriveNumericType: true, addCodedValues: true, maxNumFractionDigits: 5, minNumLength: 1 },
+                numericVariables: { DM: type === 'num' ? ['VISIT'] : [] },
+                codeListVariables: { DM: ['VISIT'] },
+            });
+            return result;
+        };
+        // 1 is 0x41 0x10 0x00..., close to the code of .A
+        expect(await deriveNumbers([1, '.', 2.5, '._', '.A', '.Z'])).toEqual({
+            uniqueValues: { DM: { VISIT: [1, 2.5] } },
+            numAttrs: { DM: { VISIT: { integerPart: 1, fractionDigits: 1, length: 2 } } },
+        });
+        expect((await deriveNumbers([0, '.', -3])).uniqueValues.DM.VISIT).toEqual([0, -3]);
+        expect((await deriveNumbers(['A', '', 'B'], 'char')).uniqueValues.DM.VISIT).toEqual(['A', 'B']);
+    });
+
     it('releases the dialog when reading fails', async () => {
         const [result] = await derive();
         expect(result).toEqual({ uniqueValues: {}, numAttrs: {} });

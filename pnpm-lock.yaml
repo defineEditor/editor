@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  xport-js@0.1.4:
+    hash: aebab45a1162c464e5c52969a3637b464e8af76afb2e39f3c3471cce7d907ecd
+    path: patches/xport-js@0.1.4.patch
+
 importers:
 
   .:
@@ -124,7 +129,7 @@ importers:
         version: 10.1.1
       xport-js:
         specifier: ^0.1.0
-        version: 0.1.4
+        version: 0.1.4(patch_hash=aebab45a1162c464e5c52969a3637b464e8af76afb2e39f3c3471cce7d907ecd)
     devDependencies:
       '@eslint/compat':
         specifier: ^2.1.1
@@ -7268,7 +7273,7 @@ snapshots:
 
   xmlbuilder@11.0.1: {}
 
-  xport-js@0.1.4: {}
+  xport-js@0.1.4(patch_hash=aebab45a1162c464e5c52969a3637b464e8af76afb2e39f3c3471cce7d907ecd): {}
 
   xtend@4.0.2: {}
 

@@ -3,8 +3,13 @@ const record = text => text.padEnd(80, ' ');
 const header = (kind, tail) => record(`HEADER RECORD*******${kind.padEnd(8)}HEADER RECORD!!!!!!!${tail}`);
 
 // IBM System/360 double: sign, excess-64 exponent of 16, 56 bit fraction
+// A missing value is given as its SAS name: '.', '._' or '.A' to '.Z'
 const ibmFloat = (value) => {
     const buffer = Buffer.alloc(8);
+    if (typeof value === 'string') {
+        buffer.write(value.slice(-1), 'latin1');
+        return buffer;
+    }
     if (value === 0) {
         return buffer;
     }

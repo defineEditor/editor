@@ -2,3 +2,4 @@
 * text=auto eol=lf
 *.xsl binary
 app/static/** binary
+patches/** binary

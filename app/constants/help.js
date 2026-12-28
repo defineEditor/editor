@@ -117,7 +117,7 @@ A Value-Level Metadata can also be created using values of a variable with attac
 Based on the selection, a number of VLM records will be added with the following attributes:
 * **Name** - Names are populated from the *Coded Value* codelist column.
 * **Label** - Labels are populated from the *Decode* column of a decoded codelist. In case a variable with enumerated codelist is selected as a source, this attribute is left blank.
-* **Where Clause** - Where Clauses are populated according to pattern *<Source Variable> EQ <Coded Value>*.
+* **Where Clause** - Where Clauses are populated according to pattern *&lt;Source Variable> EQ &lt;Coded Value>*.
 `
 };
 
@@ -237,7 +237,7 @@ Import and export metadata to different sources. When pasting metadata from Exce
 * dataset - **key** Dataset name. Must be present either in Define-XML or in the imported Dataset tab.
 * variable - **key** Variable name. Automatically upcased. For VLM records use format (parentVariable).(variable), e.g., AVAL.TEST1.
 * label - Variable label.
-* whereClause - Where clause. Use format: <VAR operator "VALUE"> \\[AND <condition2>\\], e.g.,*LBTESTCD EQ 'TEST1' AND LBSPEC IN ("SPEC1", "SPEC2")*. Must be used for VLM records only (see **variable** attribute description). See Define-XML specification for the definition of a valid where clause.
+* whereClause - Where clause. Use format: &lt;VAR operator "VALUE"> \\[AND &lt;condition2>\\], e.g.,*LBTESTCD EQ 'TEST1' AND LBSPEC IN ("SPEC1", "SPEC2")*. Must be used for VLM records only (see **variable** attribute description). See Define-XML specification for the definition of a valid where clause.
 * dataType - Type of the variable. See Define-XML specification for the list of valid types.
 * length - Variable length \\[***number***\\]
 * fractionDigits - Number of possible digits after the dot for float data type (SignificantDigits in Define-XML spec). \\[***number***\\]
