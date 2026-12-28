@@ -11,6 +11,7 @@
 * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License   *
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
+// @ts-check
 import { appInfo } from 'platform';
 import store from 'store/index.js';
 import { getMaxLength } from 'utils/defineStructureUtils.js';
@@ -21,6 +22,13 @@ import {
     dummyAction,
 } from 'actions/index.js';
 
+/** @import * as T from 'core/defineTypes' */
+/** @typedef {{ odm: T.Odm, settings: { define: { sourceSystem?: string, sourceSystemVersion?: string }, editor: { removeUnusedCodeListsInDefineXml?: boolean } } }} State */
+
+/**
+ * @param {T.Odm} odm
+ * @param {State} state
+ */
 export const updateSourceSystem = (odm, state) => {
     // Set proper version of the app;
     const appVersion = appInfo.version;
@@ -35,7 +43,9 @@ export const updateSourceSystem = (odm, state) => {
 };
 
 // Codelists with the roles of variables. The sources of a codelist only list the variables with its values.
+/** @param {T.MetaDataVersion} mdv */
 export const getRoleCodeListOids = mdv => {
+    /** @type {Set<string | undefined>} */
     const result = new Set();
     [mdv.itemGroups, mdv.valueLists].forEach(groups => {
         Object.values(groups || {}).forEach(group => {
@@ -45,6 +55,7 @@ export const getRoleCodeListOids = mdv => {
     return result;
 };
 
+/** @param {T.Odm} [inputOdm] the Define of the store if not given */
 export const getUpdatedDefineBeforeSave = (inputOdm) => {
     let state = { ...store.getState().present };
     let originalOdm = inputOdm !== undefined ? { ...inputOdm } : { ...state.odm };
@@ -52,6 +63,7 @@ export const getUpdatedDefineBeforeSave = (inputOdm) => {
     let mdv = { ...odm.study.metaDataVersion };
     // Update the data;
     // If Define-XML 2.0 is generated, then all datasets which have hasNoData attribute, must be removed
+    /** @type {string[]} */
     let itemGroupOidsToRemove = [];
     if (mdv.defineVersion === '2.0.0') {
         Object.keys(mdv.itemGroups).forEach(itemGroupOid => {
@@ -82,7 +94,7 @@ export const getUpdatedDefineBeforeSave = (inputOdm) => {
         Object.keys(mdv.codeLists).forEach(codeListOid => {
             let codeList = mdv.codeLists[codeListOid];
             let unusedCodeList = !roleCodeListOids.has(codeListOid);
-            Object.keys(codeList.sources).some(type => {
+            /** @type {(keyof T.CodeListSources)[]} */ (Object.keys(codeList.sources)).some(type => {
                 if (Object.keys(codeList.sources[type]).length !== 0) {
                     unusedCodeList = false;
                     return true;

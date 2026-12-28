@@ -12,18 +12,21 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
 import { fs } from 'platform';
 import xmlToObject from './xmlToObject.js';
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' };
 
 // It is in the header, which the parsed object does not keep
+/** @param {string} xml */
 export const getStylesheetLocation = xml => {
     const [, attributes = ''] = xml.match(/<\?xml-stylesheet(\s[^]*?)\?>/) || [];
     const [, , location] = attributes.match(/\shref\s*=\s*(['"])([^]*?)\1/) || [];
-    return location && location.replace(/&(amp|lt|gt|quot|apos);/g, (entity, name) => entities[name]);
+    return location && location.replace(/&(amp|lt|gt|quot|apos);/g, (entity, name) => entities[/** @type {keyof typeof entities} */ (name)]);
 };
 
+/** @param {string} pathToXml */
 function readXml (pathToXml) {
     return fs.readFile(pathToXml, 'utf8').then(xmlData => {
         return { data: xmlToObject(xmlData), stylesheetLocation: getStylesheetLocation(xmlData) };

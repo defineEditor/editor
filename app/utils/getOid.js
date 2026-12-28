@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,28 +13,36 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+const prefix = {
+    MetaDataVersion: 'MDV.',
+    Standard: 'STD.',
+    ValueList: 'VL.',
+    WhereClause: 'WC.',
+    ItemGroup: 'IG.',
+    ItemDef: 'IT.',
+    CodeList: 'CL.',
+    Method: 'MT.',
+    Comment: 'COM.',
+    Leaf: 'LF.',
+    ItemRef: 'NG.IR.',
+    CodeListItem: 'NG.CI.',
+    Study: 'NG.SDY.',
+    Define: 'NG.DEF.',
+    ResultDisplay: 'RD.',
+    AnalysisResult: 'AR.',
+    ReviewComment: 'RC.',
+    File: 'FL.',
+};
+
+/**
+ * A new OID, or the given one with the prefix of the type if it is not taken
+ * @param {keyof typeof prefix} type
+ * @param {string[]} [existingOids]
+ * @param {string} [preDefinedOid]
+ * @returns {string}
+ */
 function getOid (type, existingOids = [], preDefinedOid) {
     let oid;
-    let prefix = {
-        MetaDataVersion: 'MDV.',
-        Standard: 'STD.',
-        ValueList: 'VL.',
-        WhereClause: 'WC.',
-        ItemGroup: 'IG.',
-        ItemDef: 'IT.',
-        CodeList: 'CL.',
-        Method: 'MT.',
-        Comment: 'COM.',
-        Leaf: 'LF.',
-        ItemRef: 'NG.IR.',
-        CodeListItem: 'NG.CI.',
-        Study: 'NG.SDY.',
-        Define: 'NG.DEF.',
-        ResultDisplay: 'RD.',
-        AnalysisResult: 'AR.',
-        ReviewComment: 'RC.',
-        File: 'FL.',
-    };
     if (preDefinedOid !== undefined && !existingOids.includes(preDefinedOid)) {
         if (preDefinedOid.startsWith(prefix[type])) {
             oid = preDefinedOid;

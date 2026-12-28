@@ -12,8 +12,15 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
 // Auxiliary functions for parsing
+
+/** @import * as T from '../core/defineTypes' */
+
 // Remove namespace from attribute names
+/**
+ * @param {Record<string, any>} obj
+ */
 function removeNamespace (obj) {
     for (let prop in obj) {
         if (obj.hasOwnProperty(prop)) {
@@ -36,10 +43,15 @@ function removeNamespace (obj) {
     }
 }
 
+/**
+ * @param {T.ByOid<T.ValueList>} valueLists
+ * @param {T.ByOid<T.ItemDef>} itemDefs
+ */
 function populateValueListSources (valueLists, itemDefs) {
     // Connect valueList to its sources
     // Required as a separate function, because valueLists are connected to itemDefs and itemDefs are connected to valueLists
     Object.keys(valueLists).forEach(valueListOid => {
+        /** @type {string[]} */
         let sources = [];
         let valueList = valueLists[valueListOid];
         Object.keys(itemDefs).forEach(itemDefOid => {
@@ -56,6 +68,7 @@ function populateValueListSources (valueLists, itemDefs) {
 
 // ODM naming convention uses UpperCamelCase for attribute/element names
 // As they become class properties, all attributes are converted to lower camel case
+/** @param {Record<string, any>} obj */
 function convertAttrsToLCC (obj) {
     for (let prop in obj) {
         if (obj.hasOwnProperty(prop)) {
@@ -92,6 +105,12 @@ function convertAttrsToLCC (obj) {
 
 // Get an array of IDs using a specific target ID;
 // Source is an object, with IDs as property names
+/**
+ * @template T
+ * @param {Record<string, T> | undefined} source
+ * @param {keyof T} targetName
+ * @param {string | undefined} targetId
+ */
 function getListOfSourceIds (source, targetName, targetId) {
     if (source !== undefined) {
         return Object.keys(source).filter(oid => {
@@ -103,10 +122,12 @@ function getListOfSourceIds (source, targetName, targetId) {
 }
 
 // Get ItemGroupOids for where clauses
+/** @param {T.MetaDataVersion} mdv */
 function populateItemGroupOidInWhereClause (mdv) {
     Object.keys(mdv.whereClauses).forEach(whereClauseOid => {
         let wc = mdv.whereClauses[whereClauseOid];
         // Get source datasets for the WhereClause
+        /** @type {string[]} */
         let sourceItemGroups = [];
         wc.sources.valueLists.forEach(vlOid => {
             mdv.valueLists[vlOid].sources.itemDefs.forEach(itemDefOid => {
@@ -125,9 +146,11 @@ function populateItemGroupOidInWhereClause (mdv) {
                         rangeCheck.itemGroupOid = mdv.itemDefs[rangeCheck.itemOid].sources.itemGroups[0];
                     } else {
                         // Check if the dataset(s) using the WC has the variable
+                        const sources = mdv.itemDefs[rangeCheck.itemOid].sources.itemGroups;
+                        /** @type {string[]} */
                         let itemGroupOids = [];
                         sourceItemGroups.forEach(itemGroupOid => {
-                            if (mdv.itemDefs[rangeCheck.itemOid].sources.itemGroups.includes(itemGroupOid)) {
+                            if (sources.includes(itemGroupOid)) {
                                 itemGroupOids.push(itemGroupOid);
                             }
                         });

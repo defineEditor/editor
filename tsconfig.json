@@ -32,5 +32,5 @@
       "utils/*": ["./app/utils/*"]
     }
   },
-  "include": ["app/platform/**/*.js", "app/main/**/*.js"]
+  "include": ["app/platform/**/*.js", "app/main/**/*.js", "app/parsers/parseDefine.js", "app/utils/getUpdatedDefineBeforeSave.js"]
 }

@@ -12,9 +12,14 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
 import { BasicFunctions } from 'core/defineStructure.js';
 
+/** @import * as T from './defineTypes' */
+
+/** @implements {T.AnalysisResultDisplays} */
 class AnalysisResultDisplays {
+    /** @param {Partial<T.AnalysisResultDisplays>} [args] */
     constructor ({
         resultDisplays = {}, resultDisplayOrder = [], analysisResults = {},
     } = {}) {
@@ -26,7 +31,9 @@ class AnalysisResultDisplays {
     }
 }
 
+/** @implements {T.ResultDisplay} */
 class ResultDisplay extends BasicFunctions {
+    /** @param {Partial<T.ResultDisplay>} [args] */
     constructor ({
         oid, name = '', analysisResultOrder = [], descriptions = [], documents = [], analysisResults, reviewCommentOids = [],
     } = {}) {
@@ -44,7 +51,9 @@ class ResultDisplay extends BasicFunctions {
     }
 }
 
+/** @implements {T.AnalysisResult} */
 class AnalysisResult extends BasicFunctions {
+    /** @param {Partial<T.AnalysisResult>} [args] */
     constructor ({
         oid, parameterOid, analysisReason, analysisPurpose,
         descriptions = [], analysisDatasets = {}, analysisDatasetOrder = [], analysisDatasetsCommentOid, documentation, programmingCode,
@@ -73,7 +82,9 @@ class AnalysisResult extends BasicFunctions {
     }
 }
 
+/** @implements {T.AnalysisDataset} */
 class AnalysisDataset {
+    /** @param {Partial<T.AnalysisDataset>} [args] */
     constructor ({
         itemGroupOid, whereClauseOid, analysisVariableOids = [],
     } = {}) {
@@ -83,7 +94,9 @@ class AnalysisDataset {
     }
 }
 
+/** @implements {T.Documentation} */
 class Documentation extends BasicFunctions {
+    /** @param {Partial<T.Documentation>} [args] */
     constructor ({
         descriptions = [], documents = [],
     } = {}) {
@@ -93,7 +106,9 @@ class Documentation extends BasicFunctions {
     }
 }
 
+/** @implements {T.ProgrammingCode} */
 class ProgrammingCode extends BasicFunctions {
+    /** @param {Partial<T.ProgrammingCode>} [args] */
     constructor ({
         context, code, documents = [],
     } = {}) {
