@@ -117,6 +117,20 @@ describe('XPT records', () => {
         expect(closed(memory)).toBe(1);
     });
 
+    it('reads texts in UTF-8 and in Windows-1252', async () => {
+        const bytes = text => String.fromCharCode(...new TextEncoder().encode(text));
+        const texts = [
+            [bytes('5 µg €'), '5 µg €'],
+            // The last character is cut
+            [bytes('µg1234€').slice(0, 9), 'µg1234'],
+            ['5 \xb5g \x80', '5 µg €'],
+            ['caf\xe9', 'café'],
+            ['\xb5\xc5', 'µÅ'],
+        ];
+        withFile(buildXpt({ variables: [{ ...sex, length: 10 }], rows: texts.map(([raw]) => [raw]) }));
+        expect((await readAll()).map(({ SEX }) => SEX)).toEqual(texts.map(([, text]) => text));
+    });
+
     it('returns the variables to keep, named in any case', async () => {
         withFile(buildXpt({ variables: [sex, age], rows: rows.slice(0, 2) }));
         expect(await readAll({ keep: ['age'] })).toEqual([{ AGE: 1 }, { AGE: -100.5 }]);

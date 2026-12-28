@@ -18,7 +18,7 @@ import { makeStyles } from 'tss-react/mui';
 import Fab from '@mui/material/Fab';
 import Tooltip from '@mui/material/Tooltip';
 import AccountTree from '@mui/icons-material/AccountTree';
-import Menu from '@mui/material/Menu';
+import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 import ListSubheader from '@mui/material/ListSubheader';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';

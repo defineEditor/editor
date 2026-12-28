@@ -53,6 +53,11 @@ jobs:
       - run: pnpm lint:unused
       - run: pnpm typecheck
       - run: pnpm test
+      - if: runner.os == 'Linux'
+        name: Open every screen in a browser
+        run: pnpm test:ui
+        env:
+          SCREENSHOTS: ${{ runner.temp }}/results/screens
       # Tauri embeds dist-web, so it is built before the Rust code
       - run: pnpm build:web
       - name: cargo clippy

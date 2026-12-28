@@ -15,126 +15,153 @@
 // The list of the order editors. Items are dragged with the mouse, or picked up with Space or Enter,
 // moved with the arrows and dropped with Space or Enter; Escape cancels. The list is one stop of the
 // Tab key: the arrows, Home and End move between its items
-import React, { memo, useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { memo, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import classNames from 'utils/classNames.js';
-import {
-    closestCenter,
-    DndContext,
-    DragOverlay,
-    KeyboardSensor,
-    PointerSensor,
-    useSensor,
-    useSensors,
-} from '@dnd-kit/core';
-import {
-    SortableContext,
-    sortableKeyboardCoordinates,
-    useSortable,
-    verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
+import { createDragSort } from 'components/orderEditors/dragSort.js';
 import { moveItem } from 'utils/reorder.js';
 
-// A click does not start a drag
-const pointerOptions = { activationConstraint: { distance: 4 } };
-const keyboardOptions = { coordinateGetter: sortableKeyboardCoordinates };
-const verticalOnly = [({ transform }) => ({ ...transform, x: 0 })];
 const itemStyle = { userSelect: 'none', touchAction: 'none' };
 
-// Every item is rendered again on each movement while dragging, so the costly part of an item is
-// only rendered when it changes: a study has lists of thousands of variables
-const Item = memo(function Item(props) {
-    const { setNodeRef, attributes, listeners, id, onFocus, name, className, transform, transition, hidden } = props;
-    // the copy which is dragged takes the place of a hidden item
-    const style = { ...itemStyle, transform, transition, opacity: hidden ? 0 : undefined };
+const instructions = `
+    To pick up a draggable item, press the space bar.
+    While dragging, use the arrow keys to move the item.
+    Press space again to drop the item in its new position, or press escape to cancel.
+  `;
 
+const visuallyHidden = {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: 1,
+    height: 1,
+    margin: -1,
+    border: 0,
+    padding: 0,
+    overflow: 'hidden',
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(100%)',
+    whiteSpace: 'nowrap',
+};
+
+// The list is rendered again when the focus moves, so the costly part of an item is only rendered when it
+// changes: a study has lists of thousands of variables. They stay list items: buttons would get the
+// pointer cursor
+const Item = memo(function Item({ id, onFocus, name, className, isTabStop, describedBy }) {
     return (
         <ListItem
-            ref={setNodeRef}
             className={classNames('sortableItem', className)}
-            style={style}
+            style={itemStyle}
             onFocus={() => onFocus(id)}
-            {...attributes}
-            {...listeners}
+            role='listitem'
+            tabIndex={isTabStop ? 0 : -1}
+            aria-disabled={false}
+            aria-roledescription='sortable'
+            aria-describedby={describedBy}
         >
             <ListItemText>{name}</ListItemText>
         </ListItem>
     );
 });
 
-// they stay list items: buttons would get the pointer cursor
-const tabStop = { role: 'listitem', tabIndex: 0 };
-const skipped = { role: 'listitem', tabIndex: -1 };
-
-const SortableItem = ({ id, isTabStop, onFocus, name, className }) => {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-        id,
-        attributes: isTabStop ? tabStop : skipped,
-    });
-
+// What screen readers say. On its own, so that the list is not rendered again for it
+const Announcer = ({ ref }) => {
+    const [text, setText] = useState('');
+    useImperativeHandle(ref, () => ({ announce: setText }), []);
     return (
-        <Item
-            setNodeRef={setNodeRef}
-            attributes={attributes}
-            listeners={listeners}
-            id={id}
-            onFocus={onFocus}
-            name={name}
-            className={className}
-            transform={transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined}
-            transition={transition}
-            hidden={isDragging}
-        />
+        <div style={visuallyHidden} role='status' aria-live='assertive' aria-atomic>
+            {text}
+        </div>
     );
 };
 
-// The dialog around the list stops the propagation of Escape, so that it would not reach the drag:
-// hand it to the document, where the drag listens, and keep it from the dialog
-const cancelDrag = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
-
-const cancelOnEscape = event => {
-    if (event.key === 'Escape' && event.target !== document) {
-        event.preventDefault();
-        event.stopPropagation();
-        cancelDrag();
-    }
-};
-
-// Items outside of the dragged range do not move. The usual strategy would still measure each of them,
-// which makes long lists slow
-const sortingStrategy = args => {
-    const { index, activeIndex, overIndex } = args;
-    const outside = index < Math.min(activeIndex, overIndex) || index > Math.max(activeIndex, overIndex);
-    return outside ? null : verticalListSortingStrategy(args);
-};
-
-// What screen readers say; the default texts have the OIDs
-const announcements = items => {
-    const name = ({ id }) => items.find(item => item.oid === id)?.name;
-    const position = ({ id }) => `${items.findIndex(item => item.oid === id) + 1} of ${items.length}`;
-    return {
-        onDragStart: ({ active }) => `Picked up ${name(active)}.`,
-        onDragOver: ({ active, over }) => (over ? `${name(active)} is at ${position(over)}.` : undefined),
-        onDragEnd: ({ active, over }) => (over ? `${name(active)} was dropped at ${position(over)}.` : undefined),
-        onDragCancel: ({ active }) => `Moving ${name(active)} was cancelled.`,
-    };
+// The copy of the dragged item: above the dialog, and not cut off by the scrolled list
+const Copy = ({ ref, className }) => {
+    const [copy, setCopy] = useState(null);
+    const node = useRef(null);
+    useImperativeHandle(ref, () => ({
+        show (name, box, keyboard) {
+            flushSync(() => setCopy({ name, box, keyboard }));
+            return node.current;
+        },
+        hide: () => setCopy(null),
+    }), []);
+    if (copy === null) return null;
+    const { top, left, width, height } = copy.box;
+    return createPortal(
+        <div
+            ref={node}
+            // the wheel reaches the list behind the copy
+            style={{
+                position: 'fixed',
+                top,
+                left,
+                width,
+                height,
+                zIndex: 3000,
+                touchAction: 'none',
+                pointerEvents: 'none',
+                transition: copy.keyboard ? 'transform 250ms ease' : undefined,
+            }}
+        >
+            <ListItem component='div' className={className} style={itemStyle}>
+                <ListItemText>{copy.name}</ListItemText>
+            </ListItem>
+        </div>,
+        document.body
+    );
 };
 
 const SortableList = ({ items, onChange, vertical, className, itemClass }) => {
-    const [activeId, setActiveId] = useState(null);
-    const sensors = useSensors(useSensor(PointerSensor, pointerOptions), useSensor(KeyboardSensor, keyboardOptions));
-    const ids = useMemo(() => items.map(item => item.oid), [items]);
-    const active = items.find(item => item.oid === activeId);
-    const dragging = activeId !== null;
     const [focusedId, setFocusedId] = useState(null);
-    const tabStopId = ids.includes(focusedId) ? focusedId : ids[0];
+    const tabStopId = items.some(item => item.oid === focusedId) ? focusedId : items[0]?.oid;
+    const describedBy = useId();
+    const announcer = useRef(null);
+    const copy = useRef(null);
+    const latest = useRef({ items, onChange });
+    const [dragSort] = useState(() => createDragSort({
+        name: index => latest.current.items[index].name,
+        move: (from, to) => {
+            const { items, onChange } = latest.current;
+            onChange(moveItem(items, items[from].oid, items[to].oid));
+        },
+        announce: text => announcer.current?.announce(text),
+        showCopy: (index, box, keyboard) => copy.current.show(latest.current.items[index].name, box, keyboard),
+        hideCopy: () => copy.current?.hide(),
+    }));
 
-    const moveFocus = event => {
+    useEffect(() => {
+        const previous = latest.current.items;
+        latest.current = { items, onChange };
+        // a drag does not survive other items
+        if (dragSort.isDragging() &&
+            (previous.length !== items.length || previous.some((item, i) => item.oid !== items[i].oid))) {
+            dragSort.cancel();
+        }
+    }, [items, onChange, dragSort]);
+
+    useEffect(() => () => dragSort.dispose(), [dragSort]);
+
+    // the item of an event and its position
+    const itemOf = event => {
+        const list = event.currentTarget;
+        const element = event.target.closest('.sortableItem');
+        return element?.parentElement === list ? [list, Array.prototype.indexOf.call(list.children, element), element] : null;
+    };
+
+    const handlePointerDown = event => {
+        const found = itemOf(event);
+        if (found) dragSort.pointerDown(event.nativeEvent, found[0], found[1], vertical);
+    };
+
+    const handleKeyDown = event => {
         // while dragging, the arrows move the item
-        if (dragging) return;
+        if (dragSort.isDragging()) return;
+        const found = itemOf(event);
+        if (found && event.target === found[2]) dragSort.keyDown(event.nativeEvent, found[0], found[1]);
         const next = {
             ArrowUp: event.target.previousElementSibling,
             ArrowDown: event.target.nextElementSibling,
@@ -147,60 +174,25 @@ const SortableList = ({ items, onChange, vertical, className, itemClass }) => {
         }
     };
 
-    useEffect(() => {
-        if (!dragging) return undefined;
-        window.addEventListener('keydown', cancelOnEscape, true);
-        return () => {
-            window.removeEventListener('keydown', cancelOnEscape, true);
-            // for a dialog which is closed during a drag; nothing listens after a drop
-            cancelDrag();
-        };
-    }, [dragging]);
-
-    const handleDragEnd = ({ active, over }) => {
-        setActiveId(null);
-        const newItems = over ? moveItem(items, active.id, over.id) : items;
-        if (newItems !== items) {
-            onChange(newItems);
-        }
-    };
-
     return (
-        <DndContext
-            sensors={sensors}
-            accessibility={{ announcements: announcements(items) }}
-            collisionDetection={closestCenter}
-            modifiers={vertical ? verticalOnly : undefined}
-            onDragStart={({ active }) => setActiveId(active.id)}
-            onDragEnd={handleDragEnd}
-            onDragCancel={() => setActiveId(null)}
-        >
-            <SortableContext items={ids} strategy={sortingStrategy}>
-                <List className={className} onKeyDown={moveFocus}>
-                    {items.map(item => (
-                        <SortableItem
-                            key={item.oid}
-                            id={item.oid}
-                            isTabStop={item.oid === tabStopId}
-                            onFocus={setFocusedId}
-                            name={item.name}
-                            className={itemClass}
-                        />
-                    ))}
-                </List>
-            </SortableContext>
-            {createPortal(
-                // above the dialog, and not cut off by the scrolled list
-                <DragOverlay zIndex={3000}>
-                    {active !== undefined && (
-                        <ListItem component='div' className={itemClass} style={itemStyle}>
-                            <ListItemText>{active.name}</ListItemText>
-                        </ListItem>
-                    )}
-                </DragOverlay>,
-                document.body
-            )}
-        </DndContext>
+        <React.Fragment>
+            <List className={className} onPointerDown={handlePointerDown} onKeyDown={handleKeyDown}>
+                {items.map(item => (
+                    <Item
+                        key={item.oid}
+                        id={item.oid}
+                        isTabStop={item.oid === tabStopId}
+                        onFocus={setFocusedId}
+                        name={item.name}
+                        className={itemClass}
+                        describedBy={describedBy}
+                    />
+                ))}
+            </List>
+            <div id={describedBy} style={{ display: 'none' }}>{instructions}</div>
+            <Announcer ref={announcer}/>
+            <Copy ref={copy} className={itemClass}/>
+        </React.Fragment>
     );
 };
 

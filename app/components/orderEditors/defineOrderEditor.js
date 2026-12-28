@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { updateDefineOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';

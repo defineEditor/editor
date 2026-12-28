@@ -15,7 +15,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
-import Menu from '@mui/material/Menu';
+import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';

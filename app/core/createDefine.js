@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import { appInfo, os } from 'platform';
-import xmlBuilder from './../utils/xmlWriter.js';
+import xmlBuilder, { escapeAttribute } from './../utils/xmlWriter.js';
 import createArm from './createArm.js';
 import getAutomaticMethodName from './../utils/getAutomaticMethodName.js';
 import { createTranslatedText, createDocumentRef, removeBlankAttributes } from './createUtils.js';
@@ -58,7 +58,7 @@ function createDefine (data, rawOptions) {
     let xmlProlog;
     if (stylesheetLocation) {
         xmlProlog = `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="${stylesheetLocation}"?>
+<?xml-stylesheet type="text/xsl" href="${escapeAttribute(stylesheetLocation).replace(/>/g, '&gt;')}"?>
 `;
     } else {
         xmlProlog = `<?xml version="1.0" encoding="UTF-8"?>

@@ -56,6 +56,11 @@ export default defineConfig([
         languageOptions: { globals: globals.node },
     },
     {
+        // With functions which run in the page
+        files: ['test/ui/**/*.js'],
+        languageOptions: { globals: globals.browser },
+    },
+    {
         files: ['**/*.{js,mjs}'],
         ignores: ['app/platform/**', 'test/**'],
         rules: {

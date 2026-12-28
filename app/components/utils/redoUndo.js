@@ -21,7 +21,7 @@ import Slider from '@mui/material/Slider';
 import Grid from '@mui/material/Grid';
 import UndoIcon from '@mui/icons-material/Undo';
 import RedoIcon from '@mui/icons-material/Redo';
-import Menu from '@mui/material/Menu';
+import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 import FormatListNumbered from '@mui/icons-material/FormatListNumbered';
 import ClearIcon from '@mui/icons-material/Clear';

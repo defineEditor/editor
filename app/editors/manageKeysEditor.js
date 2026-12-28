@@ -18,7 +18,7 @@ import Grid from '@mui/material/Grid';
 import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import AddIcon from '@mui/icons-material/AddCircleOutlineOutlined';
 import IconButton from '@mui/material/IconButton';
-import Menu from '@mui/material/Menu';
+import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 
 const styles = theme => ({

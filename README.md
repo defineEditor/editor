@@ -49,6 +49,7 @@ pnpm dev             # starts Vite and the application, with reloading
 | `pnpm lint:unused` | [Knip](https://knip.dev/): unused files and dependencies |
 | `pnpm typecheck` | TypeScript over the JavaScript files marked `// @ts-check` |
 | `pnpm test`, `pnpm test:watch` | Vitest unit tests (`test/`) |
+| `pnpm test:ui` | opens every tab and page in headless Chrome or Chromium; `SCREENSHOTS=folder` keeps pictures |
 | `pnpm test:rust` | Rust tests; run `pnpm build:web` once before |
 | `pnpm format <files>`, `pnpm format:check <files>` | Prettier |
 

@@ -17,6 +17,7 @@
     "format:check": "prettier --check",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "test:ui": "vitest run --config vitest.ui.config.mjs",
     "test:watch": "vitest",
     "test:rust": "cd src-tauri && cargo test --workspace --locked",
     "check": "pnpm lint && pnpm lint:unused && pnpm typecheck && pnpm test",
@@ -67,8 +68,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@dnd-kit/core": "^6.3.1",
-    "@dnd-kit/sortable": "^10.0.0",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",

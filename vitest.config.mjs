@@ -8,6 +8,7 @@ export default defineConfig({
     test: {
         // Only our own directory: never collect from .claude/ worktrees or app/
         include: ['test/**/*.test.js'],
+        exclude: ['test/ui/**'],
         environment: 'node',
         setupFiles: ['test/setup.js'],
         maxWorkers: 3,

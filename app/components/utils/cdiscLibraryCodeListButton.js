@@ -15,7 +15,7 @@
 import React from 'react';
 import { makeStyles } from 'tss-react/mui';
 import Button from '@mui/material/Button';
-import Menu from '@mui/material/Menu';
+import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 import ListSubheader from '@mui/material/ListSubheader';
 

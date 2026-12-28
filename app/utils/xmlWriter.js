@@ -7,8 +7,7 @@
  * @typedef {{ value: string } | { comment: string } | XmlElement} XmlNode
  */
 
-// NUL, U+FFFE, U+FFFF and lone surrogates. The other characters which XML 1.0 does not allow pass,
-// and attribute values are not checked at all, as before
+// NUL, U+FFFE, U+FFFF and lone surrogates, for names and comments
 const illegalChar = /[\0\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/;
 
 /** @param {string} string */
@@ -20,15 +19,23 @@ function assertLegalChar (string) {
     return string;
 }
 
+// Texts pasted from other programs can have characters which XML 1.0 does not allow: one of them would make
+// the file unreadable. Vertical tabs and form feeds are line breaks of word processors
 /** @param {string} text */
-const escapeText = text => text
+const legalText = text => text
+    .replace(/[\v\f]/g, '\n')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\0-\x08\x0e-\x1f\ufffe\uffff]|\p{Surrogate}/gu, '');
+
+/** @param {string} text */
+const escapeText = text => legalText(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/\r/g, '&#xD;');
 
 /** @param {string} value */
-const escapeAttribute = value => value
+export const escapeAttribute = value => legalText(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/"/g, '&quot;')
@@ -66,7 +73,7 @@ class XmlElement {
         if (value === undefined || value === null) {
             throw new Error(`Missing element text of <${this.name}>`);
         }
-        this.children.push({ value: assertLegalChar(escapeText('' + value)) });
+        this.children.push({ value: escapeText('' + value) });
         return this;
     }
 

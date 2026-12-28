@@ -12,12 +12,14 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import { arrayMove } from '@dnd-kit/sortable';
-
+// @ts-check
 // The list after the item activeId has been dropped on the item overId. Items have a unique oid.
 // The same list if nothing moved
 export const moveItem = (items, activeId, overId) => {
     const from = items.findIndex(item => item.oid === activeId);
     const to = items.findIndex(item => item.oid === overId);
-    return from === -1 || to === -1 || from === to ? items : arrayMove(items, from, to);
+    if (from === -1 || to === -1 || from === to) return items;
+    const result = items.slice();
+    result.splice(to, 0, ...result.splice(from, 1));
+    return result;
 };

@@ -15,15 +15,18 @@
 import { fs } from 'platform';
 import xmlToObject from './xmlToObject.js';
 
+const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' };
+
+// It is in the header, which the parsed object does not keep
+export const getStylesheetLocation = xml => {
+    const [, attributes = ''] = xml.match(/<\?xml-stylesheet(\s[^]*?)\?>/) || [];
+    const [, , location] = attributes.match(/\shref\s*=\s*(['"])([^]*?)\1/) || [];
+    return location && location.replace(/&(amp|lt|gt|quot|apos);/g, (entity, name) => entities[name]);
+};
+
 function readXml (pathToXml) {
     return fs.readFile(pathToXml, 'utf8').then(xmlData => {
-        // Extract stylsheet location, as it is located in the header the parsed object does not keep it
-        let stylesheetLocation;
-        let stylesheetMatch = xmlData.match(/<\?xml-stylesheet\s+\S*\s+href\s*=\s*['"](.*?)['"]\?>/);
-        if (stylesheetMatch !== null && stylesheetMatch.length > 1) {
-            stylesheetLocation = stylesheetMatch[1];
-        }
-        return { data: xmlToObject(xmlData), stylesheetLocation };
+        return { data: xmlToObject(xmlData), stylesheetLocation: getStylesheetLocation(xmlData) };
     });
 }
 

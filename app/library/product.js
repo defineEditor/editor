@@ -41,7 +41,7 @@ export class Product extends LibraryObject {
         this.codelists = codelists;
         if (version) {
             this.version = version;
-        } else if (/(\d+-?)+$/.test(href)) {
+        } else if (/\d-?$/.test(href)) {
             const number = href.replace(/.*?(\d[\d-]*$)/, '$1');
             this.version = this.type === 'Terminology' ? number : number.replace(/-/g, '.');
         }

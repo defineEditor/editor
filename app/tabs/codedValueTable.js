@@ -23,7 +23,7 @@ import deepEqual from 'utils/equal.js';
 import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
-import Menu from '@mui/material/Menu';
+import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 import Fab from '@mui/material/Fab';
 import IconButton from '@mui/material/IconButton';

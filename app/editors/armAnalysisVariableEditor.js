@@ -24,7 +24,7 @@ import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import AddIcon from '@mui/icons-material/AddCircleOutlineOutlined';
 import LowPriority from '@mui/icons-material/LowPriority';
 import IconButton from '@mui/material/IconButton';
-import Menu from '@mui/material/Menu';
+import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
 import { getDescription } from 'utils/defineStructureUtils.js';

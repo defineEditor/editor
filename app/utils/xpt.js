@@ -14,7 +14,8 @@
  ***********************************************************************************/
 
 // Reader of SAS version 5 transport (XPORT) files with one dataset. Not supported: version 8 files
-// and files with several datasets. Character data is read as Latin-1.
+// and files with several datasets. The format does not say which encoding
+// the texts have: they are read as UTF-8 if they are valid, or else as Windows-1252.
 import { createReadStream } from 'platform/fs.js';
 
 /**
@@ -38,6 +39,36 @@ const latin1 = (bytes, start = 0, end = bytes.length) => {
         result += String.fromCharCode.apply(null, /** @type {any} */ (bytes.subarray(i, Math.min(end, i + 0x2000))));
     }
     return result;
+};
+
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const windows1252 = new TextDecoder('windows-1252');
+
+/** @param {Uint8Array} bytes */
+const decodeText = (bytes, start = 0, end = bytes.length) => {
+    let position = start;
+    while (position < end && bytes[position] < 0x80) {
+        position++;
+    }
+    if (position === end) {
+        return latin1(bytes, start, end);
+    }
+    const text = bytes.subarray(start, end);
+    try {
+        return utf8.decode(text);
+    } catch {
+        // SAS cuts long values at the length in bytes, which can be inside of a character
+        const last = text.findLastIndex(byte => byte >= 0xc0);
+        const complete = text.subarray(0, last);
+        if (text.length - last < 4 && complete.some(byte => byte >= 0x80)) {
+            try {
+                return utf8.decode(complete);
+            } catch {
+                // Not UTF-8
+            }
+        }
+        return windows1252.decode(text);
+    }
 };
 
 /** @param {Uint8Array} bytes */
@@ -124,7 +155,7 @@ const checkOneMember = (block) => {
 
 const parseVariable = (bytes) => {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const text = (start, length) => latin1(bytes, start, start + length).trim();
+    const text = (start, length) => decodeText(bytes, start, start + length).trim();
     const type = view.getInt16(0);
     const length = view.getInt16(4);
     const name = text(8, 8);
@@ -200,7 +231,7 @@ const openXpt = async (file) => {
         expect(obsHeader / RECORD, headerText('OBS', zeros(30)));
 
         const name = latin1(buffer, 5 * RECORD + 8, 5 * RECORD + 16).trim();
-        const label = latin1(buffer, 6 * RECORD + 32, 6 * RECORD + 72).trim();
+        const label = decodeText(buffer, 6 * RECORD + 32, 6 * RECORD + 72).trim();
         const variables = Array.from({ length: Number(count) }, (_, index) => {
             const start = 8 * RECORD + index * descriptorSize;
             return parseVariable(buffer.subarray(start, start + descriptorSize));
@@ -281,7 +312,7 @@ export async function * readXptRecords (file, { keep = [] } = {}) {
                     while (end > start && data[end - 1] === BLANK) {
                         end--;
                     }
-                    observation[name] = latin1(data, start, end).trim();
+                    observation[name] = decodeText(data, start, end).trim();
                 }
             }
             return observation;

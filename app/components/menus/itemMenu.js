@@ -15,7 +15,7 @@
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Menu from '@mui/material/Menu';
+import Menu from 'components/utils/menu.js';
 import MenuItem from '@mui/material/MenuItem';
 import Divider from '@mui/material/Divider';
 import getOid from 'utils/getOid.js';

@@ -23,7 +23,7 @@ export const textToHtml = text =>
 
 export const htmlToText = html =>
     html
-        .replace(/<[^>]+>/g, '')
+        .split(/<[^>]+>/).join('')
         .replace(/&nbsp;/g, ' ')
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')

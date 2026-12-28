@@ -41,21 +41,24 @@ describe('xmlWriter', () => {
 
     it('escapes element text', () => {
         const root = create();
-        root.ele('A', '&<>"\'\r\n\t &amp; ]]>\u0001');
-        expect(xml(root)).toContain('<A>&amp;&lt;&gt;"\'&#xD;\n\t &amp;amp; ]]&gt;\u0001</A>');
+        root.ele('A', '&<>"\'\r\n\t &amp; ]]>\u0001\v2');
+        expect(xml(root)).toContain('<A>&amp;&lt;&gt;"\'&#xD;\n\t &amp;amp; ]]&gt;\n2</A>');
     });
 
     it('escapes attribute values', () => {
         const root = create().att('a', '&<>"\'\r\n\t\u0001\ud800\0');
-        expect(xml(root)).toBe('  <Root a="&amp;&lt;>&quot;\'&#xD;&#xA;&#x9;\u0001\ud800\0"/>\n');
+        expect(xml(root)).toBe('  <Root a="&amp;&lt;>&quot;\'&#xD;&#xA;&#x9;"/>\n');
     });
 
-    it('accepts surrogate pairs and rejects the characters which xmlbuilder rejected', () => {
+    it('keeps surrogate pairs, leaves out what XML does not allow, and rejects it in comments', () => {
         const root = create();
         root.ele('A', '\ud83d\ude00');
         expect(xml(root)).toContain('<A>\ud83d\ude00</A>');
-        ['\0', '\ud800', '\udc00', 'a\ufffe', '\uffff', '\ud83d\ude00\udc00'].forEach(text => {
-            expect(() => create().ele('A', text)).toThrow('Invalid character');
+        const clean = { '\0': '', '\ud800': '', '\udc00': '', 'a\ufffe': 'a', '\uffff': '', '\ud83d\ude00\udc00': '\ud83d\ude00' };
+        Object.keys(clean).forEach(text => {
+            const element = create();
+            element.ele('A', `x${text}y`);
+            expect(xml(element)).toContain(`<A>x${clean[text]}y</A>`);
             expect(() => create().com(text)).toThrow('Invalid character');
         });
     });
