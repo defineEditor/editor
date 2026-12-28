@@ -57,7 +57,7 @@ const validateObject = (value, name) => (value !== null && typeof value === 'obj
 
 // Both flavours are used on either host, so the host is set by platform/path.js
 let isWindows = false;
-export const host = { cwd: '/' };
+const host = { cwd: '/' };
 export const setHost = ({ windows, cwd }) => {
     isWindows = windows;
     host.cwd = cwd;

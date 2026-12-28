@@ -217,4 +217,3 @@ const getProductTitle = (id) => {
 };
 
 export { initCdiscLibrary, updateCdiscLibrarySettings, showLibraryError, getProductTitle };
-export default { initCdiscLibrary, updateCdiscLibrarySettings, showLibraryError, getProductTitle };

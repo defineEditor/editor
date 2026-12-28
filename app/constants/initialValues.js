@@ -293,15 +293,5 @@ const sessionData = {
     searchInfo: {},
 };
 
-const initialValues = {
-    ui,
-    settings,
-    defines,
-    studies,
-    sessionData
-};
-
 // Imported by name by the reducers
 export { ui, settings, defines, studies, sessionData };
-
-export default initialValues;

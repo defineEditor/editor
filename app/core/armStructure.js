@@ -112,11 +112,3 @@ export {
     Documentation,
     ProgrammingCode,
 };
-export default {
-    AnalysisResultDisplays,
-    ResultDisplay,
-    AnalysisDataset,
-    AnalysisResult,
-    Documentation,
-    ProgrammingCode,
-};

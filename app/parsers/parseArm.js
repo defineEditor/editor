@@ -232,9 +232,3 @@ export {
     parseDocument,
     parseDocumentCollection,
 };
-export default {
-    parseArm,
-    parseTranslatedText,
-    parseDocument,
-    parseDocumentCollection,
-};

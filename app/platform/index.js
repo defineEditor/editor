@@ -12,9 +12,9 @@ import { report } from './report.js';
 
 export { appInfo, os } from './appInfo.js';
 export { ipcRenderer, report, flushReports } from './report.js';
-export { fs, setFsBackend, createReadStream } from './fs.js';
+export { fs } from './fs.js';
 export { path } from './path.js';
-export { Store, initStores, flushStores, freezeStores } from './store.js';
+export { Store, flushStores, freezeStores } from './store.js';
 export { dialog } from './dialog.js';
 export {
     writeUserFile, writeStylesheet, openDocumentFile, restartApp, showPreview, exportDocument, showDocument, findOldData, copyOldData,

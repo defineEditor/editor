@@ -157,10 +157,3 @@ export {
     getListOfSourceIds,
     populateItemGroupOidInWhereClause,
 };
-export default {
-    removeNamespace,
-    populateValueListSources,
-    convertAttrsToLCC,
-    getListOfSourceIds,
-    populateItemGroupOidInWhereClause,
-};

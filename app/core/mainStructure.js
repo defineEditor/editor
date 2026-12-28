@@ -100,9 +100,3 @@ export {
     ControlledTerminology,
     ReviewComment,
 };
-export default {
-    Study,
-    Define,
-    ControlledTerminology,
-    ReviewComment,
-};

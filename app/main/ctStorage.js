@@ -14,7 +14,7 @@ export const ctInfo = () => ({
 });
 
 // Large terminology files take seconds to parse: a worker keeps the window responsive
-export const createCtConverter = () => {
+const createCtConverter = () => {
     if (typeof Worker === 'undefined') {
         return { convert: convertCtXml, close: () => {} };
     }

@@ -25,7 +25,7 @@
     "utils/*": ["./app/utils/*"]
   },
   "rules": {
-    "exports": "warn",
+    "exports": "error",
     "types": "warn",
     "duplicates": "warn"
   }

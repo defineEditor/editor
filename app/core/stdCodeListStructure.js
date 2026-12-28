@@ -233,17 +233,6 @@ class MetaDataVersion extends BasicFunctions {
     }
 }
 
-export {
-    Odm,
-    Study,
-    GlobalVariables,
-    MetaDataVersion,
-    StdCodeList,
-    TranslatedText,
-    StdCodeListItem,
-    StdEnumeratedItem,
-    Alias,
-};
 export default {
     Odm,
     Study,

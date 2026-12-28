@@ -932,7 +932,6 @@ export {
     RangeCheck,
     ItemGroup,
     DatasetClass,
-    DatasetSubClass,
     ItemRef,
     ItemDef,
     CodeList,

@@ -471,4 +471,3 @@ const copyResultDisplays = ({
 };
 
 export { copyAnalysisResults, copyResultDisplays };
-export default { copyAnalysisResults, copyResultDisplays };

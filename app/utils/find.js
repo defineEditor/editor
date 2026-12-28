@@ -47,7 +47,7 @@ export function findMatches (pieces, query, matchCase) {
 }
 
 // The visible text of an element, without the excluded one (the find bar)
-export function textPieces (root, excluded) {
+function textPieces (root, excluded) {
     const skipped = ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'TEMPLATE', 'SELECT'];
     const blocks = new Map();
     const pieces = [];

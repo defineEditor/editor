@@ -29,7 +29,7 @@ import FindInPage from './findInPage.js';
 import importOldData from './importOldData.js';
 
 // Stands in for the BrowserWindow the handlers were written for
-export const mainWindow = {
+const mainWindow = {
     webContents: { send: (channel, ...args) => ipcRenderer.send(channel, ...args) },
     setTitle: title => currentWindow.setTitle(title),
 };

@@ -39,4 +39,3 @@ const decrypt = (token) => secrets.get(token) || '';
 const restore = (token, secret) => { secrets.set(token, secret); };
 
 export { encrypt, decrypt, restore };
-export default { encrypt, decrypt, restore };
