@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import clone from 'utils/clone.js';
 import { path, ipcRenderer } from 'platform';
 import { withStyles } from 'tss-react/mui';
@@ -316,17 +315,5 @@ class DocumentTableEditor extends React.Component {
         );
     }
 }
-
-DocumentTableEditor.propTypes = {
-    leafs: PropTypes.object.isRequired,
-    leafOrder: PropTypes.array.isRequired,
-    documentTypes: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    pathToDefine: PropTypes.string,
-    onHelp: PropTypes.func,
-    onComment: PropTypes.func,
-};
 
 export default withStyles(DocumentTableEditor, styles);

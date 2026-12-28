@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Typography from '@mui/material/Typography';
@@ -300,14 +299,6 @@ class ConnectedCodeLists extends React.Component {
         );
     }
 }
-
-ConnectedCodeLists.propTypes = {
-    classes: PropTypes.object.isRequired,
-    changeCtView: PropTypes.func.isRequired,
-    codeListSettings: PropTypes.object.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-    ctUiSettings: PropTypes.object,
-};
 
 const CodeLists = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodeLists);
 export default withStyles(CodeLists, styles);

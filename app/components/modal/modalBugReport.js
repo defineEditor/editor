@@ -13,11 +13,10 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { shell, appInfo } from 'platform';
-import { ActionCreators } from 'redux-undo';
+import { ActionCreators } from 'store/undoable.js';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
@@ -165,15 +164,6 @@ class ConnectedModalBugReport extends React.Component {
         );
     }
 }
-
-ConnectedModalBugReport.propTypes = {
-    classes: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    undo: PropTypes.func.isRequired,
-    reset: PropTypes.func.isRequired,
-    actionHistory: PropTypes.array.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalBugReport = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalBugReport);
 export default withStyles(ModalBugReport, styles);

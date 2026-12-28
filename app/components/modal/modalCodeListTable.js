@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React, { useState, useContext, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -276,12 +275,6 @@ const ModalCodeListTable = (props) => {
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalCodeListTable.propTypes = {
-    codeListOid: PropTypes.string,
-    type: PropTypes.string.isRequired,
-    stdCodeListOid: PropTypes.string,
 };
 
 export default ModalCodeListTable;

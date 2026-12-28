@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import Button from '@mui/material/Button';
@@ -65,11 +64,5 @@ class Loading extends React.Component {
         );
     }
 }
-
-Loading.propTypes = {
-    classes: PropTypes.object.isRequired,
-    onRetry: PropTypes.func.isRequired,
-    failed: PropTypes.bool,
-};
 
 export default withStyles(Loading, styles);

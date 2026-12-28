@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -297,14 +296,6 @@ class ConnectedModalLinkCodeLists extends React.Component {
         );
     }
 }
-
-ConnectedModalLinkCodeLists.propTypes = {
-    classes: PropTypes.object.isRequired,
-    codeLists: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalLinkCodeLists = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalLinkCodeLists);
 export default withStyles(ModalLinkCodeLists, styles);

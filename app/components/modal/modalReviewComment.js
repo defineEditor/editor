@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -239,23 +238,6 @@ class ConnectedModalReviewComments extends React.Component {
         );
     }
 }
-
-ConnectedModalReviewComments.propTypes = {
-    classes: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    addReviewComment: PropTypes.func.isRequired,
-    deleteReviewComment: PropTypes.func.isRequired,
-    updateReviewComment: PropTypes.func.isRequired,
-    addReplyComment: PropTypes.func.isRequired,
-    toggleResolveComment: PropTypes.func.isRequired,
-    author: PropTypes.string.isRequired,
-    windowType: PropTypes.string,
-    reviewComments: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    odm: PropTypes.object.isRequired,
-    sources: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalReviewComments = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalReviewComments);
 export default withStyles(ModalReviewComments, styles);

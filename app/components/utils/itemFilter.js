@@ -14,7 +14,6 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
 import clone from 'utils/clone.js';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
@@ -852,20 +851,6 @@ class ConnectedItemFilter extends React.Component {
         );
     }
 }
-
-ConnectedItemFilter.propTypes = {
-    classes: PropTypes.object.isRequired,
-    onClose: PropTypes.func.isRequired,
-    mdv: PropTypes.object,
-    itemGroupOid: PropTypes.string,
-    defineVersion: PropTypes.string,
-    type: PropTypes.string.isRequired,
-    filter: PropTypes.object.isRequired,
-    updateFilter: PropTypes.func.isRequired,
-    source: PropTypes.string,
-    disableVlm: PropTypes.bool,
-    onUpdate: PropTypes.func,
-};
 
 const ItemFilter = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemFilter);
 export default withStyles(ItemFilter, styles);

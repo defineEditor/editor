@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Fab from '@mui/material/Fab';
@@ -28,7 +27,7 @@ import FormatListNumbered from '@mui/icons-material/FormatListNumbered';
 import ClearIcon from '@mui/icons-material/Clear';
 import Snackbar from '@mui/material/Snackbar';
 import SnackbarContent from '@mui/material/SnackbarContent';
-import { ActionCreators } from 'redux-undo';
+import { ActionCreators } from 'store/undoable.js';
 import throttle from 'utils/throttle.js';
 import { actionLabels } from 'constants/action-types';
 
@@ -268,18 +267,6 @@ class RedoUndoConnected extends React.Component {
         );
     }
 }
-
-RedoUndoConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    pastLength: PropTypes.number.isRequired,
-    futureLength: PropTypes.number.isRequired,
-    historyLength: PropTypes.number.isRequired,
-    actionHistory: PropTypes.array.isRequired,
-    undo: PropTypes.func.isRequired,
-    redo: PropTypes.func.isRequired,
-    jump: PropTypes.func.isRequired,
-    onToggleRedoUndo: PropTypes.func.isRequired,
-};
 
 const RedoUndo = connect(mapStateToProps, mapDispatchToProps)(RedoUndoConnected);
 export default withStyles(RedoUndo, styles);

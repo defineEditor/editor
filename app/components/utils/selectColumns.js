@@ -14,7 +14,6 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import FormLabel from '@mui/material/FormLabel';
 import FormControl from '@mui/material/FormControl';
@@ -156,13 +155,6 @@ class ConnectedSelectColumns extends React.Component {
         );
     }
 }
-
-ConnectedSelectColumns.propTypes = {
-    classes: PropTypes.object.isRequired,
-    columns: PropTypes.object.isRequired,
-    stdColumns: PropTypes.object.isRequired,
-    onClose: PropTypes.func.isRequired,
-};
 
 const SelectColumns = connect(mapStateToProps, mapDispatchToProps)(ConnectedSelectColumns);
 export default withStyles(SelectColumns, styles);

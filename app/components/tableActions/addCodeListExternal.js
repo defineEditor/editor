@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
@@ -383,21 +382,6 @@ class ConnectedAddCodeListFromCT extends React.Component {
         );
     }
 }
-
-ConnectedAddCodeListFromCT.propTypes = {
-    classes: PropTypes.object.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-    codeListOrder: PropTypes.array.isRequired,
-    standards: PropTypes.object.isRequired,
-    studies: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    addCodeList: PropTypes.func.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    codedValuesTabIndex: PropTypes.number.isRequired,
-    onClose: PropTypes.func.isRequired,
-    openCodeListAfterAdd: PropTypes.bool.isRequired,
-};
 
 const AddCodeListFromCT = connect(mapStateToProps, mapDispatchToProps)(
     ConnectedAddCodeListFromCT

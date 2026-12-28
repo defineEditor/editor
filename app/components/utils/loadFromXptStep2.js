@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React, { useState } from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
@@ -219,14 +218,6 @@ const LoadFromXptStep2 = (props) => {
             </Grid>
         </Grid>
     );
-};
-
-LoadFromXptStep2.propTypes = {
-    options: PropTypes.object.isRequired,
-    handleOptions: PropTypes.func.isRequired,
-    onBack: PropTypes.func.isRequired,
-    onNext: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
 };
 
 export default LoadFromXptStep2;

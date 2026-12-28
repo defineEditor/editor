@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
@@ -54,12 +53,5 @@ class OtherAttributesFormatter extends React.Component {
         );
     }
 }
-
-OtherAttributesFormatter.propTypes = {
-    otherAttrs: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onEdit: PropTypes.func.isRequired,
-    onComment: PropTypes.func,
-};
 
 export default withStyles(OtherAttributesFormatter, styles);

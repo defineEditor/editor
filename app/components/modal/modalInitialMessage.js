@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { shell, appInfo } from 'platform';
@@ -129,12 +128,6 @@ class ConnectedModalInitialMessage extends React.Component {
         );
     }
 }
-
-ConnectedModalInitialMessage.propTypes = {
-    classes: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalInitialMessage = connect(undefined, mapDispatchToProps)(ConnectedModalInitialMessage);
 export default withStyles(ModalInitialMessage, styles);

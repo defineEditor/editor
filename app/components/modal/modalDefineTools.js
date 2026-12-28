@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
 import { ipcRenderer } from 'platform';
@@ -126,10 +125,6 @@ const ModalDefineTools = (props) => {
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalDefineTools.propTypes = {
-    type: PropTypes.string.isRequired,
 };
 
 export default ModalDefineTools;

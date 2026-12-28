@@ -144,11 +144,8 @@ const initCdiscLibrary = (settings) => {
 };
 
 const updateCdiscLibrarySettings = (settingsDiff, originalSettings, cdiscLibraryKit) => {
-    // Encrypt the cdiscLibrary password/apiKey
+    // Encrypt the cdiscLibrary apiKey
     let diff = clone(settingsDiff);
-    if (diff.password) {
-        diff.password = encrypt(diff.password);
-    }
     if (diff.apiKey) {
         diff.apiKey = encrypt(diff.apiKey);
     }
@@ -157,14 +154,8 @@ const updateCdiscLibrarySettings = (settingsDiff, originalSettings, cdiscLibrary
         let settings = { ...originalSettings, ...diff };
         cdiscLibraryKit.updateCdiscLibrary(initCdiscLibrary(settings));
     } else if (originalSettings.enableCdiscLibrary === true) {
-        // If the credentials were changed, use the new
+        // If the key or the address were changed, use the new
         let coreObject = cdiscLibraryKit.cdiscLibrary.coreObject;
-        if (diff.username !== undefined) {
-            coreObject.username = diff.username;
-        }
-        if (diff.password !== undefined) {
-            coreObject.password = decrypt(diff.password);
-        }
         if (diff.apiKey !== undefined) {
             coreObject.apiKey = decrypt(diff.apiKey);
         }
@@ -172,7 +163,7 @@ const updateCdiscLibrarySettings = (settingsDiff, originalSettings, cdiscLibrary
             coreObject.baseUrl = diff.baseUrl;
         }
     }
-    // Returns settings with encrypted password/apiKey if it was in diff
+    // Returns settings with encrypted apiKey if it was in diff
     return diff;
 };
 

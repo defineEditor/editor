@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
@@ -614,16 +613,6 @@ Verify that the correct values are used.
     }
 }
 
-ConnectedItemGroups.propTypes = {
-    productId: PropTypes.string.isRequired,
-    productName: PropTypes.string.isRequired,
-    gridView: PropTypes.bool.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-    mdv: PropTypes.object,
-    stdConstants: PropTypes.object,
-    onClose: PropTypes.func,
-};
 ConnectedItemGroups.displayName = 'ItemGroups';
 
 const ItemGroups = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemGroups);

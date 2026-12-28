@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -105,13 +104,6 @@ class ConnectedModalDeleteStudy extends React.Component {
         );
     }
 }
-
-ConnectedModalDeleteStudy.propTypes = {
-    classes: PropTypes.object.isRequired,
-    studyId: PropTypes.string.isRequired,
-    defineIds: PropTypes.array.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalDeleteStudy = connect(undefined, mapDispatchToProps)(ConnectedModalDeleteStudy);
 export default withStyles(ModalDeleteStudy, styles);

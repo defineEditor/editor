@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
 import { withStyles } from 'tss-react/mui';
@@ -125,14 +124,6 @@ class ConnectedEditor extends React.Component {
         );
     }
 }
-
-ConnectedEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    odmLoaded: PropTypes.bool.isRequired,
-    currentDefineId: PropTypes.string.isRequired,
-    changePageOrigin: PropTypes.string.isRequired,
-    changePage: PropTypes.func.isRequired,
-};
 
 const Editor = connect(mapStateToProps, mapDispatchToProps)(ConnectedEditor);
 export default withStyles(Editor, styles);

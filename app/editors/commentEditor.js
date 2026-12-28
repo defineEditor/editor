@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import clone from 'utils/clone.js';
@@ -261,21 +260,6 @@ class ConnectedCommentEditor extends React.Component {
         );
     }
 }
-
-ConnectedCommentEditor.propTypes = {
-    comment: PropTypes.oneOfType([
-        PropTypes.object,
-        PropTypes.oneOf(['']),
-    ]),
-    leafs: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-    mdv: PropTypes.object.isRequired,
-    comments: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func,
-    autoFocus: PropTypes.bool,
-    title: PropTypes.string,
-    textInstantProcessing: PropTypes.bool,
-};
 
 const CommentEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedCommentEditor);
 export default withStyles(CommentEditor, styles);

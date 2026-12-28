@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import DialogTitle from '@mui/material/DialogTitle';
 
@@ -36,11 +35,6 @@ const useStyles = makeStyles()(theme => ({
 const HeaderDialogTitle = ({ spacing = 'spaced', className, ...props }) => {
     const { classes, cx } = useStyles();
     return <DialogTitle {...props} className={cx(classes.root, classes[spacing], className)}/>;
-};
-
-HeaderDialogTitle.propTypes = {
-    spacing: PropTypes.oneOf(['spaced', 'dense', 'none']),
-    className: PropTypes.string,
 };
 
 export default HeaderDialogTitle;

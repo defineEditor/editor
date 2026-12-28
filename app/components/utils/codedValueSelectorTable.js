@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import GeneralTable from 'components/utils/generalTable.js';
 import Grid from '@mui/material/Grid';
@@ -182,18 +181,5 @@ class CodedValueSelectorTable extends React.Component {
         );
     }
 }
-
-CodedValueSelectorTable.propTypes = {
-    classes: PropTypes.object.isRequired,
-    sourceCodeList: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    onAdd: PropTypes.func.isRequired,
-    addLabel: PropTypes.string,
-    onClose: PropTypes.func,
-    codeList: PropTypes.object,
-    codeListSelector: PropTypes.func,
-    forcedClasses: PropTypes.object,
-    searchVariant: PropTypes.string,
-};
 
 export default withStyles(CodedValueSelectorTable, styles);

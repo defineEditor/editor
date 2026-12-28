@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
@@ -307,15 +306,6 @@ class ConnectedCdiscLibraryItems extends React.Component {
     }
 }
 
-ConnectedCdiscLibraryItems.propTypes = {
-    productId: PropTypes.string.isRequired,
-    items: PropTypes.object.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    onClose: PropTypes.func,
-    position: PropTypes.number,
-};
 ConnectedCdiscLibraryItems.displayName = 'CdiscLibraryItems';
 
 const CdiscLibraryItems = connect(mapStateToProps, mapDispatchToProps)(ConnectedCdiscLibraryItems);

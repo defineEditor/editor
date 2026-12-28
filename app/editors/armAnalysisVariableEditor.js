@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
@@ -226,12 +225,5 @@ class ArmAnalysisVariableEditor extends React.Component {
         );
     }
 }
-
-ArmAnalysisVariableEditor.propTypes = {
-    analysisVariables: PropTypes.array.isRequired,
-    itemGroup: PropTypes.object.isRequired,
-    itemDefs: PropTypes.object.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(ArmAnalysisVariableEditor, styles);

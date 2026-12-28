@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
 import Grid from '@mui/material/Grid';
@@ -235,17 +234,5 @@ class AddDefineFormStep2 extends React.Component {
         );
     }
 }
-
-AddDefineFormStep2.propTypes = {
-    classes: PropTypes.object.isRequired,
-    study: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    settings: PropTypes.object.isRequired,
-    defineCreationMethod: PropTypes.string.isRequired,
-    defineData: PropTypes.object,
-    onNext: PropTypes.func.isRequired,
-    onBack: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired
-};
 
 export default withStyles(AddDefineFormStep2, styles);

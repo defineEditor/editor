@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
@@ -141,15 +140,6 @@ class ConnectedModalQuitApplication extends React.Component {
         );
     }
 }
-
-ConnectedModalQuitApplication.propTypes = {
-    classes: PropTypes.object.isRequired,
-    appQuit: PropTypes.func.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    currentDefineId: PropTypes.string.isRequired,
-    currentStudyId: PropTypes.string.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalQuitApplication = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalQuitApplication);
 export default withStyles(ModalQuitApplication, styles);

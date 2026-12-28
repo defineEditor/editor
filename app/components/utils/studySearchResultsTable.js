@@ -14,7 +14,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
 import Grid from '@mui/material/Grid';
@@ -167,10 +166,6 @@ const DefineDetails = (props) => {
             ))}
         </Grid>
     );
-};
-
-DefineDetails.propTypes = {
-    details: PropTypes.object.isRequired,
 };
 
 const fillExpanded = (studies, defines, value) => {
@@ -342,11 +337,6 @@ const StudySearchResultsTable = (props) => {
             ))}
         </div>
     );
-};
-
-StudySearchResultsTable.propTypes = {
-    matchedStudies: PropTypes.object.isRequired,
-    handleClose: PropTypes.func.isRequired,
 };
 
 export default StudySearchResultsTable;

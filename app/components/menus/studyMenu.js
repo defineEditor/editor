@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
 import Menu from '@mui/material/Menu';
@@ -191,15 +190,6 @@ class ConnectedStudyMenu extends React.Component {
         );
     }
 }
-
-ConnectedStudyMenu.propTypes = {
-    defines: PropTypes.object.isRequired,
-    anchorEl: PropTypes.object.isRequired,
-    openModal: PropTypes.func.isRequired,
-    toggleAddDefineForm: PropTypes.func.isRequired,
-    toggleEditMode: PropTypes.func.isRequired,
-    study: PropTypes.object.isRequired,
-};
 
 const StudyMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedStudyMenu);
 export default StudyMenu;

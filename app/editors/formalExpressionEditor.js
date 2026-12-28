@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
@@ -70,11 +69,5 @@ class FormalExpressionEditor extends React.Component {
         );
     }
 }
-
-FormalExpressionEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    value: PropTypes.object,
-    handleChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(FormalExpressionEditor, styles);

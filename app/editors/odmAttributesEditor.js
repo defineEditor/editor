@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
@@ -112,14 +111,5 @@ class OdmAttributesEditor extends React.Component {
         );
     }
 }
-
-OdmAttributesEditor.propTypes = {
-    odmAttrs: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    onHelp: PropTypes.func,
-    onComment: PropTypes.func,
-};
 
 export default withStyles(OdmAttributesEditor, styles);

@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import GeneralTable from 'components/utils/generalTable.js';
@@ -440,18 +439,6 @@ class AddVariableFromDefineConnected extends React.Component {
         );
     }
 }
-
-AddVariableFromDefineConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    sourceMdv: PropTypes.object.isRequired,
-    sameDefine: PropTypes.bool.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string.isRequired,
-    sourceDefineId: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    onClose: PropTypes.func.isRequired,
-};
 
 const addVariableFromDefine = connect(mapStateToProps, mapDispatchToProps)(
     AddVariableFromDefineConnected

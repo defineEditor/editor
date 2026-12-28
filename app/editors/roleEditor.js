@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Grid from '@mui/material/Grid';
@@ -161,14 +160,6 @@ class ConnectedRoleEditor extends React.Component {
         );
     }
 }
-
-ConnectedRoleEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    roleAttrs: PropTypes.object.isRequired,
-    source: PropTypes.object.isRequired,
-    variableRoles: PropTypes.array.isRequired,
-    onFinished: PropTypes.func.isRequired,
-};
 
 const RoleEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedRoleEditor);
 export default withStyles(RoleEditor, styles);

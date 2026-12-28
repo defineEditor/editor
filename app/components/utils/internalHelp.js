@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { useDispatch } from 'react-redux';
 import HelpIcon from '@mui/icons-material/HelpOutlineOutlined';
@@ -75,13 +74,6 @@ const InternalHelp = (props) => {
             }
         </React.Fragment>
     );
-};
-
-InternalHelp.propTypes = {
-    helpId: PropTypes.string.isRequired,
-    buttonType: PropTypes.string,
-    size: PropTypes.string,
-    buttonClass: PropTypes.string,
 };
 
 export default InternalHelp;

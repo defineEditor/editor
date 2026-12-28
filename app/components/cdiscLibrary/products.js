@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
@@ -240,10 +239,6 @@ class ConnectedProducts extends React.Component {
     }
 }
 
-ConnectedProducts.propTypes = {
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-};
 ConnectedProducts.displayName = 'Products';
 
 const Products = connect(undefined, mapDispatchToProps)(ConnectedProducts);

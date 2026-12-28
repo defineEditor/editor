@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Grid from '@mui/material/Grid';
@@ -120,13 +119,6 @@ class ConnectedMandatoryEditor extends React.Component {
         );
     }
 }
-
-ConnectedMandatoryEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    source: PropTypes.object.isRequired,
-    mandatory: PropTypes.string.isRequired,
-    onFinished: PropTypes.func.isRequired,
-};
 
 const MandatoryEditor = connect(undefined, mapDispatchToProps)(ConnectedMandatoryEditor);
 export default withStyles(MandatoryEditor, styles);

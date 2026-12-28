@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
@@ -317,11 +316,6 @@ const ModalRemoveDuplicates = (props) => {
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalRemoveDuplicates.propTypes = {
-    type: PropTypes.string.isRequired,
-    itemType: PropTypes.string.isRequired,
 };
 
 export default ModalRemoveDuplicates;

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import Snackbar from '@mui/material/Snackbar';
@@ -108,11 +107,6 @@ class ConnectedSnackbarRoot extends React.Component {
         }
     }
 }
-
-ConnectedSnackbarRoot.propTypes = {
-    snackbar: PropTypes.object.isRequired,
-    closeSnackbar: PropTypes.func.isRequired,
-};
 
 const SnackbarRoot = connect(mapStateToProps, mapDispatchToProps)(ConnectedSnackbarRoot);
 export default withStyles(SnackbarRoot, styles);

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React, { useState, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
 import { shortcutLabel } from 'platform';
 import { makeStyles } from 'tss-react/mui';
 import TextField from '@mui/material/TextField';
@@ -125,17 +124,6 @@ const SearchInTable = (props) => {
             />
         </div>
     );
-};
-
-SearchInTable.propTypes = {
-    data: PropTypes.array,
-    header: PropTypes.array,
-    onDataUpdate: PropTypes.func,
-    onSeachUpdate: PropTypes.func,
-    classes: PropTypes.object,
-    width: PropTypes.number,
-    variant: PropTypes.string,
-    margin: PropTypes.string,
 };
 
 export default SearchInTable;

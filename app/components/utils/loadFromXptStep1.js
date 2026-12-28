@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React, { useState, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
 import Grid from '@mui/material/Grid';
@@ -150,13 +149,6 @@ const LoadFromXptStep1 = (props) => {
             </Grid>
         </Grid>
     );
-};
-
-LoadFromXptStep1.propTypes = {
-    metadata: PropTypes.object.isRequired,
-    handleData: PropTypes.func.isRequired,
-    onNext: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
 };
 
 export default LoadFromXptStep1;

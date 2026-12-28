@@ -14,7 +14,6 @@
 
 import React, { useState, useContext, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import Fab from '@mui/material/Fab';
 import Tooltip from '@mui/material/Tooltip';
@@ -143,11 +142,6 @@ const DependencyMenu = (props) => {
             </Menu>
         </React.Fragment>
     );
-};
-
-DependencyMenu.propTypes = {
-    productId: PropTypes.string,
-    mountPoint: PropTypes.string.isRequired,
 };
 
 export default DependencyMenu;

@@ -15,7 +15,6 @@
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import IconButton from '@mui/material/IconButton';
-import PropTypes from 'prop-types';
 import LowPriority from '@mui/icons-material/LowPriority';
 import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
 import AddIcon from '@mui/icons-material/AddCircle';
@@ -205,14 +204,5 @@ class ArmDatasetReferenceEditor extends React.Component {
         );
     }
 }
-
-ArmDatasetReferenceEditor.propTypes = {
-    analysisDatasetOrder: PropTypes.array.isRequired,
-    analysisDatasets: PropTypes.object.isRequired,
-    itemGroups: PropTypes.object.isRequired,
-    itemDefs: PropTypes.object.isRequired,
-    whereClauses: PropTypes.object.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(ArmDatasetReferenceEditor, styles);

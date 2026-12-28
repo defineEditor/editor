@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { ipcRenderer } from 'platform';
 import deepEqual from 'utils/equal.js';
@@ -330,19 +329,5 @@ class GeneralOrderEditor extends React.Component {
         );
     }
 }
-
-GeneralOrderEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    items: PropTypes.array.isRequired,
-    onSave: PropTypes.func.isRequired,
-    title: PropTypes.string.isRequired,
-    iconClass: PropTypes.string,
-    width: PropTypes.string,
-    noButton: PropTypes.bool,
-    iconButton: PropTypes.bool,
-    onCancel: PropTypes.func,
-    disabled: PropTypes.bool,
-    xptOrder: PropTypes.bool,
-};
 
 export default withStyles(GeneralOrderEditor, styles);

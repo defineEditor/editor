@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { shortcutLabel } from 'platform';
 import { connect } from 'react-redux';
 import React from 'react';
@@ -259,26 +258,6 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
         );
     }
 }
-
-ConnectedCdiscLibraryBreadcrumbs.propTypes = {
-    classes: PropTypes.object.isRequired,
-    traffic: PropTypes.string.isRequired,
-    currentView: PropTypes.string.isRequired,
-    searchString: PropTypes.string,
-    product: PropTypes.string,
-    productId: PropTypes.string,
-    productName: PropTypes.string,
-    itemGroupId: PropTypes.string,
-    cdiscLibraryVersion: PropTypes.string,
-    gridView: PropTypes.bool.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    toggleCdiscLibraryItemGroupGridView: PropTypes.func.isRequired,
-    loadFullProduct: PropTypes.func,
-    onSearchUpdate: PropTypes.func,
-    reloadProducts: PropTypes.func,
-    additionalActions: PropTypes.array,
-    header: PropTypes.array,
-};
 
 ConnectedCdiscLibraryBreadcrumbs.displayName = 'CdiscLibraryBreadCrumbs';
 

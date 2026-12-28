@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ActionCreators } from 'redux-undo';
+import { ActionCreators } from 'store/undoable.js';
 import { initStores } from 'platform/store.js';
 import { UPD_CODELIST } from 'constants/action-types.js';
 

@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import TableContainer from '@mui/material/TableContainer';
 import Grid from '@mui/material/Grid';
@@ -139,16 +138,6 @@ const GeneralTableHead = (props) => {
     );
 };
 
-GeneralTableHead.propTypes = {
-    classes: PropTypes.object.isRequired,
-    numSelected: PropTypes.number.isRequired,
-    onRequestSort: PropTypes.func.isRequired,
-    onSelectAllClick: PropTypes.func.isRequired,
-    order: PropTypes.oneOf(['asc', 'desc']).isRequired,
-    orderBy: PropTypes.string,
-    rowCount: PropTypes.number.isRequired,
-};
-
 const useToolbarStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
@@ -180,11 +169,6 @@ const GeneralTableToolbar = props => {
             )}
         </Toolbar>
     );
-};
-
-GeneralTableToolbar.propTypes = {
-    numSelected: PropTypes.number.isRequired,
-    title: PropTypes.string.isRequired,
 };
 
 const useStyles = makeStyles()(theme => ({
@@ -445,15 +429,3 @@ export default function GeneralTable (props) {
         </Paper>
     );
 }
-
-GeneralTable.propTypes = {
-    data: PropTypes.array.isRequired,
-    header: PropTypes.array.isRequired,
-    title: PropTypes.string,
-    customToolbar: PropTypes.func,
-    disableToolbar: PropTypes.bool,
-    disableRowSelection: PropTypes.bool,
-    sorting: PropTypes.bool,
-    rowsPerPageOptions: PropTypes.array,
-    initialRowsPerPage: PropTypes.number,
-};

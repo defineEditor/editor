@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import classNames from 'utils/classNames.js';
@@ -208,16 +207,6 @@ class ConnectedVariableNameLabelWhereClauseEditor extends React.Component {
         );
     }
 }
-
-ConnectedVariableNameLabelWhereClauseEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-    getNameLabelFromWhereClause: PropTypes.bool,
-    mdv: PropTypes.object,
-    row: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-};
 
 const VariableNameLabelWhereClauseEditor = connect(mapStateToProps, null, null, { forwardRef: true })(ConnectedVariableNameLabelWhereClauseEditor);
 export default withStyles(VariableNameLabelWhereClauseEditor, styles);

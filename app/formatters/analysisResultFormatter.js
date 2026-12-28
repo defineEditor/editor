@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { clipboard } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
@@ -216,13 +215,5 @@ class AnalysisResultFormatter extends React.Component {
         );
     }
 }
-
-AnalysisResultFormatter.propTypes = {
-    classes: PropTypes.object.isRequired,
-    analysisResult: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    showLineNumbersInCode: PropTypes.bool,
-};
 
 export default withStyles(AnalysisResultFormatter, styles);

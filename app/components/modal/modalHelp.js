@@ -15,7 +15,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { shell } from 'platform';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -102,10 +101,6 @@ const ModalHelp = (props) => {
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalHelp.propTypes = {
-    id: PropTypes.string.isRequired,
 };
 
 export default ModalHelp;

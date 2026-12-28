@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import classNames from 'utils/classNames.js';
 import deepEqual from 'utils/equal.js';
@@ -152,10 +151,6 @@ class ConnectedItemDescriptionEditor extends React.Component {
     }
 }
 
-ConnectedItemDescriptionEditor.propTypes = {
-    defaultValue: PropTypes.object,
-    lang: PropTypes.string,
-};
 ConnectedItemDescriptionEditor.displayName = 'itemDescriptionEditor';
 
 const ItemDescriptionEditor = connect(mapStateToProps)(ConnectedItemDescriptionEditor);

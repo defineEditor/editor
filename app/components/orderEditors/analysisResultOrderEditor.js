@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { updateAnalysisResultOrder } from 'actions/index.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
@@ -53,13 +52,6 @@ class AnalysisResultOrderEditorConnected extends React.Component {
         );
     }
 }
-
-AnalysisResultOrderEditorConnected.propTypes = {
-    resultDisplays: PropTypes.object.isRequired,
-    analysisResults: PropTypes.object.isRequired,
-    resultDisplayOid: PropTypes.string.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const AnalysisResultOrderEditor = connect(mapStateToProps, mapDispatchToProps)(AnalysisResultOrderEditorConnected);
 export default AnalysisResultOrderEditor;

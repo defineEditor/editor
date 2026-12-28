@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { ipcRenderer } from 'platform';
 import { useDispatch } from 'react-redux';
 import IconButton from '@mui/material/IconButton';
@@ -112,13 +111,6 @@ const StudyDefineMenu = (props) => {
             </Menu>
         </React.Fragment>
     );
-};
-
-StudyDefineMenu.propTypes = {
-    studyId: PropTypes.string.isRequired,
-    defineId: PropTypes.string.isRequired,
-    onOpenDefine: PropTypes.func.isRequired,
-    onClose: PropTypes.func.isRequired,
 };
 
 export default StudyDefineMenu;

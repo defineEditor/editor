@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import deepEqual from 'utils/equal.js';
@@ -493,18 +492,6 @@ class ConnectedStandardTable extends React.Component {
     }
 }
 
-ConnectedStandardTable.propTypes = {
-    globalVariables: PropTypes.object.isRequired,
-    studyOid: PropTypes.string.isRequired,
-    standards: PropTypes.object.isRequired,
-    comments: PropTypes.object.isRequired,
-    model: PropTypes.string.isRequired,
-    hasArm: PropTypes.bool.isRequired,
-    mdvAttrs: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    stdConstants: PropTypes.object.isRequired,
-    analysisResultDisplays: PropTypes.object,
-};
 ConnectedStandardTable.displayName = 'StandardTable';
 
 const StandardTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedStandardTable);

@@ -14,7 +14,7 @@
 
 import { ipcRenderer, appInfo } from 'platform';
 import store from 'store/index.js';
-import { ActionCreators } from 'redux-undo';
+import { ActionCreators } from 'store/undoable.js';
 import recreateDefine from 'utils/recreateDefine.js';
 import {
     addOdm,

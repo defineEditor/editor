@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import Link from '@mui/material/Link';
@@ -49,10 +48,6 @@ const VariableCodeListFormatter = (props) => {
             {props.codeListLabel}
         </Link>
     );
-};
-
-VariableCodeListFormatter.propTypes = {
-    codeListOid: PropTypes.string,
 };
 
 export default VariableCodeListFormatter;

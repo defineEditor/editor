@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
 import { withStyles } from 'tss-react/mui';
@@ -193,16 +192,6 @@ class addFromOtherStudyConnected extends React.Component {
         );
     }
 }
-
-addFromOtherStudyConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    studies: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    position: PropTypes.string,
-    onClose: PropTypes.func.isRequired,
-};
 
 const AddFromOtherStudy = connect(mapStateToProps)(
     addFromOtherStudyConnected

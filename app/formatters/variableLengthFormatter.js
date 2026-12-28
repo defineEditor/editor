@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { getMaxLength } from 'utils/defineStructureUtils.js';
 
@@ -56,12 +55,5 @@ class VariableLengthFormatter extends React.Component {
         );
     }
 }
-
-VariableLengthFormatter.propTypes = {
-    classes: PropTypes.object.isRequired,
-    value: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    dataType: PropTypes.string.isRequired,
-};
 
 export default withStyles(VariableLengthFormatter, styles);

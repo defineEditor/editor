@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -125,13 +124,6 @@ class ConnectedModalCleanCdiscLibraryCache extends React.Component {
         );
     }
 }
-
-ConnectedModalCleanCdiscLibraryCache.propTypes = {
-    classes: PropTypes.object.isRequired,
-    updateSettings: PropTypes.func.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalCleanCdiscLibraryCache = connect(undefined, mapDispatchToProps)(ConnectedModalCleanCdiscLibraryCache);
 export default withStyles(ModalCleanCdiscLibraryCache, styles);

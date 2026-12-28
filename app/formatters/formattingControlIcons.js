@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { useDispatch, useSelector } from 'react-redux';
 import CommentIcon from '@mui/icons-material/Comment';
@@ -93,12 +92,6 @@ const FormattingControlIcons = (props) => {
             )}
         </React.Fragment>
     );
-};
-
-FormattingControlIcons.propTypes = {
-    onEdit: PropTypes.func.isRequired,
-    helpId: PropTypes.string,
-    type: PropTypes.string,
 };
 
 export default FormattingControlIcons;

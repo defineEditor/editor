@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import { updateKeyOrder } from 'actions/index.js';
@@ -163,12 +162,6 @@ class InteractiveKeyOrderEditorConnected extends React.Component {
         );
     }
 }
-
-InteractiveKeyOrderEditorConnected.propTypes = {
-    row: PropTypes.object.isRequired,
-    itemGroups: PropTypes.object.isRequired,
-    onFinished: PropTypes.func.isRequired,
-};
 
 const InteractiveKeyOrderEditor = connect(mapStateToProps, mapDispatchToProps, null, { forwardRef: true })(InteractiveKeyOrderEditorConnected);
 export default withStyles(InteractiveKeyOrderEditor, styles);

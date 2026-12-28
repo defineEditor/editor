@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
@@ -338,24 +337,6 @@ class ConnectedMainMenu extends React.Component {
         );
     }
 }
-
-ConnectedMainMenu.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mainMenuOpened: PropTypes.bool.isRequired,
-    currentPage: PropTypes.string.isRequired,
-    pathToDefine: PropTypes.string,
-    currentDefineId: PropTypes.string.isRequired,
-    reviewMode: PropTypes.bool.isRequired,
-    toggleMainMenu: PropTypes.func.isRequired,
-    onToggleRedoUndo: PropTypes.func.isRequired,
-    onToggleFindInPage: PropTypes.func.isRequired,
-    onToggleShortcuts: PropTypes.func.isRequired,
-    changePage: PropTypes.func.isRequired,
-    toggleReviewMode: PropTypes.func.isRequired,
-    updateMainUi: PropTypes.func.isRequired,
-    actionsDone: PropTypes.number.isRequired,
-    enableCdiscLibrary: PropTypes.bool,
-};
 
 const MainMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedMainMenu);
 export default withStyles(MainMenu, styles);

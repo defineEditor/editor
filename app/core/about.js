@@ -69,7 +69,7 @@ const openLink = (event) => {
 };
 
 const openDownloads = () => {
-    shell.openExternal('http://defineeditor.com/downloads');
+    shell.openExternal('https://github.com/tomhub/editor_revival/releases');
 };
 
 const About = () => {
@@ -130,11 +130,11 @@ const About = () => {
                                             WhatsApp
                                         </a>
                                         <br/>
-                                        <a onClick={openLink} href='http://defineeditor.com'>
+                                        <a onClick={openLink} href='https://defineeditor.com'>
                                             Website
                                         </a>
                                         <br/>
-                                        <a onClick={openLink} href='https://twitter.com/defineeditor'>
+                                        <a onClick={openLink} href='https://x.com/defineeditor'>
                                             Twitter
                                         </a>
                                         <br/>
@@ -182,8 +182,12 @@ const About = () => {
                                     <Typography variant='body1' sx={{
                                         marginBottom: "16px"
                                     }}>
+                                        <a onClick={openLink} href='https://github.com/tomhub/editor_revival'>
+                                            GitHub (this version)
+                                        </a>
+                                        <br/>
                                         <a onClick={openLink} href='https://github.com/defineEditor'>
-                                            GitHub
+                                            GitHub (original project)
                                         </a>
                                         <br/>
                                         <a onClick={openLink} href='https://trello.com/b/h3bjgZNk'>

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import TextField from '@mui/material/TextField';
@@ -207,15 +206,6 @@ class ConnectedCodeListStandardEditor extends React.Component {
         );
     }
 }
-
-ConnectedCodeListStandardEditor.propTypes = {
-    codeLists: PropTypes.object.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-    standards: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func
-};
 
 const CodeListStandardEditor = connect(mapStateToProps, null, null, { forwardRef: true })(ConnectedCodeListStandardEditor);
 export default withStyles(CodeListStandardEditor, styles);

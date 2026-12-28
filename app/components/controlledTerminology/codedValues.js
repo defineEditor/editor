@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect, useSelector, useDispatch } from 'react-redux';
 import { clipboard } from 'platform';
@@ -363,15 +362,6 @@ class ConnectedCodedValues extends React.Component {
         );
     }
 }
-
-ConnectedCodedValues.propTypes = {
-    classes: PropTypes.object.isRequired,
-    changeCtView: PropTypes.func.isRequired,
-    codeListSettings: PropTypes.object.isRequired,
-    codedValuesSettings: PropTypes.object.isRequired,
-    ctUiSettings: PropTypes.object,
-    stdCodeLists: PropTypes.object.isRequired,
-};
 
 const CodedValues = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodedValues);
 export default withStyles(CodedValues, styles);

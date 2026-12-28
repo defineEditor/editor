@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import store from 'store/index.js';
@@ -606,19 +605,6 @@ class ConnectedVariableTabUpdate extends React.Component {
         );
     }
 }
-
-ConnectedVariableTabUpdate.propTypes = {
-    classes: PropTypes.object.isRequired,
-    currentData: PropTypes.array.isRequired,
-    onClose: PropTypes.func.isRequired,
-    mdv: PropTypes.object.isRequired,
-    selectedItems: PropTypes.array,
-    itemGroupOid: PropTypes.string.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    lang: PropTypes.string.isRequired,
-    updateItemsBulk: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-};
 
 const VariableTabUpdate = connect(mapStateToProps, mapDispatchToProps)(ConnectedVariableTabUpdate);
 export default withStyles(VariableTabUpdate, styles);

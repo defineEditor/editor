@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
@@ -78,12 +77,6 @@ class ProgrammingNoteRaw extends React.Component {
         );
     }
 }
-
-ProgrammingNoteRaw.propTypes = {
-    classes: PropTypes.object.isRequired,
-    noteState: PropTypes.string,
-    onUpdate: PropTypes.func,
-};
 
 const ProgrammingNote = withStyles(ProgrammingNoteRaw, styles);
 export default ProgrammingNote;

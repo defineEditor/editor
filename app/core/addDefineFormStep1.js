@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { ipcRenderer, path } from 'platform';
 import Radio from '@mui/material/Radio';
@@ -211,16 +210,5 @@ class AddDefineFormStep1 extends React.Component {
         );
     }
 }
-
-AddDefineFormStep1.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defineCreationMethod: PropTypes.string.isRequired,
-    defineData: PropTypes.object,
-    removeTrailingSpaces: PropTypes.bool,
-    onNext: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    pathToLastFile: PropTypes.string,
-    updateMainUi: PropTypes.func.isRequired,
-};
 
 export default withStyles(AddDefineFormStep1, styles);

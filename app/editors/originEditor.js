@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import IconButton from '@mui/material/IconButton';
@@ -287,16 +286,6 @@ class ConnectedOriginEditor extends React.Component {
         );
     }
 }
-
-ConnectedOriginEditor.propTypes = {
-    origins: PropTypes.array.isRequired,
-    leafs: PropTypes.object.isRequired,
-    stdConstants: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    model: PropTypes.string.isRequired,
-    lang: PropTypes.string.isRequired,
-    onUpdate: PropTypes.func
-};
 
 const OriginEditor = connect(mapStateToProps)(ConnectedOriginEditor);
 export default withStyles(OriginEditor, styles);

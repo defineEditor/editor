@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Menu from '@mui/material/Menu';
@@ -399,24 +398,6 @@ class ConnectedItemMenu extends React.Component {
         );
     }
 }
-
-ConnectedItemMenu.propTypes = {
-    itemMenuParams: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    anchorEl: PropTypes.object,
-    onAddVariable: PropTypes.func.isRequired,
-    onClose: PropTypes.func.isRequired,
-    deleteVariables: PropTypes.func.isRequired,
-    addValueList: PropTypes.func.isRequired,
-    updateVlmItemRefOrder: PropTypes.func.isRequired,
-    insertVariable: PropTypes.func.isRequired,
-    insertValueLevel: PropTypes.func.isRequired,
-    updateCopyBuffer: PropTypes.func.isRequired,
-    addVariables: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    reviewMode: PropTypes.bool,
-    buffer: PropTypes.object,
-};
 
 const ItemMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemMenu);
 export default withStyles(ItemMenu, styles);

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import clone from 'utils/clone.js';
 import Menu from '@mui/material/Menu';
@@ -235,13 +234,6 @@ class ConnectedCodeListMenu extends React.Component {
         );
     }
 }
-
-ConnectedCodeListMenu.propTypes = {
-    codeListMenuParams: PropTypes.object.isRequired,
-    codeLists: PropTypes.object.isRequired,
-    codeListOrder: PropTypes.array.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const CodeListMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodeListMenu);
 export default CodeListMenu;

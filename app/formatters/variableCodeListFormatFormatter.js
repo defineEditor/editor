@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import Grid from '@mui/material/Grid';
 import VariableCodeListFormatter from 'formatters/variableCodeListFormatter.js';
 
@@ -36,10 +35,6 @@ const VariableCodeListFormatFormatter = (props) => {
             }
         </Grid>
     );
-};
-
-VariableCodeListFormatFormatter.propTypes = {
-    value: PropTypes.object,
 };
 
 export default VariableCodeListFormatFormatter;

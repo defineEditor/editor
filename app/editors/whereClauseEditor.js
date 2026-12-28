@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Typography from '@mui/material/Typography';
@@ -160,16 +159,6 @@ class ConnectedWhereClauseEditor extends React.Component {
         );
     }
 }
-
-ConnectedWhereClauseEditor.propTypes = {
-    itemGroup: PropTypes.object.isRequired,
-    label: PropTypes.string.isRequired,
-    whereClause: PropTypes.object,
-    mdv: PropTypes.object.isRequired,
-    fixedDataset: PropTypes.bool,
-    isRequired: PropTypes.bool,
-    onChange: PropTypes.func.isRequired,
-};
 
 const WhereClauseEditor = connect(mapStateToProps)(ConnectedWhereClauseEditor);
 export default withStyles(WhereClauseEditor, styles);

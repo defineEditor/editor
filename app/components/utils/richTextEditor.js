@@ -15,7 +15,6 @@
 // Editor of a note or a review comment. The value is HTML; onChange is only called for changes made
 // in the editor, and gives the initial value again when they have all been reverted
 import React, { useEffect, useRef, useState } from 'react';
-import PropTypes from 'prop-types';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { EditorState } from '@tiptap/pm/state';
 import { Fragment, Slice } from '@tiptap/pm/model';
@@ -123,13 +122,6 @@ const RichTextEditor = ({ value, onChange, readOnly, autoFocus }) => {
     }, [editor, readOnly, autoFocus]);
 
     return <EditorContent editor={editor} className='richText' />;
-};
-
-RichTextEditor.propTypes = {
-    value: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-    readOnly: PropTypes.bool,
-    autoFocus: PropTypes.bool,
 };
 
 export default RichTextEditor;

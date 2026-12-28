@@ -1,8 +1,8 @@
 // @ts-check
 // Content of a stored Controlled Terminology package. No platform access: also runs in a worker.
 import Jszip from 'jszip';
-import xml2js from 'xml2js';
 import parseStdCodeLists from '../parsers/parseStdCodeLists.js';
+import xmlToObject from '../utils/xmlToObject.js';
 
 export const zipCodeLists = async (stdCodeListOdm, info) => {
     let zip = new Jszip();
@@ -23,9 +23,7 @@ export const describeCodeLists = stdCodeListOdm => ({
 });
 
 export const convertCtXml = async (xml, info) => {
-    const parsedXml = await new Promise((resolve, reject) => {
-        xml2js.parseString(xml, (error, data) => error ? reject(error) : resolve(data));
-    });
+    const parsedXml = xmlToObject(xml);
     if (!parsedXml || !parsedXml.ODM || !parsedXml.ODM.Study) {
         throw new Error('This is not a controlled terminology file');
     }

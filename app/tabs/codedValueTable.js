@@ -17,7 +17,6 @@ import DataTable from 'components/table/dataTable.js';
 import { pageRows } from 'components/table/paging.js';
 import memoLast from 'utils/memoLast.js';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
 import { shortcutLabel } from 'platform';
 import clone from 'utils/clone.js';
 import deepEqual from 'utils/equal.js';
@@ -905,21 +904,6 @@ class ConnectedCodedValueTable extends React.Component {
     }
 }
 
-ConnectedCodedValueTable.propTypes = {
-    codeLists: PropTypes.object.isRequired,
-    itemGroups: PropTypes.object.isRequired,
-    itemDefs: PropTypes.object.isRequired,
-    codeListOid: PropTypes.string.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    lang: PropTypes.string.isRequired,
-    openModal: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-    tabNames: PropTypes.array,
-    stdCodeLists: PropTypes.object,
-    reviewMode: PropTypes.bool,
-    stripWhitespacesForCodeValues: PropTypes.bool,
-    allowNonExtCodeListExtension: PropTypes.bool,
-};
 ConnectedCodedValueTable.displayName = 'CodedValueTable';
 
 const CodedValueTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodedValueTable);

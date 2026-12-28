@@ -19,12 +19,9 @@ const pdfViewer = () => {
     return { name: 'pdf-viewer', configureServer: copy, closeBundle: copy };
 };
 
-// xml2js and its parser are written for Node
-const node = `${appDir}/platform/node`;
+// sax can also be a Node stream
 const nodeAliases = [
-    { find: /^events$/, replacement: `${node}/events.js` },
-    { find: /^timers$/, replacement: `${node}/timers.js` },
-    { find: /^(stream|string_decoder)$/, replacement: `${node}/none.js` },
+    { find: /^(stream|string_decoder)$/, replacement: `${appDir}/platform/node/none.js` },
 ];
 
 export default defineConfig({

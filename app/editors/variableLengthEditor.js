@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Switch from '@mui/material/Switch';
@@ -215,15 +214,6 @@ class ConnectedVariableLengthEditor extends React.Component {
         );
     }
 }
-
-ConnectedVariableLengthEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-    lengthForAllDataTypes: PropTypes.bool.isRequired,
-    allowSigDigitsForNonFloat: PropTypes.bool,
-    actualData: PropTypes.object,
-};
 
 const VariableLengthEditor = connect(mapStateToProps, null, null, { forwardRef: true })(ConnectedVariableLengthEditor);
 export default withStyles(VariableLengthEditor, styles);

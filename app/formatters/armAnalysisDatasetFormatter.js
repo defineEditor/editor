@@ -12,7 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
 import { withStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
@@ -81,11 +80,5 @@ class ArmAnalysisDatasetFormatter extends React.Component {
         );
     }
 }
-
-ArmAnalysisDatasetFormatter.propTypes = {
-    classes: PropTypes.object,
-    dsData: PropTypes.object.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-};
 
 export default withStyles(ArmAnalysisDatasetFormatter, styles);

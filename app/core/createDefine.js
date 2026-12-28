@@ -19,7 +19,7 @@ import getAutomaticMethodName from './../utils/getAutomaticMethodName.js';
 import { createTranslatedText, createDocumentRef, removeBlankAttributes } from './createUtils.js';
 
 function splitAttributes (match) {
-    let tab = match.substr(0, match.indexOf('<'));
+    let tab = match.slice(0, match.indexOf('<'));
     // In Windows tab includes line feed, so remove it
     tab = tab.replace(/[^ ]/g, '');
     return match.replace(/\s(\S+=".*?")/g, os.EOL + tab + '  $1');

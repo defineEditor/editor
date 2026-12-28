@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React, { useMemo } from 'react';
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
@@ -76,12 +75,6 @@ const DefineOverview = () => {
             </Box>
         </Paper>
     );
-};
-
-Meter.propTypes = {
-    label: PropTypes.string.isRequired,
-    none: PropTypes.string.isRequired,
-    value: PropTypes.shape({ done: PropTypes.number.isRequired, total: PropTypes.number.isRequired }).isRequired,
 };
 
 export default DefineOverview;

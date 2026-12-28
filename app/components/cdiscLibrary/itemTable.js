@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Button from '@mui/material/Button';
@@ -589,21 +588,6 @@ class ConnectedItemTable extends React.Component {
         );
     }
 }
-
-ConnectedItemTable.propTypes = {
-    items: PropTypes.array.isRequired,
-    itemGroup: PropTypes.object.isRequired,
-    product: PropTypes.object.isRequired,
-    searchString: PropTypes.string.isRequired,
-    title: PropTypes.object.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-    setHeader: PropTypes.func.isRequired,
-    variableSet: PropTypes.string,
-    mdv: PropTypes.object,
-    stdCodeLists: PropTypes.object,
-    onClose: PropTypes.func,
-    position: PropTypes.number,
-};
 
 const ItemTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedItemTable);
 export default ItemTable;

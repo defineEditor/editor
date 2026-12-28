@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
@@ -166,14 +165,6 @@ const CodedValueSelector = (props) => {
             </DialogContent>
         </Dialog>
     );
-};
-
-CodedValueSelector.propTypes = {
-    classes: PropTypes.object.isRequired,
-    sourceCodeList: PropTypes.object.isRequired,
-    codeList: PropTypes.object.isRequired,
-    orderNumber: PropTypes.number,
-    onClose: PropTypes.func.isRequired
 };
 
 export default CodedValueSelector;

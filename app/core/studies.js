@@ -14,7 +14,6 @@
 
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import ListSubheader from '@mui/material/ListSubheader';
 import IconButton from '@mui/material/IconButton';
@@ -80,13 +79,6 @@ const getStudies = (props) => {
             </Grow>
         );
     });
-};
-
-getStudies.propTypes = {
-    studies: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    currentDefineId: PropTypes.string,
-    currentStudyId: PropTypes.string,
 };
 
 const Studies = (props) => {

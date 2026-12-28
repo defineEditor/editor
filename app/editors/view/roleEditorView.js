@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import SimpleSelectEditor from 'editors/simpleSelectEditor.js';
@@ -59,14 +58,5 @@ class RoleEditorView extends React.Component {
         );
     }
 }
-
-RoleEditorView.propTypes = {
-    classes: PropTypes.object.isRequired,
-    role: PropTypes.string.isRequired,
-    roleCodeListOid: PropTypes.string.isRequired,
-    variableRoles: PropTypes.array.isRequired,
-    codeListList: PropTypes.object.isRequired,
-    onChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(RoleEditorView, styles);

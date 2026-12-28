@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { ipcRenderer } from 'platform';
@@ -645,19 +644,6 @@ class ConnectedPackages extends React.Component {
         );
     }
 }
-
-ConnectedPackages.propTypes = {
-    classes: PropTypes.object.isRequired,
-    updateControlledTerminology: PropTypes.func.isRequired,
-    addControlledTerminology: PropTypes.func.isRequired,
-    deleteControlledTerminology: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-    deleteStdCodeLists: PropTypes.func.isRequired,
-    controlledTerminology: PropTypes.object.isRequired,
-    ctUiSettings: PropTypes.object,
-    useCdiscLibraryForCt: PropTypes.bool.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-};
 
 const Packages = connect(mapStateToProps, mapDispatchToProps)(ConnectedPackages);
 export default withStyles(Packages, styles);

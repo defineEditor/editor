@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import FormControl from '@mui/material/FormControl';
 import FormGroup from '@mui/material/FormGroup';
@@ -143,11 +142,6 @@ const CdiscLibraryVarAddOptions = (props) => {
             </Dialog>
         </React.Fragment>
     );
-};
-
-CdiscLibraryVarAddOptions.propTypes = {
-    options: PropTypes.object.isRequired,
-    toggleOption: PropTypes.func.isRequired,
 };
 
 export default CdiscLibraryVarAddOptions;

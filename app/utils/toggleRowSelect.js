@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import { toggleRowSelect } from 'actions/index.js';
@@ -77,13 +76,6 @@ class ToggleRowSelectConnected extends React.Component {
         );
     }
 }
-
-ToggleRowSelectConnected.propTypes = {
-    tabs: PropTypes.object.isRequired,
-    oid: PropTypes.string.isRequired,
-    cleanSelection: PropTypes.func.isRequired,
-    disabled: PropTypes.bool,
-};
 
 const ToggleRowSelect = connect(mapStateToProps, mapDispatchToProps)(ToggleRowSelectConnected);
 export default withStyles(ToggleRowSelect, styles);

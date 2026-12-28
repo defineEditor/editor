@@ -15,7 +15,6 @@
 // The look of the application: a calm, dense tool for reviewing metadata. Colours are CSS variables
 // (--mui-palette-*) with a light and a dark scheme; styles must take them from theme.vars.
 import React, { useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import { TssCacheProvider } from 'tss-react';
@@ -508,10 +507,6 @@ const ColorMode = ({ mode }) => {
     return null;
 };
 
-ColorMode.propTypes = {
-    mode: PropTypes.oneOf(['system', 'light', 'dark']).isRequired,
-};
-
 // The styles are inserted after the style sheets, MUI's own ones before those of the components,
 // so that the latter take precedence
 let caches;
@@ -557,12 +552,6 @@ const AppTheme = ({ appearance = 'system', disableAnimations, children }) => {
             </TssCacheProvider>
         </CacheProvider>
     );
-};
-
-AppTheme.propTypes = {
-    appearance: PropTypes.oneOf(['system', 'light', 'dark']),
-    disableAnimations: PropTypes.bool,
-    children: PropTypes.node,
 };
 
 export default AppTheme;

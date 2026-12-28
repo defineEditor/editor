@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import deepEqual from 'utils/equal.js';
@@ -517,12 +516,6 @@ class ConnectedAnalysisResultEditor extends React.Component {
         );
     }
 }
-
-ConnectedAnalysisResultEditor.propTypes = {
-    analysisResultOid: PropTypes.string.isRequired,
-    classes: PropTypes.object.isRequired,
-    onUpdateFinished: PropTypes.func.isRequired,
-};
 
 const AnalysisResultEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultEditor);
 export default withStyles(AnalysisResultEditor, styles);

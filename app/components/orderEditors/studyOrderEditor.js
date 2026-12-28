@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { updateStudyOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -48,11 +47,6 @@ class StudyOrderEditorConnected extends React.Component {
         );
     }
 }
-
-StudyOrderEditorConnected.propTypes = {
-    studies: PropTypes.object.isRequired,
-    iconClass: PropTypes.string,
-};
 
 const StudyOrderEditor = connect(mapStateToProps, mapDispatchToProps)(StudyOrderEditorConnected);
 export default StudyOrderEditor;

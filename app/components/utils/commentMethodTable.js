@@ -14,7 +14,6 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Table from '@mui/material/Table';
 import Dialog from '@mui/material/Dialog';
@@ -346,16 +345,6 @@ class ConnectedCommentMethodTable extends React.Component {
         );
     }
 }
-
-ConnectedCommentMethodTable.propTypes = {
-    type: PropTypes.string.isRequired,
-    leafs: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    onClose: PropTypes.func.isRequired,
-    onSelect: PropTypes.func,
-    onCopy: PropTypes.func,
-    listOnly: PropTypes.bool,
-};
 
 const CommentMethodTable = connect(mapStateToProps)(ConnectedCommentMethodTable);
 export default withStyles(CommentMethodTable, styles);

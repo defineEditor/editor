@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import TextField from '@mui/material/TextField';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
@@ -97,11 +96,5 @@ class codeListFormatNameEditor extends React.Component {
         );
     }
 }
-
-codeListFormatNameEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.string,
-    onUpdate: PropTypes.func.isRequired,
-};
 
 export default withStyles(codeListFormatNameEditor, styles);

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { shortcutLabel } from 'platform';
 import { withStyles } from 'tss-react/mui';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -160,10 +159,5 @@ class KeyboardShortcuts extends React.Component {
         );
     }
 }
-
-KeyboardShortcuts.propTypes = {
-    classes: PropTypes.object.isRequired,
-    onToggleShortcuts: PropTypes.func.isRequired,
-};
 
 export default withStyles(KeyboardShortcuts, styles);

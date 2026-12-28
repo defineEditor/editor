@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import deepEqual from 'utils/equal.js';
 import classNames from 'utils/classNames.js';
@@ -160,16 +159,6 @@ class ConnectedDescriptionEditor extends React.Component {
     }
 }
 
-ConnectedDescriptionEditor.propTypes = {
-    defaultValue: PropTypes.object,
-    type: PropTypes.string.isRequired,
-    lang: PropTypes.string,
-    updateItemGroupComment: PropTypes.func.isRequired,
-    addItemGroupComment: PropTypes.func.isRequired,
-    deleteItemGroupComment: PropTypes.func.isRequired,
-    replaceItemGroupComment: PropTypes.func.isRequired,
-    updateItemGroup: PropTypes.func.isRequired,
-};
 ConnectedDescriptionEditor.displayName = 'descriptionEditor';
 
 const DescriptionEditor = connect(mapStateToProps, mapDispatchToProps, null, { forwardRef: true })(ConnectedDescriptionEditor);

@@ -13,7 +13,6 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Card from '@mui/material/Card';
@@ -385,7 +384,7 @@ class ConnectedStudyTile extends React.Component {
                         )}
                         <Typography color="textSecondary" component="p" className={classes.lastChanged}>
                             Last changed:{' '}
-                            {lastChanged.substr(0, 16).replace('T', ' ')}
+                            {lastChanged.slice(0, 16).replace('T', ' ')}
                         </Typography>
                         <Typography component="p" className={classes.summary}>{this.getSummary()}</Typography>
                         <Button
@@ -423,17 +422,6 @@ class ConnectedStudyTile extends React.Component {
         );
     }
 }
-
-ConnectedStudyTile.propTypes = {
-    classes: PropTypes.object.isRequired,
-    study: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    updateStudy: PropTypes.func.isRequired,
-    currentDefineId: PropTypes.string,
-    currentStudyId: PropTypes.string,
-    isCurrentDefineSaved: PropTypes.bool.isRequired,
-    openModal: PropTypes.func.isRequired,
-};
 
 const StudyTile = connect(undefined, mapDispatchToProps)(ConnectedStudyTile);
 export default withStyles(StudyTile, styles);

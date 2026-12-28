@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import DataTable from 'components/table/dataTable.js';
@@ -387,15 +386,6 @@ class ConnectedResultDisplayTable extends React.Component {
     }
 }
 
-ConnectedResultDisplayTable.propTypes = {
-    analysisResultDisplays: PropTypes.object.isRequired,
-    leafs: PropTypes.object.isRequired,
-    stdConstants: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-};
 ConnectedResultDisplayTable.displayName = 'ResultDisplayTable';
 
 const ResultDisplayTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedResultDisplayTable);

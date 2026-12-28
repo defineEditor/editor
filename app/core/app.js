@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ipcRenderer, appInfo, report } from 'platform';
 import { forgetProducts } from 'library/cache.js';
@@ -328,30 +327,6 @@ class ConnectedApp extends Component {
         );
     }
 }
-
-ConnectedApp.propTypes = {
-    currentPage: PropTypes.string.isRequired,
-    pathToDefine: PropTypes.string,
-    currentStudyId: PropTypes.string.isRequired,
-    currentDefineId: PropTypes.string.isRequired,
-    showInitialMessage: PropTypes.bool.isRequired,
-    disableFindToggle: PropTypes.bool.isRequired,
-    disableAnimations: PropTypes.bool.isRequired,
-    appearance: PropTypes.string.isRequired,
-    cdiscLibrarySettings: PropTypes.object,
-    backup: PropTypes.object,
-    lastBackupDate: PropTypes.string,
-    bugModalOpened: PropTypes.bool,
-    openModal: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-    updateSearchInfo: PropTypes.func.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    updateMainUi: PropTypes.func,
-    saveCdiscLibraryInfo: PropTypes.func,
-    cdiscLibraryInfo: PropTypes.object,
-    odm: PropTypes.object,
-    windowType: PropTypes.string,
-};
 
 const App = connect(mapStateToProps, mapDispatchToProps)(ConnectedApp);
 export default App;

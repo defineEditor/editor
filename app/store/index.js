@@ -15,7 +15,7 @@
 import { createStore } from 'redux';
 import rootReducer from 'reducers/rootReducer';
 import loadState from 'utils/loadState.js';
-import undoable from 'redux-undo';
+import undoable from 'store/undoable.js';
 import trackSaved from 'store/trackSaved.js';
 
 const filterActions = (action, currentState, previousHistory) => {

@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import deepEqual from 'utils/equal.js';
 import clone from 'utils/clone.js';
 import Grid from '@mui/material/Grid';
@@ -110,12 +109,6 @@ class ConnectedArmDescriptionEditor extends React.Component {
         );
     }
 }
-
-ConnectedArmDescriptionEditor.propTypes = {
-    description: PropTypes.object.isRequired,
-    row: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func,
-};
 
 const ArmDescriptionEditor = connect(undefined, mapDispatchToProps)(ConnectedArmDescriptionEditor);
 export default ArmDescriptionEditor;

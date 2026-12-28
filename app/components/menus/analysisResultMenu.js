@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -162,14 +161,6 @@ class ConnectedAnalysisResultMenu extends React.Component {
         );
     }
 }
-
-ConnectedAnalysisResultMenu.propTypes = {
-    analysisResultMenuParams: PropTypes.object.isRequired,
-    analysisResultDisplays: PropTypes.object.isRequired,
-    updateCopyBuffer: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const AnalysisResultMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultMenu);
 export default AnalysisResultMenu;

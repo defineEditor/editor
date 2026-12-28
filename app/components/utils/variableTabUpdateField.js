@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
@@ -229,14 +228,5 @@ class VariableTabUpdateField extends React.Component {
         );
     }
 }
-
-VariableTabUpdateField.propTypes = {
-    classes: PropTypes.object.isRequired,
-    onChange: PropTypes.func.isRequired,
-    attrList: PropTypes.array.isRequired,
-    updateAttrs: PropTypes.object.isRequired,
-    field: PropTypes.object.isRequired,
-    values: PropTypes.object.isRequired,
-};
 
 export default withStyles(VariableTabUpdateField, styles);

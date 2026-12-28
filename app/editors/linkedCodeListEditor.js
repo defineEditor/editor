@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
 import {
@@ -151,13 +150,6 @@ class ConnectedLinkedCodeListEditor extends React.Component {
         );
     }
 }
-
-ConnectedLinkedCodeListEditor.propTypes = {
-    codeLists: PropTypes.object.isRequired,
-    defaultValue: PropTypes.string.isRequired,
-    row: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func
-};
 
 const LinkedCodeListEditor = connect(mapStateToProps, mapDispatchToProps, null, { forwardRef: true })(ConnectedLinkedCodeListEditor);
 export default LinkedCodeListEditor;

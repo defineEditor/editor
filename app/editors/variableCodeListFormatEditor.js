@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
@@ -192,12 +191,5 @@ class VariableCodeListFormatEditor extends React.Component {
         );
     }
 }
-
-VariableCodeListFormatEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    codeLists: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-};
 
 export default withStyles(VariableCodeListFormatEditor, styles);

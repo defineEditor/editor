@@ -12,10 +12,10 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import { ActionTypes } from 'redux-undo';
+import { ActionTypes } from 'store/undoable.js';
 import { APP_SAVE, UI_CHANGEPAGE } from 'constants/action-types.js';
 
-const { UNDO, REDO, JUMP, JUMP_TO_PAST, JUMP_TO_FUTURE, CLEAR_HISTORY } = ActionTypes;
+const { UNDO, REDO, JUMP, CLEAR_HISTORY } = ActionTypes;
 
 // Wraps the reducer of the history. Whether the current Define-XML is saved is part of the state which undo
 // and redo restore, but the file does not change with them. So the saved document is kept beside the history,
@@ -40,7 +40,7 @@ const trackSaved = reducer => (state, action) => {
         // It may have been changed while the file was being written
         savedOdm = action.updateObj.odm;
         mark({ isCurrentDefineSaved: odm === savedOdm });
-    } else if ([UNDO, REDO, JUMP, JUMP_TO_PAST, JUMP_TO_FUTURE].includes(action.type) && next !== state) {
+    } else if ([UNDO, REDO, JUMP].includes(action.type) && next !== state) {
         mark({
             isCurrentDefineSaved: odm === savedOdm,
             lastSaveHistoryIndex: state.present.ui.main.lastSaveHistoryIndex,

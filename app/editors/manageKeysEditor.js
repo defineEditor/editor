@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import Grid from '@mui/material/Grid';
 import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
@@ -150,11 +149,5 @@ class manageKeysEditor extends React.Component {
         );
     }
 }
-
-manageKeysEditor.propTypes = {
-    allVariables: PropTypes.array.isRequired,
-    keyVariables: PropTypes.array.isRequired,
-    handleChange: PropTypes.func.isRequired,
-};
 
 export default withStyles(manageKeysEditor, styles);

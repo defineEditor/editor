@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { makeStyles } from 'tss-react/mui';
 import { useDispatch } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -78,12 +77,6 @@ const ModalGeneral = (props) => {
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalGeneral.propTypes = {
-    title: PropTypes.string.isRequired,
-    message: PropTypes.string.isRequired,
-    type: PropTypes.string.isRequired,
 };
 
 export default ModalGeneral;

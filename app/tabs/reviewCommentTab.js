@@ -12,7 +12,6 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
 import { ipcRenderer, shortcutLabel } from 'platform';
@@ -573,21 +572,6 @@ class ConnectedReviewCommentTab extends React.Component {
     }
 }
 
-ConnectedReviewCommentTab.propTypes = {
-    defineVersion: PropTypes.string.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    odm: PropTypes.object.isRequired,
-    author: PropTypes.string.isRequired,
-    openModal: PropTypes.func.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    changeTab: PropTypes.func.isRequired,
-    toggleResolveComment: PropTypes.func.isRequired,
-    toggleReviewCommentPanels: PropTypes.func.isRequired,
-    toggleReviewCommentShowResolved: PropTypes.func.isRequired,
-    windowType: PropTypes.string,
-    removeHtmlTagsInCommentsExport: PropTypes.bool,
-};
 ConnectedReviewCommentTab.displayName = 'ReviewCommentTab';
 
 const ReviewCommentTab = connect(mapStateToProps, mapDispatchToProps)(ConnectedReviewCommentTab);

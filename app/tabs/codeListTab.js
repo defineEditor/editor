@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { withStyles } from 'tss-react/mui';
 import { shell, shortcutLabel } from 'platform';
@@ -740,23 +739,6 @@ class ConnectedCodeListTable extends React.Component {
     }
 }
 
-ConnectedCodeListTable.propTypes = {
-    codeLists: PropTypes.object.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-    stdConstants: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    reviewMode: PropTypes.bool,
-    updateMainUi: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    changeTablePageDetails: PropTypes.func.isRequired,
-    reviewComments: PropTypes.object.isRequired,
-    rowsPerPage: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.number
-    ]),
-};
 ConnectedCodeListTable.displayName = 'codeListTable';
 
 const CodeListTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedCodeListTable);

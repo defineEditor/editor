@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
 import Dialog from '@mui/material/Dialog';
@@ -115,15 +114,6 @@ class ConnectedModalConfirmChange extends React.Component {
         );
     }
 }
-
-ConnectedModalConfirmChange.propTypes = {
-    classes: PropTypes.object.isRequired,
-    changeTab: PropTypes.func.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    changeType: PropTypes.string.isRequired,
-    type: PropTypes.string.isRequired,
-};
 
 const ModalConfirmChange = connect(undefined, mapDispatchToProps)(ConnectedModalConfirmChange);
 export default withStyles(ModalConfirmChange, styles);
