@@ -1,15 +1,14 @@
 # Dependency install scripts that are deliberately not run
 ignoredBuiltDependencies:
-  - core-js
   # would install the git hooks by itself: run "pnpm hooks:install" instead
   - lefthook
 peerDependencyRules:
   allowedVersions:
     # run on ESLint 10 through @eslint/compat (eslint.config.mjs)
     eslint-plugin-react>eslint: '10'
-    # React 18: they declare older versions, but work with it outside of Strict Mode
-    react-s-alert>react: '18'
-    react-s-alert>react-dom: '18'
 patchedDependencies:
   # SAS missing values are not 0, and the blanks which fill up a file are not observations
   xport-js@0.1.4: patches/xport-js@0.1.4.patch
+overrides:
+  # not used: vite.config.mjs replaces it with app/platform/requestShim.js
+  cla-wrapper>request: '-'
