@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,20 +13,14 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
 import Jszip from 'jszip';
-import path from 'path';
-import { app, dialog } from 'electron';
-import { promisify } from 'util';
-
-const readFile = promisify(fs.readFile);
+import { appInfo, dialog, fs } from 'platform';
+import definePath from './definePath.js';
+import { writeGrantedFile } from './grantedFiles.js';
 
 async function getDefineObject (defineId) {
-    let pathToDefines = path.join(app.getPath('userData'), 'defines');
-    let file = path.join(pathToDefines, defineId + '.nogz');
-
     let zip = new Jszip();
-    let data = await readFile(file);
+    let data = await fs.readFile(definePath(defineId));
 
     let result = {};
 
@@ -33,14 +28,14 @@ async function getDefineObject (defineId) {
     let files = Object.keys(zip.files);
 
     await Promise.all(files.map(async (file) => {
-        let contents = await zip.file(file).async('string');
+        let contents = await /** @type {import('jszip').JSZipObject} */ (zip.file(file)).async('string');
         result[file.replace(/\.json$/, '')] = JSON.parse(contents);
     }));
 
     return result;
 }
 
-const saveStudyToFile = (mainWindow, data, saveDialogResult) => {
+const saveStudyToFile = async (data, saveDialogResult) => {
     const { filePath, canceled } = saveDialogResult;
     if (!canceled && filePath !== undefined) {
         let zip = new Jszip();
@@ -49,17 +44,13 @@ const saveStudyToFile = (mainWindow, data, saveDialogResult) => {
         // Write technical information
         let info = {
             datetime: new Date().toISOString(),
-            appVersion: app.getVersion(),
+            appVersion: appInfo.version,
         };
         zip.file('info.json', JSON.stringify(info));
-        zip
-            .generateNodeStream({
-                type: 'nodebuffer',
-                streamFiles: true,
-                compression: 'DEFLATE'
-            })
-            .pipe(fs.createWriteStream(filePath));
+        const content = await zip.generateAsync({ type: 'uint8array', streamFiles: true, compression: 'DEFLATE' });
+        return (await writeGrantedFile(filePath, content, { title: 'Export Study' })) !== undefined;
     }
+    return false;
 };
 
 const exportStudy = async (mainWindow, exportObject) => {
@@ -68,23 +59,23 @@ const exportStudy = async (mainWindow, exportObject) => {
             exportObject.defines[defineId].data = await getDefineObject(defineId);
         }));
     } catch (err) {
-        dialog.showMessageBox(
-            mainWindow,
-            {
-                type: 'error',
-                title: 'Error reading data',
-                message: `Failed reading files.\n${err}`,
-            });
+        // An incomplete study is not exported
+        await dialog.showMessageBox({
+            type: 'error',
+            title: 'Error reading data',
+            message: `Failed reading files.\n${err.message || err}`,
+        });
+        return;
     }
 
-    let result = await dialog.showSaveDialog(
-        mainWindow,
-        {
-            title: 'Export Study',
-            filters: [{ name: 'STGZ files', extensions: ['stgz'] }],
-        }
-    );
-    saveStudyToFile(mainWindow, exportObject, result);
+    let result = await dialog.showSaveDialog({
+        title: 'Export Study',
+        filters: [{ name: 'STGZ files', extensions: ['stgz'] }],
+        defaultPath: 'study.stgz',
+    });
+    if (await saveStudyToFile(exportObject, result)) {
+        mainWindow.send('snackbar', { type: 'success', message: 'The study was exported' });
+    }
 };
 
-module.exports = exportStudy;
+export default exportStudy;

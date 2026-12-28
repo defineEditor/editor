@@ -13,19 +13,18 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import Button from '@material-ui/core/Button';
-import ButtonGroup from '@material-ui/core/ButtonGroup';
-import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
-import ClickAwayListener from '@material-ui/core/ClickAwayListener';
-import Grow from '@material-ui/core/Grow';
-import Paper from '@material-ui/core/Paper';
-import Popper from '@material-ui/core/Popper';
-import MenuItem from '@material-ui/core/MenuItem';
-import MenuList from '@material-ui/core/MenuList';
+import { makeStyles } from 'tss-react/mui';
+import Button from '@mui/material/Button';
+import ButtonGroup from '@mui/material/ButtonGroup';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import ClickAwayListener from '@mui/material/ClickAwayListener';
+import Grow from '@mui/material/Grow';
+import Paper from '@mui/material/Paper';
+import Popper from '@mui/material/Popper';
+import MenuItem from '@mui/material/MenuItem';
+import MenuList from '@mui/material/MenuList';
 
-const getButtonStyles = makeStyles(theme => ({
+const getButtonStyles = makeStyles()(theme => ({
     popper: {
         zIndex: 1100,
     },
@@ -55,7 +54,7 @@ const dataTypes = {
 };
 
 const CdiscLibraryDataTypeButton = (props) => {
-    const classes = getButtonStyles();
+    const { classes } = getButtonStyles();
     const { setDataType, row, simpleDatatype } = props;
     const [open, setOpen] = React.useState(false);
     const anchorRef = React.useRef(null);
@@ -99,15 +98,15 @@ const CdiscLibraryDataTypeButton = (props) => {
     return (
         <React.Fragment>
             <ButtonGroup variant='contained' color='default' ref={anchorRef}>
-                <Button onClick={handleClick} color='default' className={simpleDatatype === 'Num' ? classes.numButton : classes.dateButton}>{dataType}</Button>
                 <Button
-                    color='default'
+                    onClick={handleClick}
+                    className={simpleDatatype === 'Num' ? classes.numButton : classes.dateButton}>{dataType}</Button>
+                <Button
                     size='small'
                     aria-controls={open ? 'split-button-menu' : undefined}
                     aria-expanded={open ? 'true' : undefined}
                     aria-haspopup='menu'
-                    onClick={handleToggle}
-                >
+                    onClick={handleToggle}>
                     <ArrowDropDownIcon />
                 </Button>
             </ButtonGroup>
@@ -139,11 +138,6 @@ const CdiscLibraryDataTypeButton = (props) => {
             </Popper>
         </React.Fragment>
     );
-};
-
-CdiscLibraryDataTypeButton.propTypes = {
-    simpleDatatype: PropTypes.string,
-    row: PropTypes.object.isRequired,
 };
 
 export default CdiscLibraryDataTypeButton;

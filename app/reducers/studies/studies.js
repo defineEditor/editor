@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     STUDY_ADD,
     STUDY_DEL,
@@ -24,6 +26,10 @@ import {
 } from 'constants/action-types';
 import { studies as initialState } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
+/** @type {Update<State>} */
 const addStudy = (state, action) => {
     return {
         byId: {
@@ -34,6 +40,7 @@ const addStudy = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const deleteStudy = (state, action) => {
     if (state.byId.hasOwnProperty(action.deleteObj.studyId)) {
         let newState = {
@@ -53,6 +60,7 @@ const deleteStudy = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateStudy = (state, action) => {
     if (state.byId.hasOwnProperty(action.updateObj.studyId)) {
         let newState = { ...state };
@@ -69,6 +77,7 @@ const updateStudy = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addDefine = (state, action) => {
     if (state.byId.hasOwnProperty(action.updateObj.studyId)) {
         let study = state.byId[action.updateObj.studyId];
@@ -91,6 +100,7 @@ const addDefine = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteDefine = (state, action) => {
     if (state.byId.hasOwnProperty(action.deleteObj.studyId)) {
         let study = state.byId[action.deleteObj.studyId];
@@ -107,10 +117,12 @@ const deleteDefine = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateStudyOrder = (state, action) => {
     return { ...state, allIds: action.updateObj.studyOrder };
 };
 
+/** @type {Update<State>} */
 const importStudy = (state, action) => {
     return {
         ...state,
@@ -118,6 +130,7 @@ const importStudy = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const updateDefineOrder = (state, action) => {
     if (state.byId.hasOwnProperty(action.updateObj.studyId)) {
         let study = state.byId[action.updateObj.studyId];
@@ -135,6 +148,7 @@ const updateDefineOrder = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const studies = (state = initialState, action) => {
     switch (action.type) {
         case STUDY_ADD:

@@ -14,17 +14,13 @@
 
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
-import { useTheme, makeStyles } from '@material-ui/core/styles';
-import GridList from '@material-ui/core/GridList';
-import GridListTile from '@material-ui/core/GridListTile';
-import ListSubheader from '@material-ui/core/ListSubheader';
-import useMediaQuery from '@material-ui/core/useMediaQuery';
-import IconButton from '@material-ui/core/IconButton';
-import Grow from '@material-ui/core/Grow';
-import Tooltip from '@material-ui/core/Tooltip';
-import AddIcon from '@material-ui/icons/Add';
-import SearchIcon from '@material-ui/icons/Search';
+import { makeStyles } from 'tss-react/mui';
+import ListSubheader from '@mui/material/ListSubheader';
+import IconButton from '@mui/material/IconButton';
+import Grow from '@mui/material/Grow';
+import Tooltip from '@mui/material/Tooltip';
+import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import NavigationBar from 'core/navigationBar.js';
 import StudyTile from 'components/utils/studyTile.js';
 import StudyOrderEditor from 'components/orderEditors/studyOrderEditor.js';
@@ -32,22 +28,34 @@ import { Study } from 'core/mainStructure.js';
 import AddDefineForm from 'core/addDefineForm.js';
 import getOid from 'utils/getOid.js';
 import { addStudy, openModal } from 'actions/index.js';
+import { noStudies } from 'constants/cheekyTexts.js';
+import { useCheeky } from 'utils/useCheeky.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     root: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        justifyContent: 'flex-start',
-        alignItems: 'flex-start',
-        backgroundColor: theme.palette.grey[50],
-        minHeight: 'calc(100vh -  ' + (theme.spacing(7)).toString() + 'px)',
+        backgroundColor: theme.vars.palette.background.default,
+        minHeight: `calc(100vh - ${theme.spacing(7)})`,
         marginTop: theme.spacing(7)
     },
     iconButton: {
         marginLeft: theme.spacing(1),
     },
-    gridList: {
+    grid: {
         width: '100%',
+        boxSizing: 'border-box',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))',
+        gap: theme.spacing(2),
+        padding: theme.spacing(0, 3, 3),
+        margin: 0,
+        listStyle: 'none',
+        '& > li': {
+            display: 'grid',
+        },
+    },
+    subheader: {
+        gridColumn: '1 / -1',
+        textAlign: 'center',
     },
     fabIcon: {
         transform: 'translate(0, -5%)',
@@ -55,33 +63,13 @@ const getStyles = makeStyles(theme => ({
     },
 }));
 
-const widthCols = {
-    xs: 2,
-    sm: 3,
-    md: 4,
-    lg: 5,
-    xl: 7
-};
-
-const useWidth = () => {
-    const theme = useTheme();
-    const keys = [...theme.breakpoints.keys].reverse();
-    return (
-        keys.reduce((output, key) => {
-            // eslint-disable-next-line react-hooks/rules-of-hooks
-            const matches = useMediaQuery(theme.breakpoints.up(key));
-            return !output && matches ? key : output;
-        }, null) || 'xs'
-    );
-};
-
 const getStudies = (props) => {
     let studies = props.studies.byId;
     return props.studies.allIds.map((studyId, index) => {
         let study = studies[studyId];
         return (
             <Grow in={true} timeout={ Math.min(100 * index, 1000) } key={index} style={{ transformOrigin: '0 0 0' }}>
-                <GridListTile key={study.id}>
+                <li key={study.id}>
                     <StudyTile
                         study={study}
                         defines={props.defines}
@@ -89,17 +77,10 @@ const getStudies = (props) => {
                         currentStudyId={props.currentStudyId}
                         isCurrentDefineSaved={props.isCurrentDefineSaved}
                     />
-                </GridListTile>
+                </li>
             </Grow>
         );
     });
-};
-
-getStudies.propTypes = {
-    studies: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    currentDefineId: PropTypes.string,
-    currentStudyId: PropTypes.string,
 };
 
 const Studies = (props) => {
@@ -107,7 +88,7 @@ const Studies = (props) => {
     const studies = useSelector(state => state.present.studies);
     const defines = useSelector(state => state.present.defines);
     const { currentDefineId, currentStudyId, isCurrentDefineSaved } = useSelector(state => state.present.ui.main);
-    const classes = getStyles();
+    const { classes } = getStyles();
 
     // It is expected to rerender, because studies will change after this action is triggered
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,18 +117,16 @@ const Studies = (props) => {
         };
     }, [onAddStudy]);
 
-    const width = useWidth();
+    const cheeky = useCheeky();
     let studyNum = Object.keys(studies.byId).length;
     let subHeaderText;
     if (studyNum === 0) {
-        subHeaderText = 'No Studies';
+        subHeaderText = cheeky ? noStudies : 'No Studies';
     } else if (studyNum === 1) {
         subHeaderText = '1 Study';
     } else {
         subHeaderText = studyNum.toString() + ' Studies';
     }
-
-    let cols = widthCols[width];
 
     return (
         <React.Fragment>
@@ -157,8 +136,7 @@ const Studies = (props) => {
                         color='default'
                         edge='end'
                         onClick={onAddStudy}
-                        className={classes.iconButton}
-                    >
+                        className={classes.iconButton}>
                         <AddIcon/>
                     </IconButton>
                 </Tooltip>
@@ -167,29 +145,19 @@ const Studies = (props) => {
                         color='default'
                         edge='end'
                         onClick={onSearch}
-                        className={classes.iconButton}
-                    >
+                        className={classes.iconButton}>
                         <SearchIcon/>
                     </IconButton>
                 </Tooltip>
                 <StudyOrderEditor iconClass={classes.iconButton}/>
             </NavigationBar>
             <div className={classes.root}>
-                <GridList
-                    cellHeight={214}
-                    className={classes.gridList}
-                    cols={cols}
-                    spacing={4}
-                >
-                    <GridListTile
-                        key="subheader"
-                        style={{ height: '60px', textAlign: 'center' }}
-                        cols={cols}
-                    >
+                <ul className={classes.grid}>
+                    <li className={classes.subheader}>
                         <ListSubheader component="div">{subHeaderText}</ListSubheader>
-                    </GridListTile>
+                    </li>
                     {getStudies({ studies, defines, currentDefineId, currentStudyId, isCurrentDefineSaved })}
-                </GridList>
+                </ul>
             </div>
             <AddDefineForm />
         </React.Fragment>

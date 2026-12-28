@@ -12,6 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+import { appInfo } from 'platform';
 import {
     Odm,
     Study,
@@ -37,21 +38,16 @@ function getEmptyDefineXml ({ standard, defineVersion, study, settings, controll
         stylesheetLocation: settings.stylesheetLocation,
     };
 
-    if (
-        settings.hasOwnProperty('schemaLocation') &&
-    settings.schemaLocation !== undefined
-    ) {
-        defaultOdmAttrs.schemaLocation =
-      settings.schemaLocation['schemaLocation' + defineVersion.replace('.', '')];
-    }
+    // settings.schemaLocation200 for version 2.0.0
+    defaultOdmAttrs.schemaLocation = settings['schemaLocation' + defineVersion.replace(/\./g, '')] || undefined;
     if (
         settings.hasOwnProperty('sourceSystem') && settings.sourceSystem !== ''
     ) {
         defaultOdmAttrs.sourceSystem = settings.sourceSystem;
         defaultOdmAttrs.sourceSystemVersion = settings.sourceSystemVersion;
     } else {
-        defaultOdmAttrs.sourceSystem = process.argv.filter(arg => arg.startsWith('--vdeName')).map(arg => arg.replace(/.*:\s*(.*)/, '$1').replace(/_/g, ' '))[0];
-        defaultOdmAttrs.sourceSystemVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+        defaultOdmAttrs.sourceSystem = appInfo.name;
+        defaultOdmAttrs.sourceSystemVersion = appInfo.version;
     }
 
     let standardOid = getOid('Standard');

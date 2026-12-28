@@ -13,12 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
+import { bus } from 'platform';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
 import getSelectionList from 'utils/getSelectionList.js';
 import AddDatasetFromDefine from 'components/tableActions/addDatasetFromDefine.js';
 import AddVariableFromDefine from 'components/tableActions/addVariableFromDefine.js';
@@ -75,11 +74,11 @@ class addFromOtherStudyConnected extends React.Component {
     }
 
     componentDidMount () {
-        ipcRenderer.on('loadDefineObjectForImport', this.loadOdm);
+        bus.on('loadDefineObjectForImport', this.loadOdm);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('loadDefineObjectForImport', this.loadOdm);
+        bus.removeListener('loadDefineObjectForImport', this.loadOdm);
     }
 
     loadOdm = (event, data, id) => {
@@ -110,7 +109,7 @@ class addFromOtherStudyConnected extends React.Component {
             if (newDefineId === this.state.defineId) {
                 return;
             }
-            this.setState({ defineId: newDefineId, sourceOdm: {} }, () => { ipcRenderer.send('loadDefineObject', newDefineId, 'import'); });
+            this.setState({ defineId: newDefineId, sourceOdm: {} }, () => { bus.send('loadDefineObject', newDefineId, 'import'); });
         }
     };
 
@@ -118,10 +117,23 @@ class addFromOtherStudyConnected extends React.Component {
         const { classes } = this.props;
         const sourceExists = Object.keys(this.state.sourceOdm).length > 0;
         return (
-            <Grid container justify='flex-start' alignItems='flex-start' wrap='nowrap' direction='column' className={classes.root}>
-                <Grid item>
-                    <Grid container justify='flex-start' alignItems='center'>
-                        <Grid item>
+            <Grid
+                container
+                wrap='nowrap'
+                className={classes.root}
+                sx={{
+                    flexDirection: 'column',
+                    justifyContent: 'flex-start',
+                    alignItems: 'flex-start'
+                }}>
+                <Grid>
+                    <Grid
+                        container
+                        sx={{
+                            justifyContent: 'flex-start',
+                            alignItems: 'center'
+                        }}>
+                        <Grid>
                             <TextField
                                 label='Study'
                                 value={this.state.studyId}
@@ -132,7 +144,7 @@ class addFromOtherStudyConnected extends React.Component {
                                 {getSelectionList(this.state.studyList)}
                             </TextField>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <TextField
                                 label='Define'
                                 value={this.state.defineId}
@@ -146,7 +158,7 @@ class addFromOtherStudyConnected extends React.Component {
                     </Grid>
                 </Grid>
                 { sourceExists && this.props.type === 'variables' &&
-                        <Grid item xs={12} className={classes.mainTable}>
+                        <Grid className={classes.mainTable} size={12}>
                             <AddVariableFromDefine
                                 sourceMdv={this.state.sourceOdm.study.metaDataVersion}
                                 sourceDefineId={this.state.sourceOdm.defineId}
@@ -157,7 +169,7 @@ class addFromOtherStudyConnected extends React.Component {
                         </Grid>
                 }
                 { sourceExists && this.props.type === 'datasets' &&
-                        <Grid item xs={12} className={classes.mainTable}>
+                        <Grid className={classes.mainTable} size={12}>
                             <AddDatasetFromDefine
                                 sourceMdv={this.state.sourceOdm.study.metaDataVersion}
                                 sourceDefineId={this.state.sourceOdm.defineId}
@@ -167,7 +179,7 @@ class addFromOtherStudyConnected extends React.Component {
                         </Grid>
                 }
                 { sourceExists && this.props.type === 'resultDisplays' &&
-                        <Grid item xs={12} className={classes.mainTable}>
+                        <Grid className={classes.mainTable} size={12}>
                             <AddResultDisplayFromDefine
                                 sourceMdv={this.state.sourceOdm.study.metaDataVersion}
                                 sourceDefineId={this.state.sourceOdm.defineId}
@@ -181,17 +193,7 @@ class addFromOtherStudyConnected extends React.Component {
     }
 }
 
-addFromOtherStudyConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    studies: PropTypes.object.isRequired,
-    defines: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    position: PropTypes.string,
-    onClose: PropTypes.func.isRequired,
-};
-
 const AddFromOtherStudy = connect(mapStateToProps)(
     addFromOtherStudyConnected
 );
-export default withStyles(styles)(AddFromOtherStudy);
+export default withStyles(AddFromOtherStudy, styles);

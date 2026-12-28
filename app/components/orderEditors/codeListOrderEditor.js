@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { updateCodeListOrder } from 'actions/index.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
@@ -47,16 +46,10 @@ class CodeListOrderEditorConnected extends React.Component {
         });
 
         return (
-            <GeneralOrderEditor title='Codelist Order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
+            <GeneralOrderEditor title='Codelist order' items={items} onSave={this.onSave} width='600px' disabled={this.props.reviewMode}/>
         );
     }
 }
-
-CodeListOrderEditorConnected.propTypes = {
-    codeListOrder: PropTypes.array.isRequired,
-    codeLists: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const CodeListOrderEditor = connect(mapStateToProps, mapDispatchToProps)(CodeListOrderEditorConnected);
 export default CodeListOrderEditor;

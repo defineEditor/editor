@@ -12,10 +12,9 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 import FormalExpressionFormatter from 'formatters/formalExpressionFormatter.js';
 import getAutomaticMethodName from 'utils/getAutomaticMethodName.js';
@@ -23,7 +22,7 @@ import { getDescription } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
     methodName: {
-        color: 'grey',
+        color: 'var(--mui-palette-text-secondary)',
         marginBottom: theme.spacing(1),
     },
     methodText: {
@@ -68,10 +67,4 @@ class MethodFormatter extends React.Component {
     }
 }
 
-MethodFormatter.propTypes = {
-    method: PropTypes.object.isRequired,
-    mdv: PropTypes.object,
-    hideName: PropTypes.bool,
-};
-
-export default withStyles(styles)(MethodFormatter);
+export default withStyles(MethodFormatter, styles);

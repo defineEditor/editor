@@ -15,8 +15,7 @@ import getCodeListData from 'utils/getCodeListData.js';
 
 // Extract data required for the table;
 const getCodedValuesAsText = ({ codeList, defineVersion, columns } = {}) => {
-    let result = [];
-    result = getCodeListData(codeList, defineVersion).codeListTable;
+    const result = getCodeListData(codeList, defineVersion).codeListTable;
     // In case columns are provided, keep only columns which are not hidden
     if (columns !== undefined) {
         result.forEach((currentCV, index) => {

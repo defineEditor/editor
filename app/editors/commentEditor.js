@@ -13,21 +13,20 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
-import clone from 'clone';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import clone from 'utils/clone.js';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
 import DocumentEditor from 'editors/documentEditor.js';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import InsertLink from '@material-ui/icons/InsertLink';
-import AddIcon from '@material-ui/icons/AddCircle';
-import SelectCommentIcon from '@material-ui/icons/OpenInNew';
-import DetachCommentIcon from '@material-ui/icons/CallSplit';
-import Tooltip from '@material-ui/core/Tooltip';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import InsertLink from '@mui/icons-material/InsertLink';
+import AddIcon from '@mui/icons-material/AddCircle';
+import SelectCommentIcon from '@mui/icons-material/OpenInNew';
+import DetachCommentIcon from '@mui/icons-material/CallSplit';
+import Tooltip from '@mui/material/Tooltip';
 import { Comment, TranslatedText, Document } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
@@ -52,11 +51,11 @@ const styles = theme => ({
     },
     multipleSourcesLine: {
         whiteSpace: 'pre-wrap',
-        color: 'grey',
+        color: 'var(--mui-palette-text-secondary)',
     },
     helperText: {
         whiteSpace: 'pre-wrap',
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
     root: {
         outline: 'none',
@@ -169,7 +168,7 @@ class ConnectedCommentEditor extends React.Component {
                 className={classes.root}
             >
                 <Grid container>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <Typography variant="subtitle1">
                             { this.props.title || 'Comment' }
                             <Tooltip title={comment === undefined ? 'Add Comment' : 'Remove Comment'} placement='bottom' enterDelay={500}>
@@ -177,8 +176,7 @@ class ConnectedCommentEditor extends React.Component {
                                     <IconButton
                                         onClick={comment === undefined ? this.handleChange('addComment') : this.handleChange('deleteComment')}
                                         className={classes.iconButton}
-                                        color={comment === undefined ? 'primary' : 'secondary'}
-                                    >
+                                        color={comment === undefined ? 'primary' : 'secondary'}>
                                         {comment === undefined ? <AddIcon/> : <RemoveIcon/>}
                                     </IconButton>
                                 </span>
@@ -189,8 +187,7 @@ class ConnectedCommentEditor extends React.Component {
                                         onClick={this.handleChange('addDocument')}
                                         disabled={comment === undefined || Object.keys(this.props.leafs).length < 1 }
                                         className={classes.iconButton}
-                                        color={comment !== undefined ? 'primary' : 'default'}
-                                    >
+                                        color={comment !== undefined ? 'primary' : 'default'}>
                                         <InsertLink/>
                                     </IconButton>
                                 </span>
@@ -201,8 +198,7 @@ class ConnectedCommentEditor extends React.Component {
                                         onClick={this.handleSelectDialog('openSelectComment')}
                                         disabled={comment === undefined}
                                         className={classes.iconButton}
-                                        color={comment !== undefined ? 'primary' : 'default'}
-                                    >
+                                        color={comment !== undefined ? 'primary' : 'default'}>
                                         <SelectCommentIcon/>
                                     </IconButton>
                                 </span>
@@ -212,8 +208,7 @@ class ConnectedCommentEditor extends React.Component {
                                         <IconButton
                                             onClick={this.handleChange('detachComment')}
                                             className={classes.iconButton}
-                                            color='primary'
-                                        >
+                                            color='primary'>
                                             <DetachCommentIcon/>
                                         </IconButton>
                                     </Tooltip>
@@ -221,7 +216,7 @@ class ConnectedCommentEditor extends React.Component {
                         </Typography>
                     </Grid>
                     {(sourceLabels.count > 1) &&
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <div className={classes.multipleSourcesLine}>
                                     This comment is used by multiple sources. {usedBy}
                                 </div>
@@ -236,22 +231,23 @@ class ConnectedCommentEditor extends React.Component {
                             />
                     }
                     {comment !== undefined &&
-                            <Grid item xs={12}>
+                            <Grid size={12}>
                                 <TextField
                                     label="Comment Text"
                                     multiline
                                     fullWidth
-                                    rowsMax="10"
+                                    maxRows="10"
                                     autoFocus={this.props.autoFocus}
-                                    inputProps={{ spellCheck: 'true' }}
                                     key={comment.oid}
                                     helperText={issue && helperText}
-                                    FormHelperTextProps={{ className: classes.helperText }}
                                     defaultValue={commentText}
                                     className={classes.commentInput}
                                     onBlur={!this.props.textInstantProcessing ? this.handleChange('textUpdate') : undefined}
                                     onChange={this.props.textInstantProcessing ? this.handleChange('textUpdate') : undefined}
-                                />
+                                    slotProps={{
+                                        htmlInput: { spellCheck: 'true' },
+                                        formHelperText: { className: classes.helperText }
+                                    }} />
                                 <DocumentEditor
                                     parentObj={comment}
                                     handleChange={this.handleChange('updateDocument')}
@@ -265,20 +261,5 @@ class ConnectedCommentEditor extends React.Component {
     }
 }
 
-ConnectedCommentEditor.propTypes = {
-    comment: PropTypes.oneOfType([
-        PropTypes.object,
-        PropTypes.oneOf(['']),
-    ]),
-    leafs: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-    mdv: PropTypes.object.isRequired,
-    comments: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func,
-    autoFocus: PropTypes.bool,
-    title: PropTypes.string,
-    textInstantProcessing: PropTypes.bool,
-};
-
 const CommentEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedCommentEditor);
-export default withStyles(styles)(CommentEditor);
+export default withStyles(CommentEditor, styles);

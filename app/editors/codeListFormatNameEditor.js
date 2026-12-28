@@ -13,9 +13,8 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import TextField from '@mui/material/TextField';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
 
 const styles = theme => ({
@@ -86,20 +85,16 @@ class codeListFormatNameEditor extends React.Component {
                 autoFocus
                 error={issue}
                 helperText={issue && helperText}
-                FormHelperTextProps={{ className: classes.helperText }}
                 value={this.state.formatName}
                 onChange={this.handleChange('formatName')}
                 onBlur={this.save}
                 onKeyDown={this.onKeyDown}
+                slotProps={{
+                    formHelperText: { className: classes.helperText }
+                }}
             />
         );
     }
 }
 
-codeListFormatNameEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.string,
-    onUpdate: PropTypes.func.isRequired,
-};
-
-export default withStyles(styles)(codeListFormatNameEditor);
+export default withStyles(codeListFormatNameEditor, styles);

@@ -12,11 +12,17 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     SD_UPDATESEACHINFO
 } from 'constants/action-types';
 import { sessionData as initialState } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
+/** @type {Update<State>} */
 const updateSearchInfo = (state, action) => {
     return {
         ...state,
@@ -24,6 +30,7 @@ const updateSearchInfo = (state, action) => {
     };
 };
 
+/** @type {Reducer<State>} */
 const sessionData = (state = initialState, action) => {
     switch (action.type) {
         case SD_UPDATESEACHINFO:

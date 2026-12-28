@@ -13,31 +13,30 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import clone from 'clone';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
+import clone from 'utils/clone.js';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
 import DocumentEditor from 'editors/documentEditor.js';
 import FormalExpressionEditor from 'editors/formalExpressionEditor.js';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import ClearIcon from '@material-ui/icons/Clear';
-import CodeIcon from '@material-ui/icons/Code';
-import DetachMethodIcon from '@material-ui/icons/CallSplit';
-import InsertLink from '@material-ui/icons/InsertLink';
-import AddIcon from '@material-ui/icons/AddCircle';
-import Tooltip from '@material-ui/core/Tooltip';
-import Switch from '@material-ui/core/Switch';
-import MenuItem from '@material-ui/core/MenuItem';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import ClearIcon from '@mui/icons-material/Clear';
+import CodeIcon from '@mui/icons-material/Code';
+import DetachMethodIcon from '@mui/icons-material/CallSplit';
+import InsertLink from '@mui/icons-material/InsertLink';
+import AddIcon from '@mui/icons-material/AddCircle';
+import Tooltip from '@mui/material/Tooltip';
+import Switch from '@mui/material/Switch';
+import MenuItem from '@mui/material/MenuItem';
 import getOid from 'utils/getOid.js';
 import checkForSpecialChars from 'utils/checkForSpecialChars.js';
 import CommentMethodTable from 'components/utils/commentMethodTable.js';
 import getMethodSourceLabels from 'utils/getMethodSourceLabels.js';
-import SelectMethodIcon from '@material-ui/icons/OpenInNew';
+import SelectMethodIcon from '@mui/icons-material/OpenInNew';
 import { Method, TranslatedText, FormalExpression, Document } from 'core/defineStructure.js';
 import { addDocument, getDescription, setDescription } from 'utils/defineStructureUtils.js';
 
@@ -61,14 +60,14 @@ const styles = theme => ({
     },
     multipleSourcesLine: {
         whiteSpace: 'pre-wrap',
-        color: 'grey',
+        color: 'var(--mui-palette-text-secondary)',
     },
     titleLine: {
         height: '40px',
     },
     helperText: {
         whiteSpace: 'pre-wrap',
-        color: theme.palette.primary.main,
+        color: theme.vars.palette.primary.main,
     },
 });
 
@@ -263,76 +262,78 @@ class ConnectedMethodEditor extends React.Component {
 
         return (
             <Grid container spacing={1}>
-                <Grid item xs={12}>
-                    <Grid container spacing={0} justify='flex-start' alignItems='center' className={classes.titleLine}>
-                        <Grid item className={classes.editorHeading}>
+                <Grid size={12}>
+                    <Grid
+                        container
+                        spacing={0}
+                        className={classes.titleLine}
+                        sx={{
+                            justifyContent: 'flex-start',
+                            alignItems: 'center'
+                        }}>
+                        <Grid className={classes.editorHeading}>
                             <Typography variant="subtitle1" >
                                 Method
                             </Typography>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Tooltip title={method === undefined ? 'Add Method' : 'Remove Method'} placement='bottom' enterDelay={1000}>
                                 <span>
                                     <IconButton
                                         onClick={method === undefined ? this.handleChange('addMethod') : this.handleChange('deleteMethod')}
                                         className={classes.iconButton}
-                                        color={method === undefined ? 'primary' : 'secondary'}
-                                    >
+                                        color={method === undefined ? 'primary' : 'secondary'}>
                                         {method === undefined ? <AddIcon/> : <RemoveIcon/>}
                                     </IconButton>
                                 </span>
                             </Tooltip>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Tooltip title='Add Link to Document' placement='bottom' enterDelay={1000}>
                                 <span>
                                     <IconButton
                                         onClick={this.handleChange('addDocument')}
                                         disabled={method === undefined || Object.keys(this.props.leafs).length < 1}
                                         className={classes.iconButton}
-                                        color={method !== undefined ? 'primary' : 'default'}
-                                    >
+                                        color={method !== undefined ? 'primary' : 'default'}>
                                         <InsertLink/>
                                     </IconButton>
                                 </span>
                             </Tooltip>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Tooltip title={formalExpressionExists === false ? 'Add Formal Expression' : 'Remove Formal Expression'} placement='bottom' enterDelay={1000}>
                                 <span>
                                     <IconButton
                                         onClick={formalExpressionExists === false ? this.handleChange('addFormalExpression', 0) : this.handleChange('deleteFormalExpression', 0)}
                                         className={classes.iconButton}
                                         disabled={method === undefined}
-                                        color={formalExpressionExists === false ? 'primary' : 'secondary'}
-                                    >
+                                        color={formalExpressionExists === false ? 'primary' : 'secondary'}>
                                         {formalExpressionExists === false ? <CodeIcon/> : <ClearIcon/>}
                                     </IconButton>
                                 </span>
                             </Tooltip>
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Tooltip title='Select Method' placement='bottom' enterDelay={1000}>
                                 <span>
                                     <IconButton
                                         onClick={this.handleSelectDialog('openSelectMethod')}
                                         disabled={method === undefined}
                                         className={classes.iconButton}
-                                        color={method !== undefined ? 'primary' : 'default'}
-                                    >
+                                        color={method !== undefined ? 'primary' : 'default'}>
                                         <SelectMethodIcon/>
                                     </IconButton>
                                 </span>
                             </Tooltip>
                         </Grid>
                         {(sourceLabels.count > 1) &&
-                                <Grid item>
+                                <Grid>
                                     <Tooltip title='Detach Method' placement='bottom' enterDelay={1000}>
                                         <IconButton
                                             onClick={this.handleChange('detachMethod')}
                                             className={classes.iconButton}
-                                            color='primary'
-                                        >
+                                            color='primary'>
                                             <DetachMethodIcon/>
                                         </IconButton>
                                     </Tooltip>
@@ -341,13 +342,13 @@ class ConnectedMethodEditor extends React.Component {
                     </Grid>
                 </Grid>
                 {(sourceLabels.count > 1) &&
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <div className={classes.multipleSourcesLine}>
                                 This method is used by multiple sources. {usedBy}
                             </div>
                         </Grid>
                 }
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.selectMethodOpened &&
                             <CommentMethodTable
                                 type='Method'
@@ -358,9 +359,11 @@ class ConnectedMethodEditor extends React.Component {
                     }
                     {method !== undefined &&
                             <Grid container spacing={1}>
-                                <Grid item xs={12}>
-                                    <Grid container spacing={2} justify='flex-start'>
-                                        <Grid item>
+                                <Grid size={12}>
+                                    <Grid container spacing={2} sx={{
+                                        justifyContent: 'flex-start'
+                                    }}>
+                                        <Grid>
                                             <TextField
                                                 label='Method Type'
                                                 select
@@ -371,7 +374,7 @@ class ConnectedMethodEditor extends React.Component {
                                                 {this.getSelectionList(methodTypeList)}
                                             </TextField>
                                         </Grid>
-                                        <Grid item>
+                                        <Grid>
                                             <Tooltip
                                                 title={autoMethodName ? 'Set Method Name Automatically' : 'Set Method Name Manually'}
                                                 placement='bottom'
@@ -385,21 +388,23 @@ class ConnectedMethodEditor extends React.Component {
                                                 />
                                             </Tooltip>
                                         </Grid>
-                                        <Grid xs={true} item>
+                                        <Grid size="grow">
                                             <TextField
                                                 label="Method Name"
                                                 fullWidth
                                                 multiline
                                                 disabled={autoMethodName}
                                                 value={methodName}
-                                                inputProps={{ spellCheck: 'true' }}
                                                 onChange={this.handleChange('nameUpdate')}
                                                 className={classes.methodName}
+                                                slotProps={{
+                                                    htmlInput: { spellCheck: 'true' }
+                                                }}
                                             />
                                         </Grid>
                                     </Grid>
                                 </Grid>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <TextField
                                         label="Method Text"
                                         multiline
@@ -408,12 +413,13 @@ class ConnectedMethodEditor extends React.Component {
                                         key={method.oid}
                                         defaultValue={methodText}
                                         helperText={issue && helperText}
-                                        inputProps={{ spellCheck: 'true' }}
-                                        FormHelperTextProps={{ className: classes.helperText }}
                                         onBlur={!this.props.textInstantProcessing ? this.handleChange('textUpdate') : undefined}
                                         onChange={this.props.textInstantProcessing ? this.handleChange('textUpdate') : undefined}
                                         margin="normal"
-                                    />
+                                        slotProps={{
+                                            htmlInput: { spellCheck: 'true' },
+                                            formHelperText: { className: classes.helperText }
+                                        }} />
                                     <DocumentEditor
                                         parentObj={method}
                                         handleChange={this.handleChange('updateDocument')}
@@ -421,7 +427,7 @@ class ConnectedMethodEditor extends React.Component {
                                     />
                                 </Grid>
                                 {formalExpressionExists === true &&
-                                        <Grid item xs={12}>
+                                        <Grid size={12}>
                                             <FormalExpressionEditor
                                                 value={method.formalExpressions[0]}
                                                 handleChange={this.handleChange('updateFormalExpression')}
@@ -432,10 +438,10 @@ class ConnectedMethodEditor extends React.Component {
                     }
                 </Grid>
                 {this.props.stateless !== true &&
-                    <Grid item xs={12} >
+                    <Grid size={12}>
                         <br/>
                         <Button color='primary' onClick={this.save} variant='contained' className={classes.button}>Save</Button>
-                        <Button color='secondary' onClick={this.cancel} variant='contained' className={classes.button}>Cancel</Button>
+                        <Button color='default' onClick={this.cancel} variant='contained' className={classes.button}>Cancel</Button>
                     </Grid>
                 }
             </Grid>
@@ -443,20 +449,5 @@ class ConnectedMethodEditor extends React.Component {
     }
 }
 
-ConnectedMethodEditor.propTypes = {
-    method: PropTypes.oneOfType([
-        PropTypes.object,
-        PropTypes.oneOf(['']),
-    ]),
-    mdv: PropTypes.object.isRequired,
-    leafs: PropTypes.object.isRequired,
-    lang: PropTypes.string.isRequired,
-    methods: PropTypes.object.isRequired,
-    fullName: PropTypes.string,
-    onUpdate: PropTypes.func,
-    stateless: PropTypes.bool,
-    textInstantProcessing: PropTypes.bool,
-};
-
 const MethodEditor = connect(mapStateToProps)(ConnectedMethodEditor);
-export default withStyles(styles)(MethodEditor);
+export default withStyles(MethodEditor, styles);

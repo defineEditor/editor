@@ -12,8 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import PropTypes from 'prop-types';
 import GeneralTable from 'components/utils/generalTable.js';
 
 const MetadataImportTableView = (props) => {
@@ -39,10 +37,6 @@ const MetadataImportTableView = (props) => {
             initialRowsPerPage={100}
         />
     );
-};
-
-MetadataImportTableView.propTypes = {
-    data: PropTypes.array.isRequired,
 };
 
 export default MetadataImportTableView;

@@ -13,21 +13,20 @@
 ***********************************************************************************/
 
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
-import { withStyles, makeStyles, lighten } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import Divider from '@material-ui/core/Divider';
-import ListItemText from '@material-ui/core/ListItemText';
-import Typography from '@material-ui/core/Typography';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import LinearProgress from '@material-ui/core/LinearProgress';
+import { makeStyles, withStyles } from 'tss-react/mui';
+import { bus } from 'platform';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Divider from '@mui/material/Divider';
+import ListItemText from '@mui/material/ListItemText';
+import Typography from '@mui/material/Typography';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import LinearProgress from '@mui/material/LinearProgress';
 import getCodedValuesAsArray from 'utils/getCodedValuesAsArray.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     button: {
         marginRight: theme.spacing(1),
     },
@@ -48,17 +47,17 @@ const getItemType = (variable) => {
     }
 };
 
-const UpdatedLinearProgress = withStyles({
+const UpdatedLinearProgress = withStyles(LinearProgress, theme => ({
     root: {
         height: 10,
-        backgroundColor: lighten('#3f51b5', 0.5),
+        backgroundColor: theme.vars.palette.app.selectedBg,
         borderRadius: 30,
     },
     bar: {
         borderRadius: 30,
-        backgroundColor: '#3f51b5',
+        backgroundColor: theme.vars.palette.primary.main,
     },
-})(LinearProgress);
+}));
 
 const getCurrentData = (mdv, dsNames) => {
     let currentData = {};
@@ -94,7 +93,7 @@ const LoadFromXptStep3 = (props) => {
     const [newCodedValues, setNewCodedValues] = useState([]);
     const [allDataLoaded, setAllDataLoaded] = useState(false);
     const mdv = useSelector(state => state.present.odm.study.metaDataVersion);
-    let classes = getStyles();
+    let { classes } = getStyles();
 
     // Count number of updates
     let updateCount = {
@@ -146,17 +145,16 @@ const LoadFromXptStep3 = (props) => {
     }
     useEffect(() => {
         const handleParsedDataset = (event, dsName, numRecords) => {
-            let newRemainingDatasets = remainingDatasets.slice();
-            newRemainingDatasets.splice(remainingDatasets.indexOf(dsName), 1);
-            setRemainingDatasets(newRemainingDatasets);
+            // The next dataset can finish before this update is rendered
+            setRemainingDatasets(current => current.filter(name => name !== dsName));
             setProcessedRecords(numRecords);
         };
 
-        ipcRenderer.on('derivedXptMetadataFinishedDataset', handleParsedDataset);
+        bus.on('derivedXptMetadataFinishedDataset', handleParsedDataset);
         return function cleanup () {
-            ipcRenderer.removeListener('derivedXptMetadataFinishedDataset', handleParsedDataset);
+            bus.removeListener('derivedXptMetadataFinishedDataset', handleParsedDataset);
         };
-    }, [remainingDatasets]);
+    }, []);
 
     const handleFinish = () => {
         props.onFinish({ newData, newDatasets, newCodedValues, updateCount });
@@ -365,15 +363,15 @@ const LoadFromXptStep3 = (props) => {
                 setTargetDatasets(datasetsToAnalyse);
                 setRemainingDatasets(datasetsToAnalyse);
                 setShowLoadBar(true);
-                ipcRenderer.on('derivedXptMetadata', handleDerivedXptMetadata(updatedData));
-                ipcRenderer.send('deriveXptMetadata', {
+                bus.on('derivedXptMetadata', handleDerivedXptMetadata(updatedData));
+                bus.send('deriveXptMetadata', {
                     options: props.options,
                     numericVariables,
                     codeListVariables,
                     filePaths,
                 });
                 return function cleanup () {
-                    ipcRenderer.removeAllListeners('derivedXptMetadata');
+                    bus.removeAllListeners('derivedXptMetadata');
                 };
             } else {
                 setAllDataLoaded(true);
@@ -387,8 +385,8 @@ const LoadFromXptStep3 = (props) => {
     }, []);
 
     return (
-        <Grid container direction='column' spacing={1}>
-            <Grid item className={classes.table}>
+        <Grid container sx={{ flexDirection: 'column' }} spacing={1}>
+            <Grid className={classes.table}>
                 <List className={classes.root}>
                     {Object.keys(updateCount).map(attr => {
                         return (
@@ -405,7 +403,7 @@ const LoadFromXptStep3 = (props) => {
                     })}
                 </List>
             </Grid>
-            <Grid item>
+            <Grid>
                 {showLoadBar === true && [
                     <Typography key='processLine' variant="body1" align="left" color='textSecondary'>
                         {processLine}
@@ -417,11 +415,13 @@ const LoadFromXptStep3 = (props) => {
                 ]
                 }
             </Grid>
-            <Grid item>
-                <Grid container justify='flex-end'>
-                    <Grid item>
+            <Grid>
+                <Grid container sx={{
+                    justifyContent: 'flex-end'
+                }}>
+                    <Grid>
                         <Button
-                            color="primary"
+                            color="default"
                             onClick={props.onCancel}
                             className={classes.button}
                         >
@@ -429,7 +429,7 @@ const LoadFromXptStep3 = (props) => {
                         </Button>
                         <Button
                             variant="contained"
-                            color="primary"
+                            color="default"
                             onClick={props.onBack}
                             className={classes.button}
                         >
@@ -449,14 +449,6 @@ const LoadFromXptStep3 = (props) => {
             </Grid>
         </Grid>
     );
-};
-
-LoadFromXptStep3.propTypes = {
-    options: PropTypes.object.isRequired,
-    metadata: PropTypes.object.isRequired,
-    onBack: PropTypes.func.isRequired,
-    onFinish: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
 };
 
 export default LoadFromXptStep3;

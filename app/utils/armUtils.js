@@ -13,7 +13,7 @@
 ***********************************************************************************/
 
 import getOid from 'utils/getOid.js';
-import clone from 'clone';
+import clone from 'utils/clone.js';
 import { copyComment, extractLeafIds, renameLeafIds } from 'utils/copyUtils.js';
 import { AnalysisResult, ResultDisplay, AnalysisDataset } from 'core/armStructure.js';
 import { WhereClause, Leaf } from 'core/defineStructure.js';
@@ -470,4 +470,4 @@ const copyResultDisplays = ({
     return { resultDisplays, analysisResults, whereClauses, comments, leafs, missingItemRefListByResultDisplay };
 };
 
-export default { copyAnalysisResults, copyResultDisplays };
+export { copyAnalysisResults, copyResultDisplays };

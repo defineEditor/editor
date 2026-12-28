@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     DEL_VARS,
     DEL_ITEMGROUPS,
@@ -28,11 +30,18 @@ import {
     UPD_ITEMREFKEYORDER,
     ADD_IMPORTMETADATA,
     DEL_DUPLICATEMETHODS,
+    DEL_CODELISTS,
 } from 'constants/action-types';
 import { ValueList, ItemRef } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 import { deleteDuplicateMethods } from 'utils/deleteDuplicateUtils.js';
+import deleteRoleCodeLists from 'utils/deleteRoleCodeLists.js';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.ValueList>} State */
+
+/** @type {Update<State>} */
 const addValueList = (state, action) => {
     // Create a new ItemRef (valueList will contain 1 variable)
     const itemRefAttrs = action.itemRefAttrs || {};
@@ -49,6 +58,7 @@ const addValueList = (state, action) => {
     return { ...state, [action.valueListOid]: valueList };
 };
 
+/** @type {Update<State>} */
 const handleAddValueListFromCodeList = (state, action) => {
     // create value list for a variable and add first item
     let firstVl = addValueList(state, {
@@ -79,12 +89,14 @@ const handleAddValueListFromCodeList = (state, action) => {
     return subsequentVls;
 };
 
+/** @type {Update<State>} */
 const updateItemRefOrder = (state, action) => {
     // Check if order changed;
     let newValueList = { ...new ValueList({ ...state[action.valueListOid], itemRefOrder: action.itemRefOrder }) };
     return { ...state, [action.valueListOid]: newValueList };
 };
 
+/** @type {Update<State>} */
 const updateItemRefKeyOrder = (state, action) => {
     if (!action.source.vlm) {
         return state;
@@ -129,6 +141,7 @@ const updateItemRefKeyOrder = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateItemRef = (state, action) => {
     if (!action.source.vlm) {
         return state;
@@ -141,6 +154,7 @@ const updateItemRef = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateItemDescription = (state, action) => {
     // Skip update if this is not a VLM itemRef
     if (!action.source.vlm) {
@@ -166,6 +180,7 @@ const updateItemDescription = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteValueList = (state, action) => {
     let valueListOid = action.valueListOid;
     let itemDefOid = action.source.oid;
@@ -188,6 +203,7 @@ const deleteValueList = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteVariables = (state, action) => {
     let newState = { ...state };
     // Delete valueLists which were completely removed
@@ -244,6 +260,7 @@ const deleteVariables = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const deleteItemGroups = (state, action) => {
     // action.deleteObj.itemGroupData contains:
     // {[itemGroupOid] : vlmItemRefOids: { [itemOid1, itemOid2, ...]}}
@@ -258,6 +275,7 @@ const deleteItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateItemRefWhereClause = (state, action) => {
     // action.source = {oid, itemRefOid, valueListOid}
     // action.updateObj = {name, description, whereClause, wcComment, oldWcCommentOid, oldWcOid}
@@ -273,6 +291,7 @@ const updateItemRefWhereClause = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const insertValueLevel = (state, action) => {
     let itemRefOid = getOid('ItemRef', state[action.valueListOid].itemRefOrder);
     const itemRefAttrs = action.itemRefAttrs || {};
@@ -293,6 +312,7 @@ const insertValueLevel = (state, action) => {
     return { ...state, [action.valueListOid]: valueList };
 };
 
+/** @type {Update<State>} */
 const handleItemsBulkUpdate = (state, action) => {
     // Check if the Bulk update is performed for one of the ItemRef attributes
     let field = action.updateObj.fields[0];
@@ -309,8 +329,10 @@ const handleItemsBulkUpdate = (state, action) => {
             });
         uniqueValueListOids.forEach(valueListOid => {
             itemDefItemRefMap[valueListOid] = {};
-            Object.keys(state[valueListOid].itemRefs).forEach(itemRefOid => {
-                itemDefItemRefMap[valueListOid][state[valueListOid].itemRefs[itemRefOid].itemOid] = itemRefOid;
+            Object.entries(state[valueListOid].itemRefs).forEach(([itemRefOid, { itemOid }]) => {
+                if (itemOid) {
+                    itemDefItemRefMap[valueListOid][itemOid] = itemRefOid;
+                }
             });
         });
 
@@ -365,6 +387,7 @@ const handleItemsBulkUpdate = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addVariable = (state, action) => {
     // Check if order changed;
     let ds = state[action.source.valueListOid];
@@ -381,6 +404,7 @@ const addVariable = (state, action) => {
     return { ...state, [action.source.valueListOid]: newValueList };
 };
 
+/** @type {Update<State>} */
 const addVariables = (state, action) => {
     if (action.updateObj.isVlm) {
         // In case items are added to ValueList
@@ -414,6 +438,7 @@ const addVariables = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     let allValueLists = {};
     const { itemGroups } = action.updateObj;
@@ -423,6 +448,7 @@ const handleAddItemGroups = (state, action) => {
     return { ...state, ...allValueLists };
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let newState;
     let { newValueLists, varResult } = action.updateObj;
@@ -450,6 +476,7 @@ const addImportMetadata = (state, action) => {
     return newState;
 };
 
+/** @type {Reducer<State>} */
 const valueLists = (state = {}, action) => {
     switch (action.type) {
         case ADD_VALUELIST:
@@ -482,6 +509,8 @@ const valueLists = (state = {}, action) => {
             return addImportMetadata(state, action);
         case DEL_DUPLICATEMETHODS:
             return deleteDuplicateMethods(state, action);
+        case DEL_CODELISTS:
+            return deleteRoleCodeLists(state, action.deleteObj.codeListOids);
         default:
             return state;
     }

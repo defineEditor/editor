@@ -13,14 +13,13 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import ClearIcon from '@material-ui/icons/Clear';
-import Grid from '@material-ui/core/Grid';
-import IconButton from '@material-ui/core/IconButton';
-import Switch from '@material-ui/core/Switch';
-import TextField from '@material-ui/core/TextField';
-import Tooltip from '@material-ui/core/Tooltip';
+import { withStyles } from 'tss-react/mui';
+import ClearIcon from '@mui/icons-material/Clear';
+import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
 import ItemSelect from 'utils/itemSelect.js';
 import { PdfPageRef } from 'core/defineStructure.js';
 
@@ -100,7 +99,7 @@ class PdfPageEditor extends React.Component {
         let result = [];
         if (type === 'PhysicalRef') {
             result.push(
-                <Grid item key='switch'>
+                <Grid key='switch'>
                     <Tooltip title={!this.state.pageRangeFlag ? 'Enable Range of Pages' : 'Disable Range of Pages'} placement='bottom' enterDelay={700}>
                         <Switch
                             checked={this.state.pageRangeFlag}
@@ -113,7 +112,7 @@ class PdfPageEditor extends React.Component {
             );
             if (!this.state.pageRangeFlag) {
                 result.push(
-                    <Grid item key='pages'>
+                    <Grid key='pages'>
                         <TextField
                             label='Pages (space separated)'
                             className={classes.textField}
@@ -126,7 +125,7 @@ class PdfPageEditor extends React.Component {
                 );
             } else {
                 result.push(
-                    <Grid item key='firstLast'>
+                    <Grid key='firstLast'>
                         <TextField
                             label='First Page'
                             className={classes.textFieldFirst}
@@ -144,7 +143,7 @@ class PdfPageEditor extends React.Component {
             }
         } else if (type === 'NamedDestination') {
             result.push(
-                <Grid item key='NamedDestination'>
+                <Grid key='NamedDestination'>
                     <TextField
                         label='Destination Anchor'
                         className={classes.namedDestination}
@@ -157,7 +156,7 @@ class PdfPageEditor extends React.Component {
         // Title is added in 2.1 only
         if (this.props.defineVersion === '2.1') {
             result.push(
-                <Grid item key='Title'>
+                <Grid key='Title'>
                     <TextField
                         label='Title'
                         className={classes.textField}
@@ -174,18 +173,23 @@ class PdfPageEditor extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container spacing={1} alignItems='center' justify='flex-start'>
-                <Grid item>
+            <Grid
+                container
+                spacing={1}
+                sx={{
+                    alignItems: 'center',
+                    justifyContent: 'flex-start'
+                }}>
+                <Grid>
                     <Tooltip title='Remove PDF Page Reference' placement='bottom-end' enterDelay={700}>
                         <IconButton
                             color='secondary'
-                            onClick={this.props.handleChange('deletePdfPageRef', this.props.documentId, this.props.pdfPageRefId)}
-                        >
+                            onClick={this.props.handleChange('deletePdfPageRef', this.props.documentId, this.props.pdfPageRefId)}>
                             <ClearIcon />
                         </IconButton>
                     </Tooltip>
                 </Grid>
-                <Grid item>
+                <Grid>
                     <ItemSelect
                         options={pageRefTypes}
                         value={this.props.value.type}
@@ -199,10 +203,4 @@ class PdfPageEditor extends React.Component {
     }
 }
 
-PdfPageEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    value: PropTypes.object.isRequired,
-    handleChange: PropTypes.func.isRequired,
-};
-
-export default withStyles(styles)(PdfPageEditor);
+export default withStyles(PdfPageEditor, styles);

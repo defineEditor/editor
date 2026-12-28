@@ -1,43 +1,91 @@
-/*
- * @NOTE: Prepend a `~` to css file paths that are in your node_modules
- *        See https://github.com/webpack-contrib/sass-loader#imports
- */
-@import 'prism.css';
-@import '~bootstrap/dist/css/bootstrap.css';
-@import '~react-bootstrap-table/dist/react-bootstrap-table-all.min.css';
+@import 'code.css';
 
-@import '~typeface-roboto/index.css';
-@import '~typeface-roboto-mono/index.css';
-
-.specialHighlight {
-    color: #AAAAAA !important;
-}
-
-.vlmRow:nth-of-type(odd){
-    background-color: #E3F2FD !important;
-}
-
-.vlmRow:nth-of-type(odd):hover {
-    background-color: #BBDEFB !important;
-}
-
-.vlmRow:nth-of-type(even){
-    background-color: #E1F5FE !important;
-}
-
-.vlmRow:nth-of-type(even):hover {
-    background-color: #B3E5FC !important;
-}
-
-.react-bs-container-body {
-  width: 100%;
-  overflow: visible;
-}
+/* Base rules of the elements, taken from Bootstrap 4's reboot (MIT). They are written for the
+   element alone, so the styles of the components, which are inserted later, take precedence */
+[tabindex="-1"]:focus:not(:focus-visible) { outline: 0 !important; }
+hr { box-sizing: content-box; height: 0; overflow: visible; margin: 1rem 0; border: 0; border-top: 1px solid var(--mui-palette-divider); }
+h1, h2, h3, h4, h5, h6 { margin-top: 0; margin-bottom: 0.5rem; font-weight: 500; line-height: 1.2; }
+h1 { font-size: 2.5rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.75rem; }
+h4 { font-size: 1.5rem; }
+h5 { font-size: 1.25rem; }
+h6 { font-size: 1rem; }
+p { margin-top: 0; margin-bottom: 1rem; }
+abbr[title] { text-decoration: underline dotted; cursor: help; border-bottom: 0; text-decoration-skip-ink: none; }
+address { margin-bottom: 1rem; font-style: normal; line-height: inherit; }
+ol, ul, dl { margin-top: 0; margin-bottom: 1rem; }
+ol ol, ul ul, ol ul, ul ol { margin-bottom: 0; }
+dt { font-weight: 700; }
+dd { margin-bottom: 0.5rem; margin-left: 0; }
+blockquote, figure { margin: 0 0 1rem; }
+b, strong { font-weight: bolder; }
+small { font-size: 0.875em; font-weight: 400; }
+mark { padding: 0.2em; background-color: #fcf8e3; }
+sub, sup { position: relative; font-size: 75%; line-height: 0; vertical-align: baseline; }
+sub { bottom: -0.25em; }
+sup { top: -0.5em; }
+a { color: var(--mui-palette-primary-main); text-decoration: none; background-color: transparent; }
+a:hover { color: var(--mui-palette-primary-light); text-decoration: underline; }
+a:not([href]):not([class]), a:not([href]):not([class]):hover { color: inherit; text-decoration: none; }
+pre, code, kbd, samp { font-family: 'JetBrains Mono Variable', monospace; font-size: 1em; }
+pre { display: block; margin-top: 0; margin-bottom: 1rem; overflow: auto; font-size: 87.5%; color: var(--mui-palette-text-primary); }
+code { font-size: 87.5%; color: var(--mui-palette-text-primary); word-wrap: break-word; }
+a > code { color: inherit; }
+pre code { font-size: inherit; color: inherit; word-break: normal; }
+kbd { padding: 0.2rem 0.4rem; font-size: 87.5%; color: #fff; background-color: #212529; border-radius: 0.2rem; }
+img { vertical-align: middle; border-style: none; }
+svg { overflow: hidden; vertical-align: middle; }
+table { border-collapse: collapse; }
+th { text-align: inherit; text-align: -webkit-match-parent; }
+label { display: inline-block; margin-bottom: 0.5rem; }
+button { border-radius: 0; }
+button:focus:not(:focus-visible) { outline: 0; }
+input, button, select, optgroup, textarea { margin: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
+button, input { overflow: visible; }
+button, select { text-transform: none; }
+[role="button"] { cursor: pointer; }
+select { word-wrap: normal; }
+button, [type="button"], [type="reset"], [type="submit"] { -webkit-appearance: button; }
+button:not(:disabled), [type="button"]:not(:disabled), [type="reset"]:not(:disabled), [type="submit"]:not(:disabled) { cursor: pointer; }
+input[type="radio"], input[type="checkbox"] { box-sizing: border-box; padding: 0; }
+textarea { overflow: auto; resize: vertical; }
+fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+legend { display: block; width: 100%; max-width: 100%; padding: 0; margin-bottom: 0.5rem; font-size: 1.5rem; line-height: inherit; color: inherit; white-space: normal; }
+progress { vertical-align: baseline; }
+output { display: inline-block; }
+summary { display: list-item; cursor: pointer; }
+template { display: none; }
+[hidden] { display: none !important; }
 
 @media print {
     .doNotPrint{
         display: none !important;
     }
+
+    /* The main menu is still open while its Print entry prints, and would cover and shade the page */
+    .MuiDrawer-modal {
+        display: none !important;
+    }
+
+    *, *::before, *::after {
+        text-shadow: none !important;
+        box-shadow: none !important;
+    }
+    a { text-decoration: underline; }
+    abbr[title]::after { content: " (" attr(title) ")"; }
+    pre { white-space: pre-wrap !important; }
+    pre, blockquote { border: 1px solid #adb5bd; page-break-inside: avoid; }
+    tr, img { page-break-inside: avoid; }
+    p, h2, h3 { orphans: 3; widows: 3; }
+    h2, h3 { page-break-after: avoid; }
+    @page { size: a3; }
+    body { min-width: 992px !important; }
+
+    /* The whole table is printed, not the part which is scrolled into view */
+    .dataTable-container { overflow: visible !important; }
+    .dataTable { min-width: 0 !important; }
+    .dataTable th, .dataTable td { background-color: #fff !important; }
 }
 
 div.htmlContent p {
@@ -47,3 +95,200 @@ div.htmlContent p {
 div.htmlContent {
     white-space: normal;
 }
+
+/* The editor of notes and review comments (components/utils/richTextEditor.js). The first rules are
+   those which ProseMirror needs: Tiptap does not add them itself, so that they are part of the build */
+.richText .ProseMirror {
+    position: relative;
+    outline: none;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    font-variant-ligatures: none;
+}
+
+.richText .ProseMirror img.ProseMirror-separator {
+    display: inline !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Paragraphs are shown as lines */
+.richText p {
+    margin: 0;
+}
+
+.richText code {
+    font-family: monospace;
+    font-size: inherit;
+}
+
+.richText pre code {
+    font-size: 87.5%;
+}
+
+.richText strong {
+    font-weight: bold;
+}
+
+/* Links are not marked, as they cannot be followed from the editor */
+.richText a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* The focused item of an order editor. Inside the item: the next one would cover an outline */
+.sortableItem:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: -2px;
+}
+
+/* The colours are those of the theme (core/theme.js) */
+table {
+    font-variant-numeric: tabular-nums;
+}
+
+/* The tables of the editor tabs (components/table) */
+.tableToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -15px 5px;
+}
+
+.tableButtonGroup {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+}
+
+/* A table which does not fit (its columns have minimum widths) is scrolled horizontally */
+.dataTable-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 5px;
+}
+
+.dataTable {
+    width: 100%;
+    table-layout: fixed;
+    color: var(--mui-palette-text-primary);
+    background-color: var(--mui-palette-background-paper);
+}
+
+.dataTable th,
+.dataTable td {
+    padding: 0.75rem;
+    border: 1px solid var(--mui-palette-divider);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.dataTable th {
+    background-color: var(--mui-palette-app-headerBg);
+    border-top-width: 0;
+    border-bottom-width: 2px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    vertical-align: middle;
+}
+
+.dataTable td {
+    vertical-align: top;
+}
+
+.dataTable tr > :first-child {
+    border-left-width: 0;
+}
+
+.dataTable tr > :last-child {
+    border-right-width: 0;
+}
+
+.dataTable tbody tr:last-child > td {
+    border-bottom-width: 0;
+}
+
+.dataTable .dataTable-select,
+.dataTable .dataTable-empty {
+    text-align: center;
+}
+
+.dataTable td.dataTable-editing {
+    position: relative;
+}
+
+.dataTable tbody > tr:hover {
+    background-color: var(--mui-palette-app-hoverBg);
+}
+
+.dataTable tbody > tr > td.dataTable-focus,
+.dataTable tbody > tr > td:focus {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: -2px;
+}
+
+.dataTable tbody > tr.specialHighlight > td {
+    color: var(--mui-palette-text-secondary);
+}
+
+.dataTable tbody > tr.vlmRow {
+    background-color: var(--mui-palette-app-vlmBg);
+}
+
+.dataTable tbody > tr.vlmRow:hover {
+    background-color: var(--mui-palette-app-vlmHoverBg);
+}
+
+.dataTable input[type='checkbox'] {
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    vertical-align: middle;
+    border: 2px solid var(--mui-palette-text-secondary);
+    border-radius: 2px;
+    background: var(--mui-palette-background-paper);
+}
+
+.dataTable input[type='checkbox']:checked,
+.dataTable input[type='checkbox']:indeterminate {
+    border-color: var(--mui-palette-primary-main);
+    background-color: var(--mui-palette-primary-main);
+}
+
+.dataTable input[type='checkbox']:checked::after {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 9px;
+    margin: -1px auto 0;
+    border: solid var(--mui-palette-primary-contrastText);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.dataTable input[type='checkbox']:indeterminate::after {
+    content: '';
+    display: block;
+    width: 7px;
+    height: 2px;
+    margin: 4.5px auto 0;
+    background: var(--mui-palette-primary-contrastText);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+body {
+    text-rendering: geometricPrecision;
+}
+

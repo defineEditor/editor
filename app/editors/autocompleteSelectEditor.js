@@ -11,9 +11,9 @@
 * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License   *
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
-import React, { useState } from 'react';
-import TextField from '@material-ui/core/TextField';
-import Autocomplete from '@material-ui/lab/Autocomplete';
+import { useState } from 'react';
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
 
 const AutocompleteSelectEditor = (props) => {
     const [ isOpened, setIsOpened ] = useState(false);
@@ -50,7 +50,7 @@ const AutocompleteSelectEditor = (props) => {
             onOpen={() => { setIsOpened(true); }}
             onClose={() => { setIsOpened(false); }}
             getOptionLabel={getOptionLabel}
-            getOptionSelected={getOptionSelected}
+            isOptionEqualToValue={getOptionSelected}
             renderInput={params => (
                 <TextField
                     {...params}

@@ -12,11 +12,10 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import deepEqual from 'fast-deep-equal';
-import Grid from '@material-ui/core/Grid';
+import deepEqual from 'utils/equal.js';
+import Grid from '@mui/material/Grid';
 import DocumentTableFormatter from 'formatters/documentTableFormatter.js';
 import DocumentTableEditor from 'editors/documentTableEditor.js';
 import setScrollPosition from 'utils/setScrollPosition.js';
@@ -121,7 +120,7 @@ class ConnectedDocumentTable extends React.Component {
     render () {
         return (
             <Grid container spacing={1}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.documentEdit === true ? (
                         <DocumentTableEditor
                             leafs={this.props.leafs}
@@ -148,13 +147,6 @@ class ConnectedDocumentTable extends React.Component {
     }
 }
 
-ConnectedDocumentTable.propTypes = {
-    leafs: PropTypes.object.isRequired,
-    documentTypes: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    pathToDefine: PropTypes.string,
-    pdfViewer: PropTypes.string,
-};
 ConnectedDocumentTable.displayName = 'DocumentTable';
 
 const DocumentTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedDocumentTable);

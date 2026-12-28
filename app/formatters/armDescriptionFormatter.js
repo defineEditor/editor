@@ -12,15 +12,14 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
     greyText: {
-        color: 'rgba(0,0,0,0.54)',
+        color: 'var(--mui-palette-text-secondary)',
         whiteSpace: 'pre-wrap',
     },
     standard: {
@@ -44,10 +43,4 @@ class ArmDescriptionFormatter extends React.Component {
     }
 }
 
-ArmDescriptionFormatter.propTypes = {
-    description: PropTypes.object.isRequired,
-    leafs: PropTypes.object,
-    greyText: PropTypes.bool,
-};
-
-export default withStyles(styles)(ArmDescriptionFormatter);
+export default withStyles(ArmDescriptionFormatter, styles);

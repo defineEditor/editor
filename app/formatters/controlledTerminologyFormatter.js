@@ -13,15 +13,14 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Paper from '@material-ui/core/Paper';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Paper from '@mui/material/Paper';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Typography from '@mui/material/Typography';
 import FormattingControlIcons from 'formatters/formattingControlIcons.js';
 
 const styles = theme => ({
@@ -84,13 +83,4 @@ class ControlledTerminologyFormatter extends React.Component {
     }
 }
 
-ControlledTerminologyFormatter.propTypes = {
-    standards: PropTypes.object.isRequired,
-    standardOrder: PropTypes.array.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onEdit: PropTypes.func.isRequired,
-    onComment: PropTypes.func,
-};
-
-export default withStyles(styles)(ControlledTerminologyFormatter);
+export default withStyles(ControlledTerminologyFormatter, styles);

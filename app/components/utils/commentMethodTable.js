@@ -14,26 +14,25 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Table from '@material-ui/core/Table';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import TablePagination from '@material-ui/core/TablePagination';
-import TextField from '@material-ui/core/TextField';
-import ArchiveIcon from '@material-ui/icons/Archive';
-import CopyIcon from '@material-ui/icons/FileCopy';
-import CloseIcon from '@material-ui/icons/Close';
+import { withStyles } from 'tss-react/mui';
+import Table from '@mui/material/Table';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import TablePagination from '@mui/material/TablePagination';
+import TextField from '@mui/material/TextField';
+import ArchiveIcon from '@mui/icons-material/Archive';
+import CopyIcon from '@mui/icons-material/FileCopy';
+import CloseIcon from '@mui/icons-material/Close';
 import MethodFormatter from 'formatters/methodFormatter.js';
 import CommentFormatter from 'formatters/commentFormatter.js';
-import IconButton from '@material-ui/core/IconButton';
-import Grid from '@material-ui/core/Grid';
-import Tooltip from '@material-ui/core/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import Grid from '@mui/material/Grid';
+import Tooltip from '@mui/material/Tooltip';
 import getMethodSourceLabels from 'utils/getMethodSourceLabels.js';
 import getSourceLabels from 'utils/getSourceLabels.js';
 import getSelectionList from 'utils/getSelectionList.js';
@@ -52,9 +51,6 @@ const styles = theme => ({
         paddingRight: theme.spacing(2),
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
     },
     iconButton: {
         marginLeft: '0px',
@@ -175,8 +171,7 @@ class ConnectedCommentMethodTable extends React.Component {
                                             <IconButton
                                                 onClick={() => this.props.onSelect(items[itemOid])}
                                                 className={this.props.classes.iconButton}
-                                                color='default'
-                                            >
+                                                color='default'>
                                                 <ArchiveIcon/>
                                             </IconButton>
                                         </span>
@@ -186,8 +181,7 @@ class ConnectedCommentMethodTable extends React.Component {
                                             <IconButton
                                                 onClick={() => this.props.onCopy(items[itemOid])}
                                                 className={this.props.classes.iconButton}
-                                                color='default'
-                                            >
+                                                color='default'>
                                                 <CopyIcon/>
                                             </IconButton>
                                         </span>
@@ -257,18 +251,22 @@ class ConnectedCommentMethodTable extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open
                 fullWidth
                 maxWidth={false}
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
-            >
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
                 <DialogTitle>
-                    <Grid container justify='space-between' alignItems='center'>
-                        <Grid item xs={8}>
+                    <Grid
+                        container
+                        sx={{
+                            justifyContent: 'space-between',
+                            alignItems: 'center'
+                        }}>
+                        <Grid size={8}>
                             { !this.props.listOnly ? (
                                 'Select ' + this.state.type
                             ) : (
@@ -283,9 +281,14 @@ class ConnectedCommentMethodTable extends React.Component {
                                 </TextField>
                             )}
                         </Grid>
-                        <Grid item xs={3}>
-                            <Grid container justify='flex-end' alignItems='center'>
-                                <Grid item>
+                        <Grid size={3}>
+                            <Grid
+                                container
+                                sx={{
+                                    justifyContent: 'flex-end',
+                                    alignItems: 'center'
+                                }}>
+                                <Grid>
                                     <TextField
                                         onChange={this.handleChangeSearchString}
                                         value={this.state.searchString}
@@ -293,12 +296,11 @@ class ConnectedCommentMethodTable extends React.Component {
                                         className={classes.searchField}
                                     />
                                 </Grid>
-                                <Grid item className={classes.icon}>
+                                <Grid className={classes.icon}>
                                     <IconButton
                                         onClick={this.props.onClose}
-                                        color='secondary'
-                                        className={classes.iconButton}
-                                    >
+                                        color='default'
+                                        className={classes.iconButton}>
                                         <CloseIcon/>
                                     </IconButton>
                                 </Grid>
@@ -324,14 +326,18 @@ class ConnectedCommentMethodTable extends React.Component {
                         count={filteredItemOids.length}
                         page={this.state.page}
                         rowsPerPage={this.state.rowsPerPage}
-                        backIconButtonProps={{
-                            'aria-label': 'Previous Page',
+                        slotProps={{
+                            actions: {
+                                previousButton: {
+                                    'aria-label': 'Previous Page',
+                                },
+                                nextButton: {
+                                    'aria-label': 'Next Page',
+                                },
+                            }
                         }}
-                        nextIconButtonProps={{
-                            'aria-label': 'Next Page',
-                        }}
-                        onChangePage={this.handleChangePage}
-                        onChangeRowsPerPage={this.handleChangeRowsPerPage}
+                        onPageChange={this.handleChangePage}
+                        onRowsPerPageChange={this.handleChangeRowsPerPage}
                         rowsPerPageOptions={[25, 50, 100]}
                     />
                 </DialogContent>
@@ -340,15 +346,5 @@ class ConnectedCommentMethodTable extends React.Component {
     }
 }
 
-ConnectedCommentMethodTable.propTypes = {
-    type: PropTypes.string.isRequired,
-    leafs: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    onClose: PropTypes.func.isRequired,
-    onSelect: PropTypes.func,
-    onCopy: PropTypes.func,
-    listOnly: PropTypes.bool,
-};
-
 const CommentMethodTable = connect(mapStateToProps)(ConnectedCommentMethodTable);
-export default withStyles(styles)(CommentMethodTable);
+export default withStyles(CommentMethodTable, styles);

@@ -12,29 +12,33 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UPD_GLOBALVARSSTOID,
     ADD_REVIEWCOMMENT,
     DEL_REVIEWCOMMENT,
 } from 'constants/action-types';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.GlobalVariables} State */
+
 const initialState = {
     studyName: '',
     protocolName: '',
     studyDescription: '',
+    reviewCommentOids: [],
 };
 
+/** @type {Update<State>} */
 const updateGlobalVariables = (state, action) => {
-    let newGlobalVariables;
-    if (action.updateObj.hasOwnProperty('studyOid')) {
-        newGlobalVariables = action.updateObj;
-        delete newGlobalVariables.studyOid;
-    } else {
-        newGlobalVariables = action.updateObj;
-    }
+    // The OID belongs to the study
+    const { studyOid, ...newGlobalVariables } = action.updateObj;
     return { ...state, ...newGlobalVariables };
 };
 
+/** @type {Update<State>} */
 const addReviewComment = (state, action) => {
     if (action.updateObj.sources.hasOwnProperty('globalVariables')) {
         return { ...state, reviewCommentOids: state.reviewCommentOids.concat([action.updateObj.oid]) };
@@ -43,6 +47,7 @@ const addReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteReviewComment = (state, action) => {
     if (action.deleteObj.sources.hasOwnProperty('globalVariables')) {
         let newReviewCommentOids = state.reviewCommentOids.slice();
@@ -53,6 +58,7 @@ const deleteReviewComment = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const globalVariables = (state = initialState, action) => {
     switch (action.type) {
         case UPD_GLOBALVARSSTOID:

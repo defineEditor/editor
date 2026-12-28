@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     ADD_CODELIST,
     DEL_CODELISTS,
@@ -21,6 +23,10 @@ import {
     ADD_IMPORTMETADATA,
 } from 'constants/action-types';
 
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {string[]} State */
+
+/** @type {Update<State>} */
 const addCodeList = (state, action) => {
     if (action.orderNumber === undefined) {
         let newState = state.slice();
@@ -32,11 +38,13 @@ const addCodeList = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateCodeListOrder = (state, action) => {
     let newState = action.codeListOrder.slice();
     return newState;
 };
 
+/** @type {Update<State>} */
 const deleteCodeLists = (state, action) => {
     // action.deleteObj.codeListOids - oids to remove;
     let newCodeListOrder = state.slice();
@@ -47,6 +55,7 @@ const deleteCodeLists = (state, action) => {
     return newCodeListOrder;
 };
 
+/** @type {Update<State>} */
 const handleAddVariables = (state, action) => {
     if (Object.keys(action.updateObj.codeLists).length > 0) {
         return state.concat(Object.keys(action.updateObj.codeLists));
@@ -55,6 +64,7 @@ const handleAddVariables = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     let allCodeListOids = [];
     const { itemGroups } = action.updateObj;
@@ -68,6 +78,7 @@ const handleAddItemGroups = (state, action) => {
     return state.concat(allCodeListOids);
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let { newCodeLists } = action.updateObj.codeListResult;
     if (newCodeLists) {
@@ -77,7 +88,8 @@ const addImportMetadata = (state, action) => {
     }
 };
 
-const codeListOrder = (state = {}, action) => {
+/** @type {Reducer<State>} */
+const codeListOrder = (state = [], action) => {
     switch (action.type) {
         case ADD_CODELIST:
             return addCodeList(state, action);

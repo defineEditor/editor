@@ -43,8 +43,7 @@ const handleSearchInTable = (data, header, searchString) => {
         }
 
         return data.filter(row => {
-            let matchFound = false;
-            matchFound = Object.keys(row)
+            return Object.keys(row)
                 .filter(attr => ((selectedAttr !== undefined && attr === selectedAttr) || selectedAttr === undefined))
                 .some(attr => {
                     if (typeof row[attr] === 'string') {
@@ -57,8 +56,6 @@ const handleSearchInTable = (data, header, searchString) => {
                         }
                     }
                 });
-
-            return matchFound;
         });
     } else {
         return data;

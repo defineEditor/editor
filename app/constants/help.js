@@ -18,11 +18,11 @@ export const CODELIST_POPULATESTD = {
 ##### About
 Each codelist can be connected to a codelist from a standard Controlled Terminology.
 ##### Match Options
-* **Match by name**. Codelist names are be compared with each other. It is possible to use the following options which are applied on both sides:
+* **Match by name**. Codelist names are compared with each other. It is possible to use the following options which are applied on both sides:
   * **Match case**. When disabled '**No Yes Reponse**' matches '**No yes response**'.
-  * **Ignore whitespaces** (including trailing and leading spaces). When enabled '**No Yes Reponse**' matches '** No   YesResponse   **'.
-  * **Exclude pattern**. A regular expression used to a remove part of the codelist name before the comparison.
- Default value **\\s*\\(.*\\)\\s*$** removes the last parentheses.
+  * **Ignore whitespaces** (including trailing and leading spaces). When enabled '**No Yes Reponse**' matches '\` No   YesResponse   \`'.
+  * **Exclude pattern**. A regular expression used to remove a part of the codelist name before the comparison.
+ Default value \`\\s*\\(.*\\)\\s*$\` removes the last parentheses.
  When specified, '**No Yes Reponse**' matches '**No Yes Response (Y Subset)**'.
 * **Match by C-Code**. In case the imported Define-XML has a standard C-Code specified for the codelists,
  it will be used to select a corresponding codelist in the standard Controlled Terminology.
@@ -82,8 +82,8 @@ Regular expressions should not be enclosed in delimiters (e.g., /^\\w+$/) and wr
 Matched groups can be referenced using $1, $2, ... $n.
 
 **Warning** Be careful when using regex with zero-length matches as this may lead to an unexpected result.
-Zero-length matches are those which can match 0 characters, e.g., '**.***', '**\\b**', '**a***'.
-Replacing string 'foo' with 'bar' using regex **(foo)*** will result in 'barbar'. Use regexes like '**.+**', '**\\b\\w**', '**\\sa***' instead.
+Zero-length matches are those which can match 0 characters, e.g., '**.\\***', '**\\b**', '**a\\***'.
+Replacing string 'foo' with 'bar' using regex **(foo)\\*** will result in 'barbar'. Use regexes like '**.+**', '**\\b\\w**', '**\\sa\\***' instead.
 This is how regular expressions work, SAS programmers can try it by executing **prxChange('s/(foo)*/bar/', -1, 'foo')**.
 `
 };
@@ -117,7 +117,7 @@ A Value-Level Metadata can also be created using values of a variable with attac
 Based on the selection, a number of VLM records will be added with the following attributes:
 * **Name** - Names are populated from the *Coded Value* codelist column.
 * **Label** - Labels are populated from the *Decode* column of a decoded codelist. In case a variable with enumerated codelist is selected as a source, this attribute is left blank.
-* **Where Clause** - Where Clauses are populated according to pattern *<Source Variable> EQ <Coded Value>*.
+* **Where Clause** - Where Clauses are populated according to pattern *&lt;Source Variable> EQ &lt;Coded Value>*.
 `
 };
 
@@ -132,11 +132,11 @@ Visual Define-XML Editor allows to browse CDISC Library and use it for the devel
 CDISC Library requires credentials in order to access it. These are not the CDISC account credentials and you need to obtain separate credentials for the CDISC Library usage.
 See https://www.cdisc.org/cdisc-library to find more information about it.
 ##### Storage of Credentials
-The credentials are stored on your computer in an encrypted format. If you update your computer or change your user name and the CDISC Library functionality does not work anymore, you need to enter the credentials once again.
+The credentials are kept only until the application is closed and are not stored on your computer, so you need to enter them once again after each start.
 ##### Traffic Statistics
 CDISC Library does not provide information on the amounth of traffic used. This statistics is calculated by the application based on the size of the packages sent and received from the CDISC Library API and shall not be relied on. To get the exact traffic usage statistics, consult the CDISC Library support.
 ##### CDISC Relay
-If you would like users to avoid the need to specify credentials, consider using CLA Relay https://github.com/defineEditor/cla-relay. In this case **baseURL** shall contain the URL of the server where CLA-Relay is installed (e.g., \`http://my.server.int:4600/api\`).
+If you would like users to avoid the need to specify credentials, consider using CLA Mirror https://github.com/defineEditor/cla-mirror. In this case **baseURL** shall contain the URL of the server where CLA-Relay is installed (e.g., \`http://my.server.int:4600/api\`).
 ##### Controlled Terminology Relay
 By default VDE tries to download controlled terminology from the NCI site. If you want to download it from the CDISC Library instead, it can be enabled with a corresponding option.
 ##### Disclaimer
@@ -185,7 +185,6 @@ export const SETTINGS_GENERAL = {
 #### General
 * **User Name** - User name used across the system, e.g., in comments.
 * **Controlled Terminology Folder** - This folder can be scanned from the Controlled Terminology window. Click on the question mark icon near the folder icon for more details.
-* **PDF Viewer** - A viewer which is used to open PDF files. PDFium is a recommended option.
 * **Disable UI animations** - Controls whether animations are shown in the user interface.
 * **Check for application updates** - When the application is launched checks whether a new version is available.
 #### Define-XML Save
@@ -238,7 +237,7 @@ Import and export metadata to different sources. When pasting metadata from Exce
 * dataset - **key** Dataset name. Must be present either in Define-XML or in the imported Dataset tab.
 * variable - **key** Variable name. Automatically upcased. For VLM records use format (parentVariable).(variable), e.g., AVAL.TEST1.
 * label - Variable label.
-* whereClause - Where clause. Use format: <VAR operator "VALUE"> \\[AND <condition2>\\], e.g.,*LBTESTCD EQ 'TEST1' AND LBSPEC IN ("SPEC1", "SPEC2")*. Must be used for VLM records only (see **variable** attribute description). See Define-XML specification for the definition of a valid where clause.
+* whereClause - Where clause. Use format: &lt;VAR operator "VALUE"> \\[AND &lt;condition2>\\], e.g.,*LBTESTCD EQ 'TEST1' AND LBSPEC IN ("SPEC1", "SPEC2")*. Must be used for VLM records only (see **variable** attribute description). See Define-XML specification for the definition of a valid where clause.
 * dataType - Type of the variable. See Define-XML specification for the list of valid types.
 * length - Variable length \\[***number***\\]
 * fractionDigits - Number of possible digits after the dot for float data type (SignificantDigits in Define-XML spec). \\[***number***\\]

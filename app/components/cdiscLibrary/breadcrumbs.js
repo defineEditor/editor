@@ -12,20 +12,20 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
+import { shortcutLabel } from 'platform';
 import { connect } from 'react-redux';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import Breadcrumbs from '@material-ui/core/Breadcrumbs';
-import TextField from '@material-ui/core/TextField';
-import Switch from '@material-ui/core/Switch';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Typography from '@material-ui/core/Typography';
-import Tooltip from '@material-ui/core/Tooltip';
-import Fab from '@material-ui/core/Fab';
-import Refresh from '@material-ui/icons/Refresh';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import Breadcrumbs from '@mui/material/Breadcrumbs';
+import TextField from '@mui/material/TextField';
+import Switch from '@mui/material/Switch';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
+import Fab from '@mui/material/Fab';
+import Refresh from '@mui/icons-material/Refresh';
 import SearchInTable from 'components/utils/searchInTable.js';
 import DependencyMenu from 'components/cdiscLibrary/dependencyMenu.js';
 import {
@@ -58,9 +58,6 @@ const styles = theme => ({
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-    },
-    searchLabel: {
-        transform: 'translate(10px, 10px)',
     },
 });
 
@@ -126,10 +123,14 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
     render () {
         const { classes, currentView, additionalActions } = this.props;
         return (
-            <Grid container justify='space-between'>
-                <Grid item>
-                    <Grid container alignItems='baseline'>
-                        <Grid item>
+            <Grid container sx={{
+                justifyContent: 'space-between'
+            }}>
+                <Grid>
+                    <Grid container sx={{
+                        alignItems: 'baseline'
+                    }}>
+                        <Grid>
                             <Breadcrumbs className={classes.breadcrumbs}>
                                 <Button
                                     color={currentView === 'products' ? 'default' : 'primary'}
@@ -154,9 +155,7 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
                                         </Button>
                                 }
                                 { (currentView === 'items') &&
-                                        <Button
-                                            color={'default'}
-                                            disabled={true}>
+                                        <Button disabled={true}>
                                             {this.props.itemGroupId}
                                         </Button>
                                 }
@@ -164,19 +163,21 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
                         </Grid>
                     </Grid>
                 </Grid>
-                <Grid item>
-                    <Grid container justify='flex-end'>
+                <Grid>
+                    <Grid container sx={{
+                        justifyContent: 'flex-end'
+                    }}>
                         { additionalActions && (
                             additionalActions.map((action, index) => {
                                 return (
-                                    <Grid key={index} item>
+                                    <Grid key={index}>
                                         {action}
                                     </Grid>
                                 );
                             })
                         )}
                         { currentView === 'products' &&
-                                <Grid item>
+                                <Grid>
                                     <Tooltip title='Reload the list of products' placement='bottom' enterDelay={500}>
                                         <Fab
                                             onClick={this.props.reloadProducts}
@@ -190,7 +191,7 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
                                 </Grid>
                         }
                         { currentView === 'itemGroups' && this.props.mountPoint !== 'datasets' &&
-                                <Grid item>
+                                <Grid>
                                     <FormControlLabel
                                         className={classes.switch}
                                         control={
@@ -204,20 +205,21 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
                                     />
                                 </Grid>
                         }
-                        <Grid item>
+                        <Grid>
                             { currentView === 'products' &&
                                     <TextField
                                         variant='outlined'
                                         label='Search'
-                                        placeholder='Ctrl+F'
+                                        placeholder={shortcutLabel('Ctrl+F')}
                                         inputRef={this.searchFieldRef}
-                                        inputProps={{ className: classes.searchInput, spellCheck: 'false' }}
-                                        InputLabelProps={{ className: classes.searchLabel, shrink: true }}
                                         className={classes.searchField}
                                         defaultValue={this.props.searchString}
                                         onKeyDown={this.onSearchKeyDown}
                                         onBlur={(event) => { this.props.onSearchUpdate(event); }}
-                                    />
+                                        slotProps={{
+                                            htmlInput: { className: classes.searchInput, spellCheck: 'false' },
+                                            inputLabel: { shrink: true }
+                                        }} />
                             }
                             { currentView === 'itemGroups' && [
                                 <DependencyMenu key='depMenu' productId={this.props.productId} mountPoint={this.props.mountPoint} />,
@@ -225,15 +227,16 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
                                     variant='outlined'
                                     label='Search'
                                     key='search'
-                                    placeholder='Ctrl+F'
+                                    placeholder={shortcutLabel('Ctrl+F')}
                                     inputRef={this.searchFieldRef}
-                                    inputProps={{ className: classes.searchInput, spellCheck: 'false' }}
-                                    InputLabelProps={{ className: classes.searchLabel, shrink: true }}
                                     className={classes.searchField}
                                     defaultValue={this.props.searchString}
                                     onKeyDown={this.onSearchKeyDown}
                                     onBlur={(event) => { this.props.onSearchUpdate(event); }}
-                                />
+                                    slotProps={{
+                                        htmlInput: { className: classes.searchInput, spellCheck: 'false' },
+                                        inputLabel: { shrink: true }
+                                    }} />
                             ]}
                             { currentView === 'items' &&
                                     <SearchInTable
@@ -243,7 +246,7 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
                                     />
                             }
                         </Grid>
-                        <Grid item>
+                        <Grid>
                             <Typography variant="body2" color='textSecondary' className={classes.traffic}>
                                 {currentView === 'products' && `Version: ${this.props.cdiscLibraryVersion}  `}
                                 {`Traffic used: ${this.props.traffic}`}
@@ -256,27 +259,7 @@ class ConnectedCdiscLibraryBreadcrumbs extends React.Component {
     }
 }
 
-ConnectedCdiscLibraryBreadcrumbs.propTypes = {
-    classes: PropTypes.object.isRequired,
-    traffic: PropTypes.string.isRequired,
-    currentView: PropTypes.string.isRequired,
-    searchString: PropTypes.string,
-    product: PropTypes.string,
-    productId: PropTypes.string,
-    productName: PropTypes.string,
-    itemGroupId: PropTypes.string,
-    cdiscLibraryVersion: PropTypes.string,
-    gridView: PropTypes.bool.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    toggleCdiscLibraryItemGroupGridView: PropTypes.func.isRequired,
-    loadFullProduct: PropTypes.func,
-    onSearchUpdate: PropTypes.func,
-    reloadProducts: PropTypes.func,
-    additionalActions: PropTypes.array,
-    header: PropTypes.array,
-};
-
 ConnectedCdiscLibraryBreadcrumbs.displayName = 'CdiscLibraryBreadCrumbs';
 
 const CdiscLibraryBreadcrumbs = connect(mapStateToProps, mapDispatchToProps)(ConnectedCdiscLibraryBreadcrumbs);
-export default withStyles(styles)(CdiscLibraryBreadcrumbs);
+export default withStyles(CdiscLibraryBreadcrumbs, styles);

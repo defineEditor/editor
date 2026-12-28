@@ -13,9 +13,8 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import Grid from '@material-ui/core/Grid';
+import Grid from '@mui/material/Grid';
 import DatasetDomainEditorView from 'editors/view/datasetDomainEditorView.js';
 import SaveCancel from 'editors/saveCancel.js';
 import {
@@ -111,15 +110,17 @@ class ConnectedDatasetDomainEditor extends React.Component {
                 tabIndex='0'
                 style={{ outline: 'none' }}
             >
-                <Grid container spacing={1} alignItems='center'>
-                    <Grid item xs={12}>
+                <Grid container spacing={1} sx={{
+                    alignItems: 'center'
+                }}>
+                    <Grid size={12}>
                         <DatasetDomainEditorView
                             domain={this.state.domain}
                             parentDomainDescription={this.state.parentDomainDescription}
                             onChange={this.handleChange}
                         />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <SaveCancel mini icon save={this.save} cancel={this.cancel} />
                     </Grid>
                 </Grid>
@@ -127,12 +128,6 @@ class ConnectedDatasetDomainEditor extends React.Component {
         );
     }
 }
-
-ConnectedDatasetDomainEditor.propTypes = {
-    domainAttrs: PropTypes.object.isRequired,
-    itemGroupOid: PropTypes.string.isRequired,
-    onFinished: PropTypes.func.isRequired,
-};
 
 const DatasetDomainEditor = connect(mapStateToProps, mapDispatchToProps)(ConnectedDatasetDomainEditor);
 export default DatasetDomainEditor;

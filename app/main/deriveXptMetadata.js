@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
  * This file is part of Visual Define-XML Editor. A program which allows to review  *
  * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,7 +13,7 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import Xport from 'xport-js';
+import { readXptRecords } from 'utils/xpt.js';
 
 const getNumAttrs = (number, maxDecimals) => {
     if (Number.isInteger(number)) {
@@ -26,7 +27,7 @@ const getNumAttrs = (number, maxDecimals) => {
     }
 };
 
-const deriveXptMetadata = async (mainWindow, data) => {
+const derive = async (mainWindow, data) => {
     const { filePaths, options, numericVariables, codeListVariables } = data;
     const { deriveNumericType, addCodedValues } = options;
     const maxDecimals = options.maxNumFractionDigits;
@@ -43,8 +44,7 @@ const deriveXptMetadata = async (mainWindow, data) => {
         let currentCodeListVars = codeListVariables[dsName] || [];
         let keepVars = currentNumVars.concat(currentCodeListVars);
         const file = filePaths[dsName];
-        let xport = new Xport(file);
-        for await (let obs of xport.read({ rowFormat: 'object', keep: keepVars, skipHeader: true })) {
+        for await (const obs of readXptRecords(file, { keep: keepVars })) {
             numRecords += 1;
             if (deriveNumericType) {
                 currentNumVars.forEach(varName => {
@@ -75,7 +75,7 @@ const deriveXptMetadata = async (mainWindow, data) => {
                 });
             }
         }
-        mainWindow.webContents.send('derivedXptMetadataFinishedDataset', dsName, numRecords);
+        mainWindow.send('derivedXptMetadataFinishedDataset', dsName, numRecords);
     }
 
     // Calculate the length based on the maximum integer and fractional parts;
@@ -86,7 +86,17 @@ const deriveXptMetadata = async (mainWindow, data) => {
         });
     });
 
-    mainWindow.webContents.send('derivedXptMetadata', { uniqueValues, numAttrs });
+    return { uniqueValues, numAttrs };
+};
+
+const deriveXptMetadata = async (mainWindow, data) => {
+    // The dialog waits for this reply: after a failure nothing is derived
+    let result = { uniqueValues: {}, numAttrs: {} };
+    try {
+        result = await derive(mainWindow, data);
+    } finally {
+        mainWindow.send('derivedXptMetadata', result);
+    }
 };
 
 export default deriveXptMetadata;

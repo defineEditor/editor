@@ -13,18 +13,16 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { EditorState, ContentState, convertFromHTML } from 'draft-js';
-import { stateToHTML } from 'draft-js-export-html';
-import deepEqual from 'fast-deep-equal';
-import classNames from 'classnames';
-import { withStyles } from '@material-ui/core/styles';
-import Divider from '@material-ui/core/Divider';
-import Grid from '@material-ui/core/Grid';
+import deepEqual from 'utils/equal.js';
+import classNames from 'utils/classNames.js';
+import { withStyles } from 'tss-react/mui';
+import Divider from '@mui/material/Divider';
+import Grid from '@mui/material/Grid';
 import CommentEditor from 'editors/commentEditor.js';
 import NoteEditor from 'editors/noteEditor.js';
 import SaveCancel from 'editors/saveCancel.js';
+import { cleanHtml } from 'utils/richText.js';
 import {
     updateItemGroupComment,
     addItemGroupComment,
@@ -65,20 +63,10 @@ class ConnectedDescriptionEditor extends React.Component {
         super(props);
         this.rootRef = React.createRef();
 
-        let noteState;
-        let note = this.props.defaultValue.note;
-        if (note !== undefined) {
-            const blocksFromHTML = convertFromHTML(note);
-            if (blocksFromHTML.contentBlocks === null) {
-                noteState = EditorState.createEmpty();
-            } else {
-                const content = ContentState.createFromBlockArray(blocksFromHTML.contentBlocks, blocksFromHTML.entityMap);
-                noteState = EditorState.createWithContent(content);
-            }
-        }
         this.state = {
             comment: this.props.defaultValue.comment,
-            noteState,
+            // the stored HTML, which only an edit changes
+            noteState: cleanHtml(this.props.defaultValue.note),
         };
     }
 
@@ -87,10 +75,7 @@ class ConnectedDescriptionEditor extends React.Component {
     }
 
     save = () => {
-        let note;
-        if (this.state.noteState !== undefined) {
-            note = stateToHTML(this.state.noteState.getCurrentContent());
-        }
+        const note = this.state.noteState;
         if (this.props.type === 'itemGroup') {
             let row = this.props.row;
             let oldComment = row['comment'].comment;
@@ -127,7 +112,6 @@ class ConnectedDescriptionEditor extends React.Component {
             // Focusing on the root element to fire all onBlur events for input fields
             this.rootRef.current.focus();
             // Call save through dummy setState to verify all states were updated
-            // TODO Check if this guarantees that all onBlurs are finished, looks like it is not
             this.setState({}, this.save);
         }
     }
@@ -146,24 +130,26 @@ class ConnectedDescriptionEditor extends React.Component {
                 ref={this.rootRef}
                 className={classNames(classes.root, 'generalEditorClass')}
             >
-                <Grid container spacing={1} alignItems='center'>
-                    <Grid item xs={12} className={classes.gridItem}>
+                <Grid container spacing={1} sx={{
+                    alignItems: 'center'
+                }}>
+                    <Grid className={classes.gridItem} size={12}>
                         <CommentEditor comment={this.state.comment} onUpdate={this.handleChange('comment')} autoFocus={true}/>
                     </Grid>
-                    <Grid item xs={12} className={classes.gridItem}>
+                    <Grid className={classes.gridItem} size={12}>
                         <Divider/>
                     </Grid>
                     { (this.props.enableProgrammingNote || this.state.noteState !== undefined) && [(
-                        <Grid item xs={12} className={classes.gridItem} key='note'>
+                        <Grid className={classes.gridItem} key='note' size={12}>
                             <NoteEditor noteState={this.state.noteState} onUpdate={this.handleChange('noteState')}/>
                         </Grid>
                     ), (
-                        <Grid item xs={12} className={classes.gridItem} key='divider'>
+                        <Grid className={classes.gridItem} key='divider' size={12}>
                             <Divider/>
                         </Grid>
                     )]
                     }
-                    <Grid item xs={12} className={classes.gridItem}>
+                    <Grid className={classes.gridItem} size={12}>
                         <SaveCancel save={this.save} cancel={this.cancel} />
                     </Grid>
                 </Grid>
@@ -172,17 +158,7 @@ class ConnectedDescriptionEditor extends React.Component {
     }
 }
 
-ConnectedDescriptionEditor.propTypes = {
-    defaultValue: PropTypes.object,
-    type: PropTypes.string.isRequired,
-    lang: PropTypes.string,
-    updateItemGroupComment: PropTypes.func.isRequired,
-    addItemGroupComment: PropTypes.func.isRequired,
-    deleteItemGroupComment: PropTypes.func.isRequired,
-    replaceItemGroupComment: PropTypes.func.isRequired,
-    updateItemGroup: PropTypes.func.isRequired,
-};
 ConnectedDescriptionEditor.displayName = 'descriptionEditor';
 
 const DescriptionEditor = connect(mapStateToProps, mapDispatchToProps, null, { forwardRef: true })(ConnectedDescriptionEditor);
-export default withStyles(styles)(DescriptionEditor);
+export default withStyles(DescriptionEditor, styles);

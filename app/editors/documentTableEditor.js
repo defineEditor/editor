@@ -13,40 +13,40 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import clone from 'clone';
-import { dirname, relative, join } from 'path';
-import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
-import classNames from 'classnames';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import TextField from '@material-ui/core/TextField';
+import clone from 'utils/clone.js';
+import { path, bus } from 'platform';
+import { withStyles } from 'tss-react/mui';
+import classNames from 'utils/classNames.js';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import TextField from '@mui/material/TextField';
 import EditingControlIcons from 'editors/editingControlIcons.js';
-import IconButton from '@material-ui/core/IconButton';
-import InputAdornment from '@material-ui/core/InputAdornment';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Tooltip from '@material-ui/core/Tooltip';
-import FolderOpen from '@material-ui/icons/FolderOpen';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import { FaCopy as CopyIcon } from 'react-icons/fa';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Tooltip from '@mui/material/Tooltip';
+import FolderOpen from '@mui/icons-material/FolderOpen';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import CopyIcon from '@mui/icons-material/ContentCopy';
 import { Leaf } from 'core/defineStructure.js';
 import GeneralOrderEditor from 'components/orderEditors/generalOrderEditor.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import getOid from 'utils/getOid.js';
 
+const { dirname, relative, join } = path;
+
 const styles = theme => ({
     mainPart: {
         padding: 16,
         marginTop: theme.spacing(1),
-        backgroundColor: '#F5F5F5',
+        backgroundColor: 'var(--mui-palette-app-hoverBg)',
     },
     table: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--mui-palette-background-paper)',
     },
     button: {
         marginBottom: theme.spacing(1),
@@ -78,14 +78,13 @@ const styles = theme => ({
     },
 });
 
-const CustomTableCell = withStyles(theme => ({
+const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#EEEEEE',
-        fontSize: 16,
-        fontWeight: 'bold',
+        backgroundColor: theme.vars.palette.app.headerBg,
+        color: theme.vars.palette.text.primary,
+        fontWeight: theme.typography.fontWeightMedium,
     },
-}))(TableCell);
+}));
 
 class DocumentTableEditor extends React.Component {
     constructor (props) {
@@ -108,11 +107,11 @@ class DocumentTableEditor extends React.Component {
 
     componentDidMount () {
         this.rootRef.current.focus();
-        ipcRenderer.on('selectedFile', this.setPathToFile);
+        bus.on('selectedFile', this.setPathToFile);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('selectedFile', this.setPathToFile);
+        bus.removeListener('selectedFile', this.setPathToFile);
     }
 
     setPathToFile = (event, pathToFile, title, id) => {
@@ -167,7 +166,7 @@ class DocumentTableEditor extends React.Component {
         if (this.state.leafs[id].href && this.props.pathToDefine) {
             initialFolder = join(dirname(this.props.pathToDefine), this.state.leafs[id].href);
         }
-        ipcRenderer.send('selectFile', 'Select Path to Document',
+        bus.send('selectFile', 'Select Path to Document',
             { initialFolder, type: 'openFile', id }
         );
     };
@@ -183,8 +182,7 @@ class DocumentTableEditor extends React.Component {
                         <Tooltip title="Remove Document" placement="bottom-end">
                             <IconButton
                                 color='secondary'
-                                onClick={this.handleChange('deleteDoc', leafId)}
-                            >
+                                onClick={this.handleChange('deleteDoc', leafId)}>
                                 <RemoveIcon />
                             </IconButton>
                         </Tooltip>
@@ -192,8 +190,7 @@ class DocumentTableEditor extends React.Component {
                             <IconButton
                                 color='primary'
                                 onClick={this.handleChange('copyDoc', leafId)}
-                                className={this.props.classes.icon}
-                            >
+                                className={this.props.classes.icon}>
                                 <CopyIcon />
                             </IconButton>
                         </Tooltip>
@@ -214,9 +211,11 @@ class DocumentTableEditor extends React.Component {
                             label='Title'
                             value={leafs[leafId].title}
                             fullWidth
-                            inputProps={{ spellCheck: 'true' }}
                             onChange={this.handleChange('title', leafId)}
                             className={this.props.classes.inputField}
+                            slotProps={{
+                                htmlInput: { spellCheck: 'true' }
+                            }}
                         />
                     </CustomTableCell>
                     <CustomTableCell>
@@ -226,17 +225,16 @@ class DocumentTableEditor extends React.Component {
                             fullWidth
                             onChange={this.handleChange('href', leafId)}
                             className={this.props.classes.inputField}
-                            InputProps={this.props.pathToDefine && {
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <IconButton
-                                            color="default"
-                                            onClick={this.selectPathToFile(leafId)}
-                                        >
-                                            <FolderOpen />
-                                        </IconButton>
-                                    </InputAdornment>
-                                )
+                            slotProps={{
+                                input: this.props.pathToDefine ? {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <IconButton color="default" onClick={this.selectPathToFile(leafId)}>
+                                                <FolderOpen />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    )
+                                } : undefined
                             }}
                         />
                     </CustomTableCell>
@@ -318,16 +316,4 @@ class DocumentTableEditor extends React.Component {
     }
 }
 
-DocumentTableEditor.propTypes = {
-    leafs: PropTypes.object.isRequired,
-    leafOrder: PropTypes.array.isRequired,
-    documentTypes: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    pathToDefine: PropTypes.string,
-    onHelp: PropTypes.func,
-    onComment: PropTypes.func,
-};
-
-export default withStyles(styles)(DocumentTableEditor);
+export default withStyles(DocumentTableEditor, styles);

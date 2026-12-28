@@ -12,29 +12,28 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState, useContext, useEffect } from 'react';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
+import { useState, useContext, useEffect } from 'react';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
-import Grid from '@material-ui/core/Grid';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
+import Grid from '@mui/material/Grid';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import Loading from 'components/utils/loading.js';
 import SearchInTable from 'components/utils/searchInTable.js';
 import GeneralTable from 'components/utils/generalTable.js';
 import { getGeneralTableDataFromCodeList } from 'utils/codeListUtils.js';
-import { dummyRequest } from 'utils/cdiscLibraryUtils.js';
+import { showLibraryError } from 'utils/cdiscLibraryUtils.js';
 import { getDecode } from 'utils/defineStructureUtils.js';
 import {
     closeModal,
     selectGroup,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         position: 'absolute',
         top: '5%',
@@ -44,51 +43,25 @@ const getStyles = makeStyles(theme => ({
         overflowX: 'auto',
         overflowY: 'auto',
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         display: 'flex',
-    },
-    title: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        paddingLeft: theme.spacing(2),
-        paddingTop: theme.spacing(1),
-        paddingBottom: theme.spacing(1),
-        letterSpacing: '0.0075em',
     },
     content: {
         padding: 0,
+        '.MuiDialogTitle-root + &': { paddingTop: 0 },
         display: 'flex',
     },
 }));
 
-const getSearchStyles = makeStyles(theme => ({
+const getSearchStyles = makeStyles()(theme => ({
     searchField: {
         marginTop: '0',
         marginLeft: theme.spacing(3),
         marginRight: theme.spacing(3),
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
     },
     searchInput: {
         paddingTop: '9px',
         paddingBottom: '9px',
-        color: '#FFFFFF',
     },
-    searchLabel: {
-        transform: 'translate(10px, 10px)',
-        color: '#FFFFFF',
-    },
-    shrinkLabel: {
-        color: '#FFFFFF',
-    },
-    focusedLabel: {
-        color: '#FFFFFF',
-    }
 }));
 
 const loadFromStdCodeList = (codeLists, codeListOid) => {
@@ -143,13 +116,14 @@ const loadFromStdCodeList = (codeLists, codeListOid) => {
 
 const ModalCodeListTable = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
-    let searchClasses = getSearchStyles();
+    let { classes } = getStyles();
+    let { classes: searchClasses } = getSearchStyles();
     let odm = useSelector(state => state.present.odm);
     let stdCodeLists = useSelector(state => state.present.stdCodeLists);
     const [tableData, setTableData] = useState({});
     const [currentData, setCurrentData] = useState();
     const [retry, setRetry] = useState(0);
+    const [failed, setFailed] = useState(false);
 
     let cl = useContext(CdiscLibraryContext).cdiscLibrary;
 
@@ -194,7 +168,12 @@ const ModalCodeListTable = (props) => {
 
         if (props.itemInfo) {
             // Need to load codelist from the CDISC Library
-            loadFromCdiscLibrary(props.itemInfo);
+            delete cl.coreObject.lastError;
+            setFailed(false);
+            loadFromCdiscLibrary(props.itemInfo).catch(() => {
+                setFailed(true);
+                showLibraryError('Could not load the codelist from the CDISC Library', cl.coreObject);
+            });
         } else {
             let codeLists;
             if (props.stdCodeListOid) {
@@ -212,24 +191,6 @@ const ModalCodeListTable = (props) => {
     useEffect(() => {
         setCurrentData(tableData.data);
     }, [tableData]);
-
-    // As bug workaround, send a dummy request in 2 seconds if the object did not load
-    useEffect(() => {
-        let timer;
-        if (process.platform === 'linux') {
-            timer = setTimeout(() => {
-                if (tableData.data === undefined) {
-                    dummyRequest(cl);
-                }
-            }, 2000);
-        }
-
-        return () => {
-            if (process.platform === 'linux') {
-                clearTimeout(timer);
-            }
-        };
-    }, [tableData, cl]);
 
     let { codeListTitle, codeListType, data, header } = tableData;
 
@@ -261,19 +222,23 @@ const ModalCodeListTable = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             tabIndex='0'
-        >
-            <DialogTitle className={classes.title} disableTypography>
-                <Grid container justify='space-between' alignItems='center'>
-                    <Grid item>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle spacing='dense'>
+                <Grid
+                    container
+                    sx={{
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                    }}>
+                    <Grid>
                         {codeListTitle}
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <SearchInTable
                             data={data}
                             header={header}
@@ -283,7 +248,7 @@ const ModalCodeListTable = (props) => {
                         />
                     </Grid>
                 </Grid>
-            </DialogTitle>
+            </HeaderDialogTitle>
             <DialogContent className={classes.content}>
                 { currentData !== undefined ? (
                     <GeneralTable
@@ -295,27 +260,21 @@ const ModalCodeListTable = (props) => {
                         rowsPerPageOptions={[100, 250, 500]}
                     />
                 ) : (
-                    props.itemInfo !== undefined && <Loading onRetry={() => { setRetry(retry + 1); }} />
+                    props.itemInfo !== undefined && <Loading onRetry={() => { setRetry(retry + 1); }} failed={failed} />
                 )}
             </DialogContent>
             <DialogActions>
                 { codeListType !== 'external' && props.stdCodeListOid === undefined && props.itemInfo === undefined && (
                     <Button onClick={goToCodeList} color="primary">
-                        Go To Codelist
+                        Go to codelist
                     </Button>
                 )}
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalCodeListTable.propTypes = {
-    codeListOid: PropTypes.string,
-    type: PropTypes.string.isRequired,
-    stdCodeListOid: PropTypes.string,
 };
 
 export default ModalCodeListTable;

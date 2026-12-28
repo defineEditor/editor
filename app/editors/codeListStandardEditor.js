@@ -13,15 +13,14 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { withStyles } from '@material-ui/core/styles';
-import TextField from '@material-ui/core/TextField';
-import Grid from '@material-ui/core/Grid';
+import { withStyles } from 'tss-react/mui';
+import TextField from '@mui/material/TextField';
+import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
 import getSelectionList from 'utils/getSelectionList.js';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 
 const styles = theme => ({
     selectStandard: {
@@ -167,21 +166,23 @@ class ConnectedCodeListStandardEditor extends React.Component {
                     <div>There are no Controlled Terminologies assigned to this study.</div>
                 ) : (
                     <Grid container spacing={1}>
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <TextField
                                 label='Standard'
                                 select
                                 autoFocus
                                 value={standardOid}
                                 onChange={this.handleChange('standard')}
-                                inputProps={{ className: classes.standardInput }}
                                 className={classes.selectStandard}
+                                slotProps={{
+                                    htmlInput: { className: classes.standardInput }
+                                }}
                             >
                                 {getSelectionList(this.state.standardList, true)}
                             </TextField>
                         </Grid>
                         {this.state.standard !== undefined &&
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     {(this.state.codeListList.length === 0) ? (
                                         <div>The standard does not have any codelits.</div>
                                     ) : (
@@ -195,7 +196,7 @@ class ConnectedCodeListStandardEditor extends React.Component {
                                     }
                                 </Grid>
                         }
-                        <Grid item xs={12} className={classes.gridItem}>
+                        <Grid className={classes.gridItem} size={12}>
                             <SaveCancel save={this.save} cancel={this.cancel} />
                         </Grid>
                     </Grid>
@@ -206,14 +207,5 @@ class ConnectedCodeListStandardEditor extends React.Component {
     }
 }
 
-ConnectedCodeListStandardEditor.propTypes = {
-    codeLists: PropTypes.object.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-    standards: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func
-};
-
 const CodeListStandardEditor = connect(mapStateToProps, null, null, { forwardRef: true })(ConnectedCodeListStandardEditor);
-export default withStyles(styles)(CodeListStandardEditor);
+export default withStyles(CodeListStandardEditor, styles);

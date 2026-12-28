@@ -14,20 +14,16 @@
 
 import React from 'react';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
-import Prism from 'prismjs';
-import path from 'path';
+import { path, bus } from 'platform';
 import store from 'store/index.js';
-import { ipcRenderer } from 'electron';
-import Grid from '@material-ui/core/Grid';
-import Tooltip from '@material-ui/core/Tooltip';
-import Button from '@material-ui/core/Button';
-import CommentIcon from '@material-ui/icons/Comment';
-import ArchiveIcon from '@material-ui/icons/Archive';
-import Fab from '@material-ui/core/Fab';
-import grey from '@material-ui/core/colors/grey';
-import { withStyles } from '@material-ui/core/styles';
-import OpenDrawer from '@material-ui/icons/VerticalSplit';
+import Grid from '@mui/material/Grid';
+import Tooltip from '@mui/material/Tooltip';
+import Button from '@mui/material/Button';
+import CommentIcon from '@mui/icons-material/Comment';
+import ArchiveIcon from '@mui/icons-material/Archive';
+import Fab from '@mui/material/Fab';
+import { withStyles } from 'tss-react/mui';
+import OpenDrawer from '@mui/icons-material/VerticalSplit';
 import AnalysisResultOrderEditor from 'components/orderEditors/analysisResultOrderEditor.js';
 import AnalysisResultTile from 'components/utils/analysisResultTile.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
@@ -77,7 +73,7 @@ const openPdf = (event) => {
     const state = store.getState();
     const pathToDefine = state.present.defines.byId[state.present.odm.defineId].pathToFile || '';
     const pdfViewer = state.present.settings.general.pdfViewer;
-    ipcRenderer.send('openDocument', path.dirname(pathToDefine), event.target.attributes[0].value, { pdfViewer });
+    bus.send('openDocument', path.dirname(pathToDefine), event.target.attributes[0].value, { pdfViewer });
 };
 
 class ConnectedAnalysisResultTable extends React.Component {
@@ -122,7 +118,6 @@ class ConnectedAnalysisResultTable extends React.Component {
     componentDidMount () {
         this.setScroll();
         window.addEventListener('keydown', this.onKeyDown);
-        Prism.highlightAll();
     }
 
     componentWillUnmount () {
@@ -165,19 +160,25 @@ class ConnectedAnalysisResultTable extends React.Component {
             if (doc.pdfPageRefs.length === 0) {
                 resultDisplayTitle = (<a href={leafs[doc.leafId].href} key={doc.leafId} onClick={openPdf}>{linkText}</a>);
             } else {
-                let pdfPageRef = doc.pdfPageRefs[0];
-                let firstLink;
-                if (pdfPageRef.pageRefs !== undefined) {
-                    // Keep the first link only
-                    firstLink = pdfPageRef.pageRefs.split(' ')[0];
-                } else if (pdfPageRef.firstPage !== undefined) {
-                    firstLink = pdfPageRef.firstPage;
-                }
-                if (pdfPageRef.type === 'NamedDestination') {
-                    resultDisplayTitle = (<a href={leafs[doc.leafId].href + '#' + firstLink} key={firstLink} onClick={openPdf}>{linkText}</a>);
-                } else if (pdfPageRef.type === 'PhysicalRef') {
-                    resultDisplayTitle = (<a href={leafs[doc.leafId].href + '#page=' + firstLink} key={firstLink} onClick={openPdf}>{linkText}</a>);
-                }
+                // The name links to the first reference, further references are listed after it
+                resultDisplayTitle = doc.pdfPageRefs.map((pdfPageRef, index) => {
+                    let firstLink, text;
+                    if (pdfPageRef.pageRefs !== undefined) {
+                        // Keep the first link only
+                        firstLink = pdfPageRef.pageRefs.split(' ')[0];
+                        text = pdfPageRef.pageRefs;
+                    } else if (pdfPageRef.firstPage !== undefined) {
+                        firstLink = pdfPageRef.firstPage;
+                        text = [pdfPageRef.firstPage, pdfPageRef.lastPage].filter(page => page !== undefined).join('-');
+                    }
+                    let fragment = firstLink === undefined ? '' : (pdfPageRef.type === 'NamedDestination' ? '#' : '#page=') + firstLink;
+                    return (
+                        <React.Fragment key={index}>
+                            {index > 0 && ', '}
+                            <a href={leafs[doc.leafId].href + fragment} onClick={openPdf}>{index === 0 ? linkText : text}</a>
+                        </React.Fragment>
+                    );
+                });
             }
         } else {
             resultDisplayTitle = resultDisplay.name + ' ' + getDescription(resultDisplay);
@@ -188,10 +189,16 @@ class ConnectedAnalysisResultTable extends React.Component {
         return (
             <React.Fragment>
                 <Grid container spacing={1}>
-                    <Grid item xs={12}>
-                        <Grid container alignItems='center' justify='flex-start' wrap='nowrap'>
+                    <Grid size={12}>
+                        <Grid
+                            container
+                            wrap='nowrap'
+                            sx={{
+                                alignItems: 'center',
+                                justifyContent: 'flex-start'
+                            }}>
                             <Grid>
-                                <h3 style={{ marginTop: '20px', marginBottom: '10px', color: grey[600] }}>
+                                <h3 style={{ marginTop: '20px', marginBottom: '10px', color: 'var(--mui-palette-text-secondary)' }}>
                                     {resultDisplayTitle}
                                 </h3>
                             </Grid>
@@ -207,23 +214,23 @@ class ConnectedAnalysisResultTable extends React.Component {
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
-                        <Grid container spacing={2} alignItems='center'>
-                            <Grid item>
+                    <Grid size={12}>
+                        <Grid container spacing={2} sx={{
+                            alignItems: 'center'
+                        }}>
+                            <Grid>
                                 <Button
-                                    color='default'
                                     variant='contained'
                                     onClick={this.addAnalysisResult}
                                     className={classes.button}
-                                    disabled={this.props.reviewMode}
-                                >
-                                    Add Analysis Result
+                                    disabled={this.props.reviewMode}>
+                                    Add analysis result
                                 </Button>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <AnalysisResultOrderEditor resultDisplayOid={this.props.resultDisplayOid}/>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <Tooltip title={'Review Comment'} placement='bottom' enterDelay={700}>
                                     <Fab
                                         size='small'
@@ -235,7 +242,7 @@ class ConnectedAnalysisResultTable extends React.Component {
                                     </Fab>
                                 </Tooltip>
                             </Grid>
-                            <Grid item>
+                            <Grid>
                                 <Tooltip title={'Import Metadata'} placement='bottom' enterDelay={700}>
                                     <Fab
                                         size='small'
@@ -249,7 +256,7 @@ class ConnectedAnalysisResultTable extends React.Component {
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         {resultDisplay.analysisResultOrder.map((analysisResultOid, index) => (
                             <AnalysisResultTile key={index} analysisResultOid={analysisResultOid} resultDisplayOid={this.props.resultDisplayOid}/>
                         ))}
@@ -260,14 +267,7 @@ class ConnectedAnalysisResultTable extends React.Component {
     }
 }
 
-ConnectedAnalysisResultTable.propTypes = {
-    resultDisplays: PropTypes.object.isRequired,
-    resultDisplayOid: PropTypes.string.isRequired,
-    leafs: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-    openModal: PropTypes.func.isRequired,
-};
 ConnectedAnalysisResultTable.displayName = 'AnalysisResultTable';
 
 const AnalysisResultTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultTable);
-export default withStyles(styles)(AnalysisResultTable);
+export default withStyles(AnalysisResultTable, styles);

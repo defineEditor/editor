@@ -13,12 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Button from '@material-ui/core/Button';
+import Grid from '@mui/material/Grid';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
 import { addResultDisplay } from 'actions/index.js';
 
 const styles = theme => ({
@@ -87,7 +86,7 @@ class AddResultDisplaySimpleConnected extends React.Component {
 
     onKeyDown = (event) => {
         if (event.key === 'Escape' || event.keyCode === 27) {
-            this.handleClose();
+            this.props.onClose();
         } else if (event.ctrlKey && (event.keyCode === 83)) {
             this.handleSaveAndClose();
         }
@@ -103,8 +102,10 @@ class AddResultDisplaySimpleConnected extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid container spacing={1} alignItems='flex-end' onKeyDown={this.onKeyDown} tabIndex='0'>
-                <Grid item xs={12}>
+            <Grid container spacing={1} onKeyDown={this.onKeyDown} tabIndex='0' sx={{
+                alignItems: 'flex-end'
+            }}>
+                <Grid size={12}>
                     <TextField
                         label='Name'
                         autoFocus
@@ -113,23 +114,23 @@ class AddResultDisplaySimpleConnected extends React.Component {
                         className={classes.inputField}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <TextField
                         label='Position'
                         type='number'
-                        InputLabelProps={{ shrink: true }}
                         value={this.state.orderNumber}
                         onChange={this.handleChange('orderNumber')}
                         className={classes.inputField}
+                        slotProps={{
+                            inputLabel: { shrink: true }
+                        }}
                     />
                 </Grid>
-                <Grid item>
+                <Grid>
                     <Button
                         onClick={this.handleSaveAndClose}
-                        color="default"
                         variant="contained"
-                        className={classes.addButton}
-                    >
+                        className={classes.addButton}>
                         Add result display
                     </Button>
                 </Grid>
@@ -138,13 +139,5 @@ class AddResultDisplaySimpleConnected extends React.Component {
     }
 }
 
-AddResultDisplaySimpleConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    resultDisplays: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    onClose: PropTypes.func.isRequired,
-};
-
 const AddResultDisplaySimple = connect(mapStateToProps, mapDispatchToProps)(AddResultDisplaySimpleConnected);
-export default withStyles(styles)(AddResultDisplaySimple);
+export default withStyles(AddResultDisplaySimple, styles);

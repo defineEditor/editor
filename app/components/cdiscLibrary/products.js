@@ -12,21 +12,20 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Grid from '@material-ui/core/Grid';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import Divider from '@material-ui/core/Divider';
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Grid from '@mui/material/Grid';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Divider from '@mui/material/Divider';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import CdiscLibraryBreadcrumbs from 'components/cdiscLibrary/breadcrumbs.js';
 import Loading from 'components/utils/loading.js';
-import { dummyRequest, getProductTitle } from 'utils/cdiscLibraryUtils.js';
-import { openDB } from 'idb';
+import { showLibraryError, getProductTitle } from 'utils/cdiscLibraryUtils.js';
+import { forgetProducts } from 'library/cache.js';
 import {
     changeCdiscLibraryView,
 } from 'actions/index.js';
@@ -52,13 +51,13 @@ const styles = theme => ({
     },
     classPanel: {
         width: '98%',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--mui-palette-background-paper)',
     },
     group: {
         width: '100%',
     },
     groupPanel: {
-        backgroundColor: '#ECEFF1',
+        backgroundColor: 'var(--mui-palette-app-headerBg)',
     },
 });
 
@@ -75,6 +74,7 @@ class ConnectedProducts extends React.Component {
 
         this.state = {
             classes: {},
+            failed: false,
         };
     }
 
@@ -85,15 +85,14 @@ class ConnectedProducts extends React.Component {
     }
 
     getItems = async () => {
-        // As bug workaround, send a dummy request in 1 seconds if the object did not load
-        if (process.platform === 'linux') {
-            setTimeout(() => {
-                if (Object.keys(this.state.classes).length === 0) {
-                    dummyRequest(this.context.cdiscLibrary);
-                }
-            }, 1000);
-        }
+        this.setState({ failed: false });
+        delete this.context.cdiscLibrary.coreObject.lastError;
         let productClasses = await this.context.cdiscLibrary.getProductClasses();
+        if (Object.keys(productClasses).length === 0) {
+            this.setState({ failed: true });
+            showLibraryError('Could not load the CDISC Library', this.context.cdiscLibrary.coreObject);
+            return;
+        }
         let panelIds = Object.keys(productClasses);
         let classes = {};
         panelIds.filter(classId => (classId !== 'terminology')).forEach(classId => {
@@ -139,10 +138,10 @@ class ConnectedProducts extends React.Component {
                         dense
                     >
                         <Grid container>
-                            <Grid item ls={12} className={classes.group}>
+                            <Grid className={classes.group}>
                                 <Typography variant='h5' color='textSecondary' className={classes.classHeading}>{data[panelId].title}</Typography>
                             </Grid>
-                            <Grid item className={classes.group}>
+                            <Grid className={classes.group}>
                                 {this.getGroups(data[panelId].groups, classes)}
                             </Grid>
                         </Grid>
@@ -165,12 +164,16 @@ class ConnectedProducts extends React.Component {
                             key={panelId}
                             dense
                         >
-                            <Grid container justify='flex-start'>
-                                <Grid item ls={12} className={classes.group}>
+                            <Grid container sx={{
+                                justifyContent: 'flex-start'
+                            }}>
+                                <Grid className={classes.group}>
                                     <Typography variant='h6' color='textSecondary' className={classes.heading}>{data[panelId].title}</Typography>
                                 </Grid>
-                                <Grid item className={classes.group}>
-                                    <Grid container spacing={1} justify='flex-start'>
+                                <Grid className={classes.group}>
+                                    <Grid container spacing={1} sx={{
+                                        justifyContent: 'flex-start'
+                                    }}>
                                         {this.getProducts(data[panelId].products, classes)}
                                     </Grid>
                                 </Grid>
@@ -187,12 +190,8 @@ class ConnectedProducts extends React.Component {
     getProducts = (data, classes) => {
         let result = Object.keys(data).map(id => {
             return (
-                <Grid key={id} item>
-                    <Button
-                        variant='contained'
-                        color={'default'}
-                        onClick={ this.selectProduct(id, data[id].title) }
-                    >
+                <Grid key={id}>
+                    <Button variant='contained' onClick={ this.selectProduct(id, data[id].title) }>
                         {data[id].title}
                     </Button>
                 </Grid>
@@ -203,22 +202,7 @@ class ConnectedProducts extends React.Component {
 
     reloadProducts = async () => {
         this.setState({ classes: {} });
-        const db = await openDB('cdiscLibrary-store', 1, {
-            upgrade (db) {
-                // Create a store of objects
-                db.createObjectStore('cdiscLibrary', {});
-            },
-        });
-
-        await db.delete('cdiscLibrary', 'products');
-        // Delete all root keys as they can be also updated
-        let allKeys = await db.getAllKeys('cdiscLibrary');
-        for (let i = 0; i < allKeys.length; i++) {
-            let key = allKeys[i];
-            if (key.startsWith('r/')) {
-                await db.delete('cdiscLibrary', key);
-            }
-        }
+        await forgetProducts();
 
         // Reset the library contents
         this.context.cdiscLibrary.reset();
@@ -236,16 +220,18 @@ class ConnectedProducts extends React.Component {
         }
 
         return (
-            <Grid container spacing={1} justify='space-between' className={rootClass}>
-                <Grid item xs={12}>
+            <Grid container spacing={1} className={rootClass} sx={{
+                justifyContent: 'space-between'
+            }}>
+                <Grid size={12}>
                     <CdiscLibraryBreadcrumbs
                         traffic={this.context.cdiscLibrary.getTrafficStats()}
                         reloadProducts={this.reloadProducts}
                         mountPoint={this.props.mountPoint}
                     />
                 </Grid>
-                <Grid item xs={12}>
-                    { Object.keys(this.state.classes).length === 0 && <Loading onRetry={this.getItems} /> }
+                <Grid size={12}>
+                    { Object.keys(this.state.classes).length === 0 && <Loading onRetry={this.getItems} failed={this.state.failed} /> }
                     { this.getClasses(this.state.classes, classes) }
                 </Grid>
             </Grid>
@@ -253,11 +239,7 @@ class ConnectedProducts extends React.Component {
     }
 }
 
-ConnectedProducts.propTypes = {
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    mountPoint: PropTypes.string.isRequired,
-};
 ConnectedProducts.displayName = 'Products';
 
 const Products = connect(undefined, mapDispatchToProps)(ConnectedProducts);
-export default withStyles(styles)(Products);
+export default withStyles(Products, styles);

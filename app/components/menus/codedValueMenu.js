@@ -13,12 +13,11 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import clone from 'clone';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import Divider from '@material-ui/core/Divider';
+import clone from 'utils/clone.js';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import Divider from '@mui/material/Divider';
 import { deleteCodedValues, addCodedValue } from 'actions/index.js';
 
 // Redux functions
@@ -113,9 +112,11 @@ class ConnectedCodedValueMenu extends React.Component {
                     anchorEl={this.props.anchorEl}
                     open={Boolean(this.props.anchorEl)}
                     onClose={this.props.onClose}
-                    PaperProps={{
-                        style: {
-                            width: 245
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 245
+                            }
                         }
                     }}
                 >
@@ -148,12 +149,6 @@ class ConnectedCodedValueMenu extends React.Component {
         );
     }
 }
-
-ConnectedCodedValueMenu.propTypes = {
-    codedValueMenuParams: PropTypes.object.isRequired,
-    onShowCodedValueSelector: PropTypes.func,
-    reviewMode: PropTypes.bool,
-};
 
 const CodedValueMenu = connect(mapStateToProps, mapDispatchToProps)(
     ConnectedCodedValueMenu

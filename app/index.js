@@ -12,49 +12,34 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import { AppContainer } from 'react-hot-loader';
+import { bus } from 'platform';
 import store from 'store/index.js';
 import App from 'core/app.js';
+import { loadModals } from 'components/modal/lazyModals.js';
 import backup from 'utils/backup.js';
 import snackbar from 'utils/snackbar.js';
 import saveState from 'utils/saveState.js';
 import sendDefineObject from 'utils/sendDefineObject.js';
 import loadDefineObject from 'utils/loadDefineObject.js';
 import loadControlledTerminology from 'utils/loadControlledTerminology.js';
-import 'css/index.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import 'css/app.global.css';
-import 'typeface-roboto-mono/index.css';
 
 // Stardard events
-ipcRenderer.on('sendDefineObjectToMain', sendDefineObject);
-ipcRenderer.on('loadDefineObjectToRender', loadDefineObject);
-ipcRenderer.on('loadControlledTerminologyToRender', loadControlledTerminology);
-ipcRenderer.on('saveState', saveState);
-ipcRenderer.on('backupFinished', backup);
-ipcRenderer.on('snackbar', snackbar);
+bus.on('sendDefineObjectToMain', sendDefineObject);
+bus.on('loadDefineObjectToRender', loadDefineObject);
+bus.on('loadControlledTerminologyToRender', loadControlledTerminology);
+bus.on('saveState', saveState);
+bus.on('backupFinished', backup);
+bus.on('snackbar', snackbar);
 
-ReactDOM.render(
-    <AppContainer>
-        <Provider store={store}>
-            <App />
-        </Provider>
-    </AppContainer>,
-    document.getElementById('root')
+createRoot(document.getElementById('root')).render(
+    <Provider store={store}>
+        <App />
+    </Provider>
 );
 
-if (module.hot) {
-    module.hot.accept('core/app.js', () => {
-        const App = require('core/app.js'); // eslint-disable-line global-require
-        ReactDOM.render(
-            <AppContainer>
-                <Provider store={store}>
-                    <App />
-                </Provider>
-            </AppContainer>,
-        );
-    });
-}
+setTimeout(loadModals, 1000);

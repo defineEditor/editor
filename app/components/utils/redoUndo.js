@@ -13,23 +13,22 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Fab from '@material-ui/core/Fab';
-import IconButton from '@material-ui/core/IconButton';
-import Slider from '@material-ui/core/Slider';
-import Grid from '@material-ui/core/Grid';
-import UndoIcon from '@material-ui/icons/Undo';
-import RedoIcon from '@material-ui/icons/Redo';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import FormatListNumbered from '@material-ui/icons/FormatListNumbered';
-import ClearIcon from '@material-ui/icons/Clear';
-import Snackbar from '@material-ui/core/Snackbar';
-import SnackbarContent from '@material-ui/core/SnackbarContent';
-import { ActionCreators } from 'redux-undo';
-import { throttle } from 'throttle-debounce';
+import Fab from '@mui/material/Fab';
+import IconButton from '@mui/material/IconButton';
+import Slider from '@mui/material/Slider';
+import Grid from '@mui/material/Grid';
+import UndoIcon from '@mui/icons-material/Undo';
+import RedoIcon from '@mui/icons-material/Redo';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import FormatListNumbered from '@mui/icons-material/FormatListNumbered';
+import ClearIcon from '@mui/icons-material/Clear';
+import Snackbar from '@mui/material/Snackbar';
+import SnackbarContent from '@mui/material/SnackbarContent';
+import { ActionCreators } from 'store/undoable.js';
+import throttle from 'utils/throttle.js';
 import { actionLabels } from 'constants/action-types';
 
 const styles = theme => ({
@@ -42,10 +41,10 @@ const styles = theme => ({
     root: {
         top: 'calc(100vh - 65px)',
         position: 'fixed',
-        border: '2px solid #CCCCCC',
+        border: '1px solid var(--mui-palette-divider)',
         width: 'calc(100% - 20px)',
         height: '56px',
-        backgroundImage: 'radial-gradient(#FFFFFF,#DDDDDD)',
+        backgroundColor: 'var(--mui-palette-background-paper)',
         borderRadius: '25px',
         marginLeft: '10px',
         marginRight: '10px',
@@ -60,7 +59,7 @@ const styles = theme => ({
     },
     details: {
         marginBottom: theme.spacing(8),
-        backgroundColor: '#2196f3',
+        backgroundColor: 'var(--mui-palette-app-selectedBg)',
     },
     message: {
         display: 'flex',
@@ -171,8 +170,15 @@ class RedoUndoConnected extends React.Component {
 
         return (
             <div className={classes.root}>
-                <Grid container wrap='nowrap' justify='space-between' alignItems='center' className={classes.grid}>
-                    <Grid item xs={11} className={classes.slider}>
+                <Grid
+                    container
+                    wrap='nowrap'
+                    className={classes.grid}
+                    sx={{
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                    }}>
+                    <Grid className={classes.slider} size={11}>
                         <Slider
                             value={this.props.pastLength + 1}
                             min={1}
@@ -181,7 +187,7 @@ class RedoUndoConnected extends React.Component {
                             onChange={this.handleSliderChange}
                         />
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Fab
                             size='small'
                             color='default'
@@ -193,7 +199,7 @@ class RedoUndoConnected extends React.Component {
                             <FormatListNumbered/>
                         </Fab>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Fab
                             size='small'
                             color='default'
@@ -205,7 +211,7 @@ class RedoUndoConnected extends React.Component {
                             <UndoIcon/>
                         </Fab>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Fab
                             size='small'
                             color='default'
@@ -217,11 +223,8 @@ class RedoUndoConnected extends React.Component {
                             <RedoIcon/>
                         </Fab>
                     </Grid>
-                    <Grid item>
-                        <IconButton
-                            color="secondary"
-                            onClick={this.props.onToggleRedoUndo}
-                        >
+                    <Grid>
+                        <IconButton color="default" onClick={this.props.onToggleRedoUndo}>
                             <ClearIcon />
                         </IconButton>
                     </Grid>
@@ -265,17 +268,5 @@ class RedoUndoConnected extends React.Component {
     }
 }
 
-RedoUndoConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    pastLength: PropTypes.number.isRequired,
-    futureLength: PropTypes.number.isRequired,
-    historyLength: PropTypes.number.isRequired,
-    actionHistory: PropTypes.array.isRequired,
-    undo: PropTypes.func.isRequired,
-    redo: PropTypes.func.isRequired,
-    jump: PropTypes.func.isRequired,
-    onToggleRedoUndo: PropTypes.func.isRequired,
-};
-
 const RedoUndo = connect(mapStateToProps, mapDispatchToProps)(RedoUndoConnected);
-export default withStyles(styles)(RedoUndo);
+export default withStyles(RedoUndo, styles);

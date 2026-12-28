@@ -11,7 +11,7 @@
 * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License   *
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
-import { ipcRenderer } from 'electron';
+import { bus } from 'platform';
 import store from 'store/index.js';
 
 const changeAppTitle = (updateObj) => {
@@ -26,9 +26,9 @@ const changeAppTitle = (updateObj) => {
         if (state && state.defines && state.defines.byId && state.defines.byId.hasOwnProperty(defineId)) {
             defineName = state.defines.byId[defineId].name;
         }
-        ipcRenderer.send('setTitle', `Visual Define-XML Editor - ${studyName} - ${defineName}`);
+        bus.send('setTitle', `Visual Define-XML Editor - ${studyName} - ${defineName}`);
     } else {
-        ipcRenderer.send('setTitle', 'Visual Define-XML Editor');
+        bus.send('setTitle', 'Visual Define-XML Editor');
     }
 };
 

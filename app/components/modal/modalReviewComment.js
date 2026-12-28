@@ -13,15 +13,15 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import DialogTitle from '@mui/material/DialogTitle';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
 import ReviewComment from 'components/utils/reviewComment.js';
 import {
     closeModal,
@@ -57,16 +57,8 @@ const styles = theme => ({
     content: {
         marginTop: theme.spacing(2),
         marginBottom: theme.spacing(1),
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
+        paddingTop: theme.spacing(1),
+        paddingBottom: theme.spacing(1),
     },
 });
 
@@ -183,25 +175,26 @@ class ConnectedModalReviewComments extends React.Component {
         return (
             <React.Fragment>
                 <Dialog
-                    disableBackdropClick
-                    disableEscapeKeyDown
                     aria-labelledby="alert-dialog-title"
                     aria-describedby="alert-dialog-description"
                     open
-                    PaperProps={{ className: classes.dialog }}
                     onKeyDown={this.onKeyDown}
                     tabIndex='0'
-                >
-                    <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
-                        Review Comments
-                    </DialogTitle>
+                    slotProps={{
+                        paper: { className: classes.dialog }
+                    }}>
+                    <HeaderDialogTitle id="alert-dialog-title">
+                        Review comments
+                    </HeaderDialogTitle>
                     <DialogContent>
-                        <Grid container spacing={2} justify='flex-start' className={classes.content}>
-                            <Grid item xs={12}>
+                        <Grid container spacing={2} className={classes.content} sx={{
+                            justifyContent: 'flex-start'
+                        }}>
+                            <Grid size={12}>
                                 {this.getComments(sources, reviewComments)}
                             </Grid>
                             { !this.props.sources.hasOwnProperty('reviewComments') && !(this.props.windowType === 'reviewWindow') && (
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <ReviewComment
                                         initialComment
                                         sources={sources}
@@ -214,20 +207,19 @@ class ConnectedModalReviewComments extends React.Component {
                         </Grid>
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={this.onClose} color='primary'>
+                        <Button onClick={this.onClose} color='default'>
                             Close
                         </Button>
                     </DialogActions>
                 </Dialog>
                 { this.state.confirmClose &&
                         <Dialog
-                            disableBackdropClick
-                            disableEscapeKeyDown
                             open
-                            PaperProps={{ className: classes.dialogConfirm }}
-                        >
+                            slotProps={{
+                                paper: { className: classes.dialogConfirm }
+                            }}>
                             <DialogTitle>
-                                Confirm Close
+                                Confirm close
                             </DialogTitle>
                             <DialogContent>
                                 You have not saved changes to a comment. By continuing all of the unsaved changes will be lost.
@@ -236,7 +228,7 @@ class ConnectedModalReviewComments extends React.Component {
                                 <Button onClick={this.onClose} color='primary'>
                                     Continue
                                 </Button>
-                                <Button onClick={() => { this.setState({ confirmClose: false }); }} color='primary'>
+                                <Button onClick={() => { this.setState({ confirmClose: false }); }} color='default'>
                                     Cancel
                                 </Button>
                             </DialogActions>
@@ -247,22 +239,5 @@ class ConnectedModalReviewComments extends React.Component {
     }
 }
 
-ConnectedModalReviewComments.propTypes = {
-    classes: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    addReviewComment: PropTypes.func.isRequired,
-    deleteReviewComment: PropTypes.func.isRequired,
-    updateReviewComment: PropTypes.func.isRequired,
-    addReplyComment: PropTypes.func.isRequired,
-    toggleResolveComment: PropTypes.func.isRequired,
-    author: PropTypes.string.isRequired,
-    windowType: PropTypes.string,
-    reviewComments: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    odm: PropTypes.object.isRequired,
-    sources: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-};
-
 const ModalReviewComments = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalReviewComments);
-export default withStyles(styles)(ModalReviewComments);
+export default withStyles(ModalReviewComments, styles);

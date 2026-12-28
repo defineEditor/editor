@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,9 +13,11 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import path from 'path';
-import { dialog } from 'electron';
-import xlsx from 'xlsx-populate';
+/* global fetch */
+import { dialog } from 'platform';
+import templateFile from '../static/templates/reviewCommentsTemplate.xlsx?url';
+import { writeGrantedFile } from './grantedFiles.js';
+import { openWorkbook } from '../utils/xlsxFill.js';
 
 const panelLabels = {
     standards: 'Standards',
@@ -27,16 +30,19 @@ const panelLabels = {
 
 const panels = Object.keys(panelLabels);
 
-const saveReviewCommentsToFile = async (mainWindow, exportData, saveDialogResult) => {
+const saveReviewCommentsToFile = async (exportData, saveDialogResult) => {
     let { filePath, canceled } = saveDialogResult;
     if (!canceled && filePath !== undefined) {
         if (!filePath.toLowerCase().endsWith('.xlsx')) {
             filePath = filePath + '.xlsx';
         }
-        let pathTotemplate = path.join(__dirname, '..', 'static', 'templates', 'reviewCommentsTemplate.xlsx');
-        let workbook = await xlsx.fromFileAsync(pathTotemplate);
+        let response = await fetch(templateFile);
+        if (!response.ok) {
+            throw new Error('Failed reading the review comments template');
+        }
+        let workbook = await openWorkbook(new Uint8Array(await response.arrayBuffer()));
         let summary = [];
-        panels.forEach(panelId => {
+        for (const panelId of panels) {
             // Get summary
             if (exportData.hasOwnProperty(panelId)) {
                 summary.push([panelLabels[panelId], exportData[panelId].panelStats.count, exportData[panelId].panelStats.resolvedCount]);
@@ -46,31 +52,30 @@ const saveReviewCommentsToFile = async (mainWindow, exportData, saveDialogResult
                 (comment.sourceParts.concat([comment.author, comment.text, comment.resolvedFlag]))
             );
             if (comments.length > 0) {
-                workbook.sheet(panelLabels[panelId]).cell('A2').value(comments);
+                await workbook.setValues(panelLabels[panelId], 'A2', comments);
             }
-        });
+        }
         // Handle All Comments
         let comments = exportData['allComments'].data.map(comment =>
             ([comment.id, comment.author, comment.text, comment.createdAt, comment.modifiedAt, comment.resolvedAt, comment.resolvedBy,
                 JSON.stringify(comment.reviewCommentOids), JSON.stringify(comment.sources)
             ])
         );
-        workbook.sheet('All Comments').cell('A2').value(comments);
+        await workbook.setValues('All Comments', 'A2', comments);
 
-        workbook.sheet('Summary').cell('A3').value(summary);
-        await workbook.toFileAsync(filePath);
+        await workbook.setValues('Summary', 'A3', summary);
+        const data = await workbook.toUint8Array();
+        await writeGrantedFile(filePath, data, { title: 'Export Review Comments' });
     }
 };
 
 const exportReviewComments = async (mainWindow, exportData) => {
-    let result = await dialog.showSaveDialog(
-        mainWindow,
-        {
-            title: 'Export Review Comments',
-            filters: [{ name: 'XLSX files', extensions: ['xlsx'] }],
-        }
-    );
-    saveReviewCommentsToFile(mainWindow, exportData, result);
+    let result = await dialog.showSaveDialog({
+        title: 'Export Review Comments',
+        filters: [{ name: 'XLSX files', extensions: ['xlsx'] }],
+        defaultPath: 'reviewComments.xlsx',
+    });
+    await saveReviewCommentsToFile(exportData, result);
 };
 
 export default exportReviewComments;

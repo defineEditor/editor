@@ -12,17 +12,16 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 
 const styles = theme => ({
     context: {
         fontSize: '11px',
-        color: '#000000',
+        color: 'var(--mui-palette-text-primary)',
     },
     value: {
-        fontFamily: 'Courier'
+        fontFamily: "'JetBrains Mono Variable', monospace"
     },
 });
 
@@ -47,9 +46,4 @@ class formalExpressionFormatter extends React.Component {
     }
 }
 
-formalExpressionFormatter.propTypes = {
-    formalExpressions: PropTypes.array.isRequired,
-    classes: PropTypes.object
-};
-
-export default withStyles(styles)(formalExpressionFormatter);
+export default withStyles(formalExpressionFormatter, styles);

@@ -12,14 +12,21 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UPD_GLOBALVARSSTOID,
 } from 'constants/action-types';
 import metaDataVersion from 'reducers/metaDataVersion.js';
 import globalVariables from 'reducers/globalVariables.js';
 import { Study } from 'core/defineStructure.js';
+
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer } from '../reducers/reducerTypes' */
+/** @typedef {T.Study} State */
 const initialState = new Study();
 
+/** @type {Reducer<State>} */
 const study = (state = initialState, action) => {
     let newState = state;
     if (action.type === UPD_GLOBALVARSSTOID) {

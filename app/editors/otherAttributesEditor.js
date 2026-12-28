@@ -13,18 +13,16 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import path from 'path';
-import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import InputAdornment from '@material-ui/core/InputAdornment';
-import IconButton from '@material-ui/core/IconButton';
-import TextField from '@material-ui/core/TextField';
-import FolderOpen from '@material-ui/icons/FolderOpen';
+import { path, bus } from 'platform';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import InputAdornment from '@mui/material/InputAdornment';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
+import FolderOpen from '@mui/icons-material/FolderOpen';
 import EditingControlIcons from 'editors/editingControlIcons.js';
 
 const styles = theme => ({
@@ -49,11 +47,11 @@ class OtherAttributesEditor extends React.Component {
     }
 
     componentDidMount () {
-        ipcRenderer.on('selectedFile', this.setPathToFile);
+        bus.on('selectedFile', this.setPathToFile);
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('selectedFile', this.setPathToFile);
+        bus.removeListener('selectedFile', this.setPathToFile);
     }
 
     setPathToFile = (event, pathToFolder, title) => {
@@ -69,7 +67,7 @@ class OtherAttributesEditor extends React.Component {
 
     selectPathToFile = () => {
         let initialFolder = path.dirname(this.props.otherAttrs.pathToFile);
-        ipcRenderer.send('selectFile', 'Select Path To Define-XML file', { initialFolder, type: 'openDirectory' });
+        bus.send('selectFile', 'Select Path To Define-XML file', { initialFolder, type: 'openDirectory' });
     };
 
     handleChange = (name) => (event) => {
@@ -93,7 +91,7 @@ class OtherAttributesEditor extends React.Component {
         return (
             <Paper className={classes.root} elevation={4} onKeyDown={this.onKeyDown} tabIndex='0'>
                 <Typography variant="h5">
-                    Visual Define-XML Editor Attributes
+                    Visual Define-XML Editor attributes
                     <EditingControlIcons onSave={this.save} onCancel={this.props.onCancel} helpId='STD_VDE_ATTRIBUTES'/>
                 </Typography>
                 <Typography variant="caption">
@@ -117,17 +115,16 @@ class OtherAttributesEditor extends React.Component {
                             fullWidth
                             onChange={this.handleChange('pathToFile')}
                             className={classes.inputField}
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <IconButton
-                                            color="default"
-                                            onClick={this.selectPathToFile}
-                                        >
-                                            <FolderOpen />
-                                        </IconButton>
-                                    </InputAdornment>
-                                )
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <IconButton color="default" onClick={this.selectPathToFile}>
+                                                <FolderOpen />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    )
+                                }
                             }}
                         />
                     </ListItem>
@@ -137,13 +134,4 @@ class OtherAttributesEditor extends React.Component {
     }
 }
 
-OtherAttributesEditor.propTypes = {
-    otherAttrs: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    onHelp: PropTypes.func,
-    onComment: PropTypes.func,
-};
-
-export default withStyles(styles)(OtherAttributesEditor);
+export default withStyles(OtherAttributesEditor, styles);

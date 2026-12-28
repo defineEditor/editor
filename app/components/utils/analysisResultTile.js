@@ -13,20 +13,18 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Prism from 'prismjs';
-import Card from '@material-ui/core/Card';
-import CardActions from '@material-ui/core/CardActions';
-import CardContent from '@material-ui/core/CardContent';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import IconButton from '@material-ui/core/IconButton';
+import Card from '@mui/material/Card';
+import CardActions from '@mui/material/CardActions';
+import CardContent from '@mui/material/CardContent';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import IconButton from '@mui/material/IconButton';
 import AnalysisResultMenu from 'components/menus/analysisResultMenu.js';
 import AnalysisResultEditor from 'editors/analysisResultEditor.js';
 import AnalysisResultFormatter from 'formatters/analysisResultFormatter.js';
-import EditIcon from '@material-ui/icons/Edit';
+import EditIcon from '@mui/icons-material/Edit';
 import menuButton from 'components/menus/menuButton.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 import { getReviewCommentStats } from 'utils/reviewCommentUtils.js';
@@ -43,7 +41,7 @@ const styles = theme => ({
     },
     title: {
         margin: theme.spacing(1),
-        color: 'rgba(0,0,0,0.54)',
+        color: theme.vars.palette.text.secondary,
     },
     icon: {
         transform: 'translate(0, -5%)'
@@ -81,12 +79,6 @@ class ConnectedAnalysisResultTile extends React.Component {
         };
     }
 
-    componentDidUpdate () {
-        if (!this.state.editMode) {
-            Prism.highlightAll();
-        }
-    }
-
     toggleEditMode = () => {
         this.setState({ editMode: !this.state.editMode });
     };
@@ -112,15 +104,6 @@ class ConnectedAnalysisResultTile extends React.Component {
         this.props.selectGroup(updateObj);
     }
 
-    changeEditingMode = (noChanges) => {
-        if (noChanges === true) {
-            // If nothing was changed, need to force highlighting. As it is done only when parent component is updated.
-            this.setState({ editMode: !this.state.editMode }, Prism.highlightAll);
-        } else {
-            this.setState({ editMode: !this.state.editMode });
-        }
-    }
-
     render () {
         const { classes } = this.props;
         const analysisResult = this.props.mdv.analysisResultDisplays.analysisResults[this.props.analysisResultOid];
@@ -137,25 +120,28 @@ class ConnectedAnalysisResultTile extends React.Component {
                 <Card className={classes.card} raised={true}>
                     <CardActions className={classes.actions}>
                         {!this.state.editMode && (
-                            <Grid container justify="space-between" wrap='nowrap'>
-                                <Grid item>
+                            <Grid container wrap='nowrap' sx={{
+                                justifyContent: "space-between"
+                            }}>
+                                <Grid>
                                     <Typography variant="h5" className={classes.title}>
                                         { title }
                                     </Typography>
                                 </Grid>
-                                <Grid item>
-                                    <Grid container justify="space-between" wrap='nowrap'>
-                                        <Grid item>
+                                <Grid>
+                                    <Grid container wrap='nowrap' sx={{
+                                        justifyContent: "space-between"
+                                    }}>
+                                        <Grid>
                                             <IconButton
                                                 color="default"
                                                 onClick={this.toggleEditMode}
                                                 disabled={this.props.reviewMode}
-                                                className={classes.icon}
-                                            >
+                                                className={classes.icon}>
                                                 <EditIcon />
                                             </IconButton>
                                         </Grid>
-                                        <Grid item>
+                                        <Grid>
                                             { menuButton({
                                                 reviewCommentStats,
                                                 params: {},
@@ -171,7 +157,7 @@ class ConnectedAnalysisResultTile extends React.Component {
                         {this.state.editMode ? (
                             <AnalysisResultEditor
                                 analysisResultOid={this.props.analysisResultOid}
-                                onUpdateFinished={this.changeEditingMode}
+                                onUpdateFinished={this.toggleEditMode}
                             />
                         ) : (
                             <AnalysisResultFormatter
@@ -198,17 +184,5 @@ class ConnectedAnalysisResultTile extends React.Component {
     }
 }
 
-ConnectedAnalysisResultTile.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    reviewMode: PropTypes.bool,
-    analysisResultOid: PropTypes.string.isRequired,
-    resultDisplayOid: PropTypes.string.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-    variableTabIndex: PropTypes.number,
-    showLineNumbersInCode: PropTypes.bool,
-    reviewComments: PropTypes.object.isRequired,
-};
-
 const AnalysisResultTile = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultTile);
-export default withStyles(styles)(AnalysisResultTile);
+export default withStyles(AnalysisResultTile, styles);

@@ -12,7 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import EStore from 'electron-store';
+import { Store as EStore, appInfo } from 'platform';
 import stdConstants from 'constants/stdConstants.js';
 import {
     ui as uiInitialValues,
@@ -59,7 +59,7 @@ function loadState () {
             state.ui.main.showCommentMethodTable = false;
         }
         // If the application was updated/downgraded, start from studies page
-        const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+        const appVersion = appInfo.version;
         if (state.ui.main.appVersion !== appVersion) {
             state.ui.main.currentPage = 'studies';
         }
@@ -72,7 +72,6 @@ function loadState () {
         state.ui.main.lastSaveHistoryIndex = 0;
         state.ui.main.actionHistory = [];
         state.ui.main.isCurrentDefineSaved = true;
-        state.ui.main.updateInfo = {};
     }
     // Update UI structure with initial values, this is required when schema changed and old UI does not have required properties
     Object.keys(uiInitialValues).forEach(uiType => {
@@ -96,6 +95,14 @@ function loadState () {
             state.settings[settingType] = { ...initialSettings[settingType] };
         }
     });
+
+    // The PDFium viewer of earlier versions is not available anymore
+    state.settings.general = { ...state.settings.general, pdfViewer: 'PDF.js' };
+
+    // Earlier versions had a default which is not a pair of namespace and location (it was not used)
+    if (state.settings.define.schemaLocation200 === 'http://www.cdisc.org/ns/def/v2.0/define2-0-0.xsd') {
+        state.settings.define = { ...state.settings.define, schemaLocation200: initialSettings.define.schemaLocation200 };
+    }
 
     // Current Define-XML document is loaded when editor page is chosen
     state.odm = {};

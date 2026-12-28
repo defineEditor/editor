@@ -13,13 +13,12 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import AppBar from '@material-ui/core/AppBar';
-import IconButton from '@material-ui/core/IconButton';
-import MenuIcon from '@material-ui/icons/Menu';
-import Grid from '@material-ui/core/Grid';
+import AppBar from '@mui/material/AppBar';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
+import Grid from '@mui/material/Grid';
 import {
     toggleMainMenu,
 } from 'actions/index.js';
@@ -42,7 +41,7 @@ const mapDispatchToProps = dispatch => {
 class ConnectedNavigationBar extends React.Component {
     renderChildElements = () => {
         return React.Children.map(this.props.children, (child) => (
-            <Grid item>
+            <Grid>
                 {child}
             </Grid>
         ));
@@ -51,19 +50,28 @@ class ConnectedNavigationBar extends React.Component {
         const { classes } = this.props;
         return (
             <AppBar position="fixed" color='default'>
-                <Grid container justify='flex-start' alignItems='center'>
-                    <Grid item className={classes.menu}>
+                <Grid
+                    container
+                    sx={{
+                        justifyContent: 'flex-start',
+                        alignItems: 'center'
+                    }}>
+                    <Grid className={classes.menu}>
                         <IconButton
                             color='default'
                             onClick={this.props.toggleMainMenu}
-                            className={classes.menuToggle}
-                        >
+                            className={classes.menuToggle}>
                             <MenuIcon/>
                         </IconButton>
                     </Grid>
                     {this.props.children !== undefined && (
-                        <Grid item xs={10}>
-                            <Grid container justify='flex-start' alignItems='center'>
+                        <Grid size={10}>
+                            <Grid
+                                container
+                                sx={{
+                                    justifyContent: 'flex-start',
+                                    alignItems: 'center'
+                                }}>
                                 {this.renderChildElements()}
                             </Grid>
                         </Grid>
@@ -74,10 +82,5 @@ class ConnectedNavigationBar extends React.Component {
     }
 }
 
-ConnectedNavigationBar.propTypes = {
-    classes: PropTypes.object.isRequired,
-    toggleMainMenu: PropTypes.func.isRequired,
-};
-
 const NavigationBar = connect(undefined, mapDispatchToProps)(ConnectedNavigationBar);
-export default withStyles(styles)(NavigationBar);
+export default withStyles(NavigationBar, styles);

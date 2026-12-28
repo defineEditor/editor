@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "app/entry.js",
+    "app/main/ctWorker.js",
+    "app/constants/help.js",
+    "app/platform/node/*.js",
+    "test/**/*.test.js"
+  ],
+  "project": ["app/**/*.js", "test/**/*.js", "*.mjs", "scripts/*.mjs", "!app/static/**"],
+  "paths": {
+    "platform": ["./app/platform/index.js"],
+    "actions/*": ["./app/actions/*"],
+    "components/*": ["./app/components/*"],
+    "constants/*": ["./app/constants/*"],
+    "core/*": ["./app/core/*"],
+    "editors/*": ["./app/editors/*"],
+    "formatters/*": ["./app/formatters/*"],
+    "main/*": ["./app/main/*"],
+    "parsers/*": ["./app/parsers/*"],
+    "platform/*": ["./app/platform/*"],
+    "reducers/*": ["./app/reducers/*"],
+    "store/*": ["./app/store/*"],
+    "tabs/*": ["./app/tabs/*"],
+    "library/*": ["./app/library/*"],
+    "utils/*": ["./app/utils/*"]
+  },
+  "rules": {
+    "exports": "error",
+    "types": "warn",
+    "duplicates": "warn"
+  }
+}

@@ -12,10 +12,11 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+import { appInfo } from 'platform';
 import stdColumns from 'constants/columns.js';
 
-const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-const appName = process.argv.filter(arg => arg.startsWith('--vdeName')).map(arg => arg.replace(/.*:\s*(.*)/, '$1').replace(/_/g, ' '))[0];
+const appVersion = appInfo.version;
+const appName = appInfo.name;
 
 // UI
 const main = (() => {
@@ -30,6 +31,8 @@ const main = (() => {
         reviewMode: false,
         showDataInput: false,
         sampleStudyCopied: false,
+        // The question about copying the data of the previous version is not asked again
+        oldDataAnswered: false,
         copyBuffer: {},
         dummyActionTimeStamp: '',
         actionHistory: [],
@@ -47,7 +50,6 @@ const main = (() => {
         pathToLastFile: undefined,
         appVersion: appVersion,
         lastBackupDate: '',
-        updateInfo: {},
         changePageOrigin: '',
         windowType: 'main',
     };
@@ -187,14 +189,14 @@ const ui = {
 
 // Settings
 const general = {
-    userName: process.env.USERNAME || process.env.USER || process.env.user || process.env.username || 'Winnie-the-Pooh',
+    userName: appInfo.userName || 'Winnie-the-Pooh',
     controlledTerminologyLocation: '',
     alwaysSaveDefineXml: true,
     saveDefineXmlFormats: ['xml'],
     addStylesheet: true,
     disableAnimations: false,
-    checkForUpdates: true,
-    pdfViewer: 'PDFium',
+    appearance: 'system',
+    pdfViewer: 'PDF.js',
 };
 
 const popUp = {
@@ -232,7 +234,8 @@ const cdiscLibrary = {
 };
 
 const define = {
-    schemaLocation200: 'http://www.cdisc.org/ns/def/v2.0/define2-0-0.xsd',
+    // Pairs of a namespace and the location of its schema
+    schemaLocation200: 'http://www.cdisc.org/ns/odm/v1.3 define2-0-0.xsd',
     schemaLocation210: 'http://www.cdisc.org/ns/def/v2.1/define2-1-0.xsd',
     sourceSystem: appName,
     sourceSystemVersion: appVersion,
@@ -265,7 +268,7 @@ const defines = {
             'stats': {
                 'datasets': 4,
                 'codeLists': 25,
-                'variables': 91,
+                'variables': 58,
             },
             'lastChanged': '2019-02-04T15:34:51.947Z'
         },
@@ -290,12 +293,5 @@ const sessionData = {
     searchInfo: {},
 };
 
-const initialValues = {
-    ui,
-    settings,
-    defines,
-    studies,
-    sessionData
-};
-
-export default initialValues;
+// Imported by name by the reducers
+export { ui, settings, defines, studies, sessionData };

@@ -1,3 +1,4 @@
+// @ts-check
 /***********************************************************************************
 * This file is part of Visual Define-XML Editor. A program which allows to review  *
 * and edit XML files created using the CDISC Define-XML standard.                  *
@@ -12,26 +13,12 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import fs from 'fs';
 import Jszip from 'jszip';
-import path from 'path';
-import { app } from 'electron';
+import { appInfo, fs, path } from 'platform';
+import definePath from './definePath.js';
 
-function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFile, onSaveCallback) {
-    let pathToDefines;
-    let outputFile;
-    if (pathToFile === undefined) {
-        pathToDefines = path.join(app.getPath('userData'), 'defines');
-        if (backupFlag === true) {
-            outputFile = path.join(pathToDefines, 'backup.nogz');
-        } else {
-            outputFile = path.join(pathToDefines, defineObject.defineId + '.nogz');
-        }
-    } else {
-        pathToDefines = path.dirname(pathToFile);
-        outputFile = pathToFile;
-    }
-
+// Content of a nogz file
+export async function createNogz (defineObject) {
     let zip = new Jszip();
     zip.file('odm.json', JSON.stringify(defineObject.odm));
     if (defineObject.hasOwnProperty('tabs')) {
@@ -40,7 +27,7 @@ function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFile, on
     // Write technical information
     let info = {
         datetime: new Date().toISOString(),
-        appVersion: app.getVersion(),
+        appVersion: appInfo.version,
         defineVersion: defineObject.odm.study.metaDataVersion.defineVersion,
         defineId: defineObject.defineId,
         defineName: defineObject.defineName,
@@ -49,43 +36,24 @@ function writeDefineObject (mainWindow, defineObject, backupFlag, pathToFile, on
     };
     if (defineObject.hasOwnProperty('userName')) {
         info.userName = defineObject.userName;
-    } else if (process && process.env) {
-        info.userName = process.env.USERNAME || process.env.USER || process.env.user || process.env.username;
+    } else {
+        info.userName = appInfo.userName;
     }
     zip.file('info.json', JSON.stringify(info));
 
-    function saveFile () {
-        zip
-            .generateNodeStream({
-                type: 'nodebuffer',
-                streamFiles: true,
-                compression: 'DEFLATE'
-            })
-            .pipe(fs.createWriteStream(outputFile))
-            .once('finish', () => {
-                if (pathToFile) {
-                    // File is saved using Save As or Save functionality
-                    if (onSaveCallback !== undefined) {
-                        onSaveCallback();
-                    }
-                } else {
-                    // File is written to internal storage
-                    mainWindow.webContents.send('writeDefineObjectFinished', defineObject.defineId);
-                }
-            });
-    }
-
-    fs.mkdir(pathToDefines, function (err) {
-        if (err) {
-            if (err.code === 'EEXIST') {
-                saveFile();
-            } else {
-                throw new Error('Failed creating defines folder: ' + pathToDefines);
-            }
-        } else {
-            saveFile();
-        }
+    return zip.generateAsync({
+        type: 'uint8array',
+        streamFiles: true,
+        compression: 'DEFLATE'
     });
 }
 
-module.exports = writeDefineObject;
+async function writeDefineObject (mainWindow, defineObject, backupFlag) {
+    const outputFile = definePath(backupFlag === true ? 'backup' : defineObject.defineId);
+    const data = await createNogz(defineObject);
+    await fs.mkdir(path.dirname(outputFile), { recursive: true });
+    await fs.writeFile(outputFile, data);
+    mainWindow.send('writeDefineObjectFinished', defineObject.defineId);
+}
+
+export default writeDefineObject;

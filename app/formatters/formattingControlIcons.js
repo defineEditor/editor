@@ -13,18 +13,17 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useDispatch, useSelector } from 'react-redux';
-import CommentIcon from '@material-ui/icons/Comment';
-import EditIcon from '@material-ui/icons/Edit';
-import IconButton from '@material-ui/core/IconButton';
-import HelpIcon from '@material-ui/icons/HelpOutline';
+import CommentIcon from '@mui/icons-material/Comment';
+import EditIcon from '@mui/icons-material/Edit';
+import IconButton from '@mui/material/IconButton';
+import HelpIcon from '@mui/icons-material/HelpOutlineOutlined';
 import {
     openModal,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     icon: {
         transform: 'translate(0, -5%)',
     }
@@ -32,7 +31,7 @@ const getStyles = makeStyles(theme => ({
 
 const FormattingControlIcons = (props) => {
     const dispatch = useDispatch();
-    const classes = getStyles();
+    const { classes } = getStyles();
 
     const reviewMode = useSelector(state => state.present.ui.main.reviewMode);
     const odm = useSelector(state => state.present.odm);
@@ -71,12 +70,18 @@ const FormattingControlIcons = (props) => {
     return (
         <React.Fragment>
             { !reviewMode && (
-                <IconButton color='default' onClick={props.onEdit} className={classes.icon}>
+                <IconButton
+                    color='default'
+                    onClick={props.onEdit}
+                    className={classes.icon}>
                     <EditIcon/>
                 </IconButton>
             )}
             { type !== undefined && (
-                <IconButton color={ commentPresent ? 'primary' : 'default' } onClick={openComments} className={classes.icon}>
+                <IconButton
+                    color={ commentPresent ? 'primary' : 'default' }
+                    onClick={openComments}
+                    className={classes.icon}>
                     <CommentIcon/>
                 </IconButton>
             )}
@@ -87,12 +92,6 @@ const FormattingControlIcons = (props) => {
             )}
         </React.Fragment>
     );
-};
-
-FormattingControlIcons.propTypes = {
-    onEdit: PropTypes.func.isRequired,
-    helpId: PropTypes.string,
-    type: PropTypes.string,
 };
 
 export default FormattingControlIcons;

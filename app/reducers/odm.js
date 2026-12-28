@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     ADD_ODM,
     UPD_ODMATTRS,
@@ -26,20 +28,24 @@ import {
 import study from 'reducers/study.js';
 import reviewComments from 'reducers/reviewComments.js';
 
-const initialState = {};
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.Odm} State */
 
+// Blank until a Define-XML is opened
+const initialState = /** @type {State} */ ({});
+
+/** @type {Update<State>} */
 const updateOdmAttrs = (state, action) => {
     return { ...state, ...action.updateObj };
 };
 
+/** @type {Update<State>} */
 const updateArmStatus = (state, action) => {
-    if (action.updateObj.armStatus === false) {
-        return { ...state, arm: undefined };
-    } else if (action.updateObj.armStatus === true) {
-        return { ...state, arm: 'http://www.cdisc.org/ns/arm/v1.0' };
-    }
+    return { ...state, arm: action.updateObj.armStatus ? 'http://www.cdisc.org/ns/arm/v1.0' : undefined };
 };
 
+/** @type {Update<State>} */
 const handleDefineAdd = (state, action) => {
     // If Define-XML is replaced, then reset the odm
     if (action.updateObj.define && action.updateObj.define.id === state.defineId) {
@@ -49,6 +55,7 @@ const handleDefineAdd = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDefineDelete = (state, action) => {
     // If Define or study is removed and it is a current define, set odm to blank
     if (action.deleteObj.defineId === state.defineId) {
@@ -58,6 +65,7 @@ const handleDefineDelete = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleStudyDelete = (state, action) => {
     let idExists = action.deleteObj.defineIds.some(defineId => {
         return state.defineId === defineId;
@@ -69,10 +77,12 @@ const handleStudyDelete = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const loadActualData = (state, action) => {
     return { ...state, actualData: action.updateObj.actualData };
 };
 
+/** @type {Update<State>} */
 const addReviewComment = (state, action) => {
     if (action.updateObj.sources.hasOwnProperty('odm')) {
         return { ...state, reviewCommentOids: state.reviewCommentOids.concat([action.updateObj.oid]) };
@@ -81,6 +91,7 @@ const addReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteReviewComment = (state, action) => {
     if (action.deleteObj.sources.hasOwnProperty('odm')) {
         let newReviewCommentOids = state.reviewCommentOids.slice();
@@ -91,6 +102,7 @@ const deleteReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const defaultAction = (state, action) => {
     if (action.type !== undefined && /^(ADD|UPD|DEL|REP|INSERT)_.*/.test(action.type)) {
         return { ...state,
@@ -102,6 +114,7 @@ const defaultAction = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const odm = (state = initialState, action) => {
     switch (action.type) {
         case ADD_ODM:

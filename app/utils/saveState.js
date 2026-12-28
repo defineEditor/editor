@@ -12,8 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import EStore from 'electron-store';
-import { ipcRenderer } from 'electron';
+import { Store as EStore, appInfo, bus } from 'platform';
 import store from 'store/index.js';
 import getDefineStats from 'utils/getDefineStats.js';
 import { getUpdatedDefineBeforeSave, updateSourceSystem } from 'utils/getUpdatedDefineBeforeSave.js';
@@ -35,18 +34,18 @@ function saveDefineXml (data, options, state, lastSaveHistoryIndex, onSaveFinish
     }
     // Get number of datasets/codelists/variables
     let stats = getDefineStats(data.odm || data.originalOdm);
-    ipcRenderer.once('defineSaved', (event, defineId) => {
+    bus.once('defineSaved', (event, defineId) => {
         if (defineId === undefined) {
             store.dispatch(openSnackbar({ type: 'error', message: 'Failed saving the file' }));
         } else {
-            store.dispatch(appSave({ defineId, stats, lastSaveHistoryIndex }));
+            store.dispatch(appSave({ defineId, stats, lastSaveHistoryIndex, odm: state.odm }));
             store.dispatch(openSnackbar({ type: 'success', message: 'File and state were saved' }));
             if (typeof onSaveFinished === 'function') {
                 onSaveFinished();
             }
         }
     });
-    ipcRenderer.send('saveDefine', data, options);
+    bus.send('saveDefine', data, options);
 }
 
 function saveState (type, onSaveFinished) {
@@ -59,7 +58,7 @@ function saveState (type, onSaveFinished) {
     let alwaysSaveDefineXml = state.settings.general && state.settings.general.alwaysSaveDefineXml;
     let addStylesheet = state.settings.general && state.settings.general.addStylesheet;
     // Close main menu when saving and save app version
-    const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+    const appVersion = appInfo.version;
     let stateToSave = { ...state, ui: { ...state.ui, main: { ...state.ui.main, mainMenuOpened: false, appVersion } } };
     // If it is a backup, write only if ODM is not blank
     if (type === 'backup' && (!stateToSave.hasOwnProperty('odm') || Object.keys(stateToSave.odm).length === 0)) {
@@ -74,7 +73,7 @@ function saveState (type, onSaveFinished) {
                 let odm = stateToSave.odm;
                 if (alwaysSaveDefineXml === true && pathToFile !== '') {
                     let saveDefineXmlFormats = state.settings.general.saveDefineXmlFormats;
-                    ipcRenderer.once('writeDefineObjectFinished', (event) => {
+                    bus.once('writeDefineObjectFinished', (event) => {
                         saveDefineXml(
                             {
                                 odm,
@@ -101,8 +100,8 @@ function saveState (type, onSaveFinished) {
                         }));
                     }
                     let stats = getDefineStats(odm);
-                    ipcRenderer.once('writeDefineObjectFinished', (event, defineId) => {
-                        store.dispatch(appSave({ defineId, stats, lastSaveHistoryIndex: fullState.index }));
+                    bus.once('writeDefineObjectFinished', (event, defineId) => {
+                        store.dispatch(appSave({ defineId, stats, lastSaveHistoryIndex: fullState.index, odm }));
                         store.dispatch(openSnackbar({ type: 'success', message: 'Define-XML state was saved' }));
                         if (typeof onSaveFinished === 'function') {
                             onSaveFinished();
@@ -110,7 +109,7 @@ function saveState (type, onSaveFinished) {
                     });
                 }
             }
-            ipcRenderer.send('writeDefineObject',
+            bus.send('writeDefineObject',
                 {
                     defineId: stateToSave.odm.defineId,
                     tabs: stateToSave.ui.tabs,

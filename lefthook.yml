@@ -1,0 +1,9 @@
+# Git hooks, installed with "pnpm hooks:install". Only staged files are checked.
+pre-commit:
+  commands:
+    lint:
+      glob: '*.{js,mjs}'
+      exclude:
+        - 'app/static/**'
+        - 'src-tauri/**'
+      run: pnpm exec eslint --no-warn-ignored {staged_files}

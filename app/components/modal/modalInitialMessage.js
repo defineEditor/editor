@@ -13,18 +13,17 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import { shell } from 'electron';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Checkbox from '@material-ui/core/Checkbox';
-import Button from '@material-ui/core/Button';
+import { shell, appInfo } from 'platform';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Checkbox from '@mui/material/Checkbox';
+import Button from '@mui/material/Button';
 import saveState from 'utils/saveState.js';
 import {
     closeModal,
@@ -41,16 +40,6 @@ const styles = theme => ({
         overflowX: 'auto',
         maxHeight: '85%',
         overflowY: 'auto',
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -89,21 +78,20 @@ class ConnectedModalInitialMessage extends React.Component {
 
     render () {
         const { classes } = this.props;
-        const version = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-        const releaseNotesLink = 'http://defineeditor.com/releases/#version-' + version.replace('.', '-');
+        const version = appInfo.version;
+        const releaseNotesLink = 'https://github.com/tomhub/editor_revival/releases';
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
                 open
-                PaperProps={{ className: classes.dialog }}
-            >
-                <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle id="alert-dialog-title">
                     Visual Define-XML Editor
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
                         {`You are using Visual Define-XML Editor version ${version}.`}
@@ -132,7 +120,7 @@ class ConnectedModalInitialMessage extends React.Component {
                     />
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={this.onClose} color="primary" autoFocus>
+                    <Button onClick={this.onClose} color="default" autoFocus>
                         Close
                     </Button>
                 </DialogActions>
@@ -141,11 +129,5 @@ class ConnectedModalInitialMessage extends React.Component {
     }
 }
 
-ConnectedModalInitialMessage.propTypes = {
-    classes: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-};
-
 const ModalInitialMessage = connect(undefined, mapDispatchToProps)(ConnectedModalInitialMessage);
-export default withStyles(styles)(ModalInitialMessage);
+export default withStyles(ModalInitialMessage, styles);

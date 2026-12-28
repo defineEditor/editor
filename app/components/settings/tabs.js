@@ -13,15 +13,14 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import AppBar from '@material-ui/core/AppBar';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Grid from '@material-ui/core/Grid';
-import IconButton from '@material-ui/core/IconButton';
-import MenuIcon from '@material-ui/icons/Menu';
+import { makeStyles } from 'tss-react/mui';
+import AppBar from '@mui/material/AppBar';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
 import GeneralSettings from 'components/settings/general.js';
 import EditorSettings from 'components/settings/editor.js';
 import NotificationSettings from 'components/settings/notification.js';
@@ -37,7 +36,6 @@ const TabPanel = (props) => {
     return (
         <Grid
             container
-            spacing={2}
             hidden={value !== index}
             className={classes.body}
         >
@@ -46,23 +44,17 @@ const TabPanel = (props) => {
     );
 };
 
-TabPanel.propTypes = {
-    children: PropTypes.node,
-    index: PropTypes.any.isRequired,
-    value: PropTypes.any.isRequired,
-};
-
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
     root: {
         flexGrow: 1,
-        backgroundColor: theme.palette.background.paper,
+        backgroundColor: theme.vars.palette.background.default,
     },
     body: {
         width: '95%',
         marginTop: theme.spacing(7),
         marginBottom: theme.spacing(6),
         marginLeft: theme.spacing(2),
-        outline: 'none'
+        outline: 'none',
     },
     tabs: {
         marginLeft: theme.spacing(6),
@@ -80,7 +72,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const SettingTabs = (props) => {
-    const classes = useStyles();
+    const { classes } = useStyles();
     const dispatch = useDispatch();
     const [value, setValue] = React.useState(0);
 
@@ -94,10 +86,7 @@ const SettingTabs = (props) => {
 
     return (
         <div className={classes.root}>
-            <IconButton
-                onClick={onToggleMainMenu}
-                className={classes.menuToggle}
-            >
+            <IconButton onClick={onToggleMainMenu} className={classes.menuToggle}>
                 <MenuIcon/>
             </IconButton>
             <AppBar

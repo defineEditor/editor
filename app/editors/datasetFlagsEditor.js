@@ -13,12 +13,11 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Checkbox from '@material-ui/core/Checkbox';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Grid from '@material-ui/core/Grid';
+import { withStyles } from 'tss-react/mui';
+import Checkbox from '@mui/material/Checkbox';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Grid from '@mui/material/Grid';
 import SaveCancel from 'editors/saveCancel.js';
 
 const styles = theme => ({
@@ -81,7 +80,7 @@ class DatasetFlagsEditor extends React.Component {
                 className={classes.root}
             >
                 <Grid container spacing={0}>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <FormGroup>
                             <FormControlLabel
                                 control={
@@ -121,7 +120,7 @@ class DatasetFlagsEditor extends React.Component {
                             />
                         </FormGroup>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         <SaveCancel mini icon save={this.save} cancel={this.cancel}/>
                     </Grid>
                 </Grid>
@@ -130,10 +129,4 @@ class DatasetFlagsEditor extends React.Component {
     }
 }
 
-DatasetFlagsEditor.propTypes = {
-    classes: PropTypes.object.isRequired,
-    defaultValue: PropTypes.object.isRequired,
-    onUpdate: PropTypes.func.isRequired,
-};
-
-export default withStyles(styles)(DatasetFlagsEditor);
+export default withStyles(DatasetFlagsEditor, styles);

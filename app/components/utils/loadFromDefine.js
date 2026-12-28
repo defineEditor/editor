@@ -14,25 +14,26 @@
 
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import TextField from '@material-ui/core/TextField';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import TextField from '@mui/material/TextField';
 import ItemFilter from 'components/utils/itemFilter.js';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import DoneAll from '@material-ui/icons/DoneAll';
-import InputAdornment from '@material-ui/core/InputAdornment';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import DoneAll from '@mui/icons-material/DoneAll';
+import InputAdornment from '@mui/material/InputAdornment';
 import getItemsFromFilter from 'utils/getItemsFromFilter.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import getCodeListData from 'utils/getCodeListData.js';
+import { rowsToCsv } from 'utils/importMetadata/layout.js';
 import { getDescription, getWhereClauseAsText } from 'utils/defineStructureUtils.js';
 import { openSnackbar } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         paddingBottom: theme.spacing(1),
         position: 'absolute',
@@ -45,16 +46,6 @@ const getStyles = makeStyles(theme => ({
         width: 800,
         overflowY: 'auto'
     },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
-    },
     attributeField: {
         marginRight: theme.spacing(4),
         marginLeft: theme.spacing(1),
@@ -62,14 +53,6 @@ const getStyles = makeStyles(theme => ({
         maxWidth: 500,
     },
 }));
-
-const escapeValue = (value) => {
-    if (typeof value === 'string' && (value.includes(',') || value.includes('\n'))) {
-        return '"' + value.replace(/"/g, '""') + '"';
-    } else {
-        return value;
-    }
-};
 
 const types = ['dataset', 'variable', 'codeList', 'codedValue', 'resultDisplay', 'analysisResult'];
 const typeLabels = ['datasets', 'variables', 'codelists', 'coded values', 'result displays', 'analysis results'];
@@ -100,7 +83,7 @@ const getPages = (pdfPageRefs) => {
 };
 
 const LoadFromDefine = (props) => {
-    let classes = getStyles();
+    let { classes } = getStyles();
     const dispatch = useDispatch();
     const mdv = useSelector(state => state.present.odm.study.metaDataVersion);
     const hasArm = useSelector(state => state.present.odm.study.metaDataVersion.analysisResultDisplays !== undefined &&
@@ -196,14 +179,7 @@ const LoadFromDefine = (props) => {
                         });
                         rawValues.push(finalItem);
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    dsData = attrs.join('\n');
-                }
+                dsData = rowsToCsv(rawValues);
             }
             // Variables
             if (selectedItems['variable'].length > 0) {
@@ -318,14 +294,7 @@ const LoadFromDefine = (props) => {
                             rawValues.push(finalItem);
                         });
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    varData = attrs.join('\n');
-                }
+                varData = rowsToCsv(rawValues);
             }
             // Codelist
             if (selectedItems['codeList'].length > 0) {
@@ -360,14 +329,7 @@ const LoadFromDefine = (props) => {
                         });
                         rawValues.push(finalItem);
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    codeListData = attrs.join('\n');
-                }
+                codeListData = rowsToCsv(rawValues);
             }
             // Coded Values
             if (selectedItems['codedValue'].length > 0) {
@@ -397,14 +359,7 @@ const LoadFromDefine = (props) => {
                             });
                         }
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    codedValueData = attrs.join('\n');
-                }
+                codedValueData = rowsToCsv(rawValues);
             }
             // Result Displays
             if (selectedItems['resultDisplay'].length > 0) {
@@ -442,14 +397,7 @@ const LoadFromDefine = (props) => {
                         }
                         rawValues.push(item);
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    resultDisplayData = attrs.join('\n');
-                }
+                resultDisplayData = rowsToCsv(rawValues);
             }
             // Analysis Results
             if (selectedItems['analysisResult'].length > 0) {
@@ -576,14 +524,7 @@ const LoadFromDefine = (props) => {
                         }
                         rawValues.push(item);
                     });
-                let attrs = [];
-                rawValues.forEach(item => {
-                    attrs.push(Object.values(item).map(item => escapeValue(item)).join(','));
-                });
-                if (attrs.length > 0) {
-                    attrs.unshift(Object.keys(rawValues[0]).join(','));
-                    analysisResultData = attrs.join('\n');
-                }
+                analysisResultData = rowsToCsv(rawValues);
             }
             props.onFinish(varData, dsData, codeListData, codedValueData, resultDisplayData, analysisResultData);
             handleClose();
@@ -625,54 +566,58 @@ const LoadFromDefine = (props) => {
     return (
         <React.Fragment>
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 open
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={onKeyDown}
                 tabIndex='0'
-            >
-                <DialogTitle className={classes.title} disableTypography>
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle>
                     Choose items and attributes
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent className={classes.content}>
-                    <Grid container spacing={2} alignItems='flex-start'>
+                    <Grid container spacing={2} sx={{
+                        alignItems: 'flex-start'
+                    }}>
                         { types.filter(curType => (hasArm === true || !['analysisResult', 'resultDisplay'].includes(curType)))
                             .map(curType => (
-                                <Grid item key={curType} xs={12}>
-                                    <Grid container wrap='nowrap' justify='space-between'>
-                                        <Grid item>
+                                <Grid key={curType} size={12}>
+                                    <Grid container wrap='nowrap' sx={{
+                                        justifyContent: 'space-between'
+                                    }}>
+                                        <Grid>
                                             <Button
                                                 color={selectedItemNum[curType] > 0 ? 'primary' : 'default'}
-                                                variant='contained'
+                                                variant={selectedItemNum[curType] > 0 ? 'outlined' : 'contained'}
                                                 onClick={() => openFilter(curType)}
                                                 className={classes.button}
                                             >
                                                 {`${selectedItemNum[curType]} ${typeLabels[types.indexOf(curType)]}`}
                                             </Button>
                                         </Grid>
-                                        <Grid item>
+                                        <Grid>
                                             <TextField
                                                 label='Attributes'
                                                 value={selectedAttributes[curType]}
                                                 multiline
                                                 select
-                                                SelectProps={{ multiple: true }}
                                                 onChange={handleAttributeChange(curType)}
                                                 className={classes.attributeField}
-                                                InputProps={{
-                                                    startAdornment: (
-                                                        <InputAdornment position="start">
-                                                            <IconButton
-                                                                color={selectedAttributes.length > 0 ? 'primary' : 'default'}
-                                                                onClick={handleSelectAllClick(curType)}
-                                                            >
-                                                                <DoneAll />
-                                                            </IconButton>
-                                                        </InputAdornment>
-                                                    )
-                                                }}
-                                            >
+                                                slotProps={{
+                                                    input: {
+                                                        startAdornment: (
+                                                            <InputAdornment position="start">
+                                                                <IconButton
+                                                                    color={selectedAttributes.length > 0 ? 'primary' : 'default'}
+                                                                    onClick={handleSelectAllClick(curType)}>
+                                                                    <DoneAll />
+                                                                </IconButton>
+                                                            </InputAdornment>
+                                                        )
+                                                    },
+
+                                                    select: { multiple: true }
+                                                }}>
                                                 {getSelectionList(attributes[curType])}
                                             </TextField>
                                         </Grid>
@@ -685,7 +630,7 @@ const LoadFromDefine = (props) => {
                     <Button onClick={handleLoad} color="primary">
                         Load
                     </Button>
-                    <Button onClick={props.onClose} color="primary">
+                    <Button onClick={props.onClose} color="default">
                         Close
                     </Button>
                 </DialogActions>

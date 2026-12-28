@@ -14,25 +14,21 @@
 
 import React, { useState, useContext, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import Fab from '@material-ui/core/Fab';
-import Tooltip from '@material-ui/core/Tooltip';
-import { FaCodeBranch } from 'react-icons/fa';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListSubheader from '@material-ui/core/ListSubheader';
+import { makeStyles } from 'tss-react/mui';
+import Fab from '@mui/material/Fab';
+import Tooltip from '@mui/material/Tooltip';
+import AccountTree from '@mui/icons-material/AccountTree';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import ListSubheader from '@mui/material/ListSubheader';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import { getProductTitle } from 'utils/cdiscLibraryUtils.js';
 import { changeCdiscLibraryView } from 'actions/index.js';
 
-const getButtonStyles = makeStyles(theme => ({
+const getButtonStyles = makeStyles()(theme => ({
     fab: {
         marginTop: '4px',
         marginLeft: theme.spacing(1),
-    },
-    icon: {
-        height: '20px',
     },
 }));
 
@@ -42,7 +38,7 @@ const categories = {
 };
 
 const DependencyMenu = (props) => {
-    const classes = getButtonStyles();
+    const { classes } = getButtonStyles();
     const [anchorEl, setAnchorEl] = useState(null);
     const [dependencies, setDependencies] = useState(null);
     const cl = useContext(CdiscLibraryContext).cdiscLibrary;
@@ -58,10 +54,9 @@ const DependencyMenu = (props) => {
 
     let options = {};
     let optionsNum = 0;
-    let productLoaded = true;
+    const productLoaded = dependencies !== null;
 
     if (dependencies !== null) {
-        productLoaded = true;
         Object.keys(dependencies)
             .filter(type => {
                 // Remove links with no info and link to adam-2-1 which does not exist
@@ -82,8 +77,6 @@ const DependencyMenu = (props) => {
                 });
                 optionsNum += options[type].length;
             });
-    } else {
-        productLoaded = false;
     }
 
     const handleMenuItemClick = (event, option) => {
@@ -121,7 +114,7 @@ const DependencyMenu = (props) => {
                         color='default'
                         disabled={productLoaded === true && optionsNum === 0}
                     >
-                        <FaCodeBranch className={classes.icon}/>
+                        <AccountTree/>
                     </Fab>
                 </span>
             </Tooltip>
@@ -146,11 +139,6 @@ const DependencyMenu = (props) => {
             </Menu>
         </React.Fragment>
     );
-};
-
-DependencyMenu.propTypes = {
-    productId: PropTypes.string,
-    mountPoint: PropTypes.string.isRequired,
 };
 
 export default DependencyMenu;

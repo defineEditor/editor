@@ -13,11 +13,10 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import Divider from '@material-ui/core/Divider';
+import Menu from 'components/utils/menu.js';
+import MenuItem from '@mui/material/MenuItem';
+import Divider from '@mui/material/Divider';
 import getArmAnalysisResultOids from 'utils/getArmAnalysisResultOids.js';
 import { copyAnalysisResults } from 'utils/armUtils.js';
 import {
@@ -121,10 +120,12 @@ class ConnectedAnalysisResultMenu extends React.Component {
                     anchorEl={this.props.anchorEl}
                     open={Boolean(this.props.anchorEl)}
                     onClose={this.props.onClose}
-                    PaperProps={{
-                        style: {
-                            width: 245,
-                        },
+                    slotProps={{
+                        paper: {
+                            style: {
+                                width: 245,
+                            },
+                        }
                     }}
                 >
                     <MenuItem key='Copy' onClick={this.copy} disabled={this.props.reviewMode}>
@@ -160,14 +161,6 @@ class ConnectedAnalysisResultMenu extends React.Component {
         );
     }
 }
-
-ConnectedAnalysisResultMenu.propTypes = {
-    analysisResultMenuParams: PropTypes.object.isRequired,
-    analysisResultDisplays: PropTypes.object.isRequired,
-    updateCopyBuffer: PropTypes.func.isRequired,
-    openModal: PropTypes.func.isRequired,
-    reviewMode: PropTypes.bool,
-};
 
 const AnalysisResultMenu = connect(mapStateToProps, mapDispatchToProps)(ConnectedAnalysisResultMenu);
 export default AnalysisResultMenu;

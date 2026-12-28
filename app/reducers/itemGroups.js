@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UPD_ITEMGROUP,
     ADD_ITEMGROUP,
@@ -36,15 +38,24 @@ import {
     ADD_IMPORTMETADATA,
     DEL_DUPLICATECOMMENTS,
     DEL_DUPLICATEMETHODS,
+    DEL_CODELISTS,
 } from 'constants/action-types';
-import { ItemGroup, TranslatedText, DatasetClass, Leaf, ItemRef } from 'core/defineStructure.js';
+import { ItemGroup, DatasetClass, Leaf, ItemRef } from 'core/defineStructure.js';
+import { setDescription } from 'utils/defineStructureUtils.js';
 import getOid from 'utils/getOid.js';
 import { deleteDuplicateComments, deleteDuplicateMethods } from 'utils/deleteDuplicateUtils.js';
+import deleteRoleCodeLists from 'utils/deleteRoleCodeLists.js';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.ItemGroup>} State */
+
+/** @type {Update<State>} */
 const addItemGroup = (state, action) => {
     return { ...state, [action.updateObj.itemGroup.oid]: action.updateObj.itemGroup };
 };
 
+/** @type {Update<State>} */
 const deleteItemGroups = (state, action) => {
     // action.deleteObj.itemGroupOids - oids to remove;
     let newState = { ...state };
@@ -55,6 +66,7 @@ const deleteItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateItemGroup = (state, action) => {
     let newState = Object.assign({}, state);
     let newOid = action.oid;
@@ -69,15 +81,11 @@ const updateItemGroup = (state, action) => {
     }
 
     if (updateObj.hasOwnProperty('description')) {
-        // Delete description if the value is blank;
-        if (updateObj.description === '') {
-            updateObj.descriptions = [];
-            delete updateObj.description;
-        } else {
-            // Otherwise update the description;
-            let newDescription = { ...new TranslatedText({ value: updateObj.description }) };
-            updateObj.descriptions = [newDescription];
-        }
+        // A blank value deletes the description
+        const described = { descriptions: state[action.oid].descriptions };
+        setDescription(described, updateObj.description);
+        updateObj.descriptions = described.descriptions;
+        delete updateObj.description;
     }
 
     if (updateObj.hasOwnProperty('datasetClass')) {
@@ -116,21 +124,25 @@ const updateItemGroup = (state, action) => {
     return { ...newState, [newOid]: newItemGroup };
 };
 
+/** @type {Update<State>} */
 const addItemGroupComment = (state, action) => {
     let newItemGroup = { ...new ItemGroup({ ...state[action.source.oid], commentOid: action.comment.oid, note: action.note }) };
     return { ...state, [action.source.oid]: newItemGroup };
 };
 
+/** @type {Update<State>} */
 const replaceItemGroupComment = (state, action) => {
     let newItemGroup = { ...new ItemGroup({ ...state[action.source.oid], commentOid: action.newComment.oid, note: action.note }) };
     return { ...state, [action.source.oid]: newItemGroup };
 };
 
+/** @type {Update<State>} */
 const deleteItemGroupComment = (state, action) => {
     let newItemGroup = { ...new ItemGroup({ ...state[action.source.oid], commentOid: undefined, note: action.note }) };
     return { ...state, [action.source.oid]: newItemGroup };
 };
 
+/** @type {Update<State>} */
 const handleUpdateItemGroupComment = (state, action) => {
     if (action.note !== state[action.source.oid].note) {
         let newItemGroup = { ...new ItemGroup({ ...state[action.source.oid], note: action.note }) };
@@ -140,6 +152,7 @@ const handleUpdateItemGroupComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateItemRef = (state, action) => {
     // Skip update if this is VLM itemRef
     if (action.source.vlm) {
@@ -153,12 +166,14 @@ const updateItemRef = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateItemRefOrder = (state, action) => {
     // Check if order changed;
     let newItemGroup = { ...new ItemGroup({ ...state[action.itemGroupOid], itemRefOrder: action.itemRefOrder }) };
     return { ...state, [action.itemGroupOid]: newItemGroup };
 };
 
+/** @type {Update<State>} */
 const updateItemRefKeyOrder = (state, action) => {
     // Skip update if this is VLM itemRef
     if (action.source.vlm) {
@@ -206,6 +221,7 @@ const updateItemRefKeyOrder = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateItemDescription = (state, action) => {
     // Skip update if this is VLM itemRef
     if (action.source.vlm) {
@@ -231,6 +247,7 @@ const updateItemDescription = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addVariable = (state, action) => {
     // Check if order changed;
     let ds = state[action.source.itemGroupOid];
@@ -247,6 +264,7 @@ const addVariable = (state, action) => {
     return { ...state, [action.source.itemGroupOid]: newItemGroup };
 };
 
+/** @type {Update<State>} */
 const addVariables = (state, action) => {
     if (action.updateObj.isVlm) {
         // No update needed in case VLM items are added
@@ -269,6 +287,7 @@ const addVariables = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteVariables = (state, action) => {
     // Some of the requests can contain only VLM records to remove, skip deleting in this case
     if (action.deleteObj.itemRefOids.length > 0) {
@@ -313,6 +332,7 @@ const deleteVariables = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateKeyOrder = (state, action) => {
     // action.itemGroupOid
     // action.keyOrder
@@ -320,6 +340,7 @@ const updateKeyOrder = (state, action) => {
     return { ...state, [action.itemGroupOid]: newItemGroup };
 };
 
+/** @type {Update<State>} */
 const insertVariable = (state, action) => {
     let itemRefOid = getOid('ItemRef', state[action.itemGroupOid].itemRefOrder);
     let itemRef = { ...new ItemRef({ oid: itemRefOid, itemOid: action.itemDefOid, mandatory: 'No' }) };
@@ -339,6 +360,7 @@ const insertVariable = (state, action) => {
     return { ...state, [action.itemGroupOid]: itemGroup };
 };
 
+/** @type {Update<State>} */
 const handleItemsBulkUpdate = (state, action) => {
     // Check if the Bulk update is performed for one of the ItemRef attributes
     let field = action.updateObj.fields[0];
@@ -355,8 +377,10 @@ const handleItemsBulkUpdate = (state, action) => {
             });
         uniqueItemGroupOids.forEach(itemGroupOid => {
             itemDefItemRefMap[itemGroupOid] = {};
-            Object.keys(state[itemGroupOid].itemRefs).forEach(itemRefOid => {
-                itemDefItemRefMap[itemGroupOid][state[itemGroupOid].itemRefs[itemRefOid].itemOid] = itemRefOid;
+            Object.entries(state[itemGroupOid].itemRefs).forEach(([itemRefOid, { itemOid }]) => {
+                if (itemOid) {
+                    itemDefItemRefMap[itemGroupOid][itemOid] = itemRefOid;
+                }
             });
         });
 
@@ -411,6 +435,7 @@ const handleItemsBulkUpdate = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addItemGroups = (state, action) => {
     // action.updateObj.itemGroups - object with itemGroups data
     let newState = { ...state };
@@ -421,6 +446,7 @@ const addItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const addReviewComment = (state, action) => {
     if (action.updateObj.sources.hasOwnProperty('itemGroups')) {
         let itemGroupOid = action.updateObj.sources.itemGroups[0];
@@ -430,6 +456,7 @@ const addReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteReviewComment = (state, action) => {
     if (action.deleteObj.sources.hasOwnProperty('itemGroups')) {
         let newState = { ...state };
@@ -444,6 +471,7 @@ const deleteReviewComment = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let newState;
     let { newItemGroups, updatedItemGroups } = action.updateObj.dsResult;
@@ -477,6 +505,7 @@ const addImportMetadata = (state, action) => {
     return newState;
 };
 
+/** @type {Reducer<State>} */
 const itemGroups = (state = {}, action) => {
     switch (action.type) {
         case UPD_ITEMGROUP:
@@ -525,6 +554,8 @@ const itemGroups = (state = {}, action) => {
             return deleteDuplicateComments(state, action);
         case DEL_DUPLICATEMETHODS:
             return deleteDuplicateMethods(state, action);
+        case DEL_CODELISTS:
+            return deleteRoleCodeLists(state, action.deleteObj.codeListOids);
         default:
             return state;
     }

@@ -12,14 +12,20 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     STDCDL_LOAD,
     STDCDL_DEL,
 } from 'constants/action-types';
 import getCtPublishingSet from 'utils/getCtPublishingSet.js';
 
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
 const initialState = {};
 
+/** @type {Update<State>} */
 const loadStdCodeLists = (state, action) => {
     let newState = { ...state };
     Object.keys(action.updateObj.ctList).forEach(ctId => {
@@ -48,6 +54,7 @@ const loadStdCodeLists = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const deleteStdCodeLists = (state, action) => {
     let newState = { ...state };
     action.deleteObj.ctIds.forEach(ctId => {
@@ -60,6 +67,7 @@ const deleteStdCodeLists = (state, action) => {
     return newState;
 };
 
+/** @type {Reducer<State>} */
 const stdCodeLists = (state = initialState, action) => {
     switch (action.type) {
         case STDCDL_LOAD:

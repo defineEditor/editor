@@ -15,7 +15,7 @@
 import { CodeListItem, EnumeratedItem, Alias } from 'core/defineStructure.js';
 import getCodedValuesAsArray from 'utils/getCodedValuesAsArray.js';
 import getCodeListData from 'utils/getCodeListData.js';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 
 export const getItemsWithAliasExtendedValue = (sourceItems, standardCodeList, codeListType, options = {}) => {
     // Get enumeratedItems/codeListItems and populate Alias and ExtendedValue for each of the items

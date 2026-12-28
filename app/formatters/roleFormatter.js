@@ -13,7 +13,6 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
 
 class RoleFormatter extends React.Component {
     render () {
@@ -22,9 +21,5 @@ class RoleFormatter extends React.Component {
         );
     }
 }
-
-RoleFormatter.propTypes = {
-    roleAttrs: PropTypes.object.isRequired,
-};
 
 export default RoleFormatter;

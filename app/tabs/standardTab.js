@@ -12,12 +12,11 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import React from 'react';
-import deepEqual from 'fast-deep-equal';
-import Grid from '@material-ui/core/Grid';
-import { ipcRenderer } from 'electron';
+import deepEqual from 'utils/equal.js';
+import Grid from '@mui/material/Grid';
+import { bus } from 'platform';
 import GlobalVariablesFormatter from 'formatters/globalVariablesFormatter.js';
 import MetaDataVersionFormatter from 'formatters/metaDataVersionFormatter.js';
 import ControlledTerminologyFormatter from 'formatters/controlledTerminologyFormatter.js';
@@ -30,6 +29,7 @@ import ControlledTerminologyEditor from 'editors/controlledTerminologyEditor.js'
 import OdmAttributesEditor from 'editors/odmAttributesEditor.js';
 import OtherAttributesEditor from 'editors/otherAttributesEditor.js';
 import StandardEditor from 'editors/standardEditor.js';
+import DefineOverview from 'components/utils/defineOverview.js';
 import setScrollPosition from 'utils/setScrollPosition.js';
 import getModelFromStandard from 'utils/getModelFromStandard.js';
 import getArmResultDisplayOids from 'utils/getArmResultDisplayOids.js';
@@ -266,7 +266,7 @@ class ConnectedStandardTable extends React.Component {
                     });
                     // Emit event to the main process to read the CTs
                     if (Object.keys(ctToLoad).length > 0) {
-                        ipcRenderer.send('loadControlledTerminology', ctToLoad);
+                        bus.send('loadControlledTerminology', ctToLoad);
                     }
                     // Remove CT from stdCodeLists which are not required by this ODM
                     let ctIdsToRemove = currentStdCodeListIds.filter(ctId => (!ctIds.includes(ctId)));
@@ -376,8 +376,13 @@ class ConnectedStandardTable extends React.Component {
 
     render () {
         return (
-            <Grid container spacing={1} alignItems='stretch'>
-                <Grid item xs={6} style={{ display: 'flex' }}>
+            <Grid container spacing={1} sx={{
+                alignItems: 'stretch'
+            }}>
+                <Grid size={12}>
+                    <DefineOverview/>
+                </Grid>
+                <Grid style={{ display: 'flex' }} size={6}>
                     { this.state.globalVariablesEdit === true ? (
                         <GlobalVariablesEditor
                             globalVariables={this.props.globalVariables}
@@ -394,7 +399,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={6} style={{ display: 'flex' }}>
+                <Grid style={{ display: 'flex' }} size={6}>
                     { this.state.metaDataEdit === true ? (
                         <MetaDataVersionEditor
                             mdvAttrs={this.props.mdvAttrs}
@@ -411,7 +416,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.standardEdit === true ? (
                         <StandardEditor
                             standards={this.props.standards}
@@ -431,7 +436,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.controlledTerminologyEdit === true ? (
                         <ControlledTerminologyEditor
                             standards={this.props.standards}
@@ -452,7 +457,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.odmAttrsEdit === true ? (
                         <OdmAttributesEditor
                             odmAttrs={this.props.odmAttrs}
@@ -467,7 +472,7 @@ class ConnectedStandardTable extends React.Component {
                     )
                     }
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     { this.state.otherAttrsEdit === true ? (
                         <OtherAttributesEditor
                             otherAttrs={this.props.otherAttrs}
@@ -487,18 +492,6 @@ class ConnectedStandardTable extends React.Component {
     }
 }
 
-ConnectedStandardTable.propTypes = {
-    globalVariables: PropTypes.object.isRequired,
-    studyOid: PropTypes.string.isRequired,
-    standards: PropTypes.object.isRequired,
-    comments: PropTypes.object.isRequired,
-    model: PropTypes.string.isRequired,
-    hasArm: PropTypes.bool.isRequired,
-    mdvAttrs: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    stdConstants: PropTypes.object.isRequired,
-    analysisResultDisplays: PropTypes.object,
-};
 ConnectedStandardTable.displayName = 'StandardTable';
 
 const StandardTable = connect(mapStateToProps, mapDispatchToProps)(ConnectedStandardTable);

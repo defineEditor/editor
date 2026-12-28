@@ -13,14 +13,13 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Paper from '@material-ui/core/Paper';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import TextField from '@material-ui/core/TextField';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Paper from '@mui/material/Paper';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import TextField from '@mui/material/TextField';
 import EditingControlIcons from 'editors/editingControlIcons.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 
@@ -96,9 +95,11 @@ class MetaDataVersionEditor extends React.Component {
                             value={this.state.description || ''}
                             fullWidth
                             multiline
-                            inputProps={{ spellCheck: 'true' }}
                             onChange={this.handleChange('description')}
                             className={classes.inputField}
+                            slotProps={{
+                                htmlInput: { spellCheck: 'true' }
+                            }}
                         />
                     </ListItem>
                     <ListItem dense>
@@ -122,14 +123,4 @@ class MetaDataVersionEditor extends React.Component {
     }
 }
 
-MetaDataVersionEditor.propTypes = {
-    mdvAttrs: PropTypes.object.isRequired,
-    defineVersion: PropTypes.string.isRequired,
-    classes: PropTypes.object.isRequired,
-    onSave: PropTypes.func.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    onHelp: PropTypes.func,
-    onComment: PropTypes.func,
-};
-
-export default withStyles(styles)(MetaDataVersionEditor);
+export default withStyles(MetaDataVersionEditor, styles);

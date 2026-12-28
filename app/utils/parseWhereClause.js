@@ -11,186 +11,99 @@
  * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License   *
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
+// @ts-check
 import { RangeCheck } from 'core/defineStructure.js';
 import getOidByName from 'utils/getOidByName.js';
 
-let wcRegex = {
-    variable: new RegExp('(?:\\w+\\.)?\\w+'),
-    variableParse: new RegExp('((?:\\w+\\.)?\\w+)'),
-    datasetVariableParse: new RegExp('(\\w+)\\.(\\w+)'),
-    item: new RegExp('\\s*(?:["][^"]*["]|[\'][^\']*[\']|[^\'",][^,\\s]*)\\s*'),
-    itemParse: new RegExp('\\s*(["][^"]*["]|[\'][^\']*[\']|[^\',"][^,\\s]*)\\s*'),
-    comparatorSingle: new RegExp('(?:eq|ne|lt|gt|ge)'),
-    comparatorSingleParse: new RegExp('(eq|ne|lt|gt|ge)'),
-    comparatorMultiple: new RegExp('(?:in|notin)'),
-    comparatorMultipleParse: new RegExp('(in|notin)'),
+// A quote within a value in the same quotes is doubled
+const value = `(?:"(?:[^"]|"")*"|'(?:[^']|'')*'|[^'",\\s][^,\\s]*)`;
+const variable = '(?:\\w+\\.)?\\w+';
+// Name, comparator and value, or name, comparator and list of values; ends before the next AND or at the end
+const rangeCheck = new RegExp(
+    `(${variable})\\s+(?:(eq|ne|lt|le|gt|ge)\\s+(${value})|(in|notin)\\s+\\((\\s*${value}\\s*(?:,\\s*${value}\\s*)*)\\))(?:\\s+and\\s+(?=\\S)|\\s*$)`, 'iy'
+);
+const listValue = new RegExp(`\\s*(${value})\\s*(?:,|$)`, 'y');
+
+/**
+ * All matches of a sticky expression from the start to the end of the text
+ * @param {RegExp} regex
+ * @param {string} text
+ * @returns {RegExpExecArray[] | undefined} undefined if something else is in the text
+ */
+const matchAll = (regex, text) => {
+    const matches = [];
+    let position = 0;
+    while (position < text.length) {
+        regex.lastIndex = position;
+        const match = regex.exec(text);
+        if (match === null) {
+            return undefined;
+        }
+        matches.push(match);
+        position = regex.lastIndex;
+    }
+    return matches;
 };
 
-wcRegex.rangeCheck = new RegExp(
-    wcRegex.variable.source + '\\s+(?:' +
-    wcRegex.comparatorSingle.source + '\\s+' + wcRegex.item.source +
-    '|' + wcRegex.comparatorMultiple.source + '\\s+\\(' +
-    wcRegex.item.source + '(?:,' + wcRegex.item.source + ')*\\))'
-    , 'i'
+const removeQuotes = (/** @type {string} */ text) => {
+    const quote = text[0];
+    return text.length > 1 && (quote === '"' || quote === "'") && text.endsWith(quote)
+        ? text.slice(1, -1).replaceAll(quote + quote, quote)
+        : text;
+};
+
+/**
+ * @param {string} line
+ * @returns {{ name: string, comparator: string, checkValues: string[] }[] | undefined} undefined if it is not a where clause
+ */
+const parseLine = (line) => (
+    matchAll(rangeCheck, line.replace(/[\r\n\t]/g, ' ').trim())?.map(([, name, single, singleValue, multiple, list]) => ({
+        name,
+        comparator: (single || multiple).toUpperCase(),
+        checkValues: (single ? [singleValue] : (matchAll(listValue, list.trim()) || []).map(match => match[1])).map(removeQuotes),
+    }))
 );
 
-wcRegex.rangeCheckExtract = new RegExp('(' + wcRegex.rangeCheck.source + ')', 'i');
+/**
+ * OIDs of a variable, given as name or as dataset.name
+ * @param {string} name
+ * @param {any} mdv
+ * @param {string} [datasetOid] dataset of the names without one
+ */
+const findVariable = (name, mdv, datasetOid) => {
+    const [itemName, datasetName] = name.split('.').reverse();
+    const itemGroupOid = datasetName === undefined ? datasetOid : getOidByName(mdv, 'itemGroups', datasetName);
+    const itemOid = itemGroupOid === undefined ? undefined : getOidByName(mdv, 'ItemRefs', itemName, itemGroupOid);
+    return { itemGroupOid, itemOid };
+};
 
-wcRegex.rangeCheckParse = new RegExp(
-    wcRegex.variableParse.source + '\\s+(?:' +
-    wcRegex.comparatorSingleParse.source + '\\s+' + wcRegex.itemParse.source +
-    '|' + wcRegex.comparatorMultipleParse.source + '\\s+\\((' +
-    wcRegex.item.source + '(?:,' + wcRegex.item.source + ')*)\\))'
-    , 'i'
-);
-
-wcRegex.whereClause = new RegExp(
-    '^(' + wcRegex.rangeCheck.source + ')(?:\\s+and\\s+(' + wcRegex.rangeCheck.source + '))*$'
-    , 'i'
-);
-
-const validateWhereClauseLine = (rawWhereClauseLine, mdv, datasetOid, fixedDataset) => {
-    // Trim leading and trailing spaces;
-    let whereClauseLine = rawWhereClauseLine.trim();
-    // Quick checks
-    if (whereClauseLine === '') {
-        return true;
-    }
-    if (wcRegex.whereClause.test(whereClauseLine) === false) {
-        return false;
-    }
-    let result = [];
-    // Detailed check: check that proper variables are specified
-    let rawWhereClause = wcRegex.whereClause.exec(whereClauseLine);
-    // Remove all undefined range checks (coming from (AND condition) part)
-    rawWhereClause = rawWhereClause.filter(element => element !== undefined);
-    // If there is more than one range check, extract them one by one;
-    let rawRangeChecks = [];
-    if (rawWhereClause.length >= 3) {
-        let rawRanges = whereClauseLine;
-        let rawRangeCheck = wcRegex.rangeCheckExtract.exec(rawRanges);
-        let nextRangeCheckRegex = new RegExp(wcRegex.rangeCheck.source + '(?:AND)?(.*)$', 'i');
-        while (rawRangeCheck !== null) {
-            rawRangeChecks.push(rawRangeCheck[1]);
-            rawRanges = rawRanges.replace(nextRangeCheckRegex, '$1');
-            rawRangeCheck = wcRegex.rangeCheckExtract.exec(rawRanges);
-        }
-    } else {
-        // Only 1 range check is provided;
-        rawRangeChecks.push(rawWhereClause[1]);
-    }
-    // Extract variable names
-    rawRangeChecks.forEach((rawRangeCheck, index) => {
-        // Default to failed
-        result[index] = false;
-        let rangeCheckElements = wcRegex.rangeCheckParse.exec(rawRangeCheck).slice(1);
-        // Remove all undefined elements (come from the (in|notin) vs (eq,ne,...) fork)
-        rangeCheckElements = rangeCheckElements.filter(element => element !== undefined);
-        let itemOid, itemGroupOid;
-        if (/\./.test(rangeCheckElements[0])) {
-            // If variable part contains dataset name;
-            itemGroupOid = getOidByName(mdv, 'itemGroups', rangeCheckElements[0].replace(wcRegex.datasetVariableParse, '$1'));
-            if (itemGroupOid !== undefined) {
-                if (fixedDataset === true && itemGroupOid !== datasetOid) {
-                    // If dataset needs to be fixed, fail the validation if any other dataset is used
-                    return false;
-                }
-                itemOid = getOidByName(mdv, 'ItemRefs', rangeCheckElements[0].replace(wcRegex.datasetVariableParse, '$2'), itemGroupOid);
-            }
-        } else {
-            // If variable part does not contain dataset name, use the current dataset;
-            itemGroupOid = datasetOid;
-            if (itemGroupOid !== undefined) {
-                itemOid = getOidByName(mdv, 'ItemRefs', rangeCheckElements[0], itemGroupOid);
-            }
-        }
-        if (itemOid !== undefined && itemGroupOid !== undefined) {
-            result[index] = true;
-        }
+/**
+ * @param {string} line
+ * @param {any} mdv
+ * @param {string} [datasetOid]
+ * @param {boolean} [fixedDataset] only variables of datasetOid are allowed
+ */
+const validateWhereClauseLine = (line, mdv, datasetOid, fixedDataset) => {
+    const rangeChecks = parseLine(line);
+    return rangeChecks !== undefined && rangeChecks.every(({ name }) => {
+        const { itemGroupOid, itemOid } = findVariable(name, mdv, datasetOid);
+        return itemOid !== undefined && !(fixedDataset === true && itemGroupOid !== datasetOid);
     });
-    // Return true only if all results are true;
-    return result.reduce((acc, value) => acc && value, true);
 };
 
-const convertWhereClauseLineToRangeChecks = (whereClauseLine, mdv, datasetOid) => {
-    if (whereClauseLine === '') {
-        return [];
+/**
+ * @param {string} line a valid where clause
+ * @param {any} mdv
+ * @param {string} [datasetOid]
+ */
+const convertWhereClauseLineToRangeChecks = (line, mdv, datasetOid) => {
+    const rangeChecks = parseLine(line);
+    if (rangeChecks === undefined) {
+        throw new Error(`Where Clause ${line} is invalid.`);
     }
-    // Remove all new line characters
-    whereClauseLine = whereClauseLine.replace(/[\r\n\t]/g, ' ');
-    // Extract raw range checks
-    let rawWhereClause = wcRegex.whereClause.exec(whereClauseLine);
-    // Remove all undefined range checks (coming from (AND condition) part)
-    rawWhereClause = rawWhereClause.filter(element => element !== undefined);
-    // If there is more than one range check, extract them one by one;
-    let rawRangeChecks = [];
-    if (rawWhereClause.length >= 3) {
-        let rawRanges = whereClauseLine;
-        let rawRangeCheck = wcRegex.rangeCheckExtract.exec(rawRanges);
-        let nextRangeCheckRegex = new RegExp(wcRegex.rangeCheck.source + '(?:AND)?(.*)$', 'i');
-        while (rawRangeCheck !== null) {
-            rawRangeChecks.push(rawRangeCheck[1]);
-            rawRanges = rawRanges.replace(nextRangeCheckRegex, '$1');
-            rawRangeCheck = wcRegex.rangeCheckExtract.exec(rawRanges);
-        }
-    } else {
-        // Only 1 range check is provided;
-        rawRangeChecks.push(rawWhereClause[1]);
-    }
-    // Parse each range check;
-    let rangeChecks = [];
-    rawRangeChecks.forEach(rawRangeCheck => {
-        let rangeCheckElements = wcRegex.rangeCheckParse.exec(rawRangeCheck).slice(1);
-        // Remove all undefined elements (come from the (in|notin) vs (eq,ne,...) fork)
-        rangeCheckElements = rangeCheckElements.filter(element => element !== undefined);
-        let itemOid, itemGroupOid;
-        if (/\./.test(rangeCheckElements[0])) {
-            // If variable part contains dataset name;
-            itemGroupOid = getOidByName(mdv, 'itemGroups', rangeCheckElements[0].replace(wcRegex.datasetVariableParse, '$1'));
-            if (itemGroupOid !== undefined) {
-                itemOid = getOidByName(mdv, 'ItemRefs', rangeCheckElements[0].replace(wcRegex.datasetVariableParse, '$2'), itemGroupOid);
-            }
-        } else {
-            // If variable part does not contain dataset name, use the current dataset;
-            itemGroupOid = datasetOid;
-            if (itemGroupOid !== undefined) {
-                itemOid = getOidByName(mdv, 'ItemRefs', rangeCheckElements[0], itemGroupOid);
-            }
-        }
-        let comparator = rangeCheckElements[1].toUpperCase();
-        // Parse Check values
-        let checkValues = [];
-        if (['IN', 'NOTIN'].indexOf(comparator) >= 0) {
-            let rawCheckValues = rangeCheckElements[2].trim();
-            // Extract values one by one when comparator is IN or NOT IN
-            let value = wcRegex.itemParse.exec(rawCheckValues);
-            let nextValueRegex = new RegExp(wcRegex.item.source + ',?(.*$)');
-            while (value !== null) {
-                checkValues.push(value[1]);
-                rawCheckValues = rawCheckValues.replace(nextValueRegex, '$1').trim();
-                value = wcRegex.itemParse.exec(rawCheckValues);
-            }
-        } else {
-            // Only 1 element is possible for other operators;
-            checkValues.push(rangeCheckElements[2].trim());
-        }
-
-        // Remove surrounding quotes
-        checkValues = checkValues.map(checkValue => {
-            if (/^(["']).*\1$/.test(checkValue)) {
-                return checkValue.replace(/^(.)(.*)\1$/, '$2');
-            } else {
-                return checkValue;
-            }
-        });
-        rangeChecks.push({ ...new RangeCheck({
-            comparator: comparator,
-            itemOid: itemOid,
-            itemGroupOid: itemGroupOid,
-            checkValues: checkValues
-        }) });
-    });
-    return rangeChecks;
+    return rangeChecks.map(({ name, comparator, checkValues }) => (
+        { ...new RangeCheck({ comparator, checkValues, ...findVariable(name, mdv, datasetOid) }) }
+    ));
 };
 
-export default { convertWhereClauseLineToRangeChecks, validateWhereClauseLine };
+export { convertWhereClauseLineToRangeChecks, validateWhereClauseLine };

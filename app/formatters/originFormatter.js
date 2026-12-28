@@ -12,16 +12,15 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
 import DocumentFormatter from 'formatters/documentFormatter.js';
 import { getDescription } from 'utils/defineStructureUtils.js';
 
 const styles = theme => ({
     originName: {
-        color: '#000000'
+        color: 'var(--mui-palette-text-primary)'
     },
 });
 
@@ -32,7 +31,9 @@ class OriginFormatter extends React.Component {
 
         return (
             <div key='originDescription'>
-                <Typography variant="caption" className={this.props.classes.originName} display='block'>
+                <Typography variant="caption" className={this.props.classes.originName} sx={{
+                    display: 'block'
+                }}>
                     {origin.type}
                 </Typography>
                 { originText !== '' && <div key='originText'>{originText}</div> }
@@ -44,10 +45,4 @@ class OriginFormatter extends React.Component {
     }
 }
 
-OriginFormatter.propTypes = {
-    classes: PropTypes.object.isRequired,
-    origin: PropTypes.object.isRequired,
-    leafs: PropTypes.object
-};
-
-export default withStyles(styles)(OriginFormatter);
+export default withStyles(OriginFormatter, styles);

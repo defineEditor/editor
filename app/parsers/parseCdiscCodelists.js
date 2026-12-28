@@ -82,7 +82,7 @@ function parseCodeLists (codeListsRaw) {
 function parseMetaDataVersion (ct) {
     // Parse the MetadataVersion element
 
-    var mdv = {};
+    const mdv = {};
     mdv.codeLists = parseCodeLists(ct.codelists);
     // Connect NCI codes with CodeList IDs
     let nciCodeOids = {};
@@ -162,4 +162,4 @@ function parseCdiscCodeLists (ct) {
     return odm;
 }
 
-module.exports = parseCdiscCodeLists;
+export default parseCdiscCodeLists;

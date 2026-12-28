@@ -13,20 +13,19 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import AppBar from '@material-ui/core/AppBar';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Grid from '@material-ui/core/Grid';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import IconButton from '@material-ui/core/IconButton';
-import ClearIcon from '@material-ui/icons/Clear';
+import AppBar from '@mui/material/AppBar';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Grid from '@mui/material/Grid';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import ClearIcon from '@mui/icons-material/Clear';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
-import CdiscLibraryMain from 'core/cdiscLibraryMain.js';
+import { CdiscLibraryMain } from 'core/lazyPages.js';
 import AddVariableSimple from 'components/tableActions/addVariableSimple.js';
 import AddVariableFromDefine from 'components/tableActions/addVariableFromDefine.js';
 import AddFromOtherStudy from 'components/tableActions/addFromOtherStudy.js';
@@ -43,9 +42,6 @@ const styles = theme => ({
         overflowX: 'auto',
         overflowY: 'auto',
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         display: 'flex',
     },
     title: {
@@ -193,15 +189,14 @@ class AddItemConnected extends React.Component {
         return (
             <React.Fragment>
                 <Dialog
-                    disableBackdropClick
-                    disableEscapeKeyDown
                     open
                     fullWidth
                     maxWidth={false}
-                    PaperProps={{ className: classes.dialog }}
                     onKeyDown={this.onKeyDown}
                     tabIndex='0'
-                >
+                    slotProps={{
+                        paper: { className: classes.dialog }
+                    }}>
                     <DialogTitle className={classes.title}>
                         <AppBar position='absolute' color='default'>
                             <Tabs
@@ -218,16 +213,19 @@ class AddItemConnected extends React.Component {
                                 }
                             </Tabs>
                         </AppBar>
-                        <Grid container spacing={0} justify='space-between' alignItems='center'>
-                            <Grid item>
+                        <Grid
+                            container
+                            spacing={0}
+                            sx={{
+                                justifyContent: 'space-between',
+                                alignItems: 'center'
+                            }}>
+                            <Grid>
                                 { editorTab === 'variables' && 'Add Variable' }
                                 { editorTab === 'datasets' && 'Add Dataset' }
                             </Grid>
-                            <Grid item>
-                                <IconButton
-                                    color="secondary"
-                                    onClick={this.props.onClose}
-                                >
+                            <Grid>
+                                <IconButton color="default" onClick={this.props.onClose}>
                                     <ClearIcon />
                                 </IconButton>
                             </Grid>
@@ -277,12 +275,14 @@ class AddItemConnected extends React.Component {
                             />
                         }
                         {this.state.tabNames[currentTab] === 'CDISC Library' &&
-                            <CdiscLibraryMain
-                                mountPoint={editorTab}
-                                onClose={this.props.onClose}
-                                itemGroupOid={this.props.itemGroupOid}
-                                position={this.props.position}
-                            />
+                            <React.Suspense fallback={null}>
+                                <CdiscLibraryMain
+                                    mountPoint={editorTab}
+                                    onClose={this.props.onClose}
+                                    itemGroupOid={this.props.itemGroupOid}
+                                    position={this.props.position}
+                                />
+                            </React.Suspense>
                         }
                     </DialogContent>
                 </Dialog>
@@ -291,20 +291,5 @@ class AddItemConnected extends React.Component {
     }
 }
 
-AddItemConnected.propTypes = {
-    classes: PropTypes.object.isRequired,
-    mdv: PropTypes.object.isRequired,
-    classTypes: PropTypes.object.isRequired,
-    enableCdiscLibrary: PropTypes.bool.isRequired,
-    editorTab: PropTypes.string.isRequired,
-    itemGroupOid: PropTypes.string,
-    defineVersion: PropTypes.string.isRequired,
-    position: PropTypes.number,
-    currentTab: PropTypes.number.isRequired,
-    onClose: PropTypes.func.isRequired,
-    changeCdiscLibraryView: PropTypes.func.isRequired,
-    addItemChangeTab: PropTypes.func.isRequired,
-};
-
 const AddItem = connect(mapStateToProps, mapDispatchToProps)(AddItemConnected);
-export default withStyles(styles)(AddItem);
+export default withStyles(AddItem, styles);

@@ -12,12 +12,10 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import path from 'path';
+import { path, bus } from 'platform';
 import store from 'store/index.js';
-import { withStyles } from '@material-ui/core/styles';
-import { ipcRenderer } from 'electron';
+import { withStyles } from 'tss-react/mui';
 
 const styles = theme => ({
     text: {
@@ -29,7 +27,7 @@ const openPdf = (event) => {
     const state = store.getState();
     const pathToDefine = state.present.defines.byId[state.present.odm.defineId].pathToFile || '';
     const pdfViewer = state.present.settings.general.pdfViewer;
-    ipcRenderer.send('openDocument', path.dirname(pathToDefine), event.target.attributes[0].value, { pdfViewer });
+    bus.send('openDocument', path.dirname(pathToDefine), event.target.attributes[0].value, { pdfViewer });
 };
 
 class DocumentFormatter extends React.Component {
@@ -84,9 +82,4 @@ class DocumentFormatter extends React.Component {
     }
 }
 
-DocumentFormatter.propTypes = {
-    documents: PropTypes.array.isRequired,
-    leafs: PropTypes.object
-};
-
-export default withStyles(styles)(DocumentFormatter);
+export default withStyles(DocumentFormatter, styles);

@@ -12,7 +12,12 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
+
+// Context and value only: a blank field may be either missing or an empty string
+const getFormalExpressions = method => (method.formalExpressions || []).map(({ context, value }) => (
+    { context: context || '', value: value || '' }
+));
 
 function compareMethods (method1, method2, options = {}) {
     let differenceInAttributes = Object.keys(method1).some(prop => {
@@ -26,7 +31,7 @@ function compareMethods (method1, method2, options = {}) {
 
     let differenceInObject =
         !deepEqual(method1.descriptions, method2.descriptions) ||
-        !deepEqual(method1.formalExpression, method2.formalExpression) ||
+        !deepEqual(getFormalExpressions(method1), getFormalExpressions(method2)) ||
         !deepEqual(method1.documents, method2.documents)
     ;
 

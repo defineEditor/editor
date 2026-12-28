@@ -12,22 +12,21 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
-import { withStyles, makeStyles } from '@material-ui/core/styles';
-import TableContainer from '@material-ui/core/TableContainer';
-import Grid from '@material-ui/core/Grid';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Checkbox from '@material-ui/core/Checkbox';
-import Typography from '@material-ui/core/Typography';
-import TablePagination from '@material-ui/core/TablePagination';
-import TableSortLabel from '@material-ui/core/TableSortLabel';
-import Toolbar from '@material-ui/core/Toolbar';
-import Paper from '@material-ui/core/Paper';
+import { useState, useEffect } from 'react';
+import { makeStyles, withStyles } from 'tss-react/mui';
+import TableContainer from '@mui/material/TableContainer';
+import Grid from '@mui/material/Grid';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Checkbox from '@mui/material/Checkbox';
+import Typography from '@mui/material/Typography';
+import TablePagination from '@mui/material/TablePagination';
+import TableSortLabel from '@mui/material/TableSortLabel';
+import Toolbar from '@mui/material/Toolbar';
+import Paper from '@mui/material/Paper';
 
 /*
     @property {boolean|Object} selection Controls whether rows can be selected. If boolean - selection is handled internally, if object - externally
@@ -52,14 +51,13 @@ import Paper from '@material-ui/core/Paper';
     @property {object} header.style - Style applied to the column
     */
 
-const StyledTableCell = withStyles(theme => ({
+const StyledTableCell = withStyles(TableCell, theme => ({
     head: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#EEEEEE',
-        fontSize: 16,
-        fontWeight: 'bold',
+        backgroundColor: theme.vars.palette.app.headerBg,
+        color: theme.vars.palette.text.primary,
+        fontWeight: theme.typography.fontWeightMedium,
     },
-}))(TableCell);
+}));
 
 const desc = (a, b, orderBy) => {
     if (b[orderBy] < a[orderBy]) {
@@ -111,7 +109,7 @@ const GeneralTableHead = (props) => {
                         <StyledTableCell
                             key={column.id}
                             align={column.align ? column.align : 'left'}
-                            padding={column.disablePadding ? 'none' : 'default'}
+                            padding={column.disablePadding ? 'none' : 'normal'}
                             sortDirection={orderBy === column.id ? order : false}
                             style={column.style}
                         >
@@ -140,24 +138,14 @@ const GeneralTableHead = (props) => {
     );
 };
 
-GeneralTableHead.propTypes = {
-    classes: PropTypes.object.isRequired,
-    numSelected: PropTypes.number.isRequired,
-    onRequestSort: PropTypes.func.isRequired,
-    onSelectAllClick: PropTypes.func.isRequired,
-    order: PropTypes.oneOf(['asc', 'desc']).isRequired,
-    orderBy: PropTypes.string,
-    rowCount: PropTypes.number.isRequired,
-};
-
-const useToolbarStyles = makeStyles(theme => ({
+const useToolbarStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
     },
     highlight: {
-        color: theme.palette.text.primary,
-        backgroundColor: theme.palette.secondary.dark,
+        color: theme.vars.palette.text.primary,
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     title: {
         flex: '1 1 100%',
@@ -165,7 +153,7 @@ const useToolbarStyles = makeStyles(theme => ({
 }));
 
 const GeneralTableToolbar = props => {
-    const classes = useToolbarStyles();
+    const { classes } = useToolbarStyles();
     const { numSelected, title } = props;
 
     return (
@@ -183,12 +171,7 @@ const GeneralTableToolbar = props => {
     );
 };
 
-GeneralTableToolbar.propTypes = {
-    numSelected: PropTypes.number.isRequired,
-    title: PropTypes.string.isRequired,
-};
-
-const useStyles = makeStyles(theme => ({
+const useStyles = makeStyles()(theme => ({
     paper: {
         width: '100%',
         marginBottom: theme.spacing(1),
@@ -214,7 +197,7 @@ const useStyles = makeStyles(theme => ({
         overflow: 'auto',
     },
     sortHeader: {
-        color: '#FFFFFF',
+        color: 'inherit',
     },
     visuallyHidden: {
         border: 0,
@@ -251,7 +234,7 @@ export default function GeneralTable (props) {
         }
     });
 
-    const classes = useStyles();
+    const { classes } = useStyles();
     const [order, setOrder] = useState(defaultOrder);
     const [orderBy, setOrderBy] = useState(defaultOrderBy);
 
@@ -348,18 +331,21 @@ export default function GeneralTable (props) {
 
     return (
         <Paper className={classes.paper}>
-            <Grid container justify='flex-start' direction='column' wrap='nowrap' className={classes.minHeight}>
+            <Grid container wrap='nowrap' className={classes.minHeight} sx={{
+                flexDirection: 'column',
+                justifyContent: 'flex-start'
+            }}>
                 { customToolbar && (
-                    <Grid item className={classes.toolbarGridItem}>
+                    <Grid className={classes.toolbarGridItem}>
                         {customToolbar({ header, data })}
                     </Grid>
                 )}
                 { !disableToolbar && selected.length > 0 && !customToolbar && (
-                    <Grid item className={classes.toolbarGridItem}>
+                    <Grid className={classes.toolbarGridItem}>
                         <GeneralTableToolbar numSelected={selected.length} title={title} />
                     </Grid>
                 )}
-                <Grid item className={classes.tableGridItem}>
+                <Grid className={classes.tableGridItem}>
                     <TableContainer className={classes.tableWrapper}>
                         <Table
                             aria-labelledby='tableTitle'
@@ -427,15 +413,15 @@ export default function GeneralTable (props) {
                     </TableContainer>
                 </Grid>
                 { pagination && (
-                    <Grid item className={classes.paginationGridItem}>
+                    <Grid className={classes.paginationGridItem}>
                         <TablePagination
                             rowsPerPageOptions={rowsPerPageOptions || [25, 50, 100]}
                             component='div'
                             count={data.length}
                             rowsPerPage={rowsPerPage}
                             page={page}
-                            onChangePage={handleChangePage}
-                            onChangeRowsPerPage={handleChangeRowsPerPage}
+                            onPageChange={handleChangePage}
+                            onRowsPerPageChange={handleChangeRowsPerPage}
                         />
                     </Grid>
                 )}
@@ -443,15 +429,3 @@ export default function GeneralTable (props) {
         </Paper>
     );
 }
-
-GeneralTable.propTypes = {
-    data: PropTypes.array.isRequired,
-    header: PropTypes.array.isRequired,
-    title: PropTypes.string,
-    customToolbar: PropTypes.func,
-    disableToolbar: PropTypes.bool,
-    disableRowSelection: PropTypes.bool,
-    sorting: PropTypes.bool,
-    rowsPerPageOptions: PropTypes.array,
-    initialRowsPerPage: PropTypes.number,
-};

@@ -13,35 +13,34 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles, lighten, makeStyles } from '@material-ui/core/styles';
+import { makeStyles, withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import { ipcRenderer } from 'electron';
-import { openDB } from 'idb';
-import Typography from '@material-ui/core/Typography';
-import Button from '@material-ui/core/Button';
-import Tooltip from '@material-ui/core/Tooltip';
-import Fab from '@material-ui/core/Fab';
-import CloudDownload from '@material-ui/icons/CloudDownload';
-import Forward from '@material-ui/icons/Forward';
-import Add from '@material-ui/icons/Add';
-import Cached from '@material-ui/icons/Cached';
-import Visibility from '@material-ui/icons/Visibility';
-import VisibilityOff from '@material-ui/icons/VisibilityOff';
-import CreateNewFolderIcon from '@material-ui/icons/CreateNewFolder';
-import Switch from '@material-ui/core/Switch';
-import withWidth from '@material-ui/core/withWidth';
-import Box from '@material-ui/core/Box';
-import LinearProgress from '@material-ui/core/LinearProgress';
-import TextField from '@material-ui/core/TextField';
-import Toolbar from '@material-ui/core/Toolbar';
-import CircularProgress from '@material-ui/core/CircularProgress';
+import { bus } from 'platform';
+import { forgetNciList, forgetProducts } from 'library/cache.js';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
+import Fab from '@mui/material/Fab';
+import CloudDownload from '@mui/icons-material/CloudDownload';
+import Forward from '@mui/icons-material/Forward';
+import Add from '@mui/icons-material/Add';
+import Cached from '@mui/icons-material/Cached';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder';
+import Switch from '@mui/material/Switch';
+import Box from '@mui/material/Box';
+import LinearProgress from '@mui/material/LinearProgress';
+import TextField from '@mui/material/TextField';
+import Toolbar from '@mui/material/Toolbar';
+import CircularProgress from '@mui/material/CircularProgress';
 import InternalHelp from 'components/utils/internalHelp.js';
 import GeneralTable from 'components/utils/generalTable.js';
 import CdiscLibraryContext from 'constants/cdiscLibraryContext.js';
 import getSelectionList from 'utils/getSelectionList.js';
 import ControlledTerminologyBreadcrumbs from 'components/controlledTerminology/breadcrumbs.js';
-import { dummyRequest } from 'utils/cdiscLibraryUtils.js';
+import { showLibraryError } from 'utils/cdiscLibraryUtils.js';
+import { getNciCtList, getNciCtPackage } from 'utils/nciCt.js';
 import {
     updateControlledTerminology,
     addControlledTerminology,
@@ -88,23 +87,24 @@ const styles = theme => ({
     },
 });
 
-const UpdatedLinearProgress = withStyles({
+const UpdatedLinearProgress = withStyles(LinearProgress, theme => ({
     root: {
         height: 40,
-        backgroundColor: lighten('#3f51b5', 0.5),
+        backgroundColor: theme.vars.palette.app.selectedBg,
         borderRadius: 30,
     },
     bar: {
         borderRadius: 30,
-        backgroundColor: '#3f51b5',
+        backgroundColor: theme.vars.palette.primary.main,
     },
-})(LinearProgress);
+}));
 
 const mapStateToProps = state => {
     return {
         controlledTerminologyLocation: state.present.settings.general.controlledTerminologyLocation,
         controlledTerminology: state.present.controlledTerminology,
-        useCdiscLibraryForCt: state.present.settings.cdiscLibrary.useCdiscLibraryForCt,
+        useCdiscLibraryForCt: state.present.settings.cdiscLibrary.enableCdiscLibrary === true &&
+            state.present.settings.cdiscLibrary.useCdiscLibraryForCt === true,
         ctUiSettings: state.present.ui.controlledTerminology.packages,
         currentView: state.present.ui.controlledTerminology.currentView,
         stdCodeLists: state.present.stdCodeLists,
@@ -124,7 +124,7 @@ const mapDispatchToProps = dispatch => {
     };
 };
 
-const useToolbarStyles = makeStyles(theme => ({
+const useToolbarStyles = makeStyles()(theme => ({
     root: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
@@ -132,8 +132,8 @@ const useToolbarStyles = makeStyles(theme => ({
     highlight: {
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(1),
-        color: theme.palette.text.primary,
-        backgroundColor: lighten(theme.palette.primary.light, 0.85),
+        color: theme.vars.palette.text.primary,
+        backgroundColor: theme.vars.palette.app.selectedBg,
     },
     type: {
         width: 140,
@@ -160,7 +160,7 @@ const useToolbarStyles = makeStyles(theme => ({
     },
 }));
 
-const ctTypes = ['All', 'SDTM', 'ADaM', 'SEND', 'CDASH', 'COA', 'QS-FT', 'Protocol', 'Def-XML', 'Glossary'];
+const ctTypes = ['All', 'SDTM', 'ADaM', 'SEND', 'CDASH', 'COA', 'QRS', 'QS', 'QS-FT', 'Protocol', 'Def-XML', 'Glossary'];
 
 class ConnectedPackages extends React.Component {
     constructor (props) {
@@ -179,41 +179,50 @@ class ConnectedPackages extends React.Component {
     static contextType = CdiscLibraryContext;
 
     componentDidMount () {
-        ipcRenderer.on('controlledTerminologyData', this.loadPackage);
-        ipcRenderer.on('scanCtFolderFinishedFile', this.updateCount);
-        ipcRenderer.on('scanCtFolderStarted', this.initiateScanning);
-        ipcRenderer.on('scanCtFolderError', this.showError);
-        ipcRenderer.on('ctFolderError', this.showError);
+        bus.on('controlledTerminologyData', this.loadPackage);
+        bus.on('scanCtFolderFinishedFile', this.updateCount);
+        bus.on('scanCtFolderStarted', this.initiateScanning);
+        bus.on('scanCtFolderError', this.showError);
+        bus.on('ctFolderError', this.showError);
+        bus.on('saveCtFromCdiscLibraryError', this.showSaveError);
         if (this.context) {
             this.getCtFromCdiscLibrary();
         }
     }
 
     componentWillUnmount () {
-        ipcRenderer.removeListener('controlledTerminologyData', this.loadPackage);
-        ipcRenderer.removeListener('scanCtFolderFinishedFile', this.updateCount);
-        ipcRenderer.removeListener('scanCtFolderStarted', this.initiateScanning);
-        ipcRenderer.removeListener('scanCtFolderError', this.showError);
-        ipcRenderer.removeListener('ctFolderError', this.showError);
+        bus.removeListener('controlledTerminologyData', this.loadPackage);
+        bus.removeListener('scanCtFolderFinishedFile', this.updateCount);
+        bus.removeListener('scanCtFolderStarted', this.initiateScanning);
+        bus.removeListener('scanCtFolderError', this.showError);
+        bus.removeListener('ctFolderError', this.showError);
+        bus.removeListener('saveCtFromCdiscLibraryError', this.showSaveError);
     }
 
     getCtFromCdiscLibrary = async () => {
-        // As a temporary bugfix, send a dummy request if the object did not load
-        setTimeout(() => {
-            if (this.state.externalCts.length === 0) {
-                dummyRequest();
+        const cl = this.context.cdiscLibrary;
+        delete cl.coreObject.lastError;
+        let cts;
+        try {
+            // In case CDISC Library is not used, the data is obtained from NCI site
+            if (!this.props.useCdiscLibraryForCt) {
+                this.nciCts = await getNciCtList(cl.coreObject);
+                cts = this.nciCts;
+            } else {
+                const productClasses = await cl.getProductClasses();
+                cts = productClasses.terminology?.productGroups?.packages?.products;
             }
-        }, 1000);
-
-        // In case CDISC Library is not used, the data is obtained from NCI site
-        if (!this.props.useCdiscLibraryForCt) {
-            await this.context.cdiscLibrary.getCtFromNciSite();
+            if (!cts) {
+                throw new Error('No packages');
+            }
+        } catch (error) {
+            this.setState({ externalCts: [], reloadingCts: false });
+            showLibraryError('Could not load the list of Controlled Terminology packages', cl.coreObject);
+            return;
         }
-        let productClasses = await this.context.cdiscLibrary.getProductClasses();
-        let cts = productClasses.terminology.productGroups.packages.products;
 
         let externalCts = Object.values(cts).map(ct => {
-            let terminologyType = '';
+            let terminologyType;
             if (ct.label.toLowerCase().includes('glossary')) {
                 terminologyType = 'Glossary';
             } else {
@@ -235,7 +244,7 @@ class ConnectedPackages extends React.Component {
                 }),
                 notLoaded: true,
                 loading: false,
-                __styleClass: { backgroundColor: '#E0E0E0' },
+                __styleClass: { backgroundColor: 'var(--mui-palette-app-headerBg)' },
                 __disableSelection: true
             });
         });
@@ -244,7 +253,7 @@ class ConnectedPackages extends React.Component {
     }
 
     updateCount = () => {
-        this.setState({ count: this.state.count + 1 });
+        this.setState(({ count }) => ({ count: count + 1 }));
     }
 
     initiateScanning = (event, value) => {
@@ -266,18 +275,16 @@ class ConnectedPackages extends React.Component {
             ctList[ct.id] = { ...new ControlledTerminology({ ...ct }) };
         });
         this.props.addControlledTerminology({ ctList });
-        if (this.state.scanning === true) {
-            // Reset scan UI values
-            this.setState({ scanning: false, totalCount: 0, count: 0 });
-        }
+        // Reset scan UI values. The start of the scan can be a state update which is still pending
+        this.setState(({ scanning }) => scanning === true ? { scanning: false, totalCount: 0, count: 0 } : null);
     }
 
     scanControlledTerminologyFolder = () => {
-        ipcRenderer.send('scanControlledTerminologyFolder', this.props.controlledTerminologyLocation);
+        bus.send('scanControlledTerminologyFolder', this.props.controlledTerminologyLocation);
     }
 
     addControlledTerminology = () => {
-        ipcRenderer.send('addControlledTerminology');
+        bus.send('addControlledTerminology');
     }
 
     toggleDefault = (ctId) => (event) => {
@@ -366,34 +373,43 @@ class ConnectedPackages extends React.Component {
                 filesToDelete.push(this.props.controlledTerminology.byId[id].pathToFile);
             }
         });
-        ipcRenderer.send('deleteFiles', filesToDelete);
+        bus.send('deleteFiles', filesToDelete);
         this.props.deleteControlledTerminology({ ctOids });
         this.handleSelectChange([]);
     };
 
+    setCtLoading = (loading, id) => {
+        this.setState(({ externalCts }) => ({
+            externalCts: externalCts.map(ct => (id === undefined || ct.id === id ? { ...ct, loading } : ct)),
+        }));
+    };
+
+    showSaveError = (event, msg) => {
+        this.setCtLoading(false);
+        this.showError(event, msg);
+    };
+
     loadCtFromCdiscLibrary = async (id) => {
-        // As a temporary bugfix, send a dummy request if the object did not load
-        const ctNum = this.state.externalCts.length;
-        setTimeout(() => {
-            if (this.state.externalCts.length === ctNum) {
-                dummyRequest();
-            }
-        }, 2000);
+        const cl = this.context.cdiscLibrary;
         // Change CT to loading
-        const newExternalCts = this.state.externalCts.map(ct => {
-            if (ct.id === id) {
-                return { ...ct, loading: true };
-            } else {
-                return ct;
+        this.setCtLoading(true, id);
+        delete cl.coreObject.lastError;
+        try {
+            const ct = this.props.useCdiscLibraryForCt
+                ? await cl.getFullProduct(id)
+                : await getNciCtPackage(cl.coreObject, this.nciCts[id]);
+            if (!ct || Object.keys(ct.codelists || {}).length === 0) {
+                throw new Error('No codelists');
             }
-        });
-        this.setState({ externalCts: newExternalCts });
-        let ct = await this.context.cdiscLibrary.getFullProduct(id);
-        // IPCRender requires serialized objects
-        let ctSerialized = JSON.parse(JSON.stringify(ct));
-        ipcRenderer.send('saveCtFromCdiscLibrary', ctSerialized);
+            // IPCRender requires serialized objects
+            let ctSerialized = JSON.parse(JSON.stringify(ct));
+            bus.send('saveCtFromCdiscLibrary', ctSerialized);
+        } catch (error) {
+            this.setCtLoading(false, id);
+            showLibraryError('Could not download the Controlled Terminology package', cl.coreObject);
+        }
         // As CT uses a lot of memory, manually delete it as it is not needed
-        Object.values(this.context.cdiscLibrary.productClasses.terminology.productGroups.packages.products).forEach(product => {
+        Object.values(cl.productClasses?.terminology?.productGroups?.packages?.products || {}).forEach(product => {
             if (product.fullyLoaded) {
                 product.fullyLoaded = false;
                 product.codelists = undefined;
@@ -415,7 +431,7 @@ class ConnectedPackages extends React.Component {
             loadedForReview = true;
         }
 
-        ipcRenderer.send('loadControlledTerminology', { [id]: { ...this.props.controlledTerminology.byId[id], loadedForReview } });
+        bus.send('loadControlledTerminology', { [id]: { ...this.props.controlledTerminology.byId[id], loadedForReview } });
         this.props.changeCtView({ view: 'codeLists', packageId: id });
     };
 
@@ -426,26 +442,13 @@ class ConnectedPackages extends React.Component {
     reloadCtList = async () => {
         if (this.context) {
             // Remove cached objects
-            this.setState({ externalCts: {}, reloadingCts: true });
-            const db = await openDB('cdiscLibrary-store', 1, {
-                upgrade (db) {
-                    // Create a store of objects
-                    db.createObjectStore('cdiscLibrary', {});
-                },
-            });
-
+            this.setState({ externalCts: [], reloadingCts: true });
             if (this.props.useCdiscLibraryForCt) {
                 // Remove products in case CT is loaded from CDISC Library
-                await db.delete('cdiscLibrary', 'products');
+                await forgetProducts();
             } else {
                 // Remove all cached endpoints for NCI site
-                let allKeys = await db.getAllKeys('cdiscLibrary');
-                for (let i = 0; i < allKeys.length; i++) {
-                    let key = allKeys[i];
-                    if (key.startsWith('nci/')) {
-                        await db.delete('cdiscLibrary', key);
-                    }
-                }
+                await forgetNciList();
             }
 
             // Reset the library contents
@@ -535,7 +538,8 @@ class ConnectedPackages extends React.Component {
     }
 
     CtToolbar = props => {
-        const classes = useToolbarStyles();
+        // eslint-disable-next-line react-hooks/rules-of-hooks -- GeneralTable (a function component) calls this while rendering
+        const { classes } = useToolbarStyles();
         let numSelected = this.state.selected.filter(id => this.props.controlledTerminology.allIds.includes(id)).length;
 
         return (
@@ -619,7 +623,9 @@ class ConnectedPackages extends React.Component {
                         />
                     )}
                     { this.state.scanning === true && (
-                        <Box textAlign='center' className={classes.scanBox}>
+                        <Box className={classes.scanBox} sx={{
+                            textAlign: 'center'
+                        }}>
                             <Typography variant='h4' color='textSecondary' className={classes.scanning}>
                                 Scanning Controlled Terminology
                             </Typography>
@@ -639,18 +645,5 @@ class ConnectedPackages extends React.Component {
     }
 }
 
-ConnectedPackages.propTypes = {
-    classes: PropTypes.object.isRequired,
-    updateControlledTerminology: PropTypes.func.isRequired,
-    addControlledTerminology: PropTypes.func.isRequired,
-    deleteControlledTerminology: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-    deleteStdCodeLists: PropTypes.func.isRequired,
-    controlledTerminology: PropTypes.object.isRequired,
-    ctUiSettings: PropTypes.object,
-    useCdiscLibraryForCt: PropTypes.bool.isRequired,
-    stdCodeLists: PropTypes.object.isRequired,
-};
-
 const Packages = connect(mapStateToProps, mapDispatchToProps)(ConnectedPackages);
-export default withWidth()(withStyles(styles)(Packages));
+export default withStyles(Packages, styles);

@@ -13,20 +13,19 @@
 ***********************************************************************************/
 
 import React, { useState, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
-import clone from 'clone';
-import { ipcRenderer } from 'electron';
-import { makeStyles, withStyles, lighten } from '@material-ui/core/styles';
+import clone from 'utils/clone.js';
+import { bus, appInfo } from 'platform';
+import { makeStyles, withStyles } from 'tss-react/mui';
 import { useSelector, useDispatch } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import Box from '@material-ui/core/Box';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Typography from '@material-ui/core/Typography';
-import Grid from '@material-ui/core/Grid';
-import Button from '@material-ui/core/Button';
-import LinearProgress from '@material-ui/core/LinearProgress';
+import Dialog from '@mui/material/Dialog';
+import Box from '@mui/material/Box';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Typography from '@mui/material/Typography';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import LinearProgress from '@mui/material/LinearProgress';
 import getItemsFromFilter from 'utils/getItemsFromFilter.js';
 import getItemNamesFromOid from 'utils/getItemNamesFromOid.js';
 import StudySearchResultsTable from 'components/utils/studySearchResultsTable.js';
@@ -38,7 +37,7 @@ import {
     updateSearchInfo,
 } from 'actions/index.js';
 
-const getStyles = makeStyles(theme => ({
+const getStyles = makeStyles()(theme => ({
     dialog: {
         position: 'absolute',
         top: '5%',
@@ -48,22 +47,7 @@ const getStyles = makeStyles(theme => ({
         overflowX: 'auto',
         overflowY: 'auto',
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
         display: 'flex',
-    },
-    title: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        paddingLeft: theme.spacing(2),
-        paddingTop: theme.spacing(1),
-        paddingBottom: theme.spacing(1),
-        letterSpacing: '0.0075em',
     },
     content: {
         display: 'flex',
@@ -118,21 +102,21 @@ const getFullStack = (studies, selectedItems) => {
     // return result.slice(1, 4);
 };
 
-const UpdatedLinearProgress = withStyles({
+const UpdatedLinearProgress = withStyles(LinearProgress, theme => ({
     root: {
         height: 25,
-        backgroundColor: lighten('#3f51b5', 0.5),
+        backgroundColor: theme.vars.palette.app.selectedBg,
         borderRadius: 5,
     },
     bar: {
         borderRadius: 5,
-        backgroundColor: '#3f51b5',
+        backgroundColor: theme.vars.palette.primary.main,
     },
-})(LinearProgress);
+}));
 
 const ModalSearchStudies = (props) => {
     const dispatch = useDispatch();
-    let classes = getStyles();
+    let { classes } = getStyles();
     let filters = useSelector(state => state.present.ui.studies.filters);
     let studies = useSelector(state => state.present.studies);
     let defines = useSelector(state => state.present.defines);
@@ -147,8 +131,8 @@ const ModalSearchStudies = (props) => {
     const handleSearch = (event, data) => {
         let result = {};
         // When Define-XML was generated using a previous version of VDE it needs to be created to avoid errors during the search
-        const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-        const appMode = process.argv.filter(arg => arg.startsWith('--vdeMode')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
+        const appVersion = appInfo.version;
+        const appMode = appInfo.mode;
         if (
             data.info === undefined ||
             (data.info !== undefined && (data.info.appVersion !== appVersion || appMode === 'DEV'))
@@ -183,8 +167,8 @@ const ModalSearchStudies = (props) => {
         }
         let defineId = searchStack.current.shift();
         setProgressValue((totalDefines.current - Object.keys(searchStack.current).length) / totalDefines.current * 100);
-        ipcRenderer.once('loadDefineObjectForSearch', handleSearch);
-        ipcRenderer.send('loadDefineObject', defineId, 'search');
+        bus.once('loadDefineObjectForSearch', handleSearch);
+        bus.send('loadDefineObject', defineId, 'search');
     };
 
     const onClose = (event, selectedItem) => {
@@ -274,30 +258,33 @@ const ModalSearchStudies = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             open
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             tabIndex='0'
-        >
-            <DialogTitle className={classes.title} disableTypography>
-                Search Studies
-            </DialogTitle>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle spacing='dense'>
+                Search studies
+            </HeaderDialogTitle>
             <DialogContent className={classes.content}>
-                <Grid container alignItems='flex-start' className={classes.mainGrid}>
-                    <Grid item xs={12}>
+                <Grid container className={classes.mainGrid} sx={{
+                    alignItems: 'flex-start'
+                }}>
+                    <Grid size={12}>
                         <Typography variant="h4" className={classes.centerTitle}>
                             Filters
                         </Typography>
                     </Grid>
-                    <Grid item xs={12}>
-                        <Grid container justify='space-around'>
+                    <Grid size={12}>
+                        <Grid container sx={{
+                            justifyContent: 'space-around'
+                        }}>
                             { types.map(curType => (
-                                <Grid item key={curType}>
+                                <Grid key={curType}>
                                     <Button
                                         color={filters[curType].isEnabled ? 'primary' : 'default'}
-                                        variant='contained'
+                                        variant={filters[curType].isEnabled ? 'outlined' : 'contained'}
                                         onClick={() => openFilter(curType)}
                                         className={classes.button}
                                     >
@@ -307,17 +294,27 @@ const ModalSearchStudies = (props) => {
                             ))}
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                         {status && (
                             <React.Fragment>
                                 <Typography variant="h4" className={classes.centerTitle}>
                                     Searching
                                 </Typography>
-                                <Box display="flex" alignItems="center">
-                                    <Box width="100%" mr={1}>
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center"
+                                    }}>
+                                    <Box
+                                        sx={{
+                                            width: "100%",
+                                            mr: 1
+                                        }}>
                                         <UpdatedLinearProgress key='progressBar' variant='determinate' value={progressValue} className={classes.progressBar}/>
                                     </Box>
-                                    <Box minWidth={35}>
+                                    <Box sx={{
+                                        minWidth: 35
+                                    }}>
                                         <Typography variant="body2" color="textSecondary">
                                             {`${Math.round(progressValue)}%`}
                                         </Typography>
@@ -350,16 +347,12 @@ const ModalSearchStudies = (props) => {
                 <Button onClick={onSearch} disabled={!Object.values(filters).some(filter => filter.isEnabled === true)} color="primary">
                     Search
                 </Button>
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalSearchStudies.propTypes = {
-    type: PropTypes.string.isRequired,
 };
 
 export default ModalSearchStudies;

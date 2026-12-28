@@ -12,29 +12,28 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import PropTypes from 'prop-types';
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import Grid from '@material-ui/core/Grid';
+import { withStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import Grid from '@mui/material/Grid';
 
 const styles = theme => ({
     title: {
         fontSize: '16px',
-        color: '#007BFF',
+        color: 'var(--mui-palette-primary-main)',
         cursor: 'pointer',
     },
     textValues: {
-        color: 'rgba(0,0,0,0.54)',
+        color: 'var(--mui-palette-text-secondary)',
     },
     variable: {
         padding: '0 0 4px 0',
     },
     caption: {
-        color: '#000000',
+        color: 'var(--mui-palette-text-primary)',
     },
     shifted: {
         marginLeft: theme.spacing(3),
@@ -48,13 +47,13 @@ class ArmAnalysisDatasetFormatter extends React.Component {
 
         return (
             <Grid container spacing={1}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                     <Typography variant="h5" className={classes.title}>
                         <span onClick={() => { this.props.selectGroup(itemGroupOid); }}>{datasetName}</span>
                     </Typography>
                 </Grid>
                 { whereClauseText !== undefined && (
-                    <Grid item xs={12} className={classes.shifted}>
+                    <Grid className={classes.shifted} size={12}>
                         <Typography variant="caption" className={classes.caption}>
                             Selection Criteria
                         </Typography>
@@ -64,7 +63,7 @@ class ArmAnalysisDatasetFormatter extends React.Component {
                     </Grid>
                 ) }
                 { Object.keys(variables).length > 0 && (
-                    <Grid item xs={12} className={classes.shifted}>
+                    <Grid className={classes.shifted} size={12}>
                         <Typography variant="caption" className={classes.caption}>
                             Analysis Variables
                         </Typography>
@@ -82,10 +81,4 @@ class ArmAnalysisDatasetFormatter extends React.Component {
     }
 }
 
-ArmAnalysisDatasetFormatter.propTypes = {
-    classes: PropTypes.object,
-    dsData: PropTypes.object.isRequired,
-    selectGroup: PropTypes.func.isRequired,
-};
-
-export default withStyles(styles)(ArmAnalysisDatasetFormatter);
+export default withStyles(ArmAnalysisDatasetFormatter, styles);

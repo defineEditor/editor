@@ -11,19 +11,28 @@
 * or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License   *
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
+// @ts-check
+import { appInfo } from 'platform';
 import store from 'store/index.js';
 import { getMaxLength } from 'utils/defineStructureUtils.js';
-import { ActionCreators } from 'redux-undo';
+import { ActionCreators } from 'store/undoable.js';
 import getItemGroupsRelatedOids from 'utils/getItemGroupsRelatedOids.js';
 import {
     deleteItemGroupsNoHistory,
     dummyAction,
 } from 'actions/index.js';
 
+/** @import * as T from 'core/defineTypes' */
+/** @typedef {{ odm: T.Odm, settings: { define: { sourceSystem?: string, sourceSystemVersion?: string }, editor: { removeUnusedCodeListsInDefineXml?: boolean } } }} State */
+
+/**
+ * @param {T.Odm} odm
+ * @param {State} state
+ */
 export const updateSourceSystem = (odm, state) => {
     // Set proper version of the app;
-    const appVersion = process.argv.filter(arg => arg.startsWith('--vdeVersion')).map(arg => arg.replace(/.*:\s*(.*)/, '$1'))[0];
-    const appName = process.argv.filter(arg => arg.startsWith('--vdeName')).map(arg => arg.replace(/.*:\s*(.*)/, '$1').replace(/_/g, ' '))[0];
+    const appVersion = appInfo.version;
+    const appName = appInfo.name;
     if (state.settings.define.sourceSystem === '' || state.settings.define.sourceSystem === appName) {
         odm.sourceSystem = appName;
         odm.sourceSystemVersion = appVersion;
@@ -33,6 +42,20 @@ export const updateSourceSystem = (odm, state) => {
     }
 };
 
+// Codelists with the roles of variables. The sources of a codelist only list the variables with its values.
+/** @param {T.MetaDataVersion} mdv */
+export const getRoleCodeListOids = mdv => {
+    /** @type {Set<string | undefined>} */
+    const result = new Set();
+    [mdv.itemGroups, mdv.valueLists].forEach(groups => {
+        Object.values(groups || {}).forEach(group => {
+            Object.values(group.itemRefs).forEach(itemRef => { result.add(itemRef.roleCodeListOid); });
+        });
+    });
+    return result;
+};
+
+/** @param {T.Odm} [inputOdm] the Define of the store if not given */
 export const getUpdatedDefineBeforeSave = (inputOdm) => {
     let state = { ...store.getState().present };
     let originalOdm = inputOdm !== undefined ? { ...inputOdm } : { ...state.odm };
@@ -40,6 +63,7 @@ export const getUpdatedDefineBeforeSave = (inputOdm) => {
     let mdv = { ...odm.study.metaDataVersion };
     // Update the data;
     // If Define-XML 2.0 is generated, then all datasets which have hasNoData attribute, must be removed
+    /** @type {string[]} */
     let itemGroupOidsToRemove = [];
     if (mdv.defineVersion === '2.0.0') {
         Object.keys(mdv.itemGroups).forEach(itemGroupOid => {
@@ -66,10 +90,11 @@ export const getUpdatedDefineBeforeSave = (inputOdm) => {
     if (state.settings.editor.hasOwnProperty('removeUnusedCodeListsInDefineXml') && state.settings.editor.removeUnusedCodeListsInDefineXml === true) {
         let newCodeLists = { ...mdv.codeLists };
         let newCodeListOrder = [ ...mdv.order.codeListOrder ];
+        const roleCodeListOids = getRoleCodeListOids(mdv);
         Object.keys(mdv.codeLists).forEach(codeListOid => {
             let codeList = mdv.codeLists[codeListOid];
-            let unusedCodeList = true;
-            Object.keys(codeList.sources).some(type => {
+            let unusedCodeList = !roleCodeListOids.has(codeListOid);
+            /** @type {(keyof T.CodeListSources)[]} */ (Object.keys(codeList.sources)).some(type => {
                 if (Object.keys(codeList.sources[type]).length !== 0) {
                     unusedCodeList = false;
                     return true;

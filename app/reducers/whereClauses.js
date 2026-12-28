@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     DEL_VARS,
     DEL_ITEMGROUPS,
@@ -30,10 +32,15 @@ import {
     ADD_IMPORTMETADATA,
     DEL_DUPLICATECOMMENTS,
 } from 'constants/action-types';
-import deepEqual from 'fast-deep-equal';
+import deepEqual from 'utils/equal.js';
 import { WhereClause } from 'core/defineStructure.js';
 import { deleteDuplicateComments } from 'utils/deleteDuplicateUtils.js';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {T.ByOid<T.WhereClause>} State */
+
+/** @type {Update<State>} */
 const deleteWhereClause = (state, action) => {
     // Get number of sources for the whereClause;
     let idArray = [];
@@ -89,6 +96,7 @@ const deleteWhereClause = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const deleteWhereClauseRefereces = (state, action) => {
     // action.deleteObj.whereClauseOids contains:
     // { valueListOid1: whereClauseOid1, valueListOid2: whereClauseOid2 }
@@ -125,6 +133,7 @@ const deleteWhereClauseRefereces = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const updateWhereClause = (state, action) => {
     if (!deepEqual(action.whereClause, state[action.whereClause.oid])) {
         // Update only if there are changes
@@ -142,6 +151,7 @@ const updateWhereClause = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const updateNameLabelWhereClause = (state, action) => {
     // action.source = {itemDefOid, itemRefOid, valueListOid}
     // action.updateObj = {name, description, whereClause, wcComment, oldWcCommentOid, oldWcOid}
@@ -166,6 +176,7 @@ const updateNameLabelWhereClause = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const createNewWhereClause = (state, action) => {
     let newWhereClause;
     if (action.valueListOid !== undefined) {
@@ -176,6 +187,7 @@ const createNewWhereClause = (state, action) => {
     return { ...state, [action.whereClauseOid]: newWhereClause };
 };
 
+/** @type {Update<State>} */
 const handleAddValueListFromCodeList = (state, action) => {
     let whereClausesBlank = action.updateObj.itemDefOids.reduce((object, value, key) => {
         return createNewWhereClause(object, {
@@ -211,6 +223,7 @@ const handleAddValueListFromCodeList = (state, action) => {
     return whereClauses;
 };
 
+/** @type {Update<State>} */
 const deleteItemGroups = (state, action) => {
     // action.deleteObj.itemGroupData contains:
     // {[itemGroupOid] : whereClauseOids: { vlOid1: [wcOid1, ...], vlmOid2 : [...], ....]}}
@@ -261,6 +274,7 @@ const deleteItemGroups = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const handleAddWhereClauses = (state, action) => {
     if (Object.keys(action.updateObj.whereClauses).length > 0) {
         return { ...state, ...action.updateObj.whereClauses };
@@ -269,6 +283,7 @@ const handleAddWhereClauses = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleAddItemGroups = (state, action) => {
     let allWhereClauses = {};
     const { itemGroups } = action.updateObj;
@@ -278,6 +293,7 @@ const handleAddItemGroups = (state, action) => {
     return { ...state, ...allWhereClauses };
 };
 
+/** @type {Update<State>} */
 const handleUpdateArmStatus = (state, action) => {
     if (action.hasOwnProperty('deleteObj')) {
         return handleDeleteArmItem(state, action);
@@ -286,6 +302,7 @@ const handleUpdateArmStatus = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleDeleteArmItem = (state, action) => {
     if (action.deleteObj && action.deleteObj.whereClauseOids && Object.keys(action.deleteObj.whereClauseOids).length > 0) {
         let newState = { ...state };
@@ -305,6 +322,7 @@ const handleDeleteArmItem = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const handleUpdatedArmItem = (state, action) => {
     let whereClauseData = action.updateObj.whereClauseData;
     if (whereClauseData !== undefined &&
@@ -334,6 +352,7 @@ const handleUpdatedArmItem = (state, action) => {
     }
 };
 
+/** @type {Update<State>} */
 const addImportMetadata = (state, action) => {
     let { newWhereClauses, updatedWhereClauses, removedSources } = action.updateObj;
     if (Object.keys({ ...newWhereClauses, ...updatedWhereClauses, ...removedSources.whereClauses }).length > 0) {
@@ -363,6 +382,7 @@ const addImportMetadata = (state, action) => {
     }
 };
 
+/** @type {Reducer<State>} */
 const whereClauses = (state = {}, action) => {
     switch (action.type) {
         case DEL_ITEMGROUPS:

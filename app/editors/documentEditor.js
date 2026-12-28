@@ -13,14 +13,13 @@
 ***********************************************************************************/
 
 import React from 'react';
-import clone from 'clone';
-import PropTypes from 'prop-types';
-import IconButton from '@material-ui/core/IconButton';
-import RemoveIcon from '@material-ui/icons/RemoveCircleOutline';
-import PictureAsPdf from '@material-ui/icons/PictureAsPdf';
-import Grid from '@material-ui/core/Grid';
-import { withStyles } from '@material-ui/core/styles';
-import Tooltip from '@material-ui/core/Tooltip';
+import clone from 'utils/clone.js';
+import IconButton from '@mui/material/IconButton';
+import RemoveIcon from '@mui/icons-material/RemoveCircleOutlineOutlined';
+import PictureAsPdf from '@mui/icons-material/PictureAsPdf';
+import Grid from '@mui/material/Grid';
+import { withStyles } from 'tss-react/mui';
+import Tooltip from '@mui/material/Tooltip';
 import { PdfPageRef } from 'core/defineStructure.js';
 import PdfPageEditor from 'editors/pdfPageEditor.js';
 import ItemSelect from 'utils/itemSelect.js';
@@ -104,19 +103,25 @@ class DocumentEditor extends React.Component {
                 isPdf = this.props.leafs[document.leafId].isPdf;
             }
             return (
-                <Grid container justify='flex-start' alignItems='flex-end' spacing={1} key={index}>
-                    <Grid item>
+                <Grid
+                    container
+                    spacing={1}
+                    key={index}
+                    sx={{
+                        justifyContent: 'flex-start',
+                        alignItems: 'flex-end'
+                    }}>
+                    <Grid>
                         <Tooltip title="Remove Document" placement="bottom-end" enterDelay={700}>
                             <IconButton
                                 color='secondary'
                                 onClick={this.handleChange('deleteDocument', index)}
-                                className={classes.button}
-                            >
+                                className={classes.button}>
                                 <RemoveIcon />
                             </IconButton>
                         </Tooltip>
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <ItemSelect
                             options={documentList}
                             value={document.leafId}
@@ -124,22 +129,21 @@ class DocumentEditor extends React.Component {
                             label='Document'
                         />
                     </Grid>
-                    <Grid item>
+                    <Grid>
                         <Tooltip title="Add PDF Page Referece" placement="bottom" enterDelay={700}>
                             <span>
                                 <IconButton
                                     disabled={!isPdf}
                                     color='primary'
                                     onClick={this.handleChange('newPdfPageRef', index)}
-                                    className={classes.button}
-                                >
+                                    className={classes.button}>
                                     <PictureAsPdf/>
                                 </IconButton>
                             </span>
                         </Tooltip>
                     </Grid>
                     { isPdf &&
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             {this.getPdfPage(document, index, classes)}
                         </Grid>
                     }
@@ -154,16 +158,11 @@ class DocumentEditor extends React.Component {
         const { classes } = this.props;
 
         return (
-            <Grid xs={12} item>
+            <Grid size={12}>
                 {this.getDocuments(this.props.parentObj.documents, this.documentList, classes)}
             </Grid>
         );
     }
 }
 
-DocumentEditor.propTypes = {
-    parentObj: PropTypes.object.isRequired,
-    leafs: PropTypes.object.isRequired,
-};
-
-export default withStyles(styles)(DocumentEditor);
+export default withStyles(DocumentEditor, styles);

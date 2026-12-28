@@ -13,20 +13,19 @@
  ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from 'tss-react/mui';
 import { connect } from 'react-redux';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Grid from '@material-ui/core/Grid';
-import Switch from '@material-ui/core/Switch';
-import Checkbox from '@material-ui/core/Checkbox';
-import Typography from '@material-ui/core/Typography';
-import FormGroup from '@material-ui/core/FormGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Button from '@material-ui/core/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Grid from '@mui/material/Grid';
+import Switch from '@mui/material/Switch';
+import Checkbox from '@mui/material/Checkbox';
+import Typography from '@mui/material/Typography';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Button from '@mui/material/Button';
 import compareCodeListItems from 'utils/compareCodeListItems.js';
 import InternalHelp from 'components/utils/internalHelp.js';
 import {
@@ -45,22 +44,9 @@ const styles = theme => ({
         overflowY: 'auto',
         paddingBottom: theme.spacing(1),
         margin: '0 auto',
-        borderRadius: '10px',
-        border: '2px solid',
-        borderColor: 'primary',
     },
     checkBox: {
         marginLeft: theme.spacing(2),
-    },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
     },
 });
 
@@ -157,12 +143,13 @@ class ConnectedModalLinkCodeLists extends React.Component {
             .reduce((object, key) => {
                 // iterate on enumeratedCodelists properties
                 // stop on finding a match/delete the respective enumeratedCodelists property to avoid comparing to already linked codelist
-                Object.keys(enumeratedCodeLists).some((element, index) => {
-                    // the rule is disabled to assign object property when some triggers
-                    // eslint-disable-next-line no-return-assign
-                    return compareCodeListItems(decodedCodeLists[key], enumeratedCodeLists[element], compareOptions)
-                        ? ((object[key] = element, delete enumeratedCodeLists[element]), true) : false;
-                });
+                const match = Object.keys(enumeratedCodeLists).find(element => (
+                    compareCodeListItems(decodedCodeLists[key], enumeratedCodeLists[element], compareOptions)
+                ));
+                if (match !== undefined) {
+                    object[key] = match;
+                    delete enumeratedCodeLists[match];
+                }
                 return object;
             }, {});
         this.props.closeModal({ type: this.props.type });
@@ -190,32 +177,31 @@ class ConnectedModalLinkCodeLists extends React.Component {
 
         return (
             <Dialog
-                disableBackdropClick
-                disableEscapeKeyDown
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
                 open
                 fullWidth
                 maxWidth={false}
-                PaperProps={{ className: classes.dialog }}
                 onKeyDown={this.onKeyDown}
                 tabIndex='0'
-            >
-                <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
-                    Link Decoded and Enumerated Codelists
+                slotProps={{
+                    paper: { className: classes.dialog }
+                }}>
+                <HeaderDialogTitle id="alert-dialog-title">
+                    Link decoded and enumerated codelists
                     <InternalHelp helpId='CODELIST_LINK'/>
-                </DialogTitle>
+                </HeaderDialogTitle>
                 <DialogContent>
                     <Grid
                         container
                         spacing={2}
                     >
-                        <Grid item xs={12}>
+                        <Grid size={12}>
                             <Typography variant="h5" gutterBottom align="left">
-                                Match Options
+                                Match options
                             </Typography>
                             <Grid container>
-                                <Grid item xs={12}>
+                                <Grid size={12}>
                                     <FormGroup>
                                         <FormControlLabel
                                             control={
@@ -301,9 +287,9 @@ class ConnectedModalLinkCodeLists extends React.Component {
                             (!this.state.matchByName && !this.state.matchByValue)
                         }
                     >
-                        Link Codelists
+                        Link codelists
                     </Button>
-                    <Button onClick={this.onCancel} color='primary'>
+                    <Button onClick={this.onCancel} color='default'>
                         Cancel
                     </Button>
                 </DialogActions>
@@ -312,13 +298,5 @@ class ConnectedModalLinkCodeLists extends React.Component {
     }
 }
 
-ConnectedModalLinkCodeLists.propTypes = {
-    classes: PropTypes.object.isRequired,
-    codeLists: PropTypes.object.isRequired,
-    closeModal: PropTypes.func.isRequired,
-    openSnackbar: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-};
-
 const ModalLinkCodeLists = connect(mapStateToProps, mapDispatchToProps)(ConnectedModalLinkCodeLists);
-export default withStyles(styles)(ModalLinkCodeLists);
+export default withStyles(ModalLinkCodeLists, styles);

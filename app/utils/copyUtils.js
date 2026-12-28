@@ -14,7 +14,8 @@
 
 import getOid from 'utils/getOid.js';
 import getOidByName from 'utils/getOidByName.js';
-import clone from 'clone';
+import clone from 'utils/clone.js';
+import { textToHtml } from 'utils/htmlText.js';
 import compareCodeLists from 'utils/compareCodeLists.js';
 import compareMethods from 'utils/compareMethods.js';
 import compareComments from 'utils/compareComments.js';
@@ -694,8 +695,7 @@ const copyVariablesFromCdiscLibrary = ({ items, itemGroupOid, mdv, sourceCodeLis
             if (item.valueList !== undefined) {
                 text += '\nPossible values: ' + item.valueList.join(', ');
             }
-            let purifiedDescription = text.replace('<', '&lt;').replace('>', '&gt;').replace('&', '&amp;').replace(/[\r\n]+/g, '<br/>');
-            itemDef.note = '<p>' + purifiedDescription + '</p>';
+            itemDef.note = '<p>' + textToHtml(text) + '</p>';
         }
         if (options.addOrigin && item.description && /^[-A-Z]{2}\.[-A-Z]{1,8}/.test(item.description.trim())) {
             // When description starts with something like DM.USUBJID or XX.--DUR
@@ -721,4 +721,5 @@ const copyVariablesFromCdiscLibrary = ({ items, itemGroupOid, mdv, sourceCodeLis
     return { itemRefs, itemDefs, codeLists };
 };
 
+export { copyVariables, copyComment, copyItemGroups, extractLeafIds, renameLeafIds, copyVariablesFromCdiscLibrary };
 export default { copyVariables, copyComment, copyItemGroups, extractLeafIds, renameLeafIds, copyVariablesFromCdiscLibrary };

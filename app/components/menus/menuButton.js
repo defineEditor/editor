@@ -12,10 +12,9 @@
  * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
  ***********************************************************************************/
 
-import React from 'react';
-import IconButton from '@material-ui/core/IconButton';
-import MoreVertIcon from '@material-ui/icons/MoreVert';
-import Badge from '@material-ui/core/Badge';
+import IconButton from '@mui/material/IconButton';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import Badge from '@mui/material/Badge';
 
 const menuButton = ({
     params,
@@ -29,8 +28,7 @@ const menuButton = ({
             <IconButton
                 onClick={handleMenuOpen(params)}
                 className={menuClass}
-                color='default'
-            >
+                color='default'>
                 <Badge color={ (totalUnique === resolved && resolved > 0) ? 'default' : 'primary' } badgeContent={totalUnique}>
                     <MoreVertIcon/>
                 </Badge>
@@ -41,8 +39,7 @@ const menuButton = ({
             <IconButton
                 onClick={handleMenuOpen(params)}
                 className={menuClass}
-                color='default'
-            >
+                color='default'>
                 <MoreVertIcon/>
             </IconButton>
         );

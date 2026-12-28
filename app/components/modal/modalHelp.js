@@ -12,20 +12,19 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { shell } from 'electron';
-import PropTypes from 'prop-types';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Button from '@material-ui/core/Button';
-import ReactMarkdown from 'react-markdown';
+import { shell } from 'platform';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import HeaderDialogTitle from 'components/utils/headerDialogTitle.js';
+import Button from '@mui/material/Button';
+import Markdown from 'components/utils/markdown.js';
 import { closeModal } from 'actions/index.js';
 
-const useModalStyles = makeStyles(theme => ({
+const useModalStyles = makeStyles()(theme => ({
     dialog: {
         paddingBottom: theme.spacing(1),
         position: 'absolute',
@@ -36,24 +35,14 @@ const useModalStyles = makeStyles(theme => ({
         maxHeight: '85%',
         overflowY: 'auto',
     },
-    title: {
-        marginBottom: theme.spacing(2),
-        backgroundColor: theme.palette.primary.main,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1.25rem',
-        lineHeight: '1.6',
-        letterSpacing: '0.0075em',
-    },
 }));
 
 const ModalHelp = (props) => {
     const dispatch = useDispatch();
     const [open, setOpen] = useState(false);
-    const [data, setData] = useState({ content: '', reactMarkdownOptions: {} });
+    const [data, setData] = useState({ content: '' });
 
-    const classes = useModalStyles();
+    const { classes } = useModalStyles();
 
     const onClose = () => {
         dispatch(closeModal({ type: props.type }));
@@ -75,7 +64,7 @@ const ModalHelp = (props) => {
 
     useEffect(() => {
         const getHelp = async () => {
-            let allHelp = await import(/* webpackMode: "eager" */ 'constants/help.js');
+            let allHelp = await import('constants/help.js');
             setData(allHelp[props.id]);
             setOpen(true);
         };
@@ -85,35 +74,31 @@ const ModalHelp = (props) => {
 
     return (
         <Dialog
-            disableBackdropClick
-            disableEscapeKeyDown
             aria-labelledby="modal-dialog-title"
             aria-describedby="modal-dialog-description"
             open={open}
             fullWidth
             maxWidth={false}
-            PaperProps={{ className: classes.dialog }}
             onKeyDown={onKeyDown}
             onClick={onClick}
             tabIndex='0'
-        >
-            <DialogTitle id="alert-dialog-title" className={classes.title} disableTypography>
+            slotProps={{
+                paper: { className: classes.dialog }
+            }}>
+            <HeaderDialogTitle id="alert-dialog-title">
                 {data.title}
-            </DialogTitle>
+            </HeaderDialogTitle>
             <DialogContent>
-                <ReactMarkdown source={data.content} escapeHtml={false} {...data.reactMarkdownOptions}/>
+                {/* Raw HTML is rendered: the help texts are part of the application */}
+                <Markdown html>{data.content}</Markdown>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} color="primary">
+                <Button onClick={onClose} color="default">
                     Close
                 </Button>
             </DialogActions>
         </Dialog>
     );
-};
-
-ModalHelp.propTypes = {
-    id: PropTypes.string.isRequired,
 };
 
 export default ModalHelp;

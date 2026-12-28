@@ -12,8 +12,6 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
-import React from 'react';
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import SimpleInputEditor from 'editors/simpleInputEditor.js';
 import AutocompleteSelectEditor from 'editors/autocompleteSelectEditor.js';
@@ -67,14 +65,6 @@ const CodedValueEditor = (props) => {
         };
         return (<SimpleInputEditor onUpdate={ props.onUpdate } {...props} options={options}/>);
     }
-};
-
-CodedValueEditor.propTypes = {
-    defaultValue: PropTypes.string.isRequired,
-    row: PropTypes.object.isRequired,
-    enableSelectForStdCodedValues: PropTypes.bool,
-    allowNonExtCodeListExtension: PropTypes.bool,
-    onUpdate: PropTypes.func
 };
 
 export default CodedValueEditor;

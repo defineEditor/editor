@@ -13,49 +13,46 @@
 ***********************************************************************************/
 
 import React from 'react';
-import PropTypes from 'prop-types';
-import { withStyles } from '@material-ui/core/styles';
-import path from 'path';
-import Paper from '@material-ui/core/Paper';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Typography from '@material-ui/core/Typography';
+import { withStyles } from 'tss-react/mui';
+import { path, bus } from 'platform';
+import Paper from '@mui/material/Paper';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Typography from '@mui/material/Typography';
 import FormattingControlIcons from 'formatters/formattingControlIcons.js';
-import { ipcRenderer } from 'electron';
 
 const styles = theme => ({
     mainPart: {
         padding: 16,
         marginTop: theme.spacing(3),
-        backgroundColor: '#F5F5F5',
+        backgroundColor: 'var(--mui-palette-app-hoverBg)',
     },
     table: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--mui-palette-background-paper)',
     },
     typeColumn: {
         width: '20%',
     },
 });
 
-const CustomTableCell = withStyles(theme => ({
+const CustomTableCell = withStyles(TableCell, theme => ({
     head: {
-        backgroundColor: theme.palette.primary.main,
-        color: '#EEEEEE',
-        fontSize: 16,
-        fontWeight: 'bold',
+        backgroundColor: theme.vars.palette.app.headerBg,
+        color: theme.vars.palette.text.primary,
+        fontWeight: theme.typography.fontWeightMedium,
     },
     body: {
         fontSize: 14,
     },
-}))(TableCell);
+}));
 
 class DocumentTableFormatter extends React.Component {
     openPdf = (event) => {
         event.preventDefault();
-        ipcRenderer.send('openDocument', path.dirname(this.props.pathToDefine), event.target.attributes[0].value, { pdfViewer: this.props.pdfViewer });
+        bus.send('openDocument', path.dirname(this.props.pathToDefine), event.target.attributes[0].value, { pdfViewer: this.props.pdfViewer });
     }
 
     getDocuments = () => {
@@ -103,15 +100,4 @@ class DocumentTableFormatter extends React.Component {
     }
 }
 
-DocumentTableFormatter.propTypes = {
-    leafs: PropTypes.object.isRequired,
-    leafOrder: PropTypes.array.isRequired,
-    documentTypes: PropTypes.object.isRequired,
-    classes: PropTypes.object.isRequired,
-    onEdit: PropTypes.func.isRequired,
-    pathToDefine: PropTypes.string,
-    pdfViewer: PropTypes.string,
-    onComment: PropTypes.func,
-};
-
-export default withStyles(styles)(DocumentTableFormatter);
+export default withStyles(DocumentTableFormatter, styles);

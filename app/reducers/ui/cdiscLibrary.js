@@ -12,6 +12,8 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UI_TOGGLECDISCLIBRARYITEMGROUPGRIDVIEW,
     UI_CHANGECDISCLIBRARYVIEW,
@@ -19,8 +21,12 @@ import {
 } from 'constants/action-types';
 import { ui } from 'constants/initialValues.js';
 
+/** @import { Reducer, Update } from '../../reducers/reducerTypes' */
+/** @typedef {typeof initialState} State */
+
 const initialState = ui.cdiscLibrary;
 
+/** @type {Update<State>} */
 const changeCdiscLibraryView = (state, action) => {
     let newState = {
         ...state,
@@ -38,6 +44,7 @@ const changeCdiscLibraryView = (state, action) => {
     return newState;
 };
 
+/** @type {Update<State>} */
 const toggleCdiscLibraryItemGroupGridView = (state, action) => {
     return {
         ...state,
@@ -48,6 +55,7 @@ const toggleCdiscLibraryItemGroupGridView = (state, action) => {
     };
 };
 
+/** @type {Update<State>} */
 const saveCdiscLibraryInfo = (state, action) => {
     return {
         ...state,
@@ -58,6 +66,7 @@ const saveCdiscLibraryInfo = (state, action) => {
     };
 };
 
+/** @type {Reducer<State>} */
 const tabs = (state = initialState, action) => {
     switch (action.type) {
         case UI_CHANGECDISCLIBRARYVIEW:

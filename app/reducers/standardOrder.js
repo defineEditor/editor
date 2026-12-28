@@ -12,11 +12,17 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
+
 import {
     UPD_STDCT,
     UPD_STD,
 } from 'constants/action-types';
 
+/** @import { Reducer, Update } from '../reducers/reducerTypes' */
+/** @typedef {string[]} State */
+
+/** @type {Update<State>} */
 const updateStandards = (state, action) => {
     // action.updateObj.removedStandardOids - list of removed standard OIDs
     // action.updateObj.addedStandards - list of added standards
@@ -29,7 +35,8 @@ const updateStandards = (state, action) => {
     return newStandardOrder;
 };
 
-const standardOrder = (state = {}, action) => {
+/** @type {Reducer<State>} */
+const standardOrder = (state = [], action) => {
     switch (action.type) {
         case UPD_STD:
             return updateStandards(state, action);

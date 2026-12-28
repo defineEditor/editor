@@ -12,6 +12,7 @@
 * version 3 (http://www.gnu.org/licenses/agpl-3.0.txt) for more details.           *
 ***********************************************************************************/
 
+// @ts-check
 import {
     AnalysisResultDisplays,
     ResultDisplay,
@@ -27,19 +28,26 @@ import {
 } from 'core/defineStructure.js';
 import getOid from 'utils/getOid.js';
 
+/** @import * as T from '../core/defineTypes' */
+/** @import * as Raw from './rawTypes' */
+
+/**
+ * @param {Raw.DocumentRef} doc
+ */
 function parseDocument (doc) {
     let args = {
-        leafId: doc['$']['leafId'],
+        leafId: (doc.$ || {}).leafId,
     };
     let document = new Document(args);
-    if (doc.hasOwnProperty('pDFPageRef')) {
-        doc['pDFPageRef'].forEach(function (pdfPageRef) {
+    if (doc.pDFPageRef !== undefined) {
+        doc.pDFPageRef.forEach(function (pdfPageRef) {
+            const attrs = pdfPageRef.$ || {};
             document.addPdfPageRef(new PdfPageRef({
-                type: doc['pDFPageRef'][0]['$']['type'],
-                pageRefs: doc['pDFPageRef'][0]['$']['pageRefs'],
-                firstPage: doc['pDFPageRef'][0]['$']['firstPage'],
-                lastPage: doc['pDFPageRef'][0]['$']['lastPage'],
-                title: doc['pDFPageRef'][0]['$']['title']
+                type: attrs.type,
+                pageRefs: attrs.pageRefs,
+                firstPage: attrs.firstPage,
+                lastPage: attrs.lastPage,
+                title: attrs.title
             }));
         });
     }
@@ -47,67 +55,74 @@ function parseDocument (doc) {
     return document;
 }
 
+/**
+ * @param {Raw.DocumentCollection[]} documentsRaw
+ */
 function parseDocumentCollection (documentsRaw) {
+    /** @type {T.DocumentCollection} */
     let documents = {};
     documentsRaw.forEach(function (documentRaw) {
-        documentRaw['documentRef'].forEach(documentStillRaw => {
+        (documentRaw.documentRef || []).forEach(documentStillRaw => {
             let document = parseDocument(documentStillRaw);
-            documents[document.leafId] = document;
+            documents[/** @type {string} */ (document.leafId)] = document;
         });
     });
 
     return documents;
 }
 
+/**
+ * @param {Raw.Description} item
+ */
 function parseTranslatedText (item) {
-    let args = {};
-    if (typeof item['translatedText'][0] === 'string') {
-        args = {
-            lang: undefined,
-            value: item['translatedText'][0]
-        };
-    } else {
-        args = {
-            lang: item['translatedText'][0]['$']['lang'],
-            value: item['translatedText'][0]['_'] || '',
-        };
-    }
-
-    return new TranslatedText(args);
+    const [text, ...translations] = item.translatedText.map(raw => (
+        typeof raw === 'string' ? { lang: undefined, value: raw } : { lang: raw.$?.lang, value: raw._ || '' }
+    ));
+    // The editor works with the first text, the other languages are only kept
+    return new TranslatedText({ ...text, translations: translations.length > 0 ? translations : undefined });
 }
 
+/**
+ * @param {Raw.AnalysisDataset[]} datasRaw
+ */
 function parseAnalysisDatasets (datasRaw) {
+    /** @type {T.ByOid<T.AnalysisDataset>} */
     let analysisDatasets = {};
     datasRaw.forEach(dataRaw => {
-        let args = dataRaw['$'];
-
-        if (dataRaw.hasOwnProperty('whereClauseRef')) {
-            args.whereClauseOid = dataRaw['whereClauseRef'][0]['$']['whereClauseOid'];
+        let args = dataRaw.$;
+        // A blank element, which createArm writes if there are no datasets
+        if (args === undefined) {
+            return;
         }
 
-        if (dataRaw.hasOwnProperty('analysisVariable')) {
-            args.analysisVariableOids = dataRaw['analysisVariable'].map(anVar => (anVar['$'].itemOid));
+        if (dataRaw.whereClauseRef !== undefined) {
+            args.whereClauseOid = dataRaw.whereClauseRef[0].$.whereClauseOid;
         }
 
-        if (args !== undefined) {
-            let analysisDataset = new AnalysisDataset(args);
-            analysisDatasets[analysisDataset.itemGroupOid] = analysisDataset;
+        if (dataRaw.analysisVariable !== undefined) {
+            args.analysisVariableOids = dataRaw.analysisVariable.map(anVar => (anVar.$.itemOid));
         }
+
+        let analysisDataset = new AnalysisDataset(args);
+        analysisDatasets[/** @type {string} */ (analysisDataset.itemGroupOid)] = analysisDataset;
     });
     return analysisDatasets;
 }
 
+/**
+ * @param {NonNullable<Raw.AnalysisResult['documentation']>[number]} dataRaw
+ */
 function parseDocumentation (dataRaw) {
     let documentation = new Documentation({});
 
-    if (dataRaw.hasOwnProperty('documentRef')) {
-        dataRaw['documentRef'].forEach(function (item) {
+    if (dataRaw.documentRef !== undefined) {
+        dataRaw.documentRef.forEach(function (item) {
             documentation.addDocument(parseDocument(item));
         });
     }
 
-    if (dataRaw.hasOwnProperty('description')) {
-        dataRaw['description'].forEach(function (item) {
+    if (dataRaw.description !== undefined) {
+        dataRaw.description.forEach(function (item) {
             documentation.addDescription(parseTranslatedText(item));
         });
     }
@@ -115,17 +130,21 @@ function parseDocumentation (dataRaw) {
     return documentation;
 }
 
+/**
+ * @param {Raw.ProgrammingCode} dataRaw
+ */
 function parseProgrammingCode (dataRaw) {
-    let args = dataRaw['$'];
+    // Context is optional, so there can be no attributes
+    let args = dataRaw.$ || {};
 
-    if (dataRaw.hasOwnProperty('code')) {
-        args.code = dataRaw['code'][0];
+    if (dataRaw.code !== undefined) {
+        args.code = dataRaw.code[0];
     }
 
     let programmingCode = new ProgrammingCode(args);
 
-    if (dataRaw.hasOwnProperty('documentRef')) {
-        dataRaw['documentRef'].forEach(function (item) {
+    if (dataRaw.documentRef !== undefined) {
+        dataRaw.documentRef.forEach(function (item) {
             programmingCode.addDocument(parseDocument(item));
         });
     }
@@ -133,88 +152,108 @@ function parseProgrammingCode (dataRaw) {
     return programmingCode;
 }
 
+/**
+ * @param {Raw.AnalysisResult[]} datasRaw
+ * @param {string} resultDisplayOid
+ */
 function parseAnalysisResults (datasRaw, resultDisplayOid) {
+    /** @type {T.ByOid<T.AnalysisResult>} */
     let analysisResults = {};
     datasRaw.forEach(dataRaw => {
-        let args = dataRaw['$'];
+        let args = dataRaw.$;
+        // A blank element, which createArm writes for a display without results
+        if (args === undefined) {
+            return;
+        }
 
-        if (dataRaw.hasOwnProperty('analysisDatasets')) {
-            args.analysisDatasets = parseAnalysisDatasets(dataRaw['analysisDatasets'][0]['analysisDataset']);
+        if (dataRaw.analysisDatasets !== undefined) {
+            args.analysisDatasets = parseAnalysisDatasets(dataRaw.analysisDatasets[0].analysisDataset || []);
             args.analysisDatasetOrder = Object.keys(args.analysisDatasets);
-            if (dataRaw['analysisDatasets'][0].hasOwnProperty('$')) {
-                args.analysisDatasetsCommentOid = dataRaw['analysisDatasets'][0]['$'].commentOid;
+            const attrs = dataRaw.analysisDatasets[0].$;
+            if (attrs !== undefined) {
+                args.analysisDatasetsCommentOid = attrs.commentOid;
             }
         }
 
-        if (dataRaw.hasOwnProperty('programmingCode')) {
-            args.programmingCode = parseProgrammingCode(dataRaw['programmingCode'][0]);
+        if (dataRaw.programmingCode !== undefined) {
+            args.programmingCode = parseProgrammingCode(dataRaw.programmingCode[0]);
         }
 
-        if (dataRaw.hasOwnProperty('documentation')) {
-            args.documentation = parseDocumentation(dataRaw['documentation'][0]);
+        if (dataRaw.documentation !== undefined) {
+            args.documentation = parseDocumentation(dataRaw.documentation[0]);
         }
 
         args.sources = { resultDisplays: [resultDisplayOid] };
 
         let analysisResult = new AnalysisResult(args);
 
-        if (dataRaw.hasOwnProperty('description')) {
-            dataRaw['description'].forEach(function (item) {
+        if (dataRaw.description !== undefined) {
+            dataRaw.description.forEach(function (item) {
                 analysisResult.addDescription(parseTranslatedText(item));
             });
         }
 
-        analysisResults[analysisResult.oid] = analysisResult;
+        analysisResults[/** @type {string} */ (analysisResult.oid)] = analysisResult;
     });
     return analysisResults;
 }
 
+/**
+ * @param {Raw.ResultDisplay[]} datasRaw
+ */
 function parseResultDisplays (datasRaw) {
+    /** @type {T.ByOid<T.ResultDisplay>} */
     let resultDisplays = {};
     datasRaw.forEach(dataRaw => {
-        let args = dataRaw['$'];
+        let args = dataRaw.$;
 
-        if (dataRaw.hasOwnProperty('analysisResult')) {
-            args.analysisResults = parseAnalysisResults(dataRaw['analysisResult'], args.oid);
+        if (dataRaw.analysisResult !== undefined) {
+            args.analysisResults = parseAnalysisResults(dataRaw.analysisResult, args.oid);
             args.analysisResultOrder = Object.keys(args.analysisResults);
         }
 
         let resultDisplay = new ResultDisplay(args);
 
-        if (dataRaw.hasOwnProperty('documentRef')) {
-            dataRaw['documentRef'].forEach(function (item) {
+        if (dataRaw.documentRef !== undefined) {
+            dataRaw.documentRef.forEach(function (item) {
                 resultDisplay.addDocument(parseDocument(item));
             });
         }
 
-        if (dataRaw.hasOwnProperty('description')) {
-            dataRaw['description'].forEach(function (item) {
+        if (dataRaw.description !== undefined) {
+            dataRaw.description.forEach(function (item) {
                 resultDisplay.addDescription(parseTranslatedText(item));
             });
         }
 
-        resultDisplays[resultDisplay.oid] = resultDisplay;
+        resultDisplays[args.oid] = resultDisplay;
     });
 
     return resultDisplays;
 }
 
+/**
+ * @param {Raw.AnalysisResultDisplays[]} dataRaw
+ */
 function parseArm (dataRaw) {
-    let args = {};
-    args.resultDisplays = parseResultDisplays(dataRaw[0]['resultDisplay']);
+    const args = /** @type {T.AnalysisResultDisplays} */ ({});
+    args.resultDisplays = parseResultDisplays(dataRaw[0].resultDisplay || []);
     args.resultDisplayOrder = Object.keys(args.resultDisplays);
     // Normalize ARM structure. Move AnalysisResults to root level
+    /** @type {T.ByOid<T.AnalysisResult>} */
     let analysisResults = {};
     Object.values(args.resultDisplays).forEach(resultDisplay => {
-        Object.values(resultDisplay.analysisResults).forEach(analysisResult => {
+        // None for a display without results
+        Object.values(resultDisplay.analysisResults || {}).forEach(analysisResult => {
+            const oid = /** @type {string} */ (analysisResult.oid);
             // Check OID for uniqueness
-            if (Object.keys(analysisResults).includes(analysisResult.oid)) {
+            if (Object.keys(analysisResults).includes(oid)) {
                 let newOid = getOid('AnalysisResult', Object.keys(analysisResults));
-                resultDisplay.analysisResultOrder.splice(resultDisplay.analysisResultOrder.indexOf(analysisResult.oid), 1, newOid);
+                resultDisplay.analysisResultOrder.splice(resultDisplay.analysisResultOrder.indexOf(oid), 1, newOid);
                 analysisResult.oid = newOid;
                 analysisResults[newOid] = analysisResult;
             } else {
-                analysisResults[analysisResult.oid] = analysisResult;
+                analysisResults[oid] = analysisResult;
             }
         });
         delete resultDisplay.analysisResults;
@@ -226,7 +265,7 @@ function parseArm (dataRaw) {
     return analysisResultDisplays;
 }
 
-module.exports = {
+export {
     parseArm,
     parseTranslatedText,
     parseDocument,
